@@ -30,6 +30,8 @@ import { MeasurementEditor } from "@/components/progress/MeasurementEditor";
 import { PeriodReportsPanel } from "@/components/progress/PeriodReportsPanel";
 import { ProgressHistoryTable } from "@/components/progress/ProgressHistoryTable";
 import { SCurveChart } from "@/components/progress/SCurveChart";
+import { ProductTourButton } from "@/components/tour/ProductTourButton";
+import { useProductTour } from "@/components/tour/useProductTour";
 import { Button } from "@/components/ui/sprint-button";
 import { WbsEmptyBanner } from "@/components/wbs/wbs-empty-banner";
 import { fetchEconomicForecast, formatFaAmount } from "@/app/lib/api/economic";
@@ -67,8 +69,8 @@ function ProgressPageContent() {
     isError: snapshotError,
     refetch: refetchSnapshot,
   } = useQuery({
-    queryKey: ["progress-snapshot", projectId],
-    queryFn: () => fetchProgressSnapshot(projectId),
+    queryKey: ["progress-snapshot", projectId, effectiveTo],
+    queryFn: () => fetchProgressSnapshot(projectId, effectiveTo, true),
     enabled: canView && Boolean(projectId),
   });
 
@@ -174,6 +176,44 @@ function ProgressPageContent() {
     [project?.start_date],
   );
 
+  const { startTour } = useProductTour({
+    tourId: "project-progress",
+    steps: [
+      {
+        element: "[data-tour='progress-kpi-grid']",
+        popover: {
+          title: t("tour.projectProgress.kpiTitle"),
+          description: t("tour.projectProgress.kpiDesc"),
+          side: "bottom",
+        },
+      },
+      {
+        element: "[data-tour='progress-activities']",
+        popover: {
+          title: t("tour.projectProgress.activitiesTitle"),
+          description: t("tour.projectProgress.activitiesDesc"),
+          side: "top",
+        },
+      },
+      {
+        element: "[data-tour='measurement-editor']",
+        popover: {
+          title: t("tour.projectProgress.measurementTitle"),
+          description: t("tour.projectProgress.measurementDesc"),
+          side: "top",
+        },
+      },
+      {
+        element: "[data-tour='progress-period-reports']",
+        popover: {
+          title: t("tour.projectProgress.periodTitle"),
+          description: t("tour.projectProgress.periodDesc"),
+          side: "top",
+        },
+      },
+    ],
+  });
+
   if (projectLoading || snapshotLoading) return <LoadingSkeleton rows={10} />;
   if (!project) return <NotFoundState title={t("common.projectNotFound")} />;
   if (snapshotError) {
@@ -194,7 +234,11 @@ function ProgressPageContent() {
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <PageHeader title={t("pages.progress.title")} subtitle={project.project_name} />
+        <PageHeader
+          title={t("pages.progress.title")}
+          subtitle={project.project_name}
+          actions={<ProductTourButton onClick={startTour} />}
+        />
         {canEdit ? (
           <Button variant="secondary" size="sm" onClick={() => setManualOpen(true)} data-testid="progress-manual-btn">
             ثبت پیشرفت دستی
@@ -245,6 +289,7 @@ function ProgressPageContent() {
       <div
         className="grid gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"
         data-testid="progress-kpi-grid"
+        data-tour="progress-kpi-grid"
       >
         <KPICard
           title="پیشرفت فیزیکی"
@@ -394,7 +439,7 @@ function ProgressPageContent() {
         )}
       </section>
 
-      <section className="space-y-3">
+      <section className="space-y-3" data-tour="progress-activities">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-semibold">پیشرفت فعالیت‌ها</h2>
           <label className="flex items-center gap-2 text-sm">
@@ -410,9 +455,15 @@ function ProgressPageContent() {
         <ActivityProgressTable projectId={projectId} rows={activityRows} />
       </section>
 
-      {canEdit || canApprove ? <MeasurementEditor projectId={projectId} /> : null}
+      {canEdit || canApprove ? (
+        <MeasurementEditor projectId={projectId} />
+      ) : (
+        <div data-tour="measurement-editor" className="hidden" aria-hidden="true" />
+      )}
 
-      <PeriodReportsPanel projectId={projectId} />
+      <div data-tour="progress-period-reports">
+        <PeriodReportsPanel projectId={projectId} />
+      </div>
 
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">تاریخچه گزارش‌های تأیید شده</h2>

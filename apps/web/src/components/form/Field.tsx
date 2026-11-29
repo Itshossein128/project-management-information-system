@@ -15,6 +15,7 @@ export type FieldProps = {
   label?: React.ReactNode;
   helpText?: React.ReactNode;
   error?: React.ReactNode;
+  required?: boolean;
   className?: string;
   /**
    * Defaults to `text-${name}InputLabel`, `text-${name}InputHelper`, `text-${name}InputError`.
@@ -38,6 +39,7 @@ export function Field({
   label,
   helpText,
   error,
+  required,
   className,
   ids,
   htmlFor,
@@ -54,15 +56,20 @@ export function Field({
   };
 
   return (
-    <div id={resolvedIds.containerId} className={cn("grid gap-1.5", className)}>
+    <div id={resolvedIds.containerId} className={cn("grid min-w-0 gap-1.5", className)}>
       {label != null && (
         <div className="flex items-center justify-between gap-2">
           <label
             id={resolvedIds.labelId}
             htmlFor={htmlFor}
-            className="text-sm font-medium leading-none"
+            className="text-sm font-medium leading-snug text-foreground/90"
           >
             {label}
+            {required ? (
+              <span className="ms-1 text-destructive" aria-hidden="true">
+                *
+              </span>
+            ) : null}
           </label>
           {onStickyChange != null ? (
             <button

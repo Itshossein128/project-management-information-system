@@ -9,7 +9,7 @@ export type DeliveryPhase = { id: string; title: string; start: string; finish: 
 export const deliveryPlan: { baselineStart: string; finish: string; updatedAt: string; phases: DeliveryPhase[] } = {
   "baselineStart": "2026-11-04",
   "finish": "2027-03-10",
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-11-29",
   "phases": [
     {
       "id": "R.0",
@@ -229,7 +229,8 @@ export const deliveryPlan: { baselineStart: string; finish: string; updatedAt: s
         {
           "id": "A.8.01",
           "title": "تطبیق گزارش واحدها با گزارش روزانه و پیشرفت",
-          "status": "remaining",
+          "status": "implemented",
+          "note": "Stage 5 QA passed: formula/date boundaries, report lineage, offline retry idempotency, conflict recovery, and role/project access verified in backend and Playwright evidence. مراجع: specs/064-a8-unit-report-reconciliation/spec.md، evidence/backend.md، evidence/browser.md، evidence/acceptance.md و output/phase-a8-qa/a8-01-qa-verification.md. وضعیت فنی تکمیل شد؛ بازبینی کارفرما پس از استقرار در محیط آزمایشی انجام می‌شود. مرجع: specs/063-a1-employer-acceptance/spec.md.",
           "start": "2026-11-27",
           "finish": "2026-11-29"
         },

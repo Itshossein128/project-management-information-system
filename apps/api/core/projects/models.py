@@ -134,6 +134,23 @@ class Project(UUIDModel, TimeStampedModel):
         blank=True,
         related_name='projects_submitted_for_approval',
     )
+    progress_time_weight_override = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(0), MaxValueValidator(100)],
+        help_text='Contractual progress time weight percentage override (0-100).',
+    )
+    progress_cost_weight_override = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(0), MaxValueValidator(100)],
+        help_text='Contractual progress cost weight percentage override (0-100).',
+    )
+
 
     class Meta:
         db_table = 'projects'
@@ -152,6 +169,20 @@ class Project(UUIDModel, TimeStampedModel):
                   | ((models.Q(status='completed') | models.Q(status='archived', archived_from_status='completed')) & models.Q(completed_from_status='suspended')))
                 | models.Q(suspension_event__isnull=False)
             )),
+            models.CheckConstraint(
+                name='project_progress_weight_pair_valid',
+                check=(
+                    (models.Q(progress_time_weight_override__isnull=True) & models.Q(progress_cost_weight_override__isnull=True))
+                    | (
+                        models.Q(progress_time_weight_override__isnull=False)
+                        & models.Q(progress_cost_weight_override__isnull=False)
+                        & models.Q(progress_time_weight_override__gte=0)
+                        & models.Q(progress_time_weight_override__lte=100)
+                        & models.Q(progress_cost_weight_override__gte=0)
+                        & models.Q(progress_cost_weight_override__lte=100)
+                    )
+                ),
+            ),
             models.CheckConstraint(
                 name='project_archive_context_valid',
                 check=(

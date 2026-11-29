@@ -103,9 +103,15 @@ class UnitReportActivitySectionSerializer(serializers.ModelSerializer):
     )
     test_duration_minutes = serializers.IntegerField(required=False, allow_null=True, min_value=0)
     test_outcome = serializers.ChoiceField(
-        choices=('PASSED', 'FAILED'), required=False, allow_blank=True, default='',
+        choices=('PASSED', 'FAILED'),
+        required=False,
+        allow_blank=True,
+        allow_null=True,
+        default='',
     )
-    tested_segment = serializers.CharField(max_length=120, required=False, allow_blank=True, default='')
+    tested_segment = serializers.CharField(
+        max_length=120, required=False, allow_blank=True, allow_null=True, default='',
+    )
     qc_inspection = serializers.PrimaryKeyRelatedField(read_only=True)
 
     class Meta:
@@ -170,6 +176,11 @@ class UnitReportActivitySectionSerializer(serializers.ModelSerializer):
 
     def validate(self, attrs):
         attrs = super().validate(attrs)
+        # Model CharFields are non-nullable; coerce JSON null → blank.
+        if attrs.get('test_outcome') is None:
+            attrs['test_outcome'] = ''
+        if attrs.get('tested_segment') is None:
+            attrs['tested_segment'] = ''
         # Hydrostatic test check
         is_tested = attrs.get('is_hydrostatic_tested')
         if is_tested is None and self.instance:

@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
-import { FileUp, Upload } from "lucide-react";
+import { Upload, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { useAuth } from "@/app/contexts/auth-context";
@@ -26,7 +27,6 @@ import {
 } from "@/app/lib/api/msp";
 import { PATHS } from "@/app/routeVars";
 import { TemplateWBSPreviewTree } from "@/components/templates/template-wbs-preview-tree";
-import { Modal } from "@/components/overlay/modal";
 import { Button } from "@/components/ui/sprint-button";
 import { useToast } from "@/components/ui/toast";
 
@@ -202,6 +202,22 @@ export function MspImportWizard({
   const busy = previewMutation.isPending || importMutation.isPending;
 
   useEffect(() => {
+    if (!open) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !busy && !requestLock.current) {
+        onOpenChange(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open, busy, onOpenChange]);
+
+  useEffect(() => {
     if (!open || step !== 3 || !taskId || !userId) return;
     if (attempt && (attempt.user_id !== userId || attempt.project_id !== projectId || attempt.task_id !== taskId)) {
       return;
@@ -330,14 +346,47 @@ export function MspImportWizard({
   const shownFileName = file?.name ?? attempt?.file_name ?? "";
   const shownKind = preview?.recognized_kind ?? attempt?.recognized_kind;
 
-  return (
-    <Modal
-      open={open}
-      onOpenChange={onOpenChange}
-      title={t("scheduleImport.title")}
-      idBase="mspImport"
-      className="w-[calc(100vw-1.5rem)] max-w-2xl"
-    >
+  if (!open) return null;
+
+  // Custom overlay (not Radix Dialog): modal focus traps + body pointer-events:none
+  // freeze Chromium when the native file picker opens.
+  return createPortal(
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6">
+      <button
+        type="button"
+        className="absolute inset-0 bg-black/50"
+        aria-label={t("common.close")}
+        disabled={busy}
+        onClick={() => {
+          if (!busy && !requestLock.current) onOpenChange(false);
+        }}
+      />
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="text-mspImportModalTitle"
+        id="modal-mspImportBody"
+        className="relative z-10 flex max-h-[95dvh] w-[calc(100vw-1.5rem)] max-w-2xl flex-col rounded-lg border border-border bg-background shadow-lg sm:max-h-[90dvh]"
+      >
+        <div
+          id="modal-mspImportHeader"
+          className="flex shrink-0 flex-row items-center justify-between gap-3 border-b border-border px-4 py-3"
+        >
+          <h2 id="text-mspImportModalTitle" className="text-base font-semibold text-start">
+            {t("scheduleImport.title")}
+          </h2>
+          <Button
+            id="button-closeMspImportModal"
+            type="button"
+            variant="ghost"
+            aria-label={t("common.close")}
+            disabled={busy}
+            onClick={() => onOpenChange(false)}
+          >
+            <X className="size-4" aria-hidden />
+          </Button>
+        </div>
+        <div id="modal-mspImportContent" className="min-h-0 flex-1 overflow-y-auto p-4">
       <div ref={headingRef} tabIndex={-1} role="heading" aria-level={2} aria-label={t(step === 1 ? "scheduleImport.stepUpload" : step === 2 ? "scheduleImport.stepPreview" : "scheduleImport.stepProgress")} className="mb-4 flex flex-wrap gap-2 text-sm outline-none">
         {([1, 2, 3] as const).map((s) => (
           <span
@@ -362,26 +411,31 @@ export function MspImportWizard({
             <p className="text-sm" data-testid="msp-import-retry-hint">{t("scheduleImport.retryNeedsFile")}</p>
           ) : null}
           <div
-            className="flex flex-col items-center justify-center gap-3 rounded-lg border-2 border-dashed border-border p-8"
-            onDragOver={(e) => e.preventDefault()}
+            className={`flex flex-col items-center justify-center gap-3 rounded-lg border-2 border-dashed border-border p-8 transition-colors ${busy ? "opacity-50" : "hover:border-primary/40 hover:bg-muted/30"}`}
+            onDragOver={(e) => {
+              e.preventDefault();
+              e.dataTransfer.dropEffect = "copy";
+            }}
             onDrop={handleDrop}
           >
             <Upload className="size-10 text-muted-foreground" />
-            <p className="text-center text-sm text-muted-foreground">{t("scheduleImport.dropFile")}</p>
-            <label className="cursor-pointer">
+            <p className="text-center text-sm font-medium">{t("scheduleImport.dropFile")}</p>
+            <p className="max-w-sm text-center text-xs text-muted-foreground">
+              {t("scheduleImport.dropFileHint")}
+            </p>
+            <label className="flex w-full max-w-xs flex-col items-center gap-2 text-sm">
+              <span>{t("scheduleImport.chooseFile")}</span>
               <input
                 type="file"
-                accept=".mpp,.xml,.xer,application/xml,text/xml,application/vnd.ms-project"
-                className="peer sr-only"
                 disabled={busy}
-                aria-label={t("scheduleImport.fileLabel")}
                 data-testid="msp-import-file"
-                onChange={(e) => onFileSelect(e.target.files?.[0] ?? null)}
+                className="block w-full text-sm"
+                onChange={(e) => {
+                  const selected = e.target.files?.[0] ?? null;
+                  onFileSelect(selected);
+                  e.target.value = "";
+                }}
               />
-              <span className="inline-flex items-center gap-2 rounded-md border border-border bg-muted px-3 py-2 text-sm hover:bg-muted/80 peer-focus-visible:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2">
-                <FileUp className="size-4" />
-                {t("scheduleImport.chooseFile")}
-              </span>
             </label>
             {file ? (
               <p className="break-all text-sm" data-testid="msp-import-filename">
@@ -618,6 +672,9 @@ export function MspImportWizard({
           </div>
         </div>
       )}
-    </Modal>
+        </div>
+      </div>
+    </div>,
+    document.body,
   );
 }

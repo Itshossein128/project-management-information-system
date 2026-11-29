@@ -455,7 +455,22 @@
             "hydrostaticTest": "QC / Hydrostatic test",
             "notes": "Notes"
           },
+          "form": {
+            "newTitle": "Add new activity row",
+            "editTitle": "Edit activity row",
+            "requiredHint": "Fields marked with (*) are required",
+            "clearForm": "Clear form",
+            "groups": {
+              "activity": "Activity & Execution",
+              "manpowerAndProgress": "Manpower & Executed Quantity",
+              "locationAndNotes": "Location & Notes",
+              "qcHydrostatic": "Quality Control & Pressure Test"
+            },
+            "hydrostaticHint": "Enable if a pipeline hydrostatic/pressure test was performed.",
+            "validationSummary": "Please review and fix {{count}} error(s) in the form:"
+          },
           "errors": {
+            "activity_ref_required": "Selecting a WBS activity is required.",
             "quantity_must_be_positive": "Executed activity quantity must be strictly greater than zero.",
             "invalid_shift": "Selected shift is invalid (only shifts 1 to 3 are allowed).",
             "activity_not_in_project_scope": "Selected activity does not belong to this project's WBS scope.",
@@ -463,8 +478,13 @@
             "contractor_required": "Selecting a contractor or entering a contractor name is required.",
             "submission_blocked_by_section_contract": "Report submission is blocked due to section row validation errors.",
             "percent_must_be_between_0_and_100": "Execution percentage must be between 0.00 and 100.00.",
+            "shift_hours_out_of_range": "Shift hours must be between 0 and 24.",
+            "headcount_must_be_non_negative": "Headcount must be a non-negative integer.",
             "invalid_test_pressure_value": "Test pressure must be a positive number.",
-            "invalid_test_outcome": "Test outcome must be PASSED or FAILED."
+            "invalid_test_duration": "Test duration must be a positive integer.",
+            "invalid_test_outcome": "Test outcome must be PASSED or FAILED.",
+            "measurement_not_approved": "Measurement method for this activity is not approved yet.",
+            "progress_exceeds_100": "Total progress cannot exceed 100%; please adjust the quantity."
           }
         },
         "labor": {
@@ -2644,6 +2664,60 @@
       "changeRequestsTitle": "Budget Change Requests (BCR)",
       "changeRequestsDesc": "Submit budget change requests with impact rationale and track approval workflow."
     },
+    "projectProgress": {
+      "title": "Physical Progress Guide",
+      "kpiTitle": "Project Progress Summary",
+      "kpiDesc": "Compare actual progress with the plan and see schedule and cost performance at a glance.",
+      "activitiesTitle": "Activity Progress Table",
+      "activitiesDesc": "Follow each planned activity and, if needed, show only items that are behind schedule.",
+      "measurementTitle": "Progress Measurement Method",
+      "measurementDesc": "Before recording work on a unit or daily report, set and approve a measurement method for each activity here. For the detailed steps, open Guide on this section.",
+      "periodTitle": "Period Reports",
+      "periodDesc": "Create and follow weekly and monthly progress reports from here."
+    },
+    "projectMeasurement": {
+      "title": "Measurement Approval Guide",
+      "editorTitle": "Set the Measurement Method",
+      "editorDesc": "Until an activity’s measurement method is approved, you cannot record work for that activity on a unit or daily report.",
+      "activityTitle": "Select Activity",
+      "activityDesc": "Choose the same activity you will later use when recording executed quantity on the unit report.",
+      "methodTitle": "Method Type",
+      "methodDesc": "For quantity work such as concrete or rebar, choose Quantity-based. Milestone or document-based methods are for special cases.",
+      "totalQtyTitle": "Total Estimated Quantity",
+      "totalQtyDesc": "Enter the activity’s total estimate or contract quantity (for example 1500). Final approval will not complete without a positive number.",
+      "unitTitle": "Unit of Measure",
+      "unitDesc": "Choose the unit for that total (such as cubic meters, square meters, or kilograms). Required for quantity-based methods.",
+      "saveTitle": "Save Draft",
+      "saveDesc": "Save the form first so your entries are recorded. If you only fill the form and skip Save, Final Approval will not succeed.",
+      "approveTitle": "Final Approval",
+      "approveDesc": "After total quantity and unit are filled, use this button to approve the measurement method. Then you can add rows for this activity on the unit report.",
+      "statusTitle": "Approval Status",
+      "statusDesc": "When status is Approved, you can record work on the unit report. If it is still Draft, complete Final Approval first."
+    },
+    "unitReportActivities": {
+      "title": "Unit Report Activities Guide",
+      "sectionTitle": "Executed Activities Section",
+      "sectionDesc": "Record daily specialty-unit work (for example Buildings) for the report date here.",
+      "prerequisiteTitle": "Measurement Prerequisite",
+      "prerequisiteDesc": "For each activity, first set and approve the measurement method on the Progress page. Without that, adding a row is blocked.",
+      "prerequisiteCalloutTitle": "Before adding a row",
+      "prerequisiteCalloutBody": "If the activity’s measurement method is not approved yet, the row will not be saved. Use the link below to open Progress, select the activity, fill total quantity and unit, then click Final Approval.",
+      "openMeasurementGuide": "Go to measurement approval",
+      "formTitle": "Activity Row Form",
+      "formDesc": "Enter the planned activity, contractor, executed quantity, and unit. If description is left empty, the activity name is filled in automatically.",
+      "submitTitle": "Add Row",
+      "submitDesc": "After the measurement method is approved, save the row with this button. If you see an error message, the guidance above the form shows the next step."
+    },
+    "unitReportMeasurementError": {
+      "title": "Measurement Error Recovery Guide",
+      "bannerTitle": "Measurement Method Not Approved",
+      "bannerDesc": "This message means the selected activity still has no approved measurement method—the unit report form itself is fine.",
+      "ctaTitle": "How to Fix It",
+      "ctaDesc": "This link opens the Progress page, where the measurement method guide starts automatically.",
+      "prerequisiteTitle": "Prerequisite Reminder",
+      "prerequisiteDesc": "After Final Approval of the method, return to this unit report and click Add Activity Row again.",
+      "showGuide": "Show recovery guide"
+    },
     "projectContracts": {
       "title": "Contracts & IPC Management Tour",
       "kpiTitle": "Contract Financial Summary",
@@ -3207,7 +3281,8 @@
     "stepPreview": "Preview",
     "stepProgress": "Progress",
     "acceptedFormats": "Accepted formats: Microsoft Project (.mpp and .xml) and Primavera P6 (.xer).",
-    "dropFile": "Drop a .mpp, .xml, or .xer file here, or choose one",
+    "dropFile": "Drop a .mpp, .xml, or .xer file here",
+    "dropFileHint": "If Choose file freezes the browser, use drag-and-drop instead.",
     "chooseFile": "Choose file",
     "preparing": "Preparing preview…",
     "cancel": "Cancel",

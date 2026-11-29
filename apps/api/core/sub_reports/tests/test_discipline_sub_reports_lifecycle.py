@@ -236,6 +236,31 @@ class TestHydrostaticTesting:
         assert res.status_code in (status.HTTP_400_BAD_REQUEST, status.HTTP_422_UNPROCESSABLE_ENTITY)
         assert 'invalid_test_pressure_value' in str(res.data)
 
+    def test_untested_activity_accepts_null_hydrostatic_fields(
+        self, auth_client, project, mechanical_sub_report, project_activity, contractor,
+    ):
+        """Clients may send null for unset hydrostatic fields when testing is off."""
+        url = f'/api/v1/projects/{project.id}/units/mechanical/daily-reports/{mechanical_sub_report.id}/activities/'
+        payload = {
+            'shift': 'shift_1',
+            'crew_name': 'Crew A',
+            'activity_ref': str(project_activity.id),
+            'activity_description': 'Foundation pour without hydrostatic test',
+            'contractor_ref': str(contractor.id),
+            'worker_count': 1,
+            'is_hydrostatic_tested': False,
+            'test_pressure_bar': None,
+            'test_duration_minutes': None,
+            'test_outcome': None,
+            'tested_segment': None,
+        }
+        res = auth_client.post(url, payload, format='json')
+        assert res.status_code == status.HTTP_201_CREATED, res.data
+        row = res.data[0]
+        assert row['is_hydrostatic_tested'] is False
+        assert row['test_outcome'] in ('', None)
+        assert row['tested_segment'] in ('', None)
+
     def test_hydrostatic_test_passed_creates_qc_inspection_on_submit(
         self, auth_client, project, mechanical_sub_report, project_activity, contractor, user
     ):

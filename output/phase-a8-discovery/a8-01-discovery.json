@@ -1,0 +1,30 @@
+{
+  "phase": "A.8",
+  "phaseTitle": "عملیات، پیشرفت و منابع",
+  "requirements": [
+    {
+      "id": "A.8.01",
+      "title": "تطبیق گزارش واحدها با گزارش روزانه و پیشرفت",
+      "acceptance": "مشارکت گزارش‌های واحدی در وضعیت submitted/approved باید با قرارداد فعلی و منبع قابل ردیابی به تجمیع گزارش روزانه متصل شود؛ جمع پیشرفت با منبع تأییدشده فعالیت و گزارش روزانه سازگار باشد؛ پیش‌نویس/مصوب/اصلاحی متمایز بماند؛ retry آفلاین ردیف یا رسید تکراری نسازد؛ تعارض با داده قدیمی یا منبع تغییرکرده روشن و قابل آزمون باشد؛ RBAC و محدوده پروژه رعایت شود؛ reload جمع و داده را پایدار نگه دارد.",
+      "evidence": [
+        "apps/web/src/app/data/delivery-plan.ts:L213-L255",
+        "apps/api/core/sub_reports/unit_report_views.py",
+        "apps/api/core/field_reports/services/daily_report_aggregation.py",
+        "apps/api/core/inventory/project_urls.py:L44",
+        "specs/037-daily-offline-sync/tasks.md",
+        "apps/api/core/sub_reports/serializers.py:L195-L247",
+        "apps/api/core/schedule/models.py:L216"
+      ],
+      "gaps": [
+        "A.8.01 remaining است و مدرک end-user acceptance برای تطبیق واحد→تجمیع→تأیید روزانه→پیشرفت ارائه نشده است.",
+        "شاخص پیشرفت و بازه آن (فیزیکی/مالی/زمان‌بندی) مبهم است.",
+        "کد و تست پایه اثبات runtime، مرورگر، reload، RBAC یا idempotency نیستند."
+      ],
+      "blockers": [
+        "رفع ابهام شاخص پیشرفت و بازه گزارش.",
+        "استفاده از fixture A.1 و قرارداد داده در آزمون؛ وابستگی A.1 مانع فنی اعلام نشده است."
+      ]
+    }
+  ],
+  "summary": "A.8 نخستین فاز remaining و A.8.01 task انتخاب‌شده است. منابع مسیرهای serializer/aggregation/progress را نشان می‌دهند، اما discovery آن‌ها را verified تلقی نمی‌کند. downstream فقط همین requirement را بررسی کند."
+}

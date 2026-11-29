@@ -1,0 +1,58 @@
+{
+  "requirementId": "A.8.01",
+  "title": "تطبیق گزارش واحدها با گزارش روزانه و پیشرفت",
+  "phase": "A.8",
+  "phaseTitle": "عملیات، پیشرفت و منابع",
+  "stage": "1.2",
+  "evaluatedAt": "2026-11-26T00:04:00+03:30",
+  "acceptanceCriteria": "مشارکت گزارش‌های واحدی در وضعیت submitted/approved باید با قرارداد فعلی و منبع قابل ردیابی به تجمیع گزارش روزانه متصل شود؛ جمع پیشرفت با منبع تأییدشده فعالیت و گزارش روزانه سازگار باشد؛ پیش‌نویس/مصوب/اصلاحی متمایز بماند؛ retry آفلاین ردیف یا رسید تکراری نسازد؛ تعارض با داده قدیمی یا منبع تغییرکرده روشن و قابل آزمون باشد؛ RBAC و محدوده پروژه رعایت شود؛ reload جمع و داده را پایدار نگه دارد.",
+  "qaStatus": "qa_failed",
+  "deliveryPlanStatus": "remaining",
+  "verdict": "failed",
+  "browserUatVerified": {
+    "deliveryPlanUrl": "http://localhost:5173/delivery-plan",
+    "authenticatedAs": "+10000000001 (admin)",
+    "activePhase": "A.8",
+    "itemStatusInUI": "نیازمند تکمیل (remaining)",
+    "dates": "۶ آذر ۱۴۰۵ تا ۸ آذر ۱۴۰۵"
+  },
+  "personasEvaluated": [
+    {
+      "persona": "Site Unit Supervisor Persona (سرپرست واحد اجرایی)",
+      "summary": "Can draft and submit unit reports via API/UI, but complete traceability and automatic progress updating across physical/financial/schedule dimensions remain unproven in end-user acceptance testing."
+    },
+    {
+      "persona": "Technical Office & Planning Engineer Persona (سرپرست دفتر فنی و برنامه‌ریزی)",
+      "summary": "Daily report aggregation services exist in code, but integration between unit report quantities, approved daily report lines, and schedule activity progress lacks complete verified E2E and browser reload stability tests."
+    },
+    {
+      "persona": "QA & Data Auditor Persona (ممیز کیفیت و حسابرس داده)",
+      "summary": "Delivery plan explicitly marks A.8.01 as remaining. No formal Stage 5 verification evidence exists yet for offline retry deduplication, stale data conflict resolution, and end-user RBAC audit."
+    }
+  ],
+  "defects": [
+    {
+      "id": "DEF-A8-01-01",
+      "severity": "high",
+      "title": "A.8.01 delivery-plan status is remaining with missing end-user acceptance evidence",
+      "description": "On http://localhost:5173/delivery-plan, requirement A.8.01 is explicitly marked as 'نیازمند تکمیل' (remaining). The end-to-end user journey reconciling unit reports (submitted/approved) into daily reports and progress updates has not undergone formal Stage 5 sign-off."
+    },
+    {
+      "id": "DEF-A8-01-02",
+      "severity": "medium",
+      "title": "Ambiguity in progress metric and reconciliation period",
+      "description": "Knowledge context checks identified unresolved ambiguity regarding which progress indicator (physical, financial, or schedule) and reporting period are bound to unit reports aggregation."
+    },
+    {
+      "id": "DEF-A8-01-03",
+      "severity": "medium",
+      "title": "Unverified offline retry deduplication and stale data conflict handling in browser UAT",
+      "description": "While sync services exist, end-user verification under network interruption (offline retry deduplication and stale-data conflict UI prompts) remains unverified for A.8.01."
+    }
+  ],
+  "gaps": [
+    "A.8.01 is marked remaining in apps/web/src/app/data/delivery-plan.ts.",
+    "Lack of verified browser UAT run demonstrating complete unit report -> daily aggregation -> progress update cycle with reload stability."
+  ],
+  "summary": "Requirement A.8.01 was verified via authenticated browser UAT on http://localhost:5173/delivery-plan and backend inspection. It is currently remaining ('نیازمند تکمیل'). QA verification status is qa_failed pending implementation completion and end-user verification."
+}

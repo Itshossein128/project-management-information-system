@@ -1,6 +1,7 @@
 import { Button } from "@/components/form";
 import { cn } from "@/app/lib/utils";
 import { X } from "lucide-react";
+import type { ComponentProps } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Dialog,
@@ -9,7 +10,17 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-export interface ModalProps {
+type DialogContentHandlers = Pick<
+  ComponentProps<typeof DialogContent>,
+  | "onOpenAutoFocus"
+  | "onCloseAutoFocus"
+  | "onEscapeKeyDown"
+  | "onPointerDownOutside"
+  | "onFocusOutside"
+  | "onInteractOutside"
+>;
+
+export interface ModalProps extends DialogContentHandlers {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
@@ -17,6 +28,11 @@ export interface ModalProps {
   idBase: string;
   children: React.ReactNode;
   className?: string;
+  /**
+   * When false, Radix skips focus trap / body pointer-events lock.
+   * Required for flows that open the native OS file picker (Chrome freezes otherwise).
+   */
+  modal?: boolean;
 }
 
 export function Modal({
@@ -26,11 +42,18 @@ export function Modal({
   idBase,
   children,
   className,
+  modal = true,
+  onOpenAutoFocus,
+  onCloseAutoFocus,
+  onEscapeKeyDown,
+  onPointerDownOutside,
+  onFocusOutside,
+  onInteractOutside,
 }: ModalProps) {
   const { t } = useTranslation();
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={onOpenChange} modal={modal}>
       <DialogContent
         id={`modal-${idBase}Body`}
         showCloseButton={false}
@@ -39,6 +62,12 @@ export function Modal({
           className
         )}
         aria-describedby={undefined}
+        onOpenAutoFocus={onOpenAutoFocus}
+        onCloseAutoFocus={onCloseAutoFocus}
+        onEscapeKeyDown={onEscapeKeyDown}
+        onPointerDownOutside={onPointerDownOutside}
+        onFocusOutside={onFocusOutside}
+        onInteractOutside={onInteractOutside}
       >
         <DialogHeader
           id={`modal-${idBase}Header`}

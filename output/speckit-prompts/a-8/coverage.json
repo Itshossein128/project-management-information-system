@@ -1,0 +1,58 @@
+{
+  "phase": "A.8",
+  "taskId": "A.8.02",
+  "granularity": "single",
+  "rationale": "Endpoint readiness and browser reconnect are coupled prerequisites of one offline daily-report replay journey.",
+  "scope": "Workflow-selected task",
+  "qaStatus": "qa_failed",
+  "deliveryPlanStatus": "remaining",
+  "stage1Evidence": {
+    "snapshotAvailable": false,
+    "basis": "Supplied Stage 1 Discovery and QA node outputs corroborated by matching on-disk reports",
+    "reports": [
+      "phase-a8-discovery/a8-02-discovery.md",
+      "phase-a8-qa/a8-02-qa-verification.md"
+    ]
+  },
+  "promptPaths": [
+    "/home/hossein/Desktop/projects/building-management/output/speckit-prompts/a-8/a8-02-speckit-specify.md"
+  ],
+  "coverage": {
+    "requirements": {
+      "covered": 1,
+      "total": 1,
+      "percent": 100
+    },
+    "defects": {
+      "covered": 2,
+      "total": 2,
+      "percent": 100
+    },
+    "meaning": "Traceability of remaining scope to the prompt"
+  },
+  "matrix": [
+    {
+      "requirementId": "A.8.02",
+      "promptPath": "/home/hossein/Desktop/projects/building-management/output/speckit-prompts/a-8/a8-02-speckit-specify.md",
+      "defects": [
+        {
+          "id": "DEFECT-A802-01",
+          "promptSection": "فعال بودن همگام‌سازی در محیط پذیرش",
+          "disposition": "Local workaround reported, verify effective acceptance-environment behavior"
+        },
+        {
+          "id": "DEFECT-A802-02",
+          "promptSection": "قطع کامل شبکه و ارسال خودکار پس از اتصال",
+          "disposition": "Open production-like browser acceptance",
+          "acceptance": [
+            "Full browser disconnect on real server",
+            "Automatic replay of at least 10 operations without manual refresh",
+            "Independent operation and target acknowledgments",
+            "Failed-row-only retry in reconnect journey"
+          ]
+        }
+      ],
+      "evidenceSection": "شواهد پذیرش و وضعیت تحویل"
+    }
+  ]
+}

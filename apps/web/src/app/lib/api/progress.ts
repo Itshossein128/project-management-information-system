@@ -1,3 +1,48 @@
+
+export interface ReconciledSourceItem {
+  source_report_id: string;
+  source_report_version: number;
+  unit: string;
+  contribution_value: string | number;
+  status: string;
+  report_date: string;
+}
+
+export interface ReconciledActivityItem {
+  activity_id: string;
+  activity_code: string;
+  activity_name: string;
+  planned_duration: number;
+  planned_cost: string | number;
+  time_share: number;
+  cost_share: number;
+  weight: number;
+  approved_cumulative_quantity: string | number;
+  total_approved_quantity: string | number;
+  completion_pct: number;
+  sources: ReconciledSourceItem[];
+}
+
+export interface ReconciledProgress {
+  status: 'available' | 'incomplete_basis' | 'unavailable';
+  reason?: string;
+  report_date: string;
+  timezone: string;
+  calendar: string;
+  approved_physical_progress_pct: number | null;
+  effective_weights: {
+    time_pct: number;
+    cost_pct: number;
+    is_override: boolean;
+  };
+  basis?: {
+    baseline_schedule_id: string;
+    baseline_schedule_version: string;
+    budget_version_id: string;
+    budget_version_name: string;
+  };
+  activities?: ReconciledActivityItem[];
+}
 import { PATHS } from "@/app/routeVars";
 import { apiJson } from "@/app/lib/api-client";
 
@@ -17,6 +62,7 @@ export type MeasurementStatus = "draft" | "approved" | "not_defined";
 
 export interface ProgressSnapshot {
   as_of_date: string;
+  reconciliation?: ReconciledProgress;
   planned_progress_pct: number;
   actual_progress_pct: number;
   schedule_variance_pct: number;
@@ -262,8 +308,11 @@ export interface PeriodReport {
   figures?: PeriodReportFigure[];
 }
 
-export function fetchProgressSnapshot(projectId: string, asOf?: string) {
-  const qs = asOf ? `?as_of=${encodeURIComponent(asOf)}` : "";
+export function fetchProgressSnapshot(projectId: string, asOf?: string, reconciliation: boolean = false) {
+  const params = new URLSearchParams();
+  if (asOf) params.set('as_of', asOf);
+  if (reconciliation) params.set('reconciliation', 'true');
+  const qs = params.toString() ? `?${params.toString()}` : "";
   return apiJson<ProgressSnapshot>(`${base(projectId)}/${qs}`);
 }
 

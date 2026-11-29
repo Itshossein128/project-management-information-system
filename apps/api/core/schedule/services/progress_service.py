@@ -599,3 +599,217 @@ def get_progress_history(project_id):
             'report_id': str(report.id),
         })
     return history
+
+
+# -----------------------------------------------------------------------------
+# A.8.01 Reconciled Progress Calculation (FR-004, FR-005, US1.2)
+# -----------------------------------------------------------------------------
+def calculate_reconciled_progress(project_id, report_date: date) -> dict[str, Any]:
+    """
+    Derive official project physical progress and lineage for a Tehran reporting day.
+    """
+    from decimal import Decimal
+    from cost_control.models import Budget, BudgetLineLevel, BudgetVersion, BudgetVersionKind, BudgetVersionStatus
+    from field_reports.services.reconciliation_selector import (
+        get_official_daily_activities,
+        get_activity_sources_and_lineage,
+    )
+    from projects.models import Activity, Project
+    from schedule.models import (
+        ActivityMeasurementDefinition,
+        ActivityMeasurementVersion,
+        BaselineActivity,
+        BaselineSchedule,
+        MeasurementMethod,
+        MeasurementStatus,
+    )
+
+    project = Project.objects.filter(pk=project_id).first()
+    if not project:
+        return {'status': 'unavailable', 'reason': 'project_not_found'}
+
+    # 1. Effective weight ratios (default 40% time, 60% cost)
+    time_pct = project.progress_time_weight_override
+    cost_pct = project.progress_cost_weight_override
+    is_override = False
+    if time_pct is not None and cost_pct is not None:
+        time_pct = Decimal(str(time_pct))
+        cost_pct = Decimal(str(cost_pct))
+        is_override = True
+    else:
+        time_pct = Decimal('40.00')
+        cost_pct = Decimal('60.00')
+
+    # 2. Approved locked baseline schedule
+    baseline = (
+        BaselineSchedule.objects.filter(
+            project_id=project_id,
+            is_deleted=False,
+            is_locked=True,
+            approved_at__isnull=False,
+        )
+        .order_by('-approved_at')
+        .first()
+    )
+    if not baseline:
+        return {
+            'status': 'incomplete_basis',
+            'reason': 'missing_approved_baseline_schedule',
+            'approved_physical_progress_pct': None,
+            'report_date': report_date.isoformat(),
+        }
+
+    # 3. Approved control budget version and lines
+    budget_version = (
+        BudgetVersion.objects.filter(
+            project_id=project_id,
+            is_deleted=False,
+            is_control=True,
+            status=BudgetVersionStatus.APPROVED,
+        )
+        .order_by('-version_number')
+        .first()
+    )
+    if not budget_version:
+        return {
+            'status': 'incomplete_basis',
+            'reason': 'missing_approved_control_budget',
+            'approved_physical_progress_pct': None,
+            'report_date': report_date.isoformat(),
+        }
+
+    # Fetch baseline activities and planned duration
+    baseline_acts = {
+        ba.activity_id: ba
+        for ba in BaselineActivity.objects.filter(baseline=baseline).select_related('activity')
+    }
+
+    # Fetch budget amounts per activity (exclude summaries, activity-level only)
+    budget_lines = Budget.objects.filter(
+        version=budget_version,
+        is_deleted=False,
+        level=BudgetLineLevel.ACTIVITY,
+        activity__isnull=False,
+    )
+    budget_map: dict[Any, Decimal] = {}
+    for line in budget_lines:
+        budget_map[line.activity_id] = budget_map.get(line.activity_id, Decimal('0')) + Decimal(str(line.budget_amount))
+
+    # Relevant activities are those present in the locked baseline
+    activities_in_scope = list(
+        Activity.objects.filter(pk__in=baseline_acts.keys(), is_deleted=False)
+    )
+    if not activities_in_scope:
+        return {
+            'status': 'incomplete_basis',
+            'reason': 'no_activities_in_baseline',
+            'approved_physical_progress_pct': None,
+            'report_date': report_date.isoformat(),
+        }
+
+    # Denominators
+    total_planned_duration = Decimal('0')
+    total_planned_cost = Decimal('0')
+
+    for act in activities_in_scope:
+        ba = baseline_acts.get(act.id)
+        duration = Decimal(str(ba.planned_duration if ba and ba.planned_duration is not None else 0))
+        cost = budget_map.get(act.id, Decimal('0'))
+        total_planned_duration += duration
+        total_planned_cost += cost
+
+    if total_planned_duration <= 0 or total_planned_cost <= 0:
+        return {
+            'status': 'incomplete_basis',
+            'reason': 'invalid_zero_or_negative_denominators',
+            'approved_physical_progress_pct': None,
+            'report_date': report_date.isoformat(),
+        }
+
+    # 4. Fetch official daily activities on or before report_date
+    daily_activities = get_official_daily_activities(project_id, report_date)
+    daily_act_ids = [da.id for da in daily_activities]
+    sources_map = get_activity_sources_and_lineage(daily_act_ids)
+
+    # Sum approved quantities per activity
+    approved_qty_by_activity: dict[Any, Decimal] = {}
+    sources_by_activity: dict[Any, list[dict[str, Any]]] = {}
+
+    for da in daily_activities:
+        act_id = da.activity_ref_id
+        approved_qty_by_activity[act_id] = approved_qty_by_activity.get(act_id, Decimal('0')) + Decimal(str(da.quantity))
+        lineage = sources_map.get(str(da.id), [])
+        if lineage:
+            if act_id not in sources_by_activity:
+                sources_by_activity[act_id] = []
+            for src in lineage:
+                sources_by_activity[act_id].append({
+                    'source_report_id': src['source_report_id'],
+                    'source_report_version': src['source_report_version'],
+                    'unit': src['source_unit'],
+                    'contribution_value': src['contribution_value'],
+                    'status': src['status'],
+                    'report_date': da.report.report_date.isoformat(),
+                })
+
+    # 5. Calculate completion % and combined weights per activity
+    official_progress_total = Decimal('0')
+    activity_details = []
+
+    for act in activities_in_scope:
+        ba = baseline_acts.get(act.id)
+        duration = Decimal(str(ba.planned_duration if ba and ba.planned_duration is not None else 0))
+        cost = budget_map.get(act.id, Decimal('0'))
+
+        time_share = duration / total_planned_duration
+        cost_share = cost / total_planned_cost
+
+        # Combined weight = (time_coeff * time_share) + (cost_coeff * cost_share)
+        weight = ((time_pct / Decimal('100.0')) * time_share) + ((cost_pct / Decimal('100.0')) * cost_share)
+
+        # Approved total quantity from measurement definition
+        approved_cum_qty = approved_qty_by_activity.get(act.id, Decimal('0'))
+        total_qty = Decimal(str(act.total_quantity if act.total_quantity is not None else 1))
+
+        if total_qty > 0:
+            completion_pct = (approved_cum_qty / total_qty) * Decimal('100.0')
+        else:
+            completion_pct = Decimal('0.0')
+
+        weighted_progress = weight * completion_pct
+        official_progress_total += weighted_progress
+
+        activity_details.append({
+            'activity_id': str(act.id),
+            'activity_code': act.activity_code,
+            'activity_name': act.activity_name,
+            'planned_duration': int(duration),
+            'planned_cost': cost,
+            'time_share': time_share,
+            'cost_share': cost_share,
+            'weight': weight,
+            'approved_cumulative_quantity': approved_cum_qty,
+            'total_approved_quantity': total_qty,
+            'completion_pct': completion_pct,
+            'sources': sources_by_activity.get(act.id, []),
+        })
+
+    return {
+        'status': 'available',
+        'report_date': report_date.isoformat(),
+        'timezone': 'Asia/Tehran',
+        'calendar': 'Solar Hijri',
+        'approved_physical_progress_pct': official_progress_total.quantize(Decimal('0.01')),
+        'effective_weights': {
+            'time_pct': time_pct,
+            'cost_pct': cost_pct,
+            'is_override': is_override,
+        },
+        'basis': {
+            'baseline_schedule_id': str(baseline.id),
+            'baseline_schedule_version': baseline.version_name,
+            'budget_version_id': str(budget_version.id),
+            'budget_version_name': budget_version.name,
+        },
+        'activities': activity_details,
+    }

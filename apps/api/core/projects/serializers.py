@@ -126,6 +126,8 @@ class ProjectListSerializer(serializers.ModelSerializer):
             'member_count',
             'purpose',
             'scope_description',
+            'progress_time_weight_override',
+            'progress_cost_weight_override',
         ]
 
 
@@ -230,6 +232,8 @@ class ProjectDetailSerializer(serializers.ModelSerializer):
             'max_depth',
             'owning_unit',
             'measurement_unit',
+            'progress_time_weight_override',
+            'progress_cost_weight_override',
             'created_at',
             'updated_at',
         ]
@@ -296,6 +300,16 @@ class ProjectCreateSerializer(ProjectLifecycleWriteGuard, serializers.ModelSeria
         return _validate_project_contract_type(value, previous=None)
 
     def validate(self, attrs):
+        time_override = attrs.get('progress_time_weight_override')
+        cost_override = attrs.get('progress_cost_weight_override')
+        if (time_override is not None and cost_override is None) or (time_override is None and cost_override is not None):
+            raise serializers.ValidationError('Both time and cost weight overrides must be provided together.')
+        if time_override is not None and cost_override is not None:
+            if time_override < 0 or time_override > 100 or cost_override < 0 or cost_override > 100:
+                raise serializers.ValidationError('Weight overrides must be between 0 and 100 percent.')
+            if (time_override + cost_override) != 100:
+                raise serializers.ValidationError('The sum of time and cost weight overrides must equal exactly 100 percent.')
+
         if not attrs.get('project_name'):
             raise serializers.ValidationError({'project_name': 'This field is required.'})
         if not attrs.get('employer'):

@@ -32,6 +32,9 @@ export type CreatableSelectProps = {
   ) => Promise<SelectOption | string | void> | SelectOption | string | void;
   disabled?: boolean;
   required?: boolean;
+  invalid?: boolean;
+  ariaDescribedBy?: string;
+  onBlur?: () => void;
   id?: string;
   sticky?: FieldProps["sticky"];
   onStickyChange?: FieldProps["onStickyChange"];
@@ -55,6 +58,9 @@ export function CreatableSelect({
   onCreateOption,
   disabled,
   required,
+  invalid,
+  ariaDescribedBy,
+  onBlur,
   id,
   sticky,
   onStickyChange,
@@ -154,45 +160,62 @@ export function CreatableSelect({
     selectOption(next);
   };
 
+  const isInvalid = Boolean(invalid || error != null);
+
   return (
     <Field
       name={name}
       label={label}
       helpText={helpText}
       error={error}
+      required={required}
       htmlFor={selectId}
       className={fieldClassName}
       sticky={sticky}
       onStickyChange={onStickyChange}
       stickyAriaLabel={stickyAriaLabel}
     >
-      {() => (
-        <Popover
-          open={open}
-          onOpenChange={(next) => {
-            if (disabled) return;
-            setOpen(next);
-            if (!next) setQuery("");
-          }}
-        >
-          <PopoverTrigger asChild>
-            <button
-              id={selectId}
-              type="button"
-              role="combobox"
-              aria-expanded={open}
-              aria-controls={listboxId}
-              aria-haspopup="listbox"
-              aria-invalid={error != null || undefined}
-              aria-required={required || undefined}
-              disabled={disabled}
-              dir={dir}
-              className={cn(
-                "border-input dark:bg-input/30 dark:hover:bg-input/50 flex h-9 w-full items-center justify-between gap-2 rounded-md border bg-transparent px-3 py-2 text-sm shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50",
-                !value && "text-muted-foreground",
-                className,
-              )}
-            >
+      {(ids) => {
+        const describedBy = [
+          helpText != null ? ids.helpId : null,
+          error != null ? ids.errorId : null,
+          ariaDescribedBy || null,
+        ]
+          .filter(Boolean)
+          .join(" ");
+
+        return (
+          <Popover
+            open={open}
+            onOpenChange={(next) => {
+              if (disabled) return;
+              setOpen(next);
+              if (!next) {
+                setQuery("");
+                onBlur?.();
+              }
+            }}
+          >
+            <PopoverTrigger asChild>
+              <button
+                id={selectId}
+                type="button"
+                role="combobox"
+                aria-expanded={open}
+                aria-controls={listboxId}
+                aria-haspopup="listbox"
+                aria-invalid={isInvalid ? true : false}
+                aria-describedby={describedBy || undefined}
+                aria-required={required || undefined}
+                disabled={disabled}
+                dir={dir}
+                className={cn(
+                  "border-input bg-card hover:border-neutral-400 dark:bg-card dark:hover:border-neutral-600 flex h-9 w-full min-w-0 items-center justify-between gap-2 rounded-md border px-3 py-2 text-sm shadow-xs transition-[color,box-shadow,border-color] outline-none focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50",
+                  "aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:bg-danger-50/70 dark:aria-invalid:bg-destructive/15",
+                  !value && "text-muted-foreground/75",
+                  className,
+                )}
+              >
               <span className="truncate">
                 {value ? selectedLabel : (placeholder ?? "")}
               </span>
@@ -308,7 +331,8 @@ export function CreatableSelect({
             </div>
           </PopoverContent>
         </Popover>
-      )}
+        );
+      }}
     </Field>
   );
 }

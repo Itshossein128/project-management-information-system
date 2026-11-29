@@ -6,9 +6,9 @@ Tracking the daily incremental implementation of Driver.js product tours and pra
 
 ## Status Overview
 
-- **Completed**: 17 routes / workflows
+- **Completed**: 20 routes / workflows
 - **In Review (Current PR)**: 1 route / workflow (`/projects/:projectId/ipcs/:ipcId`)
-- **Remaining**: 58 routes / workflows
+- **Remaining**: 55 routes / workflows
 
 ---
 
@@ -16,6 +16,9 @@ Tracking the daily incremental implementation of Driver.js product tours and pra
 
 | Route / Workflow | Tour ID | Data Tour Anchors | Guide & Decision Tree Doc | Status |
 |---|---|---|---|---|
+| `/projects/:projectId/progress` | `project-progress` | KPI grid, Activities, Measurement editor, Period reports | Included in screen Tour | Completed |
+| `/projects/:projectId/progress` (measurement card) | `project-measurement` | Editor, Activity, Method, Total qty, Unit, Save, Approve, Status; deep-link `?guide=measurement` | Error recovery for `incomplete_measurement_basis` | Completed |
+| `/projects/:projectId/:unit` (activities section) | `unit-report-activities` / `unit-report-measurement-error` | Section, Prerequisite callout, Form, Submit, Error banner + CTA | Auto-starts on `measurement_not_approved` | Completed |
 | `/projects/:projectId/manpower` | `project-manpower` | Date, Type, Counts, Save | Included in screen Tour | Completed |
 | `/projects/:projectId/alerts` | `project-alerts` | Tabs, Active List, Ack, Bell, Rules | Included in screen Tour | Completed |
 | `/projects/:projectId/procurement` | `procurement-list` | Filters, Fast Actions, Results, Open, Force Majeure Bell | Decision Tree & Tour | Completed |

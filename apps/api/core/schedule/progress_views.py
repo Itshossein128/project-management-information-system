@@ -55,7 +55,11 @@ class ProjectProgressSnapshotView(ProgressBaseView):
     def get(self, request, project_pk):
         project = self.get_project()
         as_of = _parse_date(request.query_params.get('as_of'), timezone.localdate())
-        return Response(get_progress_snapshot(project.id, as_of))
+        data = get_progress_snapshot(project.id, as_of)
+        if request.query_params.get('reconciliation', '').lower() in ('true', '1'):
+            from schedule.services.progress_service import calculate_reconciled_progress
+            data['reconciliation'] = calculate_reconciled_progress(project.id, as_of)
+        return Response(data)
 
 
 class ProjectSCurveView(ProgressBaseView):

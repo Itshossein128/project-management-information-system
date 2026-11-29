@@ -1,8 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router";
 import { fetchActivities } from "@/app/lib/api/activities";
-import { apiJson } from "@/app/lib/api-client";
+import { ApiRequestError, apiJson } from "@/app/lib/api-client";
 import {
   approveActivityMeasurement,
   changeActivityMeasurement,
@@ -11,6 +12,8 @@ import {
   type MeasurementMethod,
 } from "@/app/lib/api/progress";
 import { Field, Input, Select } from "@/components/form";
+import { ProductTourButton } from "@/components/tour/ProductTourButton";
+import { useProductTour, type TourStepConfig } from "@/components/tour/useProductTour";
 import { Button } from "@/components/ui/sprint-button";
 import { useToast } from "@/components/ui/toast";
 import { useActiveProjectPermission } from "@/app/contexts/project-context";
@@ -35,6 +38,7 @@ export function MeasurementEditor({
   activityId?: string;
 }) {
   const { t } = useTranslation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { has } = useActiveProjectPermission(projectId);
   const canEdit = has("edit_activities");
   const canApprove = has("approve_reports");
@@ -98,6 +102,97 @@ export function MeasurementEditor({
 
   const currentWeightSum = milestones.reduce((sum, item) => sum + (Number(item.weight) || 0), 0);
   const isMilestoneBalanced = Math.abs(currentWeightSum - 1.0) <= 0.0001 || Math.abs(currentWeightSum - 100) <= 0.01;
+  const isQuantityMethod = method === "quantity_based" || method === "quantity";
+
+  const tourSteps = useMemo((): TourStepConfig[] => {
+    const steps: TourStepConfig[] = [
+      {
+        element: "[data-tour='measurement-editor']",
+        popover: {
+          title: t("tour.projectMeasurement.editorTitle"),
+          description: t("tour.projectMeasurement.editorDesc"),
+          side: "top",
+        },
+      },
+    ];
+    if (!initialActivityId) {
+      steps.push({
+        element: "[data-tour='measurement-activity']",
+        popover: {
+          title: t("tour.projectMeasurement.activityTitle"),
+          description: t("tour.projectMeasurement.activityDesc"),
+        },
+      });
+    }
+    // Full path once an activity is in context (or always when embedded with activityId).
+    if (activityId || initialActivityId) {
+      steps.push(
+        {
+          element: "[data-tour='measurement-method']",
+          popover: {
+            title: t("tour.projectMeasurement.methodTitle"),
+            description: t("tour.projectMeasurement.methodDesc"),
+          },
+        },
+        {
+          element: "[data-tour='measurement-total-qty']",
+          popover: {
+            title: t("tour.projectMeasurement.totalQtyTitle"),
+            description: t("tour.projectMeasurement.totalQtyDesc"),
+          },
+        },
+        {
+          element: "[data-tour='measurement-unit']",
+          popover: {
+            title: t("tour.projectMeasurement.unitTitle"),
+            description: t("tour.projectMeasurement.unitDesc"),
+          },
+        },
+        {
+          element: "[data-tour='measurement-save']",
+          popover: {
+            title: t("tour.projectMeasurement.saveTitle"),
+            description: t("tour.projectMeasurement.saveDesc"),
+          },
+        },
+        {
+          element: "[data-tour='measurement-approve']",
+          popover: {
+            title: t("tour.projectMeasurement.approveTitle"),
+            description: t("tour.projectMeasurement.approveDesc"),
+          },
+        },
+        {
+          element: "[data-tour='measurement-status']",
+          popover: {
+            title: t("tour.projectMeasurement.statusTitle"),
+            description: t("tour.projectMeasurement.statusDesc"),
+          },
+        },
+      );
+    }
+    return steps;
+  }, [activityId, initialActivityId, t]);
+
+  const { startTour } = useProductTour({
+    tourId: "project-measurement",
+    steps: tourSteps,
+    autoStart: false,
+  });
+
+  // Deep-link from unit-report errors: /progress?guide=measurement
+  useEffect(() => {
+    if (searchParams.get("guide") !== "measurement") return;
+    const node = document.querySelector("[data-tour='measurement-editor']");
+    node?.scrollIntoView({ behavior: "smooth", block: "center" });
+    const timer = window.setTimeout(() => {
+      startTour();
+      const next = new URLSearchParams(searchParams);
+      next.delete("guide");
+      setSearchParams(next, { replace: true });
+    }, 450);
+    return () => window.clearTimeout(timer);
+  }, [searchParams, setSearchParams, startTour]);
 
   const handleAddMilestone = () => {
     setMilestones([...milestones, { name: "", weight: 0.25 }]);
@@ -119,15 +214,16 @@ export function MeasurementEditor({
     setMilestones(updated);
   };
 
+  const draftPayload = () => ({
+    method,
+    total_quantity: totalQty === "" ? null : Number(totalQty),
+    unit_id: unitId || null,
+    milestones,
+    evidence_rules: evidenceRules,
+  });
+
   const saveDraft = useMutation({
-    mutationFn: () =>
-      updateActivityMeasurement(projectId, activityId, {
-        method,
-        total_quantity: totalQty === "" ? null : Number(totalQty),
-        unit_id: unitId || null,
-        milestones,
-        evidence_rules: evidenceRules,
-      }),
+    mutationFn: () => updateActivityMeasurement(projectId, activityId, draftPayload()),
     onSuccess: () => {
       toast.success(t("common.save", { defaultValue: "Saved" }));
       invalidate();
@@ -136,18 +232,29 @@ export function MeasurementEditor({
   });
 
   const approve = useMutation({
-    mutationFn: () =>
-      approveActivityMeasurement(
+    // Approve validates the persisted draft only — save form values first when editable.
+    mutationFn: async () => {
+      if (canEdit) {
+        await updateActivityMeasurement(projectId, activityId, draftPayload());
+      }
+      return approveActivityMeasurement(
         projectId,
         activityId,
         measurement?.status === "approved" ? undefined : changeReason || undefined,
-      ),
+      );
+    },
     onSuccess: () => {
       toast.success(t("progress.measurementApproved", { defaultValue: "روش اندازه‌گیری تأیید شد" }));
       setChangeReason("");
       invalidate();
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => {
+      toast.error(e.message);
+      const code = e instanceof ApiRequestError ? e.code : undefined;
+      if (code === "incomplete_measurement_basis") {
+        window.setTimeout(() => startTour(), 250);
+      }
+    },
   });
 
   const startChange = useMutation({
@@ -173,83 +280,105 @@ export function MeasurementEditor({
     <section
       className="space-y-4 rounded-xl border border-border bg-card p-4"
       data-testid="measurement-editor"
+      data-tour="measurement-editor"
     >
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <h2 className="text-base font-semibold">
           {t("progress.measurementTitle", { defaultValue: "روش اندازه‌گیری پیشرفت فیزیکی" })}
         </h2>
-        {activityId ? (
-          <span className="text-xs px-2 py-0.5 rounded-full border border-border bg-muted text-muted-foreground" data-testid="measurement-status">
-            {measurement?.status === "approved" ? "تأیید شده (Approved)" : "پیش‌نویس (Draft)"}
-          </span>
-        ) : null}
+        <div className="flex items-center gap-2">
+          {activityId ? (
+            <span
+              className="text-xs px-2 py-0.5 rounded-full border border-border bg-muted text-muted-foreground"
+              data-testid="measurement-status"
+              data-tour="measurement-status"
+            >
+              {measurement?.status === "approved" ? "تأیید شده (Approved)" : "پیش‌نویس (Draft)"}
+            </span>
+          ) : null}
+          <ProductTourButton onClick={startTour} />
+        </div>
       </div>
 
       {!initialActivityId ? (
-        <Select
-          name="measurement_activity"
-          label={t("progress.selectActivity", { defaultValue: "Activity" })}
-          value={activityId || undefined}
-          placeholder="انتخاب فعالیت…"
-          onChange={(e) => setActivityId(e.target.value)}
-          options={activities.map((a) => ({
-            value: a.activity_id,
-            label: `${a.activity_code} — ${a.activity_name}`,
-          }))}
-        />
+        <div data-tour="measurement-activity">
+          <Select
+            name="measurement_activity"
+            label={t("progress.selectActivity", { defaultValue: "Activity" })}
+            value={activityId || undefined}
+            placeholder="انتخاب فعالیت…"
+            onChange={(e) => setActivityId(e.target.value)}
+            options={activities.map((a) => ({
+              value: a.activity_id,
+              label: `${a.activity_code} — ${a.activity_name}`,
+            }))}
+          />
+        </div>
       ) : null}
 
       {activityId ? (
         <>
           <fieldset disabled={!canEdit} className="space-y-3">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <Select
-              name="measurement_method"
-              label={t("progress.method", { defaultValue: "روش اندازه‌گیری" })}
-              value={method}
-              onChange={(e) => setMethod(e.target.value as MeasurementMethod)}
-              options={[
-                {
-                  value: "quantity_based",
-                  label: "مقدارمحور (Quantity-based Units Complete)",
-                },
-                {
-                  value: "weighted_milestones",
-                  label: "نقاط عطف وزنی (Weighted Milestones)",
-                },
-                {
-                  value: "evidence_based",
-                  label: "مستندمحور (Evidence-based Rules)",
-                },
-              ]}
-            />
+            <div data-tour="measurement-method">
+              <Select
+                name="measurement_method"
+                label={t("progress.method", { defaultValue: "روش اندازه‌گیری" })}
+                value={method}
+                onChange={(e) => setMethod(e.target.value as MeasurementMethod)}
+                options={[
+                  {
+                    value: "quantity_based",
+                    label: "مقدارمحور (Quantity-based Units Complete)",
+                  },
+                  {
+                    value: "weighted_milestones",
+                    label: "نقاط عطف وزنی (Weighted Milestones)",
+                  },
+                  {
+                    value: "evidence_based",
+                    label: "مستندمحور (Evidence-based Rules)",
+                  },
+                ]}
+              />
+            </div>
 
-            {(method === "quantity_based" || method === "quantity") ? (
+            {isQuantityMethod ? (
               <>
-                <Field name="total_qty" label={t("progress.totalQuantity", { defaultValue: "حجم کل برآوردی (Total Quantity)" })}>
-                  {() => (
-                    <Input
-                      value={totalQty}
-                      onChange={(e) => setTotalQty(e.target.value)}
-                      type="number"
-                      placeholder="مثال: 1500"
-                    />
-                  )}
-                </Field>
+                <div data-tour="measurement-total-qty">
+                  <Field name="total_qty" label={t("progress.totalQuantity", { defaultValue: "حجم کل برآوردی (Total Quantity)" })}>
+                    {() => (
+                      <Input
+                        value={totalQty}
+                        onChange={(e) => setTotalQty(e.target.value)}
+                        type="number"
+                        placeholder="مثال: 1500"
+                      />
+                    )}
+                  </Field>
+                </div>
 
-                <Select
-                  name="unit_id"
-                  label={t("progress.unit", { defaultValue: "واحد سنجش (Unit)" })}
-                  value={unitId || undefined}
-                  placeholder="انتخاب واحد…"
-                  onChange={(e) => setUnitId(e.target.value)}
-                  options={units.map((u) => ({
-                    value: u.id,
-                    label: `${u.unit_name} (${u.unit_symbol || "—"})`,
-                  }))}
-                />
+                <div data-tour="measurement-unit">
+                  <Select
+                    name="unit_id"
+                    label={t("progress.unit", { defaultValue: "واحد سنجش (Unit)" })}
+                    value={unitId || undefined}
+                    placeholder="انتخاب واحد…"
+                    onChange={(e) => setUnitId(e.target.value)}
+                    options={units.map((u) => ({
+                      value: u.id,
+                      label: `${u.unit_name} (${u.unit_symbol || "—"})`,
+                    }))}
+                  />
+                </div>
               </>
-            ) : null}
+            ) : (
+              <>
+                {/* Keep anchors mounted so incomplete-basis recovery tour still finds them. */}
+                <div data-tour="measurement-total-qty" className="hidden" aria-hidden="true" />
+                <div data-tour="measurement-unit" className="hidden" aria-hidden="true" />
+              </>
+            )}
           </div>
 
           {method === "weighted_milestones" ? (
@@ -346,25 +475,37 @@ export function MeasurementEditor({
           </fieldset>
 
           <div className="flex flex-wrap items-center gap-2 pt-2">
-            {canEdit ? <Button
-              size="sm"
-              variant="secondary"
-              loading={saveDraft.isPending}
-              disabled={!activityId}
-              onClick={() => saveDraft.mutate()}
-            >
-              {t("common.save", { defaultValue: "ذخیره پیش‌نویس" })}
-            </Button> : null}
-            {canApprove ? <Button
-              size="sm"
-              variant="primary"
-              loading={approve.isPending}
-              disabled={!activityId || (method === "weighted_milestones" && !isMilestoneBalanced)}
-              onClick={() => approve.mutate()}
-              data-testid="measurement-approve-btn"
-            >
-              {t("progress.approveMeasurement", { defaultValue: "تأیید نهایی روش اندازه‌گیری" })}
-            </Button> : null}
+            {canEdit ? (
+              <span data-tour="measurement-save">
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  loading={saveDraft.isPending}
+                  disabled={!activityId}
+                  onClick={() => saveDraft.mutate()}
+                >
+                  {t("common.save", { defaultValue: "ذخیره پیش‌نویس" })}
+                </Button>
+              </span>
+            ) : (
+              <span data-tour="measurement-save" className="hidden" aria-hidden="true" />
+            )}
+            {canApprove ? (
+              <span data-tour="measurement-approve">
+                <Button
+                  size="sm"
+                  variant="primary"
+                  loading={approve.isPending}
+                  disabled={!activityId || (method === "weighted_milestones" && !isMilestoneBalanced)}
+                  onClick={() => approve.mutate()}
+                  data-testid="measurement-approve-btn"
+                >
+                  {t("progress.approveMeasurement", { defaultValue: "تأیید نهایی روش اندازه‌گیری" })}
+                </Button>
+              </span>
+            ) : (
+              <span data-tour="measurement-approve" className="hidden" aria-hidden="true" />
+            )}
             {measurement?.status === "approved" && canEdit ? (
               <Button
                 size="sm"
@@ -379,7 +520,17 @@ export function MeasurementEditor({
             ) : null}
           </div>
         </>
-      ) : null}
+      ) : (
+        <>
+          {/* Anchors stay queryable before an activity is selected so the tour can still open. */}
+          <div data-tour="measurement-method" className="hidden" aria-hidden="true" />
+          <div data-tour="measurement-total-qty" className="hidden" aria-hidden="true" />
+          <div data-tour="measurement-unit" className="hidden" aria-hidden="true" />
+          <div data-tour="measurement-save" className="hidden" aria-hidden="true" />
+          <div data-tour="measurement-approve" className="hidden" aria-hidden="true" />
+          <div data-tour="measurement-status" className="hidden" aria-hidden="true" />
+        </>
+      )}
     </section>
   );
 }
