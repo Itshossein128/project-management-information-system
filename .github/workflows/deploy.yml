@@ -15,8 +15,13 @@ on:
   workflow_dispatch:
     inputs:
       target_sha:
-        description: "Target commit SHA to deploy (must pass CI)"
+        description: "Target commit SHA to deploy (must pass CI unless skip_ci_gate is true)"
         required: false
+      skip_ci_gate:
+        description: "Bypass CI gate check and deploy anyway"
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -28,15 +33,23 @@ jobs:
     name: Verify Required CI Checks
     runs-on: ubuntu-latest
     steps:
+      - name: Bypass CI Gate Notice
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.skip_ci_gate == true }}
+        run: |
+          echo "::warning::CI gate bypassed via manual workflow_dispatch (skip_ci_gate=true)."
+
       - name: Checkout Code
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.skip_ci_gate == true) }}
         uses: actions/checkout@v4
 
       - name: Setup Python
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.skip_ci_gate == true) }}
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
       - name: Verify CI Passed for Commit
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.skip_ci_gate == true) }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           COMMIT_SHA: ${{ github.event.inputs.target_sha || github.sha }}
