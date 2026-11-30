@@ -110,9 +110,6 @@ class Command(BaseCommand):
         unauthorized = get_or_create_user(
             "unauthorized", UNAUTHORIZED_ID, "+18880000204", "A802 Unauthorized"
         )
-        if project.pk != A8_PROJECT_ID:
-            raise CommandError("The synthetic project code is already in use by a different project.")
-
         project, _ = Project.objects.get_or_create(
             project_code=A8_PROJECT_CODE,
             defaults={
@@ -126,6 +123,8 @@ class Command(BaseCommand):
                 "project_manager": approver,
             },
         )
+        if project.pk != A8_PROJECT_ID:
+            raise CommandError("The synthetic project code is already in use by a different project.")
         if reset:
             project.project_name = A8_PROJECT_NAME
             project.status = "active"
@@ -138,7 +137,7 @@ class Command(BaseCommand):
                 user=user,
                 defaults={"status": "active"},
             )
-            role_obj = Role.objects.filter(role_name=role_codename).first()
+            role_obj = Role.objects.filter(role_name=role_codename, project__isnull=True).first()
             if role_obj is None:
                 raise CommandError(f"Missing project role {role_codename}.")
             ProjectMemberRole.objects.get_or_create(member=member, role=role_obj)
