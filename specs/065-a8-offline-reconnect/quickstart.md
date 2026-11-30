@@ -14,6 +14,7 @@ export CELERY_TASK_ALWAYS_EAGER=true AUDIT_LOG_ASYNC=false
 export V2_OFFLINE_SYNC_ENABLED=true
 apps/api/.venv/bin/python apps/api/core/manage.py migrate --noinput
 apps/api/.venv/bin/python apps/api/core/manage.py seed_a1_reference_fixture
+apps/api/.venv/bin/python apps/api/core/manage.py seed_a8_02_offline_reconnect_fixture --local-dev-passwords
 apps/api/.venv/bin/python apps/api/core/manage.py runserver 127.0.0.1:58000 --noreload
 ```
 
@@ -59,3 +60,5 @@ pnpm typecheck
 برای browser، backend، migration، typecheck و محیط پذیرش محیط، نسخه، مرجع، نتیجه و موارد باز را جدا ثبت کنید. برای SC-001 وضعیت مؤثر API همان محیط و درخواست معتبر ثبت شود. برای US1 تا US3 از trace و تطبیق خواندنی عملیات و نتیجه پایدار استفاده کنید. گزارش قابل اشتراک باید اسرار را حذف کند.
 
 در محیط پذیرشِ مجاز، نامزد، فعال بودن v2، داده مصنوعی و نقش‌ها را پیش از آزمون تعیین کنید. در صورت فقدان یکی، دقیقاً نام ورودی و SC یا سناریوی مسدود را ثبت کنید. تا ثبت شواهد ضروری، A.8.02 برابر `remaining` می‌ماند.
+
+برای محیط پذیرش، چهار گذرواژهٔ قوی و متفاوت را در یک فایل JSON خصوصی با کلیدهای `registrar`، `submitter`، `approver` و `unauthorized` آماده کنید. فایل را از stdin به فرمان `seed_a8_02_offline_reconnect_fixture --passwords-stdin` بدهید و مسیر فایل را در `A802_TEST_CREDENTIALS_FILE` به Playwright معرفی کنید. حالت `--local-dev-passwords` برای محیط دورریختنی محلی است.

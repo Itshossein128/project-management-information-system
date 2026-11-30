@@ -100,6 +100,7 @@ services:
       redis:
         condition: service_healthy
     environment:
+      V2_OFFLINE_SYNC_ENABLED: ${V2_OFFLINE_SYNC_ENABLED:-false}
       DATABASE_URL: postgres://${POSTGRES_USER:-ipcas}:${POSTGRES_PASSWORD:-ipcas}@postgres:5432/${POSTGRES_DB:-ipcas}
       SECRET_KEY: ${SECRET_KEY:-dev-secret-change-me}
       DEBUG: ${DEBUG:-true}

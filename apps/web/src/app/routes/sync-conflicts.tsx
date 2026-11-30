@@ -7,9 +7,11 @@ import { getStoredActorId } from "@/app/lib/auth-storage";
 import { PATHS } from "@/app/routeVars";
 import {
   type ConflictEntry,
+  type OfflineConflict,
   getFailedQueue,
   getQuarantinedRecords,
   getUnresolvedConflicts,
+  getUnresolvedOfflineConflicts,
   type LegacyQuarantine,
   isOfflineDBAvailable,
   type QueueItem,
@@ -18,15 +20,17 @@ import { discardFailedQueueItem, retryFailedQueueItem } from "@/app/lib/syncServ
 import { EmptyState } from "@/components/layout/empty-state";
 import { Breadcrumb, LoadingSkeleton, PageHeader } from "@/components/layout/page-header";
 import { ConflictCard } from "@/components/daily_reports/ConflictCard";
+import { V2ConflictCard } from "@/components/sync/ConflictCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/sprint-button";
 
 export default function SyncConflictsPage() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { projectId = "" } = useParams();
   const navigate = useNavigate();
   const toast = useToast();
   const [conflicts, setConflicts] = useState<ConflictEntry[]>([]);
+  const [v2Conflicts, setV2Conflicts] = useState<OfflineConflict[]>([]);
   const [failedItems, setFailedItems] = useState<QueueItem[]>([]);
   const [quarantine, setQuarantine] = useState<LegacyQuarantine[]>([]);
   const [loading, setLoading] = useState(true);
@@ -43,14 +47,16 @@ export default function SyncConflictsPage() {
     }
     try {
       const actorId = getStoredActorId();
-      const [next, failed, held] = await Promise.all([
+      const [next, failed, held, v2] = await Promise.all([
         getUnresolvedConflicts(projectId),
         getFailedQueue(actorId),
         getQuarantinedRecords(projectId),
+        getUnresolvedOfflineConflicts(projectId, actorId),
       ]);
       setConflicts(next.filter((c) => !removingIds.has(c.conflict_id)));
       setFailedItems(failed.filter((f) => f.project_id === projectId));
       setQuarantine(held);
+      setV2Conflicts(v2.filter((c) => !removingIds.has(c.conflict_id)));
     } catch {
       /* db not ready */
     } finally {
@@ -64,10 +70,16 @@ export default function SyncConflictsPage() {
 
   const handleResolved = async () => {
     if (!isOfflineDBAvailable() || !projectId) return;
-    const remaining = await getUnresolvedConflicts(projectId);
+    const actorId = getStoredActorId();
+    const [remaining, remainingV2] = await Promise.all([
+      getUnresolvedConflicts(projectId),
+      getUnresolvedOfflineConflicts(projectId, actorId),
+    ]);
     const visible = remaining.filter((c) => !removingIds.has(c.conflict_id));
+    const visibleV2 = remainingV2.filter((c) => !removingIds.has(c.conflict_id));
     setConflicts(visible);
-    if (visible.length === 0 && !navigatedRef.current) {
+    setV2Conflicts(visibleV2);
+    if (visible.length === 0 && visibleV2.length === 0 && !navigatedRef.current) {
       navigatedRef.current = true;
       toast.success(t("toast.conflictsAllResolved"));
       navigate(listHref);
@@ -75,6 +87,8 @@ export default function SyncConflictsPage() {
   };
 
   const visibleConflicts = conflicts.filter((c) => !removingIds.has(c.conflict_id));
+  const visibleV2 = v2Conflicts.filter((c) => !removingIds.has(c.conflict_id));
+  const totalVisible = visibleConflicts.length + visibleV2.length;
 
   return (
     <main
@@ -94,27 +108,37 @@ export default function SyncConflictsPage() {
           title={t("pages.syncConflicts.title")}
           subtitle={t("pages.syncConflicts.subtitle")}
         />
-        {visibleConflicts.length > 0 ? (
+        {totalVisible > 0 ? (
           <Badge
             variant="danger"
             className="shrink-0"
-            label={`${visibleConflicts.length} تعارض نیاز به بررسی دارد`}
+            label={`${totalVisible} تعارض نیاز به بررسی دارد`}
           />
         ) : null}
       </div>
 
       {loading ? (
         <LoadingSkeleton rows={6} />
-      ) : visibleConflicts.length === 0 ? (
+      ) : totalVisible === 0 ? (
         <div data-testid="conflict-empty-state">
           <EmptyState
             icon={<CheckCircle2 className="text-success-500" />}
             title={t("pages.syncConflicts.emptyTitle")}
-            description="تمام داده‌های آفلاین با موفقیت همگام‌سازی شده‌اند"
+            description={t("pages.syncConflicts.emptyDescription")}
           />
         </div>
       ) : (
         <div className="space-y-4">
+          {visibleV2.map((c, index) => (
+            <V2ConflictCard
+              key={c.conflict_id}
+              index={index}
+              conflict={c}
+              onResolved={() => {
+                void handleResolved();
+              }}
+            />
+          ))}
           {visibleConflicts.map((c, index) => (
             <ConflictCard
               key={c.conflict_id}

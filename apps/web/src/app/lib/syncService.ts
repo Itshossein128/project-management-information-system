@@ -27,6 +27,8 @@ import {
   removeQueueItem,
   updateOfflineReport,
   saveLocalSnapshot,
+  saveOfflineConflict,
+  updateOfflineConflict,
   updateOperation,
   updateQueueItem,
 } from "@/app/lib/offlineDB";
@@ -404,6 +406,25 @@ async function recoverOwnSyncing(actorId: string): Promise<void> {
   }
 }
 
+const SYNC_OWNER_TAB_KEY = "ipcas-sync-owner-tab";
+
+/** Stable per browser tab so auto-sync and row-retry share the claim lease. */
+function getSyncOwnerTab(): string {
+  if (typeof sessionStorage !== "undefined") {
+    const existing = sessionStorage.getItem(SYNC_OWNER_TAB_KEY);
+    if (existing) return existing;
+    const created =
+      typeof crypto !== "undefined" && "randomUUID" in crypto
+        ? crypto.randomUUID()
+        : `tab-${Date.now()}`;
+    sessionStorage.setItem(SYNC_OWNER_TAB_KEY, created);
+    return created;
+  }
+  return typeof crypto !== "undefined" && "randomUUID" in crypto
+    ? crypto.randomUUID()
+    : "tab";
+}
+
 async function claimProject(actorId: string, projectId: string, ownerTab: string) {
   const db = await initDB();
   const claimId = `${actorId}:${projectId}`;
@@ -423,10 +444,43 @@ async function claimProject(actorId: string, projectId: string, ownerTab: string
   return decision.claim.fencing_token;
 }
 
+/** User-initiated retry waits out another tab's lease instead of silently no-oping. */
+async function claimProjectForRetry(actorId: string, projectId: string, ownerTab: string) {
+  const deadline = Date.now() + CLAIM_LEASE_MS + 2_000;
+  while (Date.now() <= deadline) {
+    const token = await claimProject(actorId, projectId, ownerTab);
+    if (token != null) return token;
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+  return null;
+}
+
+export async function syncSelectedUnitOperations(
+  actorId: string,
+  operationIds: string[],
+): Promise<SyncResult> {
+  if (!getStoredAccessToken() || operationIds.length === 0) {
+    return { synced: 0, failed: 0, conflicts: 0 };
+  }
+  const selected = new Set(operationIds);
+  const pending = (await getPendingOperations(actorId)).filter((op) =>
+    selected.has(op.operation_id),
+  );
+  return syncUnitOperationBatch(actorId, pending, { waitForClaim: true });
+}
+
 export async function syncPendingUnitOperations(actorId: string): Promise<SyncResult> {
   if (!getStoredAccessToken()) return { synced: 0, failed: 0, conflicts: 0 };
   await recoverOwnSyncing(actorId);
   const pending = await getPendingOperations(actorId);
+  return syncUnitOperationBatch(actorId, pending);
+}
+
+async function syncUnitOperationBatch(
+  actorId: string,
+  pending: Awaited<ReturnType<typeof getPendingOperations>>,
+  options: { waitForClaim?: boolean } = {},
+): Promise<SyncResult> {
   let synced = 0;
   let failed = 0;
   let conflicts = 0;
@@ -436,9 +490,11 @@ export async function syncPendingUnitOperations(actorId: string): Promise<SyncRe
     list.push(operation);
     byProject.set(operation.project_id, list);
   }
-  const ownerTab = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : "tab";
+  const ownerTab = getSyncOwnerTab();
   for (const [projectId, operations] of byProject) {
-    const fencingToken = await claimProject(actorId, projectId, ownerTab);
+    const fencingToken = options.waitForClaim
+      ? await claimProjectForRetry(actorId, projectId, ownerTab)
+      : await claimProject(actorId, projectId, ownerTab);
     if (fencingToken == null) continue;
     const ready = [];
     for (const operation of operations) {
@@ -447,7 +503,13 @@ export async function syncPendingUnitOperations(actorId: string): Promise<SyncRe
         failed += 1;
         continue;
       }
-      ready.push(operationToV2(operation, snapshot.report_date));
+      ready.push(
+        operationToV2(
+          operation,
+          snapshot.report_date,
+          snapshot.server_report_id ?? null,
+        ),
+      );
     }
     if (ready.length === 0) continue;
     let response: Awaited<ReturnType<typeof syncOperationsV2>>;
@@ -470,7 +532,15 @@ export async function syncPendingUnitOperations(actorId: string): Promise<SyncRe
     const db = await initDB();
     const currentClaim = await db.get("offline_claims", `${actorId}:${projectId}`);
     if (!currentClaim || !ackAllowed(currentClaim, fencingToken)) continue;
-    const decision = reconcileOperationAcks(ready.map((item) => item.operation_id), response);
+    const decision = reconcileOperationAcks(
+      ready.map((item) => item.operation_id),
+      response,
+      ready.map((item) => ({
+        operation_id: item.operation_id,
+        action: item.action,
+        target: item.target,
+      })),
+    );
     for (const operationId of decision.acknowledged) {
       await updateOperation(operationId, { status: "synced", result: decision.mappings.find((item) => item.operationId === operationId) ?? null });
       synced += 1;
@@ -480,6 +550,28 @@ export async function syncPendingUnitOperations(actorId: string): Promise<SyncRe
       if (match?.outcome === "conflict") {
         conflicts += 1;
         await updateOperation(operationId, { status: "conflict", error_code: match.error?.code ?? null });
+        const sourceOp = operations.find((op) => op.operation_id === operationId);
+        const snapshot = sourceOp ? await getLocalSnapshot(sourceOp.local_report_id) : undefined;
+        if (sourceOp && snapshot) {
+          await saveOfflineConflict({
+            conflict_id: operationId,
+            source_operation_ids: [operationId],
+            local_report_id: sourceOp.local_report_id,
+            actor_id: sourceOp.actor_id,
+            project_id: sourceOp.project_id,
+            unit: sourceOp.unit,
+            reason_code: match.error?.code ?? "sync_conflict",
+            local_snapshot: {
+              overlay_header: snapshot.overlay_header,
+              overlay_rows: snapshot.overlay_rows,
+              report_date: snapshot.report_date,
+              status: snapshot.status,
+            },
+            server_snapshot: match.target ?? null,
+            status: "unresolved",
+            created_at: new Date().toISOString(),
+          });
+        }
       } else if (match && match.outcome !== "retryable_failure") {
         failed += 1;
         await updateOperation(operationId, {
@@ -539,5 +631,56 @@ export async function acceptServerConflictScope(localReportId: string, selectedO
     snapshot.overlay_rows = resolved.snapshot.overlay_rows;
     await saveLocalSnapshot(snapshot);
   }
+  return true;
+}
+
+export async function discardV2Conflict(conflictId: string): Promise<void> {
+  await updateOfflineConflict(conflictId, { status: "resolved_server" });
+  const op = await getOperation(conflictId);
+  if (op && op.status === "conflict") {
+    await updateOperation(conflictId, {
+      status: "failed",
+      error_code: op.error_code ?? "discarded_after_conflict",
+    });
+  }
+}
+
+/** Explicit user-chosen correction transfer for an approved-report v2 conflict. */
+export async function requestCorrectionTransfer(conflict: {
+  conflict_id: string;
+  local_report_id: string;
+  project_id: string;
+  unit: string;
+  source_operation_ids: string[];
+}): Promise<boolean> {
+  const snapshot = await getLocalSnapshot(conflict.local_report_id);
+  if (!snapshot?.report_date) return false;
+  const operationId = generateUUID();
+  const response = await syncOperationsV2(conflict.project_id, {
+    contract_version: 2,
+    operations: [
+      {
+        operation_id: operationId,
+        local_report_id: conflict.local_report_id,
+        scope: {
+          kind: "unit",
+          unit: conflict.unit,
+          report_date: snapshot.report_date,
+          report_id: snapshot.server_report_id ?? null,
+        },
+        action: "correct_transfer",
+        target: { kind: "header", client_id: null, server_id: snapshot.server_report_id ?? null },
+        base_revision: snapshot.base_revision ?? null,
+        depends_on: [],
+        payload: { reason: "a8_02_explicit_correction_transfer" },
+      },
+    ],
+  });
+  const result = response.results.find((item) => item.operation_id === operationId);
+  if (result?.outcome !== "success") return false;
+  await updateOfflineConflict(conflict.conflict_id, {
+    status: "resolved_correction",
+    destination_transfer_id: result.target?.report_id ?? result.target?.server_id ?? null,
+  });
   return true;
 }

@@ -1889,7 +1889,22 @@
       "title": "Sync conflicts",
       "subtitle": "Items that conflicted with the server during sync",
       "emptyTitle": "No conflicts",
-      "emptyDescription": "All synced items are consistent with the server."
+      "emptyDescription": "All synced items are consistent with the server.",
+      "v2": {
+        "title": "V2 conflict #{{index}}",
+        "approvedReason": "The report is approved on the server and can no longer be edited directly.",
+        "localValues": "Local values",
+        "serverValues": "Server / target values",
+        "chooseAction": "Recovery action",
+        "keepServer": "Keep the approved server version and discard local work",
+        "transferCorrection": "Explicitly transfer to an official correction",
+        "explicitConfirm": "I confirm the destination choice and consequences",
+        "confirmRequired": "Explicit confirmation is required before applying",
+        "apply": "Apply choice",
+        "keptServer": "Approved version kept",
+        "transferOk": "Correction created successfully",
+        "transferDenied": "Correction transfer was not permitted or failed"
+      }
     },
     "weather": {
       "title": "Weather",

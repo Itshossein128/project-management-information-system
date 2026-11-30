@@ -308,12 +308,15 @@ export async function apiUploadFile<T = { created: number; errors: unknown[] }>(
   return data as T;
 }
 
-export async function restoreSessionFromServer(): Promise<AuthUser | null> {
+export async function restoreSessionFromServer(allowOfflineProfile = false): Promise<AuthUser | null> {
   const token = getStoredAccessToken();
   if (!token) return null;
   try {
     return await apiJson<AuthUser>("/auth/profile/");
-  } catch {
+  } catch (error) {
+    // A failed connection gives no authentication decision. Unit reports can
+    // still recover the signed-in actor's local drafts from this browser.
+    if (allowOfflineProfile && error instanceof TypeError) return getStoredUser();
     const refreshed = await refreshAccessToken();
     if (!refreshed) {
       clearAuth();

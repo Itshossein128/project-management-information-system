@@ -16,6 +16,9 @@ test.describe("US2 — accessible sync status (T027)", () => {
     await loginAs(page, E2E_USERS.admin);
     const projectBase = await createProjectViaApi(page);
     const date = "2026-10-27";
+    // Keep Vite reachable while preventing auto-sync from recovering the
+    // synthetic in-flight row before its status is checked.
+    await page.addInitScript(() => Object.defineProperty(navigator, "onLine", { configurable: true, get: () => false }));
     await page.goto(`${projectBase}/electrical?date=${date}`);
 
     const actorId = await page.evaluate(() => String(JSON.parse(localStorage.getItem("auth_user")!).id));
@@ -50,9 +53,6 @@ test.describe("US2 — accessible sync status (T027)", () => {
       { actorId, projectId, date },
     );
 
-    // Keep Vite reachable but emulate offline state so auto-sync does not
-    // recover the deliberately seeded in-flight operation during this UI test.
-    await page.addInitScript(() => Object.defineProperty(navigator, "onLine", { configurable: true, get: () => false }));
     await page.context().route("http://127.0.0.1:8000/**", (route) => route.abort());
     await page.reload();
 
@@ -77,7 +77,7 @@ test.describe("US2 — accessible sync status (T027)", () => {
     expect(new Set(persianLabels).size).toBe(STATUSES.length);
 
     await page.evaluate(() => {
-      localStorage.setItem("i18nextLng", "en");
+      localStorage.setItem("app-language", "en");
     });
     await page.reload();
     const english = await page.getByTestId("row-sync-status").first().getAttribute("aria-label");

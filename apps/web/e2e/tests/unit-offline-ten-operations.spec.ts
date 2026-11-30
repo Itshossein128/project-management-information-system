@@ -21,6 +21,13 @@ test.describe("US3 — ten operations (T034)", () => {
       wbsId,
     });
     const access = await page.evaluate(() => localStorage.getItem("auth_access_token"));
+    const headers = { Authorization: `Bearer ${access}` };
+    const measurement = `${API_BASE}/v1/projects/${projectId}/activities/${activityId}/measurement/`;
+    await expect(await page.request.patch(measurement, {
+      headers,
+      data: { method: "evidence_based", evidence_rules: "Synthetic progress log" },
+    })).toBeOK();
+    await expect(await page.request.post(`${measurement}approve/`, { headers, data: {} })).toBeOK();
     const stakeholder = await page.request.post(`${API_BASE}/v1/projects/${projectId}/stakeholders/`, {
       headers: { Authorization: `Bearer ${access}`, "Content-Type": "application/json" },
       data: { name: "Ten Ops Crew", role: "contractor" },
@@ -29,7 +36,7 @@ test.describe("US3 — ten operations (T034)", () => {
     const contractorId = ((await stakeholder.json()) as { id: string }).id;
     const date = "2026-10-27";
     await page.goto(`${projectBase}/buildings?date=${date}`);
-    await expect(page.locator("body")).toBeVisible();
+    await expect(page.getByRole("region", { name: /گزارش روزانه واحد|unit daily report/i })).toBeVisible();
 
     // Load the test helper while Vite is reachable before disconnecting.
     await page.evaluate(async () => { await import("/src/app/lib/offlineDB.ts"); });
@@ -124,7 +131,6 @@ test.describe("US3 — ten operations (T034)", () => {
       });
     }, { timeout: 20_000 }).toBe(11); // Ten row operations and their report prerequisite.
 
-    const headers = { Authorization: `Bearer ${access}` };
     const current = await page.request.get(
       `${API_BASE}/v1/projects/${projectId}/units/buildings/daily-reports/current/?date=${date}`,
       { headers },

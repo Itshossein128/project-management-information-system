@@ -24,6 +24,7 @@ x-import-volumes: &import-volumes
 x-api-environment: &api-environment
   <<: *import-environment
   DEBUG: "false"
+  V2_OFFLINE_SYNC_ENABLED: ${V2_OFFLINE_SYNC_ENABLED:-false}
   SEED_DEMO_DATA: "false"
   SKIP_MIGRATIONS: "true"
   FRONTEND_URL: ${FRONTEND_URL:?Set FRONTEND_URL to the public application URL}

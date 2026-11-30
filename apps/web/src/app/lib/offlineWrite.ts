@@ -24,6 +24,7 @@ import {
   saveOperation,
   saveSnapshotAndOperation,
   updateOfflineReport,
+  updateOperation,
 } from "@/app/lib/offlineDB";
 import type { ChildResource, HeaderPayload } from "@/app/lib/api/daily-reports";
 import { buildSupersedingRetry } from "@/app/lib/offlineRowRetry";
@@ -358,6 +359,10 @@ export async function queueUnitReportOperation(
       unit,
       report_date: reportDate,
       status: "draft",
+      // When the caller passes an existing server report id as localReportId
+      // (normal form path), keep it so v2 sync can set scope.report_id.
+      server_report_id:
+        operationKind === "create_report" ? null : localReportId,
       base_header: structuredClone(baseHeader),
       base_rows: structuredClone(baseRows),
       overlay_header: {},
@@ -367,6 +372,11 @@ export async function queueUnitReportOperation(
       created_at: now,
       updated_at: now,
     };
+  } else if (!snapshot.server_report_id && operationKind !== "create_report") {
+    // Backfill for snapshots created before server_report_id was set.
+    if (snapshot.local_report_id && !snapshot.server_report_id) {
+      snapshot.server_report_id = snapshot.local_report_id;
+    }
   }
 
   const clientId =
@@ -376,7 +386,16 @@ export async function queueUnitReportOperation(
 
   const existingOps = await getOperationsForReport(localReportId);
   const pendingOrSyncing = existingOps.filter((o) => o.status === "pending" || o.status === "syncing");
-  const predecessorIds = pendingOrSyncing.map((o) => o.operation_id);
+  // Real predecessors only: pending report creation and ordered changes to the same target.
+  // Independent row ops must not fan-in to an unrelated failed sibling (A.8.02 US2).
+  const predecessorIds = pendingOrSyncing
+    .filter((o) => {
+      if (o.operation_kind === "create_report") return true;
+      if (clientId && o.client_id && o.client_id === clientId) return true;
+      if (targetServerId && o.target_server_id && o.target_server_id === targetServerId) return true;
+      return false;
+    })
+    .map((o) => o.operation_id);
 
   if (operationKind === "header_update") {
     snapshot.overlay_header = {
@@ -452,27 +471,92 @@ export async function queueUnitReportOperation(
   return { operation, snapshot };
 }
 
+/** Normalize payloads so "3" and 3 compare equal for same-content retry. */
+function stablePayload(value: unknown): string {
+  return JSON.stringify(value, (_key, v) => {
+    if (typeof v === "number" && Number.isFinite(v)) return String(v);
+    if (v && typeof v === "object" && !Array.isArray(v)) {
+      const sorted: Record<string, unknown> = {};
+      for (const key of Object.keys(v as Record<string, unknown>).sort()) {
+        sorted[key] = (v as Record<string, unknown>)[key];
+      }
+      return sorted;
+    }
+    return v;
+  });
+}
+
+/**
+ * Row UI may omit fields present on the queued op (e.g. material_ref).
+ * Merge so unchanged retries keep the original operation_id (A.8.02 FR-004).
+ */
+function mergeRetryPayload(failedPayload: unknown, correctedPayload: unknown): unknown {
+  if (correctedPayload == null) return failedPayload;
+  if (
+    failedPayload &&
+    typeof failedPayload === "object" &&
+    !Array.isArray(failedPayload) &&
+    correctedPayload &&
+    typeof correctedPayload === "object" &&
+    !Array.isArray(correctedPayload)
+  ) {
+    return {
+      ...(failedPayload as Record<string, unknown>),
+      ...(correctedPayload as Record<string, unknown>),
+    };
+  }
+  return correctedPayload;
+}
+
 export async function retryFailedTarget(
   failed: OfflineOperation,
   correctedPayload: unknown,
 ): Promise<OfflineOperation> {
   const original = structuredClone(failed.payload);
-  const retry = buildSupersedingRetry(
-    failed,
-    correctedPayload,
-    generateUUID(),
-    new Date().toISOString(),
-  );
   if (JSON.stringify(failed.payload) !== JSON.stringify(original)) {
     throw new Error("failed operation payload was changed");
   }
-  await saveOperation(retry);
+  const merged = mergeRetryPayload(failed.payload, correctedPayload);
+  const sameContent = stablePayload(failed.payload) === stablePayload(merged);
+  const now = new Date().toISOString();
+
+  let retry: OfflineOperation;
+  if (sameContent) {
+    // Unchanged payload keeps the same operation_id (A.8.02 US2 / FR-004).
+    await updateOperation(failed.operation_id, {
+      status: "pending",
+      error_code: null,
+      error_message: null,
+    });
+    retry = {
+      ...failed,
+      status: "pending",
+      error_code: null,
+      error_message: null,
+    };
+  } else {
+    retry = buildSupersedingRetry(failed, merged, generateUUID(), now);
+    await saveOperation(retry);
+  }
+
   const snapshot = await getLocalSnapshot(failed.local_report_id);
   if (snapshot && failed.client_id) {
     const errors = { ...snapshot.field_errors };
     delete errors[failed.client_id];
     snapshot.field_errors = errors;
-    snapshot.updated_at = retry.created_at;
+    if (!sameContent && retry.operation_kind !== "delete") {
+      const list = [...(snapshot.overlay_rows[failed.target_type] ?? [])];
+      const idx = list.findIndex((r) => (r as { client_id?: string }).client_id === failed.client_id);
+      if (idx >= 0) {
+        list[idx] = {
+          ...(list[idx] as Record<string, unknown>),
+          ...(merged as Record<string, unknown>),
+          client_id: failed.client_id,
+        };
+        snapshot.overlay_rows = { ...snapshot.overlay_rows, [failed.target_type]: list };
+      }
+    }
+    snapshot.updated_at = now;
     await saveLocalSnapshot(snapshot);
   }
   return retry;

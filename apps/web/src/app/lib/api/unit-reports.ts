@@ -879,6 +879,7 @@ export type SyncV2Outcome =
   | "retryable_failure";
 
 export interface SyncV2TargetResult {
+  kind?: string | null;
   client_id?: string | null;
   server_id?: string | null;
   report_id?: string | null;

@@ -40,4 +40,58 @@ describe("sync operation acknowledgements (US3 / T031)", () => {
     assert.deepEqual(decision.acknowledged, ["keep"]);
     assert.deepEqual(decision.retained, ["missing", "dup", "extra-synced"]);
   });
+
+  it("retains create success without a server target mapping (A.8.02)", () => {
+    const decision = reconcileOperationAcks(
+      ["create-1", "create-2"],
+      {
+        contract_version: 2,
+        synced_ids: ["create-1", "create-2"],
+        results: [
+          { operation_id: "create-1", outcome: "success" },
+          { operation_id: "create-2", outcome: "success", target: { server_id: "s-2" } },
+        ],
+      },
+      [
+        {
+          operation_id: "create-1",
+          action: "create",
+          target: { kind: "material", client_id: "c-1", server_id: null },
+        },
+        {
+          operation_id: "create-2",
+          action: "create",
+          target: { kind: "material", client_id: "c-2", server_id: null },
+        },
+      ],
+    );
+    assert.deepEqual(decision.acknowledged, []);
+    assert.deepEqual(decision.retained, ["create-1", "create-2"]);
+  });
+
+  it("retains success with contradictory client/server mapping (A.8.02)", () => {
+    const decision = reconcileOperationAcks(
+      ["op-x"],
+      {
+        contract_version: 2,
+        synced_ids: ["op-x"],
+        results: [
+          {
+            operation_id: "op-x",
+            outcome: "success",
+            target: { kind: "labor", client_id: "other-client", server_id: "s-1" },
+          },
+        ],
+      },
+      [
+        {
+          operation_id: "op-x",
+          action: "create",
+          target: { kind: "labor", client_id: "expected-client", server_id: null },
+        },
+      ],
+    );
+    assert.deepEqual(decision.acknowledged, []);
+    assert.deepEqual(decision.retained, ["op-x"]);
+  });
 });
