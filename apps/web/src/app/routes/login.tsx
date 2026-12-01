@@ -40,6 +40,9 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [interactive, setInteractive] = useState(false);
+
+  useEffect(() => setInteractive(true), []);
 
   useEffect(() => {
     if (!isLoading && isAuthenticated) {
@@ -103,6 +106,7 @@ export default function Login() {
           <CardDescription>{t("login.description")}</CardDescription>
         </CardHeader>
         <form
+          method='post'
           onSubmit={(e) => {
             e.preventDefault();
             handleSubmit(e);
@@ -120,6 +124,7 @@ export default function Login() {
                 id='login-phone' data-testid='login-phone-input'
                 name='phone_number'
                 type='text'
+                disabled={!interactive}
                 autoComplete='username'
                 maxLength={60}
                 placeholder={t("login.phonePlaceholder")}
@@ -133,6 +138,7 @@ export default function Login() {
               <PasswordInput
                 id='login-password' data-testid='login-password-input'
                 name='password'
+                disabled={!interactive}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
@@ -140,7 +146,7 @@ export default function Login() {
             </div>
           </CardContent>
           <CardFooter className='flex flex-col gap-2 mt-6'>
-            <Button type='submit' data-testid='login-submit-btn' className='w-full' disabled={busy}>
+            <Button type='submit' data-testid='login-submit-btn' className='w-full' disabled={busy || !interactive}>
               {busy && (
                 <Loader2 className='h-4 w-4 animate-spin' aria-hidden='true' />
               )}

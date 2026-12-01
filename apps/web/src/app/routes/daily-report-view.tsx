@@ -218,6 +218,9 @@ export default function DailyReportViewPage() {
     );
   }
 
+  const isReadOnlyVersion = report.is_current === false || report.is_locked || report.status === "approved";
+  const canEditVersion = canEdit && !isReadOnlyVersion;
+
   const tabProps = {
     projectId,
     reportId,
@@ -248,13 +251,13 @@ export default function DailyReportViewPage() {
         }
         actions={
           <div className='flex gap-2'>
-            {!report.is_auto_summary &&
+            {canEditVersion && !report.is_auto_summary &&
             (report.status === "draft" || report.status === "rejected") ? (
               <Link
                 to={`${base}/${reportId}/edit`}
                 className='rounded-md border border-border px-4 py-2 text-sm hover:bg-muted/40'
               >
-                ویرایش
+                {t("common.edit")}
               </Link>
             ) : null}
             <button
@@ -325,7 +328,7 @@ export default function DailyReportViewPage() {
               contractNumber={projectQuery.data?.contract_number}
               employer={projectQuery.data?.employer}
             />
-            {canEdit ? (
+            {canEditVersion ? (
               <div
                 className='space-y-4 rounded-xl border border-border bg-card p-4'
                 data-testid='summary-metadata-editor'
