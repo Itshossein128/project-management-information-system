@@ -49,6 +49,9 @@ test.describe("A.8.02 US1 — offline reconnect auto-sync", () => {
     await page.getByTestId("unit-report-save-btn").click();
     await expect.poll(async () => countPendingOps(page)).toBeGreaterThanOrEqual(1);
 
+    await page.getByTestId("unit-section-tab-activities").click();
+    await createActivityRow(page, "A802-US1-ACTIVITY");
+
     // 2–3 — create two labor rows
     await page.getByTestId("unit-section-tab-labor").click();
     await createLaborRow(page, "A802-US1-LABOR-A", "3");
@@ -104,7 +107,7 @@ test.describe("A.8.02 US1 — offline reconnect auto-sync", () => {
       page.locator('[data-testid^="unit-material-row-"]').filter({ hasText: "A802-US1-MAT-B" }),
     ).toHaveCount(0);
 
-    // 10–12 — more labor/material ops (activities need measurement prerequisites)
+    // Add more independent labor and material operations to the batch.
     await page.getByTestId("unit-section-tab-labor").click();
     await createLaborRow(page, "A802-US1-LABOR-C", "1");
     await createLaborRow(page, "A802-US1-LABOR-D", "4");
@@ -161,6 +164,11 @@ test.describe("A.8.02 US1 — offline reconnect auto-sync", () => {
     expect(serverLabels).toContain(A8_02_FIXTURE.control.laborLabel);
     expect(serverLabels).toContain(A8_02_FIXTURE.control.materialLabel);
 
+    const activity = server.activities.find((row) => row.label === "A802-US1-ACTIVITY");
+    expect(activity).toBeDefined();
+    expect(Number(activity?.quantity)).toBe(2);
+    expect(Number(server.labor.find((row) => row.label === "A802-US1-LABOR-A")?.quantity)).toBe(5);
+    expect(Number(server.materials.find((row) => row.label === "A802-US1-MAT-A")?.quantity)).toBe(6);
     expect(serverLabels).toContain("A802-US1-LABOR-A");
     expect(serverLabels).not.toContain("A802-US1-LABOR-B");
     expect(serverLabels).toContain("A802-US1-MAT-A");
@@ -169,7 +177,7 @@ test.describe("A.8.02 US1 — offline reconnect auto-sync", () => {
     for (const operationId of trackedIds) {
       const queueRow = queueAfter.find((q) => q.operation_id === operationId);
       expect(queueRow, `missing queue row ${operationId}`).toBeTruthy();
-      expect(["synced", "failed", "conflict"]).toContain(queueRow!.status);
+      expect(queueRow!.status, `queue status for ${operationId}`).toBe("synced");
 
       const evidence = matchOperationEvidence({
         ctx,
@@ -178,14 +186,11 @@ test.describe("A.8.02 US1 — offline reconnect auto-sync", () => {
         queue: queueAfter,
         serverLabels,
       });
-      expect(evidence.v2Outcome, `v2 outcome for ${operationId}`).toBeTruthy();
-      if (queueRow!.status === "synced") {
-        expect(evidence.v2Outcome).toBe("success");
-        matched += 1;
-      }
+      expect(evidence.v2Outcome, `v2 outcome for ${operationId}`).toBe("success");
+      matched += 1;
       assertNoSecrets(evidence);
     }
-    expect(matched).toBeGreaterThanOrEqual(10);
+    expect(matched).toBe(trackedIds.length);
 
     // Still on the unit report — no error page, no forced reload away
     expect(page.url()).toContain(unitReportPath("us1").split("?")[0]!);
@@ -244,21 +249,14 @@ async function createActivityRow(page: Page, description: string) {
   await page.locator("#select-unitActivityRef").click();
   await page.locator("#input-unitActivityRefSearch").fill("ACT-A802");
   const option = page.locator(`#option-unitActivityRef-${A8_02_FIXTURE.activityId}`);
-  if (await option.count()) {
-    await option.click();
-  } else {
-    await page.getByRole("option").first().click();
-  }
+  await option.click();
   await page.locator("#input-unitActivityDescription").fill(description);
   await page.locator("#input-unitActivityCrewName").fill("US1-CREW");
+  await page.locator("#input-unitActivityQuantity").fill("2");
   await page.locator("#select-unitActivityContractor").click();
   await page.locator("#input-unitActivityContractorSearch").fill("A802");
   const contractorOpt = page.locator(`#option-unitActivityContractor-${A8_02_FIXTURE.stakeholderId}`);
-  if (await contractorOpt.count()) {
-    await contractorOpt.click();
-  } else {
-    await page.getByRole("option").first().click();
-  }
+  await contractorOpt.click();
   await page.getByTestId("save-unit-activity-row-btn").click();
   await expect(
     page.getByTestId("unit-activity-row").filter({ hasText: description }),

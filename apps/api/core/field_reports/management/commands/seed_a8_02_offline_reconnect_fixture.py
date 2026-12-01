@@ -17,6 +17,7 @@ from django.db import transaction
 
 from master_data.models import ProjectMember, ProjectMemberRole, Role
 from projects.models import Activity, ActivityStatus, Project, Stakeholder, WBS
+from schedule.services import measurement_service
 from sub_reports.models import (
     Discipline,
     DisciplineSubReport,
@@ -169,6 +170,14 @@ class Command(BaseCommand):
                 "created_by": approver,
             },
         )
+        if measurement_service.get_current_approved_version(activity) is None:
+            definition = measurement_service.get_or_create_definition(activity, approver)
+            measurement_service.update_draft(
+                definition,
+                {"method": "evidence_based", "evidence_rules": "Synthetic activity progress for A.8.02"},
+                approver,
+            )
+            measurement_service.approve_definition(definition, approver)
 
         stakeholder = Stakeholder.objects.filter(pk=STAKEHOLDER_ID).first()
         if not stakeholder:

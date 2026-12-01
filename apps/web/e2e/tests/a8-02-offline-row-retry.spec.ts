@@ -165,13 +165,10 @@ test.describe("A.8.02 US2 — offline row retry", () => {
       afterSame.find((op) => op.operation_id === badOperationId)?.supersedes_operation_id ?? null,
     ).toBeNull();
 
-    const samePosted = traffic.entries
+    await expect.poll(() => traffic.entries
       .slice(trafficBeforeSame)
-      .flatMap((e) => e.requestOperationIds);
-    expect(samePosted).toContain(badOperationId);
-    for (const sid of successIds) {
-      expect(samePosted).not.toContain(sid);
-    }
+      .flatMap((entry) => entry.requestOperationIds), { timeout: 60_000 })
+      .toEqual([badOperationId]);
 
     // --- Fix quantity offline (row has no server id yet), then retry online ---
     await context.setOffline(true);

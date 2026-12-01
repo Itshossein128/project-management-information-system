@@ -404,6 +404,21 @@ async function recoverOwnSyncing(actorId: string): Promise<void> {
       await updateOperation(operation.operation_id, { status: "pending" });
     }
   }
+  // Earlier clients classified valid receipts for local-id updates/deletes as
+  // failed without an error. Replaying their original IDs recovers the receipt.
+  const failed = await db.getAllFromIndex("offline_operations", "status", "failed");
+  for (const operation of failed) {
+    if (
+      operation.actor_id === actorId
+      && (operation.operation_kind === "update" || operation.operation_kind === "delete")
+      && operation.client_id
+      && operation.target_server_id === operation.client_id
+      && !operation.error_code
+      && !operation.error_message
+    ) {
+      await updateOperation(operation.operation_id, { status: "pending" });
+    }
+  }
 }
 
 const SYNC_OWNER_TAB_KEY = "ipcas-sync-owner-tab";
@@ -572,7 +587,7 @@ async function syncUnitOperationBatch(
             created_at: new Date().toISOString(),
           });
         }
-      } else if (match && match.outcome !== "retryable_failure") {
+      } else if (match && match.outcome !== "retryable_failure" && match.outcome !== "success") {
         failed += 1;
         await updateOperation(operationId, {
           status: "failed",

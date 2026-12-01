@@ -92,11 +92,14 @@ export function isValidSuccessMapping(
   const resServer = resTarget.server_id ?? null;
   const reqKind = reqTarget.kind ?? null;
   const resKind = resTarget.kind ?? null;
+  const { action } = requested;
 
   if (reqKind && resKind && reqKind !== resKind) return false;
   if (reqClient && reqClient !== resClient) return false;
-  if (reqServer && reqServer !== resServer) return false;
-  const { action } = requested;
+  // The form uses the client id until a newly queued row has a server id.
+  // Keep the original request intact so a replay still matches its receipt.
+  const localRowTarget = (action === "update" || action === "delete") && reqServer === reqClient;
+  if (reqServer && !localRowTarget && reqServer !== resServer) return false;
   if (action === "create" || action === "create_report" || action === "update" || action === "delete") {
     return Boolean(resServer);
   }

@@ -94,4 +94,24 @@ describe("sync operation acknowledgements (US3 / T031)", () => {
     assert.deepEqual(decision.acknowledged, []);
     assert.deepEqual(decision.retained, ["op-x"]);
   });
+
+  it("acknowledges updates and deletes addressed by a local row id", () => {
+    const requested = [
+      { operation_id: "update-local", action: "update", target: { kind: "labor", client_id: "local-a", server_id: "local-a" } },
+      { operation_id: "delete-local", action: "delete", target: { kind: "material", client_id: "local-b", server_id: "local-b" } },
+      { operation_id: "update-server", action: "update", target: { kind: "labor", client_id: "local-c", server_id: "server-c" } },
+    ];
+    const ids = requested.map((operation) => operation.operation_id);
+    const decision = reconcileOperationAcks(ids, {
+      contract_version: 2,
+      synced_ids: ids,
+      results: [
+        { operation_id: "update-local", outcome: "success", target: { kind: "labor", client_id: "local-a", server_id: "server-a" } },
+        { operation_id: "delete-local", outcome: "success", target: { kind: "material", client_id: "local-b", server_id: "server-b" } },
+        { operation_id: "update-server", outcome: "success", target: { kind: "labor", client_id: "local-c", server_id: "server-other" } },
+      ],
+    }, requested);
+    assert.deepEqual(decision.acknowledged, ["update-local", "delete-local"]);
+    assert.deepEqual(decision.retained, ["update-server"]);
+  });
 });
