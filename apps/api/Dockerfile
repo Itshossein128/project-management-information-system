@@ -14,6 +14,11 @@ ENV JAVA_HOME=/usr/lib/jvm/default-java
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
+# Daily and unit PDF exports need an embedded font with Persian glyphs.
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends fonts-dejavu-core \
+  && rm -rf /var/lib/apt/lists/*
+
 COPY . .
 
 RUN chmod +x docker-entrypoint.sh
