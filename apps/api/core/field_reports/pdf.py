@@ -91,15 +91,16 @@ def generate_daily_report_pdf(report, *, language='fa') -> Tuple[bytes, str]:
     )
 
     base = getSampleStyleSheet()
+    alignment = TA_LEFT if english else TA_RIGHT
     title_style = ParagraphStyle(
-        'FaTitle', parent=base['Title'], fontName=font, alignment=TA_RIGHT,
+        'FaTitle', parent=base['Title'], fontName=font, alignment=alignment,
     )
     head_style = ParagraphStyle(
-        'FaHead', parent=base['Heading3'], fontName=font, alignment=TA_RIGHT,
+        'FaHead', parent=base['Heading3'], fontName=font, alignment=alignment,
         keepWithNext=True,
     )
     normal = ParagraphStyle('ReportNormal', parent=base['Normal'], fontName=font,
-                            alignment=TA_LEFT if english else TA_RIGHT)
+                            alignment=alignment)
 
     report_date = report.report_date
     if isinstance(report_date, str):
@@ -109,10 +110,14 @@ def generate_daily_report_pdf(report, *, language='fa') -> Tuple[bytes, str]:
         except ValueError:
             pass
     jalali, dow = header['report_date'], header['day_of_week']
+    if english:
+        dow = report_date.strftime('%A')
     statuses_fa = {'draft': 'پیش‌نویس', 'submitted': 'ارسال‌شده', 'under_review': 'در حال بررسی',
                    'approved': 'تأییدشده', 'rejected': 'ردشده'}
     status_label = report.get_status_display() if english else statuses_fa.get(report.status, 'نامشخص')
-    day_shift = report.get_shift_display()
+    day_shift = report.get_shift_display() if english else {
+        'day': 'روز', 'night': 'شب', 'full': 'کامل',
+    }.get(report.shift, '—')
 
     story = [
         Paragraph(_fa(f"{labels('Daily report', 'گزارش روزانه')} — {jalali} ({dow})"), title_style),
@@ -158,29 +163,59 @@ def generate_daily_report_pdf(report, *, language='fa') -> Tuple[bytes, str]:
         completeness = aggregation['completeness']
         state = completeness['state']
         if state == 'complete':
-            completeness_text = 'کامل: همه واحدهای مورد انتظار گزارش دارند.'
+            completeness_text = labels(
+                'Complete: all expected units have submitted reports.',
+                'کامل: همه واحدهای مورد انتظار گزارش دارند.',
+            )
         elif state == 'configuration_incomplete':
-            completeness_text = 'نامشخص: پیکربندی واحدهای مورد انتظار ثبت نشده است.'
+            completeness_text = labels(
+                'Unknown: the expected units have not been configured.',
+                'نامشخص: پیکربندی واحدهای مورد انتظار ثبت نشده است.',
+            )
         else:
             unit_labels = {
                 'buildings': 'ابنیه', 'electrical': 'تأسیسات برقی',
                 'mechanical': 'تأسیسات مکانیکی', 'machinery': 'ماشین‌آلات',
                 'warehouse': 'انبار', 'security': 'حراست و ایمنی',
             }
-            missing = '، '.join(unit_labels.get(unit, unit) for unit in completeness['missing_units']) or 'نامشخص'
-            completeness_text = f'ناقص: واحدهای فاقد گزارش: {missing}.\nبخش‌های خالی لزوماً به معنای عدم وقوع نیست.'
-        completeness_text += '\nاین وضعیت فعلی واحدهاست و ممکن است با داده‌های آخرین تجمیع متفاوت باشد.'
+            if english:
+                from common.reporting_units import SpecialtyUnit
+
+                unit_labels = dict(SpecialtyUnit.choices)
+            missing = labels(', ', '، ').join(
+                unit_labels.get(unit, unit) for unit in completeness['missing_units']
+            ) or labels('Unknown', 'نامشخص')
+            completeness_text = labels(
+                f'Incomplete: missing unit reports: {missing}.\nAn empty section may contain unreported work.',
+                f'ناقص: واحدهای فاقد گزارش: {missing}.\nبخش‌های خالی لزوماً به معنای عدم وقوع نیست.',
+            )
+        completeness_text += labels(
+            '\nThis is the current unit status and may differ from the last aggregation.',
+            '\nاین وضعیت فعلی واحدهاست و ممکن است با داده‌های آخرین تجمیع متفاوت باشد.',
+        )
         comparison = aggregation.get('snapshot_source_comparison', 'unknown')
         if comparison == 'changed':
-            source_text = 'منابع پس از آخرین تجمیع تغییر کرده‌اند.\nارقام این خروجی مربوط به نسخه ذخیره‌شده‌اند.'
+            source_text = labels(
+                'Source reports have changed since aggregation. Figures come from the saved version.',
+                'منابع پس از آخرین تجمیع تغییر کرده‌اند.\nارقام این خروجی مربوط به نسخه ذخیره‌شده‌اند.',
+            )
         elif comparison == 'matching_fingerprint':
-            source_text = 'منابع تحت پوشش اثرانگشت تغییر نکرده‌اند.\nوابستگی‌های بیرونی جداگانه بررسی نشده‌اند.'
+            source_text = labels(
+                'Sources covered by the fingerprint are unchanged. External dependencies were not checked separately.',
+                'منابع تحت پوشش اثرانگشت تغییر نکرده‌اند.\nوابستگی‌های بیرونی جداگانه بررسی نشده‌اند.',
+            )
         else:
-            source_text = 'وضعیت تغییر منابع نسبت به آخرین تجمیع نامشخص است.'
-        header_rows.insert(0, ['مقایسه منابع', source_text])
-        header_rows.insert(0, ['زمان آخرین تجمیع', gregorian_to_jalali_datetime(report.aggregated_at) or 'ثبت نشده'])
-        header_rows.insert(0, ['وضعیت فعلی واحدها', completeness_text])
-    story.append(_kv_table(header_rows, font))
+            source_text = labels(
+                'Whether source reports changed since aggregation is unknown.',
+                'وضعیت تغییر منابع نسبت به آخرین تجمیع نامشخص است.',
+            )
+        last_aggregation = gregorian_to_jalali_datetime(report.aggregated_at, to_persian=not english)
+        header_rows[:0] = [
+            [labels('Current unit status', 'وضعیت فعلی واحدها'), completeness_text],
+            [labels('Last aggregation', 'زمان آخرین تجمیع'), last_aggregation or labels('Unrecorded', 'ثبت نشده')],
+            [labels('Source comparison', 'مقایسه منابع'), source_text],
+        ]
+    story.append(_kv_table(header_rows, font, english=english))
     story.append(Spacer(1, 12))
 
     story += _section(
@@ -190,7 +225,7 @@ def generate_daily_report_pdf(report, *, language='fa') -> Tuple[bytes, str]:
         [
             [
                 '\n'.join(filter(None, [r.activity_ref.activity_code if r.activity_ref else '', r.activity_description, r.notes])),
-                r.get_shift_display(),
+                r.shift.replace('_', ' ').capitalize() if english else r.get_shift_display(),
                 ' / '.join(filter(None, [
                     r.subcontractor_name or (r.contractor_ref.name if r.contractor_ref else ''),
                     r.crew_name,
@@ -201,11 +236,12 @@ def generate_daily_report_pdf(report, *, language='fa') -> Tuple[bytes, str]:
             ]
             for r in report.activities.filter(is_deleted=False).select_related('contractor_ref', 'activity_ref')
         ],
-        head_style, normal, font, [115, 44, 100, 35, 115, 55, 45],
+        head_style, normal, font, [115, 44, 100, 43, 107, 55, 45],
     )
 
     labor_rows = [
-        [row.get_labor_category_display(), row.custom_title or row.job_title,
+        [row.labor_category.capitalize() if english else row.get_labor_category_display(),
+         row.custom_title or row.job_title,
          row.shift_1_count, row.shift_2_count, row.shift_3_count,
          row.absence_count if row.absence_count is not None else '—', row.total_count]
         for row in report.labor_entries.filter(is_deleted=False)
@@ -461,13 +497,15 @@ def _full_name(user) -> str:
     return (user.get_full_name() or user.username) if hasattr(user, 'get_full_name') else str(user)
 
 
-def _kv_table(rows, font) -> Table:
-    val_style = ParagraphStyle('KVVal', fontName=font, fontSize=9, alignment=TA_RIGHT, leading=12)
+def _kv_table(rows, font, *, english=False) -> Table:
+    val_style = ParagraphStyle(
+        'KVVal', fontName=font, fontSize=9, alignment=TA_LEFT if english else TA_RIGHT, leading=12,
+    )
     data = []
     for row in rows:
         label = row[0]
         val = row[1] if len(row) > 1 else ''
-        shaped_label = _fa(label)
+        shaped_label = _text_paragraph(label, val_style, max_width=108)
         if isinstance(val, str) and (len(str(val)) > 30 or '\n' in str(val)):
             val_cell = _text_paragraph(val, val_style, max_width=308)
         else:
@@ -480,7 +518,7 @@ def _kv_table(rows, font) -> Table:
             ('FONTSIZE', (0, 0), (-1, -1), 9),
             ('GRID', (0, 0), (-1, -1), 0.25, colors.grey),
             ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#eef2f7')),
-            ('ALIGN', (0, 0), (-1, -1), 'RIGHT'),
+            ('ALIGN', (0, 0), (-1, -1), 'LEFT' if english else 'RIGHT'),
             ('VALIGN', (0, 0), (-1, -1), 'TOP'),
         ])
     )
