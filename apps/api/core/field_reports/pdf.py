@@ -254,10 +254,11 @@ def generate_daily_report_pdf(report, *, language='fa') -> Tuple[bytes, str]:
         ])
     story += _section(
         labels('Labor', 'نیروی انسانی'),
-        labels(['Category', 'Position', 'Shift 1', 'Shift 2', 'Shift 3', 'Leave / Absence', 'Total'],
+        labels(['Category', 'Position', 'Shift 1', 'Shift 2', 'Shift 3',
+                'Leave' if report.is_auto_summary else 'Leave / Absence', 'Total'],
                ['دسته', 'عنوان شغلی', 'شیفت ۱', 'شیفت ۲', 'شیفت ۳', 'مرخصی' if report.is_auto_summary else 'مرخصی / غیبت', 'جمع']),
         labor_rows,
-        head_style, normal, font, [60, 120, 40, 40, 40, 40, 40],
+        head_style, normal, font, [60, 120, 40, 40, 40, 53, 40],
     )
 
     story += _section(
@@ -304,7 +305,7 @@ def generate_daily_report_pdf(report, *, language='fa') -> Tuple[bytes, str]:
         ('Material receipts' if english else 'مصالح وارده', receipts),
         ('Other material movements' if english else 'سایر گردش‌ها و رسیدهای تأییدنشده', other_materials),
     ):
-        story += _section(title, material_headers, rows, head_style, normal, font, [105, 135, 45, 35, 85, 75])
+        story += _section(title, material_headers, rows, head_style, normal, font, [105, 135, 55, 35, 75, 75])
 
     concrete_rows = list(report.concrete_logs.filter(is_deleted=False))
     story += _section(
@@ -361,7 +362,7 @@ def generate_daily_report_pdf(report, *, language='fa') -> Tuple[bytes, str]:
             for r in report.incidents.filter(is_deleted=False)
             .select_related('follow_up_owner_user', 'source_report').order_by('row_number', 'id')
         ],
-        head_style, normal, font, [50, 105, 75, 65, 100, 45, 55],
+        head_style, normal, font, [50, 100, 75, 65, 98, 52, 55],
     )
 
     if report.general_notes:
