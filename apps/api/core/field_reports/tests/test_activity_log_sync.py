@@ -112,8 +112,16 @@ def test_activity_log_filter_options_returns_disciplines_and_parcels(auth_client
 
 @pytest.mark.django_db
 def test_activity_log_cache_invalidation_on_approve(
-    auth_client, activity_log_url, project, user, django_capture_on_commit_callbacks,
+    auth_client, activity_log_url, project, user, django_capture_on_commit_callbacks, monkeypatch,
 ):
+    from alerts.tasks import check_and_fire_for_project_task
+
+    observed_at_alert_enqueue = []
+
+    def observe_activity_log(*args, **kwargs):
+        observed_at_alert_enqueue.append(auth_client.get(activity_log_url).data['count'])
+
+    monkeypatch.setattr(check_and_fire_for_project_task, 'delay', observe_activity_log)
     today = timezone.localdate()
     report = DailyReport.objects.create(
         project=project,
@@ -138,6 +146,8 @@ def test_activity_log_cache_invalidation_on_approve(
     # 2. Approve the report
     with django_capture_on_commit_callbacks(execute=True):
         approve_report(report, user)
+
+    assert observed_at_alert_enqueue == [1]
 
     # 3. Read activity log again - MUST immediately reflect the approved activity without stale cache
     res2 = auth_client.get(activity_log_url)
