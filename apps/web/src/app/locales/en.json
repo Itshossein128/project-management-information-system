@@ -3061,6 +3061,7 @@
       "activityBasis": "Weight {{weight}} · Approved quantity {{measured}} of {{total}} · Planned duration {{duration}} days · Planned cost {{cost}}",
       "dailyVersion": "Daily report for {{date}}, approved version {{version}}",
       "unitSource": "Unit {{unit}}, version {{version}}, contribution {{quantity}}, {{status}}",
+      "unknownQuantity": "Unrecorded",
       "noSources": "No unit report contributions are recorded for this activity.",
       "unavailable": "Approved physical progress is unavailable.",
       "statuses": {

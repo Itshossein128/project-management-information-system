@@ -3053,6 +3053,7 @@
       "activityBasis": "وزن {{weight}} · حجم تأییدشده {{measured}} از {{total}} · مدت برنامه‌ای {{duration}} روز · هزینهٔ برنامه‌ای {{cost}}",
       "dailyVersion": "گزارش روزانهٔ {{date}}، نسخهٔ تأییدشدهٔ {{version}}",
       "unitSource": "واحد {{unit}}، نسخهٔ {{version}}، سهم {{quantity}}، {{status}}",
+      "unknownQuantity": "ثبت‌نشده",
       "noSources": "برای این فعالیت سهمی از گزارش واحد ثبت نشده است.",
       "unavailable": "پیشرفت تأییدشده در دسترس نیست.",
       "statuses": {

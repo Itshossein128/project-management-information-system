@@ -6,7 +6,7 @@ export interface ReconciledSourceItem {
   source_report_id: string;
   source_report_version: number;
   unit: string;
-  contribution_value: string | number;
+  contribution_value: string | number | null;
   status: string;
   report_date: string;
 }

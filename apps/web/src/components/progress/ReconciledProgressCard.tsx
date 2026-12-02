@@ -126,7 +126,7 @@ export function ReconciledProgressCard({
                           <p>{t("unitSource", {
                             unit: source.unit,
                             version: number.format(source.source_report_version),
-                            quantity: number.format(Number(source.contribution_value)),
+                            quantity: source.contribution_value == null ? t("unknownQuantity") : number.format(Number(source.contribution_value)),
                             status: t(`statuses.${source.status}`, { defaultValue: t("statuses.unknown") }),
                           })}</p>
                         </li>
