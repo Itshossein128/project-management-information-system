@@ -77,7 +77,7 @@ class TestA801ReconciliationCalculation:
         assert res['status'] == 'available'
         assert res['approved_physical_progress_pct'] == Decimal('0.00')
 
-    def test_opt_in_reconciliation_api_query_param(self):
+    def test_opt_in_reconciliation_api_query_param(self, project_controls_role):
         """Standard snapshot endpoint returns legacy shape unless reconciliation=true."""
         from django.core.management import call_command
         from django.contrib.auth import get_user_model

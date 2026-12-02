@@ -10,7 +10,7 @@ from projects.models import Project
 
 @pytest.mark.django_db
 class TestA801ReconciliationPermissions:
-    def test_role_based_access(self):
+    def test_role_based_access(self, project_controls_role, viewer_role):
         call_command('seed_a8_01_reconciliation_fixture')
         User = get_user_model()
         controller = User.objects.get(username='a8_controller')
@@ -32,7 +32,9 @@ class TestA801ReconciliationPermissions:
         resp_out = client.get(url, {'as_of': '2027-05-22', 'reconciliation': 'true'})
         assert resp_out.status_code in (403, 404)
 
-    def test_only_active_project_manager_or_controller_can_set_weights(self):
+    def test_only_active_project_manager_or_controller_can_set_weights(
+        self, project_controls_role, project_manager_role, viewer_role, site_supervisor_role,
+    ):
         call_command('seed_a8_01_reconciliation_fixture')
         project = Project.objects.get(project_code='SIM-A8-01')
         url = reverse('project-progress-snapshot', kwargs={'project_pk': project.id})

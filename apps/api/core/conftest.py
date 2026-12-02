@@ -70,6 +70,11 @@ def project_manager_role(db):
 
 
 @pytest.fixture
+def project_controls_role(db):
+    return _ensure_role_permissions('project_controls')
+
+
+@pytest.fixture
 def finance_manager_role(db):
     return _ensure_role_permissions('finance_manager')
 
