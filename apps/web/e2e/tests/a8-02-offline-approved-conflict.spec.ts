@@ -164,7 +164,10 @@ test.describe("A.8.02 US3 — approved-report conflict", () => {
     await expect(confirm).toBeFocused();
     await page.locator("#button-language-fa").click();
     await expect(page.getByTestId("v2-conflict-local")).toContainText(localNotes);
-    await expect(page.getByTestId("v2-conflict-server")).toBeVisible();
+    const serverPreview = page.getByTestId("v2-conflict-server");
+    await expect(serverPreview).toContainText('"report_status": "approved"');
+    await expect(serverPreview).toContainText(`"report_version": ${serverApproved.version_number}`);
+    await expect(serverPreview).toContainText('"notes"');
     assertNoSecrets({
       queueAfterReconnect,
       traffic: traffic.entries,

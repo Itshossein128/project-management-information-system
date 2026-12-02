@@ -367,7 +367,7 @@ def reject_unit_report(report, *, user, rejection_reason, unit=None, enforce_per
 
 
 @transaction.atomic
-def correct_unit_report(report, *, user, unit=None, enforce_permission=False, cloned_row_ids=None):
+def correct_unit_report(report, *, user, unit=None, enforce_permission=False, cloned_rows=None):
     """Explicit correction action (feature 032, US4, T048).
 
     Requires approved status and is_current=True.
@@ -432,8 +432,8 @@ def correct_unit_report(report, *, user, unit=None, enforce_permission=False, cl
                 if not field.primary_key and field.name not in {'sub_report', 'sync_revision'}
             }
             cloned = original.__class__.objects.create(sub_report=new_report, **fields)
-            if cloned_row_ids is not None:
-                cloned_row_ids[original.pk] = cloned.pk
+            if cloned_rows is not None:
+                cloned_rows[str(original.pk)] = {"id": str(cloned.pk), "revision": str(cloned.sync_revision)}
 
     for dar in locked.activity_records.all().order_by('id'):
         DepartmentActivityRecord.objects.create(
