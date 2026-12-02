@@ -106,7 +106,7 @@ export function ReconciledProgressCard({
                   <p className="mt-2 text-sm">{t("activityBasis", {
                     weight: percent.format(activity.weight),
                     measured: number.format(Number(activity.approved_cumulative_quantity)),
-                    total: number.format(Number(activity.total_approved_quantity)),
+                    total: activity.total_approved_quantity == null ? "—" : number.format(Number(activity.total_approved_quantity)),
                     duration: number.format(activity.planned_duration),
                     cost: number.format(Number(activity.planned_cost)),
                   })}</p>

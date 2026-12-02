@@ -21,7 +21,7 @@ export interface ReconciledActivityItem {
   cost_share: number;
   weight: number;
   approved_cumulative_quantity: string | number;
-  total_approved_quantity: string | number;
+  total_approved_quantity: string | number | null;
   completion_pct: number;
   sources: ReconciledSourceItem[];
 }

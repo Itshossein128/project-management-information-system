@@ -32,6 +32,8 @@ class TestA801ReconciliationCalculation:
 
         project = Project.objects.get(project_code='SIM-A8-01')
         report_date = date(2027, 5, 22)
+        # A mutable planning value must not override the approved measurement.
+        project.activities.filter(activity_code='ACT-A8-A').update(total_quantity=Decimal('99'))
 
         res = calculate_reconciled_progress(project.id, report_date)
         assert res['status'] == 'available'

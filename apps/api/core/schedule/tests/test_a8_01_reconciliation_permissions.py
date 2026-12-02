@@ -31,3 +31,27 @@ class TestA801ReconciliationPermissions:
         client.force_authenticate(user=outside)
         resp_out = client.get(url, {'as_of': '2027-05-22', 'reconciliation': 'true'})
         assert resp_out.status_code in (403, 404)
+
+    def test_only_active_project_manager_or_controller_can_set_weights(self):
+        call_command('seed_a8_01_reconciliation_fixture')
+        project = Project.objects.get(project_code='SIM-A8-01')
+        url = reverse('project-progress-snapshot', kwargs={'project_pk': project.id})
+        actors = get_user_model().objects
+        client = APIClient()
+
+        for name in ('a8_submitter', 'a8_unauth', 'a8_outside'):
+            client.force_authenticate(user=actors.get(username=name))
+            assert client.patch(url, {'time_pct': '50'}, format='json').status_code in (403, 404)
+
+        client.force_authenticate(user=actors.get(username='a8_controller'))
+        assert client.patch(url, {'time_pct': '101'}, format='json').status_code == 400
+        assert client.patch(url, {'time_pct': '50'}, format='json').status_code == 204
+        project.refresh_from_db()
+        assert project.progress_time_weight_override == 50
+        assert project.progress_cost_weight_override == 50
+
+        client.force_authenticate(user=actors.get(username='a8_approver'))
+        assert client.patch(url, {'time_pct': None}, format='json').status_code == 204
+        project.refresh_from_db()
+        assert project.progress_time_weight_override is None
+        assert project.progress_cost_weight_override is None

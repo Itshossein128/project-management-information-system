@@ -3064,6 +3064,7 @@
         "missing_approved_baseline_schedule": "برای محاسبه، یک برنامهٔ مبنای تأییدشده و قفل‌شده لازم است.",
         "missing_approved_control_budget": "برای محاسبه، یک بودجهٔ کنترل تأییدشده لازم است.",
         "no_activities_in_baseline": "در برنامهٔ مبنا فعالیتی ثبت نشده است.",
+        "missing_approved_activity_quantity": "حجم کل مصوب یکی از فعالیت‌های گزارش‌شده ثبت نشده است.",
         "invalid_zero_or_negative_denominators": "مجموع مدت و هزینهٔ برنامه‌ای باید هر دو بیشتر از صفر باشند."
       }
     },

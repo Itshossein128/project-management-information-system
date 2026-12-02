@@ -3072,6 +3072,7 @@
         "missing_approved_baseline_schedule": "A locked, approved schedule baseline is required.",
         "missing_approved_control_budget": "An approved control budget is required.",
         "no_activities_in_baseline": "The schedule baseline contains no activities.",
+        "missing_approved_activity_quantity": "An activity with reported work is missing its approved total quantity.",
         "invalid_zero_or_negative_denominators": "Total planned duration and cost must both be greater than zero."
       }
     },

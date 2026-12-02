@@ -6,6 +6,8 @@ import pytest
 from django.core.management import call_command
 
 from field_reports.models import DailyReport, ReportStatus
+from field_reports.services import approve_report
+from field_reports.services.correction_service import cancel_correction, open_correction
 from projects.models import Project
 from schedule.services.progress_service import calculate_reconciled_progress
 
@@ -43,17 +45,28 @@ class TestA801ReconciliationLineage:
         project = Project.objects.get(project_code='SIM-A8-01')
         report_date = date(2027, 5, 22)
 
-        # When a correction is open (is_current=False for original, draft for correction),
-        # the unapproved correction does not contribute
         report = DailyReport.objects.get(project=project, report_date=report_date)
-        report.is_current = False
-        report.save()
+        actor = report.approved_by
+        correction = open_correction(source_report=report, user=actor, reason='Validate pending correction')
+        corr_row = correction.result_report.activities.get(activity_ref__activity_code='ACT-A8-A')
+        corr_row.quantity = Decimal('2.00')
+        corr_row.save(update_fields=['quantity'])
 
-        res_open_corr = calculate_reconciled_progress(project.id, report_date)
-        assert Decimal(str(res_open_corr['approved_physical_progress_pct'])) == Decimal('0.00')
+        pending = calculate_reconciled_progress(project.id, report_date)
+        assert pending['approved_physical_progress_pct'] == Decimal('72.50')
+        assert {src['daily_report_id'] for act in pending['activities'] for src in act['sources']} == {str(report.pk)}
 
-        # When correction is cancelled, original becomes current again -> restored
-        report.is_current = True
-        report.save()
-        res_restored = calculate_reconciled_progress(project.id, report_date)
-        assert Decimal(str(res_restored['approved_physical_progress_pct'])) == Decimal('72.50')
+        cancel_correction(correction=correction, user=actor)
+        restored = calculate_reconciled_progress(project.id, report_date)
+        assert restored == pending
+
+        correction = open_correction(source_report=report, user=actor, reason='Validate approved correction')
+        corr_row = correction.result_report.activities.get(activity_ref__activity_code='ACT-A8-A')
+        corr_row.quantity = Decimal('2.00')
+        corr_row.save(update_fields=['quantity'])
+        approve_report(correction.result_report, actor)
+        replaced = calculate_reconciled_progress(project.id, report_date)
+        assert replaced['approved_physical_progress_pct'] == Decimal('100.00')
+        assert {src['daily_report_id'] for act in replaced['activities'] for src in act['sources']} == {
+            str(correction.result_report_id)
+        }
