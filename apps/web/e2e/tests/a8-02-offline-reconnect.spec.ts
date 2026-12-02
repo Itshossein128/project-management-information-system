@@ -4,6 +4,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import {
   A8_02_FIXTURE,
+  A802_API_BASE,
   loginAsA802User,
   unitReportPath,
 } from "../fixtures/a8-02-offline-reconnect";
@@ -151,6 +152,12 @@ test.describe("A.8.02 US1 — offline reconnect auto-sync", () => {
 
     const queueAfter = await readQueueEvidence(page);
     const server = await readIndependentServerState(page, accessToken, "us1");
+    const header = await page.request.get(
+      `${A802_API_BASE}/v1/projects/${A8_02_FIXTURE.projectId}/units/${A8_02_FIXTURE.unit}/daily-reports/${A8_02_FIXTURE.scenarios.us1.reportId}/`,
+      { headers: { Authorization: `Bearer ${accessToken}` } },
+    );
+    expect(header.ok()).toBeTruthy();
+    expect((await header.json()).notes).toBe("A802-US1-NOTES");
     assertNoSecrets({ queueAfter, traffic: traffic.entries, server });
 
     const serverLabels = [

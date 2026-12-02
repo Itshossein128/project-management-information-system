@@ -367,7 +367,7 @@ def reject_unit_report(report, *, user, rejection_reason, unit=None, enforce_per
 
 
 @transaction.atomic
-def correct_unit_report(report, *, user, unit=None, enforce_permission=False):
+def correct_unit_report(report, *, user, unit=None, enforce_permission=False, cloned_row_ids=None):
     """Explicit correction action (feature 032, US4, T048).
 
     Requires approved status and is_current=True.
@@ -403,6 +403,8 @@ def correct_unit_report(report, *, user, unit=None, enforce_permission=False):
         project=locked.project,
         report_date=locked.report_date,
         unit=locked.unit,
+        sub_discipline=locked.sub_discipline,
+        general_notes=locked.general_notes,
         discipline=locked.discipline,
         legacy_discipline=locked.legacy_discipline,
         lineage_id=locked.lineage_id,
@@ -418,28 +420,20 @@ def correct_unit_report(report, *, user, unit=None, enforce_permission=False):
         updated_by=user,
     )
 
-    # 3. Clone child rows
-    for act in locked.activities.filter(is_deleted=False).order_by('row_number', 'id'):
-        DisciplineSubReportActivity.objects.create(
-            sub_report=new_report,
-            row_number=act.row_number,
-            shift=act.shift,
-            crew_name=act.crew_name,
-            foreman_count=act.foreman_count,
-            worker_count=act.worker_count,
-            headcount=act.headcount,
-            parcel=act.parcel,
-            zone=act.zone,
-            block=act.block,
-            floor=act.floor,
-            activity_description=act.activity_description,
-            notes=act.notes,
-            unit=act.unit,
-            quantity=act.quantity,
-            execution_percentage=act.execution_percentage,
-            activity_ref=act.activity_ref,
-            contractor_ref=act.contractor_ref,
-        )
+    # Report-owned rows retain their values and references, with new identities and revisions.
+    for section in (
+        'activities', 'labor_entries', 'machinery_rows', 'material_entries', 'concrete_entries',
+        'general_activities', 'notes', 'issues', 'visits', 'hse_incidents',
+    ):
+        for original in getattr(locked, section).filter(is_deleted=False):
+            fields = {
+                field.attname: getattr(original, field.attname)
+                for field in original._meta.concrete_fields
+                if not field.primary_key and field.name not in {'sub_report', 'sync_revision'}
+            }
+            cloned = original.__class__.objects.create(sub_report=new_report, **fields)
+            if cloned_row_ids is not None:
+                cloned_row_ids[original.pk] = cloned.pk
 
     for dar in locked.activity_records.all().order_by('id'):
         DepartmentActivityRecord.objects.create(
@@ -458,79 +452,6 @@ def correct_unit_report(report, *, user, unit=None, enforce_permission=False):
             consumption_location=dar.consumption_location,
             supplier=dar.supplier,
             unit_report=new_report,
-        )
-
-    for l in locked.labor_entries.filter(is_deleted=False).order_by('id'):
-        DisciplineSubReportLabor.objects.create(
-            sub_report=new_report,
-            labor_category=l.labor_category,
-            job_title=l.job_title,
-            present_count=l.present_count,
-            leave_count=l.leave_count,
-            overtime_hours=l.overtime_hours,
-            contractor_ref=l.contractor_ref,
-        )
-
-    from sub_reports.models import DisciplineSubReportMachinery
-
-    for mr in locked.machinery_rows.filter(is_deleted=False).order_by('row_number', 'id'):
-        DisciplineSubReportMachinery.objects.create(
-            sub_report=new_report,
-            row_number=mr.row_number,
-            equipment_type=mr.equipment_type,
-            equipment_ref=mr.equipment_ref,
-            status_total=mr.status_total,
-            status_active=mr.status_active,
-            status_ready=mr.status_ready,
-            status_inactive=mr.status_inactive,
-            status_under_repair=mr.status_under_repair,
-            operating_hours=mr.operating_hours,
-            stoppage_hours=mr.stoppage_hours,
-            repair_hours=mr.repair_hours,
-            stoppage_reason_code=mr.stoppage_reason_code,
-        )
-
-    for m in locked.material_entries.filter(is_deleted=False).order_by('id'):
-        DisciplineSubReportMaterial.objects.create(
-            sub_report=new_report,
-            transaction_type=m.transaction_type,
-            material_ref=m.material_ref,
-            material_description=m.material_description,
-            quantity=m.quantity,
-            unit=m.unit,
-            consumption_location=m.consumption_location,
-            supplier=m.supplier,
-            warehouse_document_reference=m.warehouse_document_reference,
-            notes=m.notes,
-        )
-
-    for c in locked.concrete_entries.filter(is_deleted=False).order_by('id'):
-        DisciplineSubReportConcrete.objects.create(
-            sub_report=new_report,
-            concrete_description=c.concrete_description,
-            volume_m3=c.volume_m3,
-            zone=c.zone,
-            block=c.block,
-            floor=c.floor,
-            notes=c.notes,
-        )
-
-    for g in locked.general_activities.filter(is_deleted=False).order_by('id'):
-        DisciplineSubReportGeneralActivity.objects.create(
-            sub_report=new_report,
-            activity_description=g.activity_description,
-            location=g.location,
-            quantity=g.quantity,
-            unit=g.unit,
-            notes=g.notes,
-        )
-
-    for n in locked.notes.filter(is_deleted=False).order_by('row_number', 'id'):
-        DisciplineSubReportNote.objects.create(
-            sub_report=new_report,
-            note_type=n.note_type,
-            text=n.text,
-            row_number=n.row_number,
         )
 
     # 4. Status event

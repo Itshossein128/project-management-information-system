@@ -209,10 +209,8 @@ export function UnitDailyReportPanel({
 
   const [headerNotes, setHeaderNotes] = useState("");
   useEffect(() => {
-    if (report && "notes" in report && typeof (report as any).notes === "string") {
-      setHeaderNotes((report as any).notes);
-    }
-  }, [report]);
+    setHeaderNotes(report?.notes ?? "");
+  }, [report?.id, report?.notes]);
 
   const [downloadingExcel, setDownloadingExcel] = useState(false);
   const [downloadingPdf, setDownloadingPdf] = useState(false);

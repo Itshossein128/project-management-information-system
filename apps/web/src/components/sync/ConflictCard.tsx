@@ -6,7 +6,6 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AlertTriangle, Loader2 } from "lucide-react";
 import type { OfflineConflict } from "@/app/lib/offlineDB";
-import { updateOfflineConflict } from "@/app/lib/offlineDB";
 import { requestCorrectionTransfer, discardV2Conflict } from "@/app/lib/syncService";
 import { useToast } from "@/components/ui/toast";
 import { Badge } from "@/components/ui/badge";
@@ -55,7 +54,6 @@ export function V2ConflictCard({
         toast.error(t("pages.syncConflicts.v2.transferDenied"));
         return;
       }
-      await updateOfflineConflict(conflict.conflict_id, { status: "resolved_correction" });
       toast.success(t("pages.syncConflicts.v2.transferOk"));
       onResolved();
     } catch {

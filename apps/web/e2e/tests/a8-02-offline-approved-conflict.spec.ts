@@ -260,6 +260,22 @@ test.describe("A.8.02 US3 — approved-report conflict", () => {
       "us3",
     );
     expect(afterCorrection.status).toBe("approved");
+    const { projectId, unit, scenarios } = A8_02_FIXTURE;
+    const sourcePath = `${A802_API_BASE}/v1/projects/${projectId}/units/${unit}/daily-reports/`;
+    const headers = { Authorization: `Bearer ${registrar.access}` };
+    const history = await request.get(`${sourcePath}${scenarios.us3.reportId}/history/`, { headers });
+    expect(history.ok()).toBeTruthy();
+    const destination = (await history.json()).versions.find(
+      (version: { supersedes?: string; status: string }) =>
+        version.supersedes === scenarios.us3.reportId && version.status === "draft",
+    );
+    expect(destination).toBeTruthy();
+    const draft = await request.get(`${sourcePath}${destination.id}/`, { headers });
+    const approved = await request.get(`${sourcePath}${scenarios.us3.reportId}/`, { headers });
+    expect(draft.ok() && approved.ok()).toBeTruthy();
+    expect((await draft.json()).notes).toBe(localNotes);
+    expect((await approved.json()).notes).not.toBe(localNotes);
+
 
     assertNoSecrets({
       stillApproved,

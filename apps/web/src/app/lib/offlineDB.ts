@@ -201,6 +201,7 @@ export interface OfflineConflict {
   local_snapshot: unknown;
   server_snapshot: unknown;
   status: "unresolved" | "resolved_server" | "resolved_correction";
+  transfer_operation_id?: string;
   destination_transfer_id?: string | null;
   created_at: string;
 }
