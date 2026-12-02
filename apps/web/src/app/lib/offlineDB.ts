@@ -161,6 +161,7 @@ export interface LocalReportSnapshot {
 export interface OfflineOperation {
   operation_id: string;
   local_report_id: string;
+  base_report_id?: string | null;
   client_id?: string;
   actor_id: string;
   project_id: string;

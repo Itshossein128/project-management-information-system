@@ -518,13 +518,10 @@ async function syncUnitOperationBatch(
         failed += 1;
         continue;
       }
-      ready.push(
-        operationToV2(
-          operation,
-          snapshot.report_date,
-          snapshot.server_report_id ?? null,
-        ),
-      );
+      const legacyLocalReference = operation.base_report_id === undefined &&
+        operation.operation_kind !== "create_report" && snapshot.server_report_id === snapshot.local_report_id &&
+        (await getOperationsForReport(snapshot.local_report_id)).some((op) => op.operation_kind === "create_report");
+      ready.push(operationToV2(operation, snapshot.report_date, legacyLocalReference ? null : snapshot.server_report_id));
     }
     if (ready.length === 0) continue;
     let response: Awaited<ReturnType<typeof syncOperationsV2>>;
@@ -556,8 +553,23 @@ async function syncUnitOperationBatch(
         target: item.target,
       })),
     );
-    for (const operationId of decision.acknowledged) {
-      await updateOperation(operationId, { status: "synced", result: decision.mappings.find((item) => item.operationId === operationId) ?? null });
+    for (const mapping of decision.mappings) {
+      const queued = operations.find((op) => op.operation_id === mapping.operationId);
+      if (queued?.operation_kind === "create_report" && mapping.serverId) {
+        const tx = db.transaction(["local_snapshots", "offline_operations"], "readwrite");
+        const snapshots = tx.objectStore("local_snapshots");
+        const opStore = tx.objectStore("offline_operations");
+        const snapshot = await snapshots.get(queued.local_report_id);
+        const operation = await opStore.get(queued.operation_id);
+        if (snapshot && operation) {
+          await snapshots.put({ ...snapshot, server_report_id: mapping.serverId });
+          await opStore.put({ ...operation, status: "synced", result: mapping });
+        }
+        await tx.done;
+        if (!snapshot || !operation) continue;
+      } else {
+        await updateOperation(mapping.operationId, { status: "synced", result: mapping });
+      }
       synced += 1;
     }
     for (const operationId of decision.retained) {

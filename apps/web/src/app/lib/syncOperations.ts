@@ -24,9 +24,11 @@ export function operationToV2(
 ): SyncV2Operation {
   const kind = TARGET_KIND[operation.target_type] ?? operation.target_type;
   const action = operation.operation_kind === "header_update" ? "update" : operation.operation_kind;
-  // Existing server drafts must send scope.report_id; otherwise the API returns
-  // report_not_in_project (A.8.02 / offline_sync._resolve_report_id).
-  const reportId = serverReportId ?? null;
+  // Unmapped drafts resolve through their create receipt. Keep the report
+  // reference used at queue time so retries retain an identical envelope.
+  const reportId = operation.base_report_id !== undefined
+    ? operation.base_report_id
+    : serverReportId ?? null;
   return {
     operation_id: operation.operation_id,
     local_report_id: operation.local_report_id,

@@ -157,6 +157,13 @@ test.describe("US1 — Offline Entry in Current Unit Page (T018)", () => {
       const rows = await db.getAll("offline_operations");
       return rows.find((operation) => operation.target_type === "general-activities")?.status;
     }), { timeout: 20_000 }).toBe("synced");
+    const mapped = await page.evaluate(async () => {
+      const db = await (await import("/src/app/lib/offlineDB.ts")).initDB();
+      const [snapshot] = await db.getAll("local_snapshots");
+      return { localId: snapshot?.local_report_id, serverId: snapshot?.server_report_id };
+    });
+    expect(mapped.serverId).toBeTruthy();
+    expect(mapped.serverId).not.toBe(mapped.localId);
   });
 
   test("machinery section queues a new row while offline", async ({ page, context }) => {
