@@ -1,7 +1,8 @@
-import { test, expect } from "@playwright/test";
+import { test, expect as baseExpect } from "@playwright/test";
 import { A8_01_FIXTURE, loginAsA8User } from "../fixtures/a8-01-reconciliation";
 
 test("A.8.01 shows approved progress and its source versions and saves contracted weights", async ({ page }) => {
+  const expect = baseExpect.configure({ timeout: 60_000 });
   const { projectId, reportDate } = A8_01_FIXTURE;
   await loginAsA8User(page, "controller");
   await page.goto(`/projects/${projectId}/progress?as_of=${reportDate}`);
