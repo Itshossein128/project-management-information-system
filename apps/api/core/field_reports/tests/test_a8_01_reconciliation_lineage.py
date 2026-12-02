@@ -73,7 +73,7 @@ class TestA801ReconciliationLineage:
             str(correction.result_report_id)
         }
 
-    def test_tehran_report_day_boundaries_and_late_approval(self):
+    def test_tehran_report_day_boundaries_and_late_approval(self, user, other_user):
         call_command('seed_a8_01_reconciliation_fixture')
         project = Project.objects.get(project_code='SIM-A8-01')
         activity = project.activities.get(activity_code='ACT-A8-A')
@@ -92,6 +92,7 @@ class TestA801ReconciliationLineage:
                 report = DailyReport.objects.create(
                     project=project, report_date=effective_day, shift='full',
                     status=ReportStatus.APPROVED, is_current=True, approved_at=approved_at,
+                    created_by=user, approved_by=other_user,
                 )
                 reports[effective_day] = report
             report.activities.create(
