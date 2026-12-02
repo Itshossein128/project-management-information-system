@@ -234,7 +234,7 @@ def generate_daily_report_pdf(report, *, language='fa') -> Tuple[bytes, str]:
                 ' / '.join(filter(None, [r.parcel, r.zone, r.block, r.floor, r.location_detail])) or '—',
                 r.quantity if r.quantity_measured and r.quantity is not None else '—', r.unit or '—',
             ]
-            for r in report.activities.filter(is_deleted=False).select_related('contractor_ref', 'activity_ref')
+            for r in report.activities.filter(is_deleted=False).order_by('id').select_related('contractor_ref', 'activity_ref')
         ],
         head_style, normal, font, [115, 44, 100, 43, 107, 55, 45],
     )
@@ -244,7 +244,7 @@ def generate_daily_report_pdf(report, *, language='fa') -> Tuple[bytes, str]:
          row.custom_title or row.job_title,
          row.shift_1_count, row.shift_2_count, row.shift_3_count,
          row.absence_count if row.absence_count is not None else '—', row.total_count]
-        for row in report.labor_entries.filter(is_deleted=False)
+        for row in report.labor_entries.filter(is_deleted=False).order_by('id')
     ]
     if labor_rows:
         labor_rows.append([
@@ -270,7 +270,7 @@ def generate_daily_report_pdf(report, *, language='fa') -> Tuple[bytes, str]:
                 r.get_ownership_type_display(),
                 r.productive_hours if r.productive_hours is not None else '—',
             ]
-            for r in report.equipment_entries.filter(is_deleted=False)
+            for r in report.equipment_entries.filter(is_deleted=False).order_by('id')
         ],
         head_style, normal, font, [140, 60, 70, 70, 60],
     )
@@ -283,13 +283,13 @@ def generate_daily_report_pdf(report, *, language='fa') -> Tuple[bytes, str]:
             [r.equipment_type, r.status_total, r.status_active, r.status_ready,
              r.status_inactive, r.status_under_repair,
              r.operating_hours if r.operating_hours is not None else '—']
-            for r in report.machinery_rows.filter(is_deleted=False)
+            for r in report.machinery_rows.filter(is_deleted=False).order_by('id')
         ],
         head_style, normal, font, [150, 45, 50, 50, 60, 60, 65],
     )
 
     receipts, other_materials = [], []
-    for row in report.material_entries.filter(is_deleted=False):
+    for row in report.material_entries.filter(is_deleted=False).order_by('id'):
         collection = receipts if row.transaction_type == 'receipt' and (
             not report.is_auto_summary or row.receipt_resolved is True
         ) else other_materials
@@ -307,7 +307,7 @@ def generate_daily_report_pdf(report, *, language='fa') -> Tuple[bytes, str]:
     ):
         story += _section(title, material_headers, rows, head_style, normal, font, [105, 135, 55, 35, 75, 75])
 
-    concrete_rows = list(report.concrete_logs.filter(is_deleted=False))
+    concrete_rows = list(report.concrete_logs.filter(is_deleted=False).order_by('id'))
     story += _section(
         'Concrete pours' if english else 'بتن‌ریزی',
         (['Description', 'Volume (m³)', 'Parcel', 'Block', 'Floor', 'Element', 'Delivery note', 'Lab sample', 'Sampling']

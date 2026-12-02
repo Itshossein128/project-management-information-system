@@ -374,7 +374,7 @@ class ShirazFile4ExcelBuilder:
             cell.border = THIN_BORDER
         row += 1
 
-        all_items = list(self.report.material_entries.filter(is_deleted=False))
+        all_items = list(self.report.material_entries.filter(is_deleted=False).order_by('id'))
         items = [item for item in all_items if item.transaction_type == 'receipt' and (not self.report.is_auto_summary or item.receipt_resolved is True)]
         if not items:
             ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=7)
@@ -443,7 +443,7 @@ class ShirazFile4ExcelBuilder:
             cell.border = THIN_BORDER
         row += 1
 
-        items = list(self.report.concrete_logs.filter(is_deleted=False))
+        items = list(self.report.concrete_logs.filter(is_deleted=False).order_by('id'))
         if not items:
             ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=7)
             cell = ws.cell(row=row, column=1, value=self._label('No concrete pours recorded for this day.', 'موردی برای بتن‌ریزی در این روز ثبت نشده است.'))
@@ -516,8 +516,8 @@ class ShirazFile4ExcelBuilder:
         ws = self.ws
         row = start_row
 
-        items = list(self.report.equipment_entries.filter(is_deleted=False))
-        derived = list(self.report.machinery_rows.filter(is_deleted=False))
+        items = list(self.report.equipment_entries.filter(is_deleted=False).order_by('id'))
+        derived = list(self.report.machinery_rows.filter(is_deleted=False).order_by('id'))
         if derived or self.report.is_auto_summary:
             headers = self._label(
             ['No.', 'Machine', 'Total', 'Active', 'Ready', 'Inactive', 'Under repair', 'Work h', 'Stop h', 'Repair h'],
@@ -612,7 +612,7 @@ class ShirazFile4ExcelBuilder:
             cell.border = THIN_BORDER
         row += 1
 
-        items = list(self.report.activities.filter(is_deleted=False).select_related('contractor_ref', 'activity_ref'))
+        items = list(self.report.activities.filter(is_deleted=False).order_by('id').select_related('contractor_ref', 'activity_ref'))
         if not items:
             ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=10)
             cell = ws.cell(row=row, column=1, value=self._label('No executed activities recorded for this day.', 'هیچ فعالیت اجرایی در این روز ثبت نشده است.'))
