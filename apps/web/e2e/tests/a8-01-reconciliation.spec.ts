@@ -4,6 +4,9 @@ import { A8_01_FIXTURE, loginAsA8User } from "../fixtures/a8-01-reconciliation";
 test("A.8.01 shows approved progress and its source versions and saves contracted weights", async ({ page }) => {
   const expect = baseExpect.configure({ timeout: 60_000 });
   const { projectId, reportDate } = A8_01_FIXTURE;
+  await page.addInitScript(() => {
+    localStorage.setItem("tour_seen_project-progress", "true");
+  });
   await loginAsA8User(page, "controller");
   await page.goto(`/projects/${projectId}/progress?as_of=${reportDate}`);
 
@@ -27,14 +30,14 @@ test("A.8.01 shows approved progress and its source versions and saves contracte
   await expect(value).toHaveAttribute("data-value", "72.5");
 
   try {
-    await edit.click();
+    await edit.click({ timeout: 15_000 });
     await card.getByRole("spinbutton").fill("50");
     await card.getByRole("button", { name: /ذخیرهٔ ضرایب|Save weights/ }).click();
     await expect(value).toHaveAttribute("data-value", "75");
     await page.reload();
     await expect(value).toHaveAttribute("data-value", "75");
   } finally {
-    if (await card.getByRole("spinbutton").count() === 0) await edit.click();
+    if (!page.isClosed() && await card.getByRole("spinbutton").count() === 0) await edit.click({ timeout: 15_000 });
     await restore.click();
     await expect(value).toHaveAttribute("data-value", "72.5");
   }
