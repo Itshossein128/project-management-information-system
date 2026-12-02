@@ -3044,6 +3044,37 @@
       "approved": "Measurement approved",
       "loadHint": "Define or load measurement for this activity."
     },
+    "reconciliation": {
+      "title": "Approved physical progress",
+      "reportDate": "Through {{date}}, Tehran time",
+      "trackedProgress": "Recorded activity progress",
+      "editWeights": "Edit calculation weights",
+      "timeWeight": "Time weight (%)",
+      "costWeight": "Cost weight {{value}}",
+      "save": "Save weights",
+      "restoreDefault": "Restore default weights",
+      "cancel": "Cancel",
+      "saveError": "The weights could not be saved. Try again.",
+      "weights": "Calculation weights: {{time}} time and {{cost}} cost",
+      "basis": "Schedule baseline: {{schedule}} · Control budget: {{budget}}",
+      "completion": "{{value}} complete",
+      "activityBasis": "Weight {{weight}} · Approved quantity {{measured}} of {{total}} · Planned duration {{duration}} days · Planned cost {{cost}}",
+      "dailyVersion": "Daily report for {{date}}, approved version {{version}}",
+      "unitSource": "Unit {{unit}}, version {{version}}, contribution {{quantity}}, {{status}}",
+      "noSources": "No unit report contributions are recorded for this activity.",
+      "unavailable": "Approved physical progress is unavailable.",
+      "statuses": {
+        "submitted": "Submitted",
+        "approved": "Approved",
+        "unknown": "Unknown status"
+      },
+      "reasons": {
+        "missing_approved_baseline_schedule": "A locked, approved schedule baseline is required.",
+        "missing_approved_control_budget": "An approved control budget is required.",
+        "no_activities_in_baseline": "The schedule baseline contains no activities.",
+        "invalid_zero_or_negative_denominators": "Total planned duration and cost must both be greater than zero."
+      }
+    },
     "evm": {
       "notComputable": "Not computable",
       "unregistered": "Unregistered",

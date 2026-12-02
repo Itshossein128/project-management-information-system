@@ -3,10 +3,12 @@
 from datetime import date
 
 from django.core.cache import cache
+from django.db import transaction
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema
-from rest_framework import status
+from rest_framework import serializers, status
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -14,6 +16,8 @@ from rest_framework.views import APIView
 from common.cache_helpers import cache_key, get_cached_or_compute
 from common.jalali import parse_jalali_or_gregorian
 from permissions.project import HasProjectPermission, IsProjectMember
+from master_data.models import ProjectMemberRole
+from projects.lifecycle_service import assert_not_archived_mutable, lock_project, save_project
 from projects.models import Activity, Project
 from schedule.services.evm_service import compute_evm
 from schedule.services.evm_slice_service import build_evm_by_cbs, build_evm_by_phase
@@ -50,6 +54,19 @@ class ProgressBaseView(APIView):
         return get_object_or_404(Project, pk=self.kwargs['project_pk'])
 
 
+def _can_edit_progress_weights(project, user):
+    return ProjectMemberRole.objects.filter(
+        member__project=project,
+        member__user=user,
+        member__status='active',
+        role__role_name__in=('project_manager', 'project_controls'),
+    ).exists()
+
+
+class ProgressWeightsSerializer(serializers.Serializer):
+    time_pct = serializers.DecimalField(max_digits=5, decimal_places=2, min_value=0, max_value=100, allow_null=True)
+
+
 class ProjectProgressSnapshotView(ProgressBaseView):
     @extend_schema(summary='Project progress snapshot', tags=['Progress'])
     def get(self, request, project_pk):
@@ -59,7 +76,23 @@ class ProjectProgressSnapshotView(ProgressBaseView):
         if request.query_params.get('reconciliation', '').lower() in ('true', '1'):
             from schedule.services.progress_service import calculate_reconciled_progress
             data['reconciliation'] = calculate_reconciled_progress(project.id, as_of)
+            data['can_edit_progress_weights'] = _can_edit_progress_weights(project, request.user)
         return Response(data)
+
+    @extend_schema(summary='Set physical progress weights', request=ProgressWeightsSerializer, tags=['Progress'])
+    def patch(self, request, project_pk):
+        with transaction.atomic():
+            project = lock_project(self.get_project())
+            if not _can_edit_progress_weights(project, request.user):
+                raise PermissionDenied()
+            assert_not_archived_mutable(project, request.user)
+            serializer = ProgressWeightsSerializer(data=request.data)
+            serializer.is_valid(raise_exception=True)
+            time_pct = serializer.validated_data['time_pct']
+            project.progress_time_weight_override = time_pct
+            project.progress_cost_weight_override = None if time_pct is None else 100 - time_pct
+            save_project(project, ('progress_time_weight_override', 'progress_cost_weight_override'))
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class ProjectSCurveView(ProgressBaseView):

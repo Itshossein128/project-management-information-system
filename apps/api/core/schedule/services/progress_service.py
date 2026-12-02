@@ -744,6 +744,10 @@ def calculate_reconciled_progress(project_id, report_date: date) -> dict[str, An
                 sources_by_activity[act_id] = []
             for src in lineage:
                 sources_by_activity[act_id].append({
+                    'daily_report_id': str(da.report_id),
+                    'daily_report_version': da.report.version_number,
+                    'daily_activity_id': str(da.id),
+                    'source_row_id': src['source_row_id'],
                     'source_report_id': src['source_report_id'],
                     'source_report_version': src['source_report_version'],
                     'unit': src['source_unit'],
