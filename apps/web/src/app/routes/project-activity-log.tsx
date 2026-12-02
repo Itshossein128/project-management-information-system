@@ -106,12 +106,12 @@ function ActivityLogContent() {
 
   const listQuery = useQuery({
     queryKey: ["activity-log", projectId, selection, page, pageSize],
-    queryFn: () => fetchActivityLog(projectId, { ...selection, page, page_size: pageSize }),
+    queryFn: ({ signal }) => fetchActivityLog(projectId, { ...selection, page, page_size: pageSize }, signal),
     enabled: canView && Boolean(projectId),
     staleTime: 0,
     refetchOnWindowFocus: true,
     // An approval in another session must become visible while the log is open.
-    refetchInterval: (query) => query.state.status === "error" ? false : 450,
+    refetchInterval: (query) => query.state.status === "error" ? false : 300,
   });
 
   const options = optionsQuery.data;
@@ -119,7 +119,20 @@ function ActivityLogContent() {
   const rows = listQuery.isError ? [] : listQuery.data?.results ?? [];
   const totalPages = Math.max(1, Math.ceil((listQuery.data?.count ?? 0) / pageSize));
   const aggregates = listQuery.data?.aggregates;
-  const formatNumber = (value: number) => value.toLocaleString(i18n.language, { maximumFractionDigits: 4 });
+  const formatNumber = useMemo(() => new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 4 }).format, [i18n.language]);
+  const dates = useMemo(() => {
+    const weekday = new Intl.DateTimeFormat(i18n.language, { weekday: "long", timeZone: "UTC" });
+    const formatted = new Map<string, { date: string | null; day: string }>();
+    for (const { report_date, day_name } of listQuery.data?.results ?? []) {
+      if (formatted.has(report_date)) continue;
+      const iso = jalaliToIso(report_date);
+      formatted.set(report_date, {
+        date: isPersianLanguage(i18n.language) ? formatDisplayDate(report_date) : iso,
+        day: iso ? weekday.format(new Date(iso)) : day_name,
+      });
+    }
+    return formatted;
+  }, [i18n.language, listQuery.data?.results]);
   const formatDecimal = (value: string) => {
     const decimal = value.includes(".") ? value.replace(/0+$/, "").replace(/\.$/, "") : value;
     return isPersianLanguage(i18n.language) ? decimal.replace(".", "٫").replace(/[0-9]/g, (digit) => "۰۱۲۳۴۵۶۷۸۹"[Number(digit)]) : decimal;
@@ -322,14 +335,10 @@ function ActivityLogContent() {
                 {rows.length === 0 ? (
                   <tr><td colSpan={columns.length} className="px-3 py-6 text-center text-muted-foreground">{label("empty")}</td></tr>
                 ) : rows.map((row) => {
-                  const isoDate = jalaliToIso(row.report_date);
-                  const day = isoDate ? new Date(isoDate).toLocaleDateString(i18n.language, {
-                    weekday: "long", timeZone: "UTC",
-                  }) : row.day_name;
+                  const date = dates.get(row.report_date);
                   const details = { activityCode: row.activity_name, description: row.activity_description, location: row.location };
                   const cells = [
-                    isPersianLanguage(i18n.language) ? formatDisplayDate(row.report_date) : isoDate,
-                    day, row.source_discipline, row.parcel,
+                    date?.date, date?.day, row.source_discipline, row.parcel,
                     t(`reportFilters.shifts.${row.shift}`, { defaultValue: row.shift }),
                     row.activity_code, row.activity_description, row.zone, row.block, row.floor,
                     row.subcontractor, row.headcount == null ? null : formatNumber(row.headcount),

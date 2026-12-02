@@ -115,6 +115,7 @@ export function fetchPersonnelSummary(
 export function fetchActivityLog(
   projectId: string,
   params: ActivityLogSelection & { page?: number; page_size?: number } = {},
+  signal?: AbortSignal,
 ) {
   const search = serializeActivityLogSelection(params);
   if (params.page) search.set("page", String(params.page));
@@ -122,6 +123,7 @@ export function fetchActivityLog(
   const query = search.toString();
   return apiJson<PaginatedActivityLog>(
     `${base(projectId)}/activity-log/${query ? `?${query}` : ""}`,
+    { signal },
   );
 }
 
