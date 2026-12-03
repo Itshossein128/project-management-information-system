@@ -190,6 +190,26 @@ test.describe("US1 — Offline Entry in Current Unit Page (T018)", () => {
     }), { timeout: 20_000 }).toBe("synced");
   });
 
+  test("saving unit notes while online persists without reloading or reconnecting", async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("tour_seen_unit-report-activities", "true"));
+    const projectBase = await createProjectViaApi(page);
+    await page.goto(`${projectBase}/electrical?date=2026-10-27`);
+    await page.locator("#button-createUnitReportDraft").click();
+
+    const note = page.getByTestId("unit-report-general-notes");
+    await note.fill("Online unit notes");
+    const saved = page.waitForResponse((response) =>
+      new URL(response.url()).pathname.endsWith("/sync-operations/v2/") &&
+      response.request().method() === "POST",
+    );
+    await page.getByTestId("unit-report-save-btn").click();
+    const response = await saved;
+    expect(response.ok()).toBe(true);
+    expect((await response.json()).results[0].outcome).toBe("success");
+    await page.reload();
+    await expect(note).toHaveValue("Online unit notes");
+  });
+
   test("interrupted draft request retains a durable local operation", async ({ page }) => {
     const projectBase = await createProjectViaApi(page);
     await page.goto(`${projectBase}/electrical?date=2026-10-27`);

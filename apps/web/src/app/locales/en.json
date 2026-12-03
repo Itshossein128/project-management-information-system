@@ -337,6 +337,7 @@
       "title": "Unit daily report",
       "selectDate": "Select date",
       "noReport": "No report for this date yet",
+      "notesQueued": "The note is saved on this device and will be sent when the connection is restored.",
       "createDraft": "Create draft",
       "preparer": "Prepared by",
       "lastChange": "Last change",
