@@ -17,9 +17,16 @@ const TARGET_KIND: Record<string, string> = {
   "hse-incidents": "hse",
 };
 
-export function operationToV2(operation: OfflineOperation, reportDate: string): SyncV2Operation {
+export function operationToV2(
+  operation: OfflineOperation,
+  reportDate: string,
+  serverReportId?: string | null,
+): SyncV2Operation {
   const kind = TARGET_KIND[operation.target_type] ?? operation.target_type;
   const action = operation.operation_kind === "header_update" ? "update" : operation.operation_kind;
+  // Existing server drafts must send scope.report_id; otherwise the API returns
+  // report_not_in_project (A.8.02 / offline_sync._resolve_report_id).
+  const reportId = serverReportId ?? null;
   return {
     operation_id: operation.operation_id,
     local_report_id: operation.local_report_id,
@@ -27,7 +34,7 @@ export function operationToV2(operation: OfflineOperation, reportDate: string): 
       kind: "unit",
       unit: operation.unit,
       report_date: reportDate,
-      report_id: null,
+      report_id: reportId,
     },
     action,
     target: {
@@ -52,6 +59,16 @@ export interface AckDecision {
   mappings: Array<{ operationId: string; clientId: string | null; serverId: string | null }>;
 }
 
+export interface AckRequestTarget {
+  operation_id: string;
+  action?: string;
+  target?: {
+    kind?: string | null;
+    client_id?: string | null;
+    server_id?: string | null;
+  } | null;
+}
+
 function isSuccessItem(value: unknown): value is SyncV2Response["results"][number] {
   if (!value || typeof value !== "object") return false;
   const item = value as { operation_id?: unknown; outcome?: unknown };
@@ -59,12 +76,45 @@ function isSuccessItem(value: unknown): value is SyncV2Response["results"][numbe
 }
 
 /**
- * Acknowledge an operation only when its own result is a unique success and
- * `synced_ids` lists that same operation id. Order is irrelevant.
+ * A success ack is valid only when the result target matches the requested
+ * operation id and target identity. Creates must map client→server ids.
+ */
+export function isValidSuccessMapping(
+  requested: AckRequestTarget | undefined,
+  item: SyncV2Response["results"][number] | undefined,
+): boolean {
+  if (!requested || !item || !isSuccessItem(item)) return false;
+  const reqTarget = requested.target ?? {};
+  const resTarget = item.target ?? {};
+  const reqClient = reqTarget.client_id ?? null;
+  const reqServer = reqTarget.server_id ?? null;
+  const resClient = resTarget.client_id ?? null;
+  const resServer = resTarget.server_id ?? null;
+  const reqKind = reqTarget.kind ?? null;
+  const resKind = resTarget.kind ?? null;
+  const { action } = requested;
+
+  if (reqKind && resKind && reqKind !== resKind) return false;
+  if (reqClient && reqClient !== resClient) return false;
+  // The form uses the client id until a newly queued row has a server id.
+  // Keep the original request intact so a replay still matches its receipt.
+  const localRowTarget = (action === "update" || action === "delete") && reqServer === reqClient;
+  if (reqServer && !localRowTarget && reqServer !== resServer) return false;
+  if (action === "create" || action === "create_report" || action === "update" || action === "delete") {
+    return Boolean(resServer);
+  }
+  return true;
+}
+
+/**
+ * Acknowledge an operation only when its own result is a unique success,
+ * `synced_ids` lists that same operation id, and the target mapping is valid
+ * for the requested operation. Order is irrelevant.
  */
 export function reconcileOperationAcks(
   requestedIds: string[],
   response: SyncV2Response | null | undefined,
+  requestedOps?: AckRequestTarget[],
 ): AckDecision {
   const acknowledged: string[] = [];
   const retained: string[] = [];
@@ -72,6 +122,7 @@ export function reconcileOperationAcks(
   const results = Array.isArray(response?.results) ? response.results : [];
   const synced = new Set(Array.isArray(response?.synced_ids) ? response.synced_ids : []);
   const requested = new Set(requestedIds);
+  const byId = new Map((requestedOps ?? []).map((op) => [op.operation_id, op]));
 
   const grouped = new Map<string, SyncV2Response["results"]>();
   for (const item of results) {
@@ -86,7 +137,11 @@ export function reconcileOperationAcks(
   for (const operationId of requestedIds) {
     const matches = grouped.get(operationId) ?? [];
     const item = matches.length === 1 ? matches[0] : undefined;
-    const consistent = isSuccessItem(item) && synced.has(operationId);
+    const requestedOp = byId.get(operationId);
+    const consistent =
+      isSuccessItem(item)
+      && synced.has(operationId)
+      && (requestedOps == null || isValidSuccessMapping(requestedOp, item));
     if (!consistent) {
       retained.push(operationId);
       continue;

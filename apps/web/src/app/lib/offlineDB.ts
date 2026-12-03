@@ -690,6 +690,38 @@ export async function resolveConflict(
   await db.put("conflict_log", { ...existing, status: resolution });
 }
 
+// ---------------------------------------------------------------------------
+// offline_conflicts (v2 unit-report sync conflicts)
+// ---------------------------------------------------------------------------
+
+export async function saveOfflineConflict(conflict: OfflineConflict): Promise<void> {
+  const db = await getDB();
+  await db.put("offline_conflicts", conflict);
+}
+
+export async function getUnresolvedOfflineConflicts(
+  projectId: string,
+  actorId?: string | null,
+): Promise<OfflineConflict[]> {
+  const db = await getDB();
+  const all = await db.getAllFromIndex("offline_conflicts", "project_id", projectId);
+  return all.filter(
+    (c) =>
+      c.status === "unresolved"
+      && (!actorId || c.actor_id === actorId),
+  );
+}
+
+export async function updateOfflineConflict(
+  conflictId: string,
+  updates: Partial<OfflineConflict>,
+): Promise<void> {
+  const db = await getDB();
+  const existing = await db.get("offline_conflicts", conflictId);
+  if (!existing) return;
+  await db.put("offline_conflicts", { ...existing, ...updates });
+}
+
 export async function removeQueueItem(queueId: string): Promise<void> {
   const db = await getDB();
   await db.delete("offline_queue", queueId);

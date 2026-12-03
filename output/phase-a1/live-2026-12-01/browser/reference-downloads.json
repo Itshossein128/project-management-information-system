@@ -1,0 +1,80 @@
+{
+  "base": "http://127.0.0.1",
+  "checks": [
+    {
+      "name": "employer signs in from protected link",
+      "pass": true,
+      "value": {
+        "version": 1
+      }
+    },
+    {
+      "name": "final PDF and FILE4 browser downloads match direct fa",
+      "pass": true,
+      "value": {
+        "pdf": "be50a85b2de3738db76af00380b3a6d85c7accfd8828a7761d9f915ac8f3f858",
+        "xlsx": "3ae58ae0aaafeb235e668fde6f51b7e3848677ca91713eb70271260eba0aeff3"
+      }
+    },
+    {
+      "name": "final PDF and FILE4 browser downloads match direct en",
+      "pass": true,
+      "value": {
+        "pdf": "60b684f541563ca0b29caff2e780c9e1d2c9b6370f1b4f7b52bb9b488ee3a7d3",
+        "xlsx": "d878c36addca0dd721b3e10080f0c0e6641472a0dab21d87604b5727c855c9de"
+      }
+    }
+  ],
+  "downloads": [
+    {
+      "name": "fa-1440.pdf",
+      "suggested": "daily-report-1406-03-01-full.pdf",
+      "size": 44578,
+      "sha": "be50a85b2de3738db76af00380b3a6d85c7accfd8828a7761d9f915ac8f3f858"
+    },
+    {
+      "name": "fa-1440.xlsx",
+      "suggested": "daily-report-1406-03-01-full.xlsx",
+      "size": 11964,
+      "sha": "3ae58ae0aaafeb235e668fde6f51b7e3848677ca91713eb70271260eba0aeff3"
+    },
+    {
+      "name": "fa-390.pdf",
+      "suggested": "daily-report-1406-03-01-full.pdf",
+      "size": 44578,
+      "sha": "be50a85b2de3738db76af00380b3a6d85c7accfd8828a7761d9f915ac8f3f858"
+    },
+    {
+      "name": "fa-390.xlsx",
+      "suggested": "daily-report-1406-03-01-full.xlsx",
+      "size": 11964,
+      "sha": "3ae58ae0aaafeb235e668fde6f51b7e3848677ca91713eb70271260eba0aeff3"
+    },
+    {
+      "name": "en-1440.pdf",
+      "suggested": "daily-report-1406-03-01-full.pdf",
+      "size": 39877,
+      "sha": "60b684f541563ca0b29caff2e780c9e1d2c9b6370f1b4f7b52bb9b488ee3a7d3"
+    },
+    {
+      "name": "en-1440.xlsx",
+      "suggested": "daily-report-1406-03-01-full.xlsx",
+      "size": 11808,
+      "sha": "d878c36addca0dd721b3e10080f0c0e6641472a0dab21d87604b5727c855c9de"
+    },
+    {
+      "name": "en-390.pdf",
+      "suggested": "daily-report-1406-03-01-full.pdf",
+      "size": 39877,
+      "sha": "60b684f541563ca0b29caff2e780c9e1d2c9b6370f1b4f7b52bb9b488ee3a7d3"
+    },
+    {
+      "name": "en-390.xlsx",
+      "suggested": "daily-report-1406-03-01-full.xlsx",
+      "size": 11808,
+      "sha": "d878c36addca0dd721b3e10080f0c0e6641472a0dab21d87604b5727c855c9de"
+    }
+  ],
+  "matrix": [],
+  "sourceSha": "299baaade2da3d58ea0fc9466c8f5c8d25b902f7"
+}

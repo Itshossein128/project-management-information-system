@@ -83,6 +83,24 @@ test.describe("US2 — local draft recovery (T025)", () => {
     await reopened.goto(unitPage);
     await expect(reopened.getByTestId("unit-report-general-notes")).toHaveValue("recovered local notes");
     await expect(reopened.getByRole("cell", { name: "created locally" })).toBeVisible();
+
+    await reopenedContext.unroute("http://127.0.0.1:8000/**");
+    await reopened.evaluate(() => {
+      localStorage.setItem("auth_access_token", "invalid-access-token");
+      localStorage.setItem("auth_refresh_token", "invalid-refresh-token");
+    });
+    const rejected = reopened.waitForResponse((response) =>
+      response.url().endsWith("/auth/profile/") && response.status() === 401,
+    );
+    await reopened.reload();
+    await rejected;
+    await expect(reopened).toHaveURL(/\/login(?:\?|$)/);
+    await expect.poll(() => reopened.evaluate(() => localStorage.getItem("auth_user"))).toBeNull();
+    const saved = await reopened.evaluate(async (reportId) => {
+      const module = await import("/src/app/lib/offlineDB.ts");
+      return module.getLocalSnapshot(reportId);
+    }, localReportId);
+    expect(saved?.overlay_header).toMatchObject({ notes: "recovered local notes" });
     await reopenedContext.close();
   });
 });

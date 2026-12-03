@@ -1,0 +1,215 @@
+{
+  "approvalRequestToRenderMs": 1522,
+  "requestEpochMs": 1796186719566,
+  "renderEpochMs": 1796186721088,
+  "window": [
+    "2026-11-01",
+    "2026-11-30"
+  ],
+  "rows": 51,
+  "quantity": 63.75,
+  "coldFilterMs": 808,
+  "warmFilterMs": 659,
+  "browser": "153.0.8010.12",
+  "activityResponses": [
+    {
+      "received": 1796186718988,
+      "count": 0,
+      "status": 200,
+      "requestTiming": {
+        "startTime": 1796186718568.69,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.847,
+        "responseStart": 396.851,
+        "responseEnd": 404.961
+      }
+    },
+    {
+      "received": 1796186719332,
+      "count": 0,
+      "status": 200,
+      "requestTiming": {
+        "startTime": 1796186719285.588,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.649,
+        "responseStart": 43.056,
+        "responseEnd": 47.584
+      }
+    },
+    {
+      "received": 1796186719735,
+      "count": 0,
+      "status": 200,
+      "requestTiming": {
+        "startTime": 1796186719637.704,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.373,
+        "responseStart": 90.046,
+        "responseEnd": 94.727
+      }
+    },
+    {
+      "received": 1796186720681,
+      "count": 51,
+      "status": 200,
+      "requestTiming": {
+        "startTime": 1796186720041.514,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.296,
+        "responseStart": 624.333,
+        "responseEnd": 638.303
+      }
+    },
+    {
+      "received": 1796186721532,
+      "count": 51,
+      "status": 200,
+      "requestTiming": {
+        "startTime": 1796186721099.468,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.405,
+        "responseStart": 413.429,
+        "responseEnd": 423.607
+      }
+    },
+    {
+      "received": 1796186725686,
+      "count": 0,
+      "status": 200,
+      "requestTiming": {
+        "startTime": 1796186725150.693,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.383,
+        "responseStart": 474.636,
+        "responseEnd": 494.247
+      }
+    },
+    {
+      "received": 1796186726216,
+      "count": 0,
+      "status": 200,
+      "requestTiming": {
+        "startTime": 1796186726063.448,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.305,
+        "responseStart": 144.259,
+        "responseEnd": 159.465
+      }
+    },
+    {
+      "received": 1796186726693,
+      "count": 0,
+      "status": 200,
+      "requestTiming": {
+        "startTime": 1796186726519.9421,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 7.731,
+        "responseStart": 152.697,
+        "responseEnd": 176.5
+      }
+    },
+    {
+      "received": 1796186727272,
+      "count": 51,
+      "status": 200,
+      "requestTiming": {
+        "startTime": 1796186727102.292,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 4.282,
+        "responseStart": 164.183,
+        "responseEnd": 174.23
+      }
+    },
+    {
+      "received": 1796186727685,
+      "count": 51,
+      "status": 200,
+      "requestTiming": {
+        "startTime": 1796186727591.1619,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.367,
+        "responseStart": 57.727,
+        "responseEnd": 62.885
+      }
+    },
+    {
+      "received": 1796186727851,
+      "count": 0,
+      "status": 200,
+      "requestTiming": {
+        "startTime": 1796186727772.858,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 1.486,
+        "responseStart": 70.421,
+        "responseEnd": 74.818
+      }
+    },
+    {
+      "received": 1796186728575,
+      "count": 51,
+      "status": 200,
+      "requestTiming": {
+        "startTime": 1796186728068.69,
+        "domainLookupStart": -1,
+        "domainLookupEnd": -1,
+        "connectStart": -1,
+        "secureConnectionStart": -1,
+        "connectEnd": -1,
+        "requestStart": 0.393,
+        "responseStart": 157.745,
+        "responseEnd": 165.331
+      }
+    }
+  ],
+  "sourceSha": "11bdae4241a64d39b00ed1a8bb1b4add29a25b88",
+  "environment": "Deployed origin, Chromium on the application host",
+  "targetMs": 1000,
+  "approvalCommitToRenderLowerMs": 1039.6,
+  "approvalCommitToRenderUpperMs": 1046.3,
+  "cacheVisibleAfterCommitUpperMs": 27.0,
+  "passed": false
+}

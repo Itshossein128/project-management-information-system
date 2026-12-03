@@ -1,0 +1,16 @@
+{
+  "base": "https://www.toop-e-ghelgheli-2.ir",
+  "checks": [
+    {
+      "name": "follow the source report link and download the uploaded photo",
+      "pass": true,
+      "value": {
+        "downloadBytes": 79,
+        "sourceVersion": "v1"
+      }
+    }
+  ],
+  "downloads": [],
+  "matrix": [],
+  "sourceSha": "397980fad937ad0c8de72f42219162e7dbb702b6"
+}

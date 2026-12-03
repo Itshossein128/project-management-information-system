@@ -1,0 +1,69 @@
+{
+  "clockOffsetRemoteMinusBrowserMs": {
+    "lower": 5376.92041015625,
+    "upper": 5664.51220703125
+  },
+  "samples": [
+    {
+      "rtt_ms": 1847.73974609375,
+      "lower_offset_ms": 5366.9052734375,
+      "upper_offset_ms": 7214.64501953125
+    },
+    {
+      "rtt_ms": 2454.628662109375,
+      "lower_offset_ms": 5369.8671875,
+      "upper_offset_ms": 7824.495849609375
+    },
+    {
+      "rtt_ms": 1869.0947265625,
+      "lower_offset_ms": 5376.92041015625,
+      "upper_offset_ms": 7246.01513671875
+    },
+    {
+      "rtt_ms": 345.798095703125,
+      "lower_offset_ms": 5376.433349609375,
+      "upper_offset_ms": 5722.2314453125
+    },
+    {
+      "rtt_ms": 328.987548828125,
+      "lower_offset_ms": 5372.21826171875,
+      "upper_offset_ms": 5701.205810546875
+    },
+    {
+      "rtt_ms": 290.16455078125,
+      "lower_offset_ms": 5374.34765625,
+      "upper_offset_ms": 5664.51220703125
+    },
+    {
+      "rtt_ms": 324.1064453125,
+      "lower_offset_ms": 5375.431884765625,
+      "upper_offset_ms": 5699.538330078125
+    },
+    {
+      "rtt_ms": 351.052734375,
+      "lower_offset_ms": 5366.33642578125,
+      "upper_offset_ms": 5717.38916015625
+    },
+    {
+      "rtt_ms": 381.88720703125,
+      "lower_offset_ms": 5340.807373046875,
+      "upper_offset_ms": 5722.694580078125
+    },
+    {
+      "rtt_ms": 310.043212890625,
+      "lower_offset_ms": 5360.791259765625,
+      "upper_offset_ms": 5670.83447265625
+    }
+  ],
+  "approvalCommitToRenderMs": {
+    "lower": 1324.683349609375,
+    "upper": 1620.003173828125
+  },
+  "cacheVisibleAfterCommitUpperBoundMs": 11.8154296875,
+  "coldFilterMs": 736,
+  "warmFilterMs": 885,
+  "sourceSha": "7468033bce58c75cb7e22fe7ad19d7b6f2b889ab",
+  "environment": "Chromium on workstation connected to the deployed origin through SSH port forwarding",
+  "targetMs": 1000,
+  "passed": false
+}

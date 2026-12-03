@@ -34,6 +34,7 @@ import {
 } from "@/components/form";
 import type { SelectOption } from "@/components/form/Select";
 import { RowSyncStatusBadge } from "./row-sync-status-badge";
+import { UnitRowRetryButton } from "./unit-row-retry-button";
 
 export interface SectionLaborProps {
   businessId: string;
@@ -298,8 +299,12 @@ export function SectionLabor({
     setFormOpen(true);
   }
 
+  function rowIdentity(row: UnitReportLaborRow & { client_id?: string }): string {
+    return row.client_id || row.id;
+  }
+
   function handleStartEdit(row: UnitReportLaborRow) {
-    setEditingRowId(row.id);
+    setEditingRowId(rowIdentity(row));
     setFormState({
       labor_category: row.labor_category,
       job_title: row.job_title ?? "",
@@ -721,10 +726,12 @@ export function SectionLabor({
                         "businessDepartment.unitReport.sections.labor.categories.direct",
                       );
 
+                const rowKey = rowIdentity(row as UnitReportLaborRow & { client_id?: string });
                 return (
                   <tr
-                    key={row.id}
+                    key={rowKey || `labor-${idx}`}
                     data-testid={`unit-labor-row-${idx + 1}`}
+                    data-row-id={rowKey}
                     className="hover:bg-muted/30"
                   >
                     <td className="px-2.5 py-2 font-mono text-muted-foreground">
@@ -753,8 +760,23 @@ export function SectionLabor({
                     {canEdit ? (
                       <td className="px-2.5 py-2 text-end">
                         <div className="inline-flex items-center gap-1">
+                          {(row as { sync_status?: string; field_error?: unknown; client_id?: string }).sync_status === "failed"
+                            || (row as { field_error?: unknown }).field_error ? (
+                            <UnitRowRetryButton
+                              localReportId={report.id}
+                              clientId={(row as { client_id?: string }).client_id ?? row.id}
+                              correctedPayload={{
+                                labor_category: row.labor_category,
+                                job_title: row.job_title,
+                                present_count: row.present_count,
+                                leave_count: row.leave_count,
+                                overtime_hours: row.overtime_hours,
+                                contractor_ref: row.contractor_ref,
+                              }}
+                            />
+                          ) : null}
                           <Button
-                            id={`button-editUnitLabor-${row.id}`}
+                            id={`button-editUnitLabor-${rowKey}`}
                             type="button"
                             variant="ghost"
                             size="icon"
@@ -767,13 +789,13 @@ export function SectionLabor({
                             <Pencil className="size-3.5" />
                           </Button>
                           <Button
-                            id={`button-deleteUnitLabor-${row.id}`}
+                            id={`button-deleteUnitLabor-${rowKey}`}
                             type="button"
                             variant="ghost"
                             size="icon"
                             className="size-7 text-destructive"
                             disabled={deleteMutation.isPending}
-                            onClick={() => void handleDeleteRow(row.id)}
+                            onClick={() => void handleDeleteRow(rowKey)}
                             aria-label={t(
                               "businessDepartment.unitReport.actionDelete",
                             )}

@@ -1,0 +1,91 @@
+{
+  "project": "fbed68bb-3382-44ba-a87e-3b4119cc3f2b",
+  "report": "fb9bcd42-a786-4b19-ba7b-1548c9526393",
+  "correction": "928adbc2-79be-49b0-be1d-bedfd13b8d33",
+  "officialReportNumber": "SIM-A1-001-12-1406-03-01",
+  "approvedVersions": [
+    1,
+    2
+  ],
+  "historicalVersions": [
+    1
+  ],
+  "sameActivitiesAndLabor": true,
+  "activityQuantities": [
+    "0.0000",
+    "0.0000",
+    "12.5000",
+    "unset",
+    "unset"
+  ],
+  "personShifts": 24,
+  "laborRows": 68,
+  "actualDurationHours": {
+    "1": "8.50",
+    "3": null
+  },
+  "shiftOnePersonHours": "144.50",
+  "actualFullDayPersonHours": null,
+  "roles": {
+    "author": {
+      "activeProjectMember": true,
+      "isStaff": false,
+      "effectivePermissions": {
+        "view_project": true,
+        "view_reports": true,
+        "edit_reports": true,
+        "approve_reports": false
+      }
+    },
+    "approver": {
+      "activeProjectMember": true,
+      "isStaff": false,
+      "effectivePermissions": {
+        "view_project": true,
+        "view_reports": true,
+        "edit_reports": false,
+        "approve_reports": true
+      }
+    },
+    "employer": {
+      "activeProjectMember": true,
+      "isStaff": false,
+      "effectivePermissions": {
+        "view_project": true,
+        "view_reports": true,
+        "edit_reports": false,
+        "approve_reports": false
+      }
+    },
+    "viewer": {
+      "activeProjectMember": true,
+      "isStaff": false,
+      "effectivePermissions": {
+        "view_project": true,
+        "view_reports": true,
+        "edit_reports": false,
+        "approve_reports": false
+      }
+    },
+    "restricted": {
+      "activeProjectMember": true,
+      "isStaff": false,
+      "effectivePermissions": {
+        "view_project": true,
+        "view_reports": false,
+        "edit_reports": false,
+        "approve_reports": false
+      }
+    },
+    "other": {
+      "activeProjectMember": false,
+      "isStaff": false,
+      "effectivePermissions": {
+        "view_project": false,
+        "view_reports": false,
+        "edit_reports": false,
+        "approve_reports": false
+      }
+    }
+  }
+}

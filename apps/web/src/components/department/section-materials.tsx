@@ -19,6 +19,7 @@ import {
 } from "@/app/lib/api/unit-reports";
 import { Button, Field, Input, Select } from "@/components/form";
 import { RowSyncStatusBadge } from "./row-sync-status-badge";
+import { UnitRowRetryButton } from "./unit-row-retry-button";
 import type { SelectOption } from "@/components/form/Select";
 
 export interface SectionMaterialsProps {
@@ -188,8 +189,12 @@ export function SectionMaterials({
     setFormOpen(true);
   }
 
+  function rowIdentity(row: UnitReportMaterialRow & { client_id?: string }): string {
+    return row.client_id || row.id;
+  }
+
   function handleStartEdit(row: UnitReportMaterialRow) {
-    setEditingRowId(row.id);
+    setEditingRowId(rowIdentity(row));
     setFormState({
       transaction_type: row.transaction_type ?? "receipt",
       material_ref: row.material_ref ?? "",
@@ -787,10 +792,12 @@ export function SectionMaterials({
                       : "unresolved_reference"
                     : null);
 
+                const rowKey = rowIdentity(row as UnitReportMaterialRow & { client_id?: string });
                 return (
                   <tr
-                    key={row.id}
-                    data-testid={`unit-material-row-${row.id}`}
+                    key={rowKey || row.id}
+                    data-testid={`unit-material-row-${rowKey || row.id}`}
+                    data-row-id={rowKey}
                     className="border-b last:border-b-0 hover:bg-muted/20"
                   >
                     <td className="p-2">
@@ -861,9 +868,31 @@ export function SectionMaterials({
                     {canEdit ? (
                       <td className="p-2 text-end">
                         <div className="inline-flex items-center gap-1">
+                          {(row as UnitReportMaterialRow & { sync_status?: string; field_error?: unknown; client_id?: string }).sync_status === "failed"
+                            || (row as UnitReportMaterialRow & { field_error?: unknown }).field_error ? (
+                            <UnitRowRetryButton
+                              localReportId={report.id}
+                              clientId={
+                                (row as UnitReportMaterialRow & { client_id?: string }).client_id
+                                ?? row.id
+                              }
+                              correctedPayload={{
+                                transaction_type: row.transaction_type,
+                                material_ref: row.material_ref ?? null,
+                                material_description: row.material_description,
+                                quantity:
+                                  row.quantity != null ? String(row.quantity) : "0",
+                                unit: row.unit ?? "",
+                                supplier: row.supplier ?? "",
+                                warehouse_document_reference:
+                                  row.warehouse_document_reference ?? "",
+                                consumption_location: row.consumption_location ?? "",
+                              }}
+                            />
+                          ) : null}
                           <Button
-                            id={`button-editUnitMaterialRow-${row.id}`}
-                            data-testid={`edit-unit-material-row-${row.id}`}
+                            id={`button-editUnitMaterialRow-${rowKey}`}
+                            data-testid={`edit-unit-material-row-${rowKey}`}
                             type="button"
                             size="sm"
                             variant="ghost"
@@ -873,14 +902,14 @@ export function SectionMaterials({
                             <Pencil className="h-3.5 w-3.5" />
                           </Button>
                           <Button
-                            id={`button-deleteUnitMaterialRow-${row.id}`}
-                            data-testid={`delete-unit-material-row-${row.id}`}
+                            id={`button-deleteUnitMaterialRow-${rowKey}`}
+                            data-testid={`delete-unit-material-row-${rowKey}`}
                             type="button"
                             size="sm"
                             variant="ghost"
                             aria-label={t("common.delete")}
                             disabled={deleteMutation.isPending}
-                            onClick={() => void handleDeleteRow(row.id)}
+                            onClick={() => void handleDeleteRow(rowKey)}
                           >
                             <Trash2 className="h-3.5 w-3.5 text-destructive" />
                           </Button>

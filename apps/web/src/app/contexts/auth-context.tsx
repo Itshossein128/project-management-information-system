@@ -1,8 +1,10 @@
 import { retainStatusUndoStateForUser } from "@/app/lib/project-status-undo-state";
 import { clearProjectSessionQueries } from "@/app/lib/react-query";
 import { retainRestoreAttemptsForUser } from "@/app/lib/project-archive-restore-pending";
+import { CANONICAL_SPECIALTY_UNITS } from "@/config/business-departments.config";
 import { ROLES } from "@/config/roles";
 import * as React from "react";
+import { matchPath } from "react-router";
 import { apiJson, restoreSessionFromServer } from "src/app/lib/api-client";
 import {
   clearStoredAuth,
@@ -14,6 +16,7 @@ import {
   syncAuthCookieFromStorage,
 } from "src/app/lib/auth-storage";
 import type { AuthUser } from "src/app/lib/auth-types";
+import { PATHS } from "src/app/routeVars";
 
 interface LoginCredentials {
   phone_number?: string;
@@ -140,7 +143,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 
   const restoreSession = React.useCallback(async () => {
-    const profile = await restoreSessionFromServer();
+    const unitRoute = matchPath(`/${PATHS.PROJECT}/:projectId/:unit`, window.location.pathname);
+    const isUnitReport = CANONICAL_SPECIALTY_UNITS.some((unit) => unit === unitRoute?.params.unit);
+    const profile = await restoreSessionFromServer(isUnitReport);
     if (profile) {
       const withRoles: AuthUser = {
         ...profile,

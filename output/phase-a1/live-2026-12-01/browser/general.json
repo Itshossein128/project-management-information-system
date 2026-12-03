@@ -1,0 +1,1065 @@
+{
+  "base": "http://127.0.0.1",
+  "checks": [
+    {
+      "name": "author sign-in and reference submission",
+      "pass": true,
+      "value": "approved"
+    },
+    {
+      "name": "separate approver sign-in and approval",
+      "pass": false,
+      "reason": "apiRequestContext.get: Timeout 30000ms exceeded."
+    },
+    {
+      "name": "employer signs in from protected link",
+      "pass": true,
+      "value": {
+        "status": "approved",
+        "version": 1,
+        "date": "1406/03/01"
+      }
+    },
+    {
+      "name": "viewer report and export access",
+      "pass": true,
+      "value": {
+        "fa:detail": 200,
+        "fa:excel/": 200,
+        "fa:pdf/": 200,
+        "en:detail": 200,
+        "en:excel/": 200,
+        "en:pdf/": 200
+      }
+    },
+    {
+      "name": "restricted report and export access",
+      "pass": true,
+      "value": {
+        "fa:detail": 403,
+        "fa:excel/": 403,
+        "fa:pdf/": 403,
+        "en:detail": 403,
+        "en:excel/": 403,
+        "en:pdf/": 403
+      }
+    },
+    {
+      "name": "other report and export access",
+      "pass": true,
+      "value": {
+        "fa:detail": 403,
+        "fa:excel/": 403,
+        "fa:pdf/": 403,
+        "en:detail": 403,
+        "en:excel/": 403,
+        "en:pdf/": 403
+      }
+    },
+    {
+      "name": "signed-out report and export access",
+      "pass": true,
+      "value": {
+        "fa:detail": 401,
+        "fa:excel/": 401,
+        "fa:pdf/": 401,
+        "en:detail": 401,
+        "en:excel/": 401,
+        "en:pdf/": 401
+      }
+    },
+    {
+      "name": "view-only member has no draft mutation controls",
+      "pass": true,
+      "value": true
+    },
+    {
+      "name": "locked report stays read-only for the author",
+      "pass": true,
+      "value": true
+    },
+    {
+      "name": "fa 1440px reference sections, PDF and FILE4",
+      "pass": true
+    },
+    {
+      "name": "fa 390px reference sections, PDF and FILE4",
+      "pass": true
+    },
+    {
+      "name": "en 1440px reference sections, PDF and FILE4",
+      "pass": true
+    },
+    {
+      "name": "en 390px reference sections, PDF and FILE4",
+      "pass": true
+    },
+    {
+      "name": "fa B04 daily report filters, paging and shared link",
+      "pass": true,
+      "value": {
+        "results": 21
+      }
+    },
+    {
+      "name": "fa B04 Activity Log totals, paging and FILE1",
+      "pass": true,
+      "value": {
+        "rows": 51,
+        "headcount": 51,
+        "squareMetres": 45,
+        "cubicMetres": 25
+      }
+    },
+    {
+      "name": "en B04 daily report filters, paging and shared link",
+      "pass": true,
+      "value": {
+        "results": 21
+      }
+    },
+    {
+      "name": "en B04 Activity Log totals, paging and FILE1",
+      "pass": true,
+      "value": {
+        "rows": 51,
+        "headcount": 51,
+        "squareMetres": 45,
+        "cubicMetres": 25
+      }
+    },
+    {
+      "name": "restricted and unrelated accounts cannot read B04 list, options or FILE1",
+      "pass": true,
+      "value": {
+        "restricted": {
+          "list": 403,
+          "filters/": 403,
+          "filter-options/": 403,
+          "excel/": 403
+        },
+        "other": {
+          "list": 403,
+          "filters/": 403,
+          "filter-options/": 403,
+          "excel/": 403
+        }
+      }
+    },
+    {
+      "name": "date-range workbook rejects a reversed date range in English",
+      "pass": true,
+      "value": 400
+    },
+    {
+      "name": "public delivery plan A.1",
+      "pass": true,
+      "value": "http://127.0.0.1/delivery-plan"
+    },
+    {
+      "name": "fa range workbook and unit FILE5/FILE6",
+      "pass": true
+    },
+    {
+      "name": "en range workbook and unit FILE5/FILE6",
+      "pass": true
+    },
+    {
+      "name": "correction workflow and historical downloads",
+      "pass": true,
+      "value": {
+        "approvedCurrent": "928adbc2-79be-49b0-be1d-bedfd13b8d33",
+        "historical": "fb9bcd42-a786-4b19-ba7b-1548c9526393"
+      }
+    }
+  ],
+  "downloads": [
+    {
+      "name": "direct-fa-file4.xlsx",
+      "size": 11954,
+      "sha": "cf120cbaeb46157cf5b571658979e01c1a8d5a975c3ec049ed6c3cc7fce5c4eb"
+    },
+    {
+      "name": "direct-fa-daily.pdf",
+      "size": 44442,
+      "sha": "4e768e8ba007cd8731b65979012b7bc1a25eafeb0f5e9aa57c2597f6d4400821"
+    },
+    {
+      "name": "direct-en-file4.xlsx",
+      "size": 11804,
+      "sha": "d2ab46e5bbacf5fac049d2538dc6879f2eff3a93586de92a3feb1db2e034ac91"
+    },
+    {
+      "name": "direct-en-daily.pdf",
+      "size": 39854,
+      "sha": "9ba37428e6f258b733e562c473d00d4bb6a63bf0ff286088849e600f97e3fc47"
+    },
+    {
+      "name": "fa-1440-file4.xlsx",
+      "suggested": "daily-report-1406-03-01-full.xlsx",
+      "size": 11954,
+      "sha": "cf120cbaeb46157cf5b571658979e01c1a8d5a975c3ec049ed6c3cc7fce5c4eb"
+    },
+    {
+      "name": "fa-1440-daily.pdf",
+      "suggested": "daily-report-1406-03-01-full.pdf",
+      "size": 44442,
+      "sha": "4e768e8ba007cd8731b65979012b7bc1a25eafeb0f5e9aa57c2597f6d4400821"
+    },
+    {
+      "name": "fa-390-file4.xlsx",
+      "suggested": "daily-report-1406-03-01-full.xlsx",
+      "size": 11954,
+      "sha": "cf120cbaeb46157cf5b571658979e01c1a8d5a975c3ec049ed6c3cc7fce5c4eb"
+    },
+    {
+      "name": "fa-390-daily.pdf",
+      "suggested": "daily-report-1406-03-01-full.pdf",
+      "size": 44442,
+      "sha": "4e768e8ba007cd8731b65979012b7bc1a25eafeb0f5e9aa57c2597f6d4400821"
+    },
+    {
+      "name": "en-1440-file4.xlsx",
+      "suggested": "daily-report-1406-03-01-full.xlsx",
+      "size": 11804,
+      "sha": "d2ab46e5bbacf5fac049d2538dc6879f2eff3a93586de92a3feb1db2e034ac91"
+    },
+    {
+      "name": "en-1440-daily.pdf",
+      "suggested": "daily-report-1406-03-01-full.pdf",
+      "size": 39854,
+      "sha": "9ba37428e6f258b733e562c473d00d4bb6a63bf0ff286088849e600f97e3fc47"
+    },
+    {
+      "name": "en-390-file4.xlsx",
+      "suggested": "daily-report-1406-03-01-full.xlsx",
+      "size": 11804,
+      "sha": "d2ab46e5bbacf5fac049d2538dc6879f2eff3a93586de92a3feb1db2e034ac91"
+    },
+    {
+      "name": "en-390-daily.pdf",
+      "suggested": "daily-report-1406-03-01-full.pdf",
+      "size": 39854,
+      "sha": "9ba37428e6f258b733e562c473d00d4bb6a63bf0ff286088849e600f97e3fc47"
+    },
+    {
+      "name": "fa-file1-page1.xlsx",
+      "suggested": "activity-database.xlsx",
+      "size": 8717,
+      "sha": "7b4f8b4b5b9a8b7387b7271554c61b650ab68181285cb2557b20183b2d19bc3a"
+    },
+    {
+      "name": "fa-file1-page2.xlsx",
+      "suggested": "activity-database.xlsx",
+      "size": 8714,
+      "sha": "5b8767b5effb8004f057277e54c6ac20465b37a60c147f9bc1e7d524594b064a"
+    },
+    {
+      "name": "en-file1-page1.xlsx",
+      "suggested": "activity-database.xlsx",
+      "size": 8714,
+      "sha": "a318946af80271ca2677ec288a3d5e398f0f702a549b580458a264d8cd779bff"
+    },
+    {
+      "name": "en-file1-page2.xlsx",
+      "suggested": "activity-database.xlsx",
+      "size": 8714,
+      "sha": "ba4c09c6f6eb4047374e10a91f1789cd6dd5395e3fe85f079b488c2d2189713c"
+    },
+    {
+      "name": "fa-range.xlsx",
+      "suggested": "daily-reports-1406-03-01-1406-03-03.xlsx",
+      "size": 14043,
+      "sha": "c3cf0441a436da0fdba7175373254d1e065c5c87004960977576cca9667d8ae8"
+    },
+    {
+      "name": "fa-file5.xlsx",
+      "suggested": "civil-subreport-1406-03-01.xlsx",
+      "size": 6151,
+      "sha": "6f628b81ffa7fe5105e22907b129b15c807bc5b5be3795ff672bb009dcb3b2d6"
+    },
+    {
+      "name": "fa-buildings.pdf",
+      "suggested": "unit-daily-report-buildings-1406-03-01.pdf",
+      "size": 29470,
+      "sha": "b8e18a4008291627389864bb1d5dad3f9d063c5907b02b0490c0af9993d33ceb"
+    },
+    {
+      "name": "fa-file6.xlsx",
+      "suggested": "electrical-subreport-1406-03-01.xlsx",
+      "size": 6089,
+      "sha": "1a718255147a4c059e60e84013947f6c3d9dd7b5abea125c339ed355a005d23e"
+    },
+    {
+      "name": "fa-electrical.pdf",
+      "suggested": "unit-daily-report-electrical-1406-03-01.pdf",
+      "size": 29503,
+      "sha": "2c9961a3cf3b578611a31a737a0ee023746355e5601e64c762bb1151a506344b"
+    },
+    {
+      "name": "fa-mechanical.pdf",
+      "suggested": "unit-daily-report-mechanical-1406-03-01.pdf",
+      "size": 29500,
+      "sha": "e3add7890fad6ccd1c37bed597566de286572d3a3ad29bea6f85a1c355b848fc"
+    },
+    {
+      "name": "fa-security.pdf",
+      "suggested": "unit-daily-report-security-1406-03-01.pdf",
+      "size": 29418,
+      "sha": "81144a41d87ed074a0f729ab1ede3b1ba62025ddb4d8181348247e453746cced"
+    },
+    {
+      "name": "fa-machinery.pdf",
+      "suggested": "unit-daily-report-machinery-1406-03-01.pdf",
+      "size": 28578,
+      "sha": "4cb7cf43b17b201a6e3972900b456c2a0d3bc37b730782cb13916104bb62e2ff"
+    },
+    {
+      "name": "fa-warehouse.pdf",
+      "suggested": "unit-daily-report-warehouse-1406-03-01.pdf",
+      "size": 28316,
+      "sha": "912f0278ca3a4ea5fa772997d3b4447c1606284fc02a8364c4cdf429570546a9"
+    },
+    {
+      "name": "en-range.xlsx",
+      "suggested": "daily-reports-1406-03-01-1406-03-03.xlsx",
+      "size": 13062,
+      "sha": "4cfd626ed05c664bce09dbdf7422cc767cf08defd224094e0b3da6dbfe6951c4"
+    },
+    {
+      "name": "en-file5.xlsx",
+      "suggested": "civil-subreport-1406-03-01.xlsx",
+      "size": 6151,
+      "sha": "66952c39daa8251823e5016706d34df4dbfa9e80d22ec4a799814c99b7271384"
+    },
+    {
+      "name": "en-buildings.pdf",
+      "suggested": "unit-daily-report-buildings-1406-03-01.pdf",
+      "size": 25395,
+      "sha": "9803ccdc0c6e4ab330f442658651a81167aa791a12494aefe13a2f097992764d"
+    },
+    {
+      "name": "en-file6.xlsx",
+      "suggested": "electrical-subreport-1406-03-01.xlsx",
+      "size": 6090,
+      "sha": "356c42002c8019a9723d682e2511906c0ff993a302feecddf8d697da738829bc"
+    },
+    {
+      "name": "en-electrical.pdf",
+      "suggested": "unit-daily-report-electrical-1406-03-01.pdf",
+      "size": 25366,
+      "sha": "0c21633057f5a35932356a8fbda9b9401769e0d18d77c7f77a3209bed3b91c1f"
+    },
+    {
+      "name": "en-mechanical.pdf",
+      "suggested": "unit-daily-report-mechanical-1406-03-01.pdf",
+      "size": 25367,
+      "sha": "98f69cb66462b7161534f8b6c77b9175dad20f159d560b43756dcc215fb9d941"
+    },
+    {
+      "name": "en-security.pdf",
+      "suggested": "unit-daily-report-security-1406-03-01.pdf",
+      "size": 25370,
+      "sha": "3310b85db6d2cc38d748ee73612fc5cbaae50aeb176dec36468e69319523caf6"
+    },
+    {
+      "name": "en-machinery.pdf",
+      "suggested": "unit-daily-report-machinery-1406-03-01.pdf",
+      "size": 24974,
+      "sha": "3df2e58f3286bb4c51273f424f70f6c8c7aa4393225873c829c339896e70ce93"
+    },
+    {
+      "name": "en-warehouse.pdf",
+      "suggested": "unit-daily-report-warehouse-1406-03-01.pdf",
+      "size": 24972,
+      "sha": "7c0b9095b1b5609abf1e6a39eaf46f7fc39ca0ae77a5cb906b794836ef898c60"
+    },
+    {
+      "name": "history-file4.xlsx",
+      "suggested": "daily-report-1406-03-01-full.xlsx",
+      "size": 11804,
+      "sha": "d2ab46e5bbacf5fac049d2538dc6879f2eff3a93586de92a3feb1db2e034ac91"
+    },
+    {
+      "name": "history-daily.pdf",
+      "suggested": "daily-report-1406-03-01-full.pdf",
+      "size": 39854,
+      "sha": "9ba37428e6f258b733e562c473d00d4bb6a63bf0ff286088849e600f97e3fc47"
+    }
+  ],
+  "matrix": [
+    {
+      "language": "fa",
+      "width": 1440,
+      "layout": [
+        {
+          "section": 1,
+          "disposition": "printed_in_a1",
+          "bounds": {
+            "width": 1134,
+            "text": 176,
+            "viewport": 1440,
+            "scroll": 1440
+          }
+        },
+        {
+          "section": 2,
+          "disposition": "printed_in_a1",
+          "bounds": {
+            "width": 1134,
+            "text": 176,
+            "viewport": 1440,
+            "scroll": 1440
+          }
+        },
+        {
+          "section": 3,
+          "disposition": "printed_in_a1",
+          "bounds": {
+            "width": 1134,
+            "text": 470,
+            "viewport": 1440,
+            "scroll": 1440
+          }
+        },
+        {
+          "section": 4,
+          "disposition": "printed_in_a1",
+          "bounds": {
+            "width": 1134,
+            "text": 470,
+            "viewport": 1440,
+            "scroll": 1440
+          }
+        },
+        {
+          "section": 5,
+          "disposition": "printed_in_a1",
+          "bounds": {
+            "width": 1134,
+            "text": 470,
+            "viewport": 1440,
+            "scroll": 1440
+          }
+        },
+        {
+          "section": 6,
+          "disposition": "printed_in_a1",
+          "bounds": {
+            "width": 1134,
+            "text": 1333,
+            "viewport": 1440,
+            "scroll": 1440
+          }
+        },
+        {
+          "section": 7,
+          "disposition": "printed_in_a1",
+          "bounds": {
+            "width": 1134,
+            "text": 29,
+            "viewport": 1440,
+            "scroll": 1440
+          }
+        },
+        {
+          "section": 8,
+          "disposition": "printed_in_a1_and_drill_down",
+          "bounds": {
+            "width": 1134,
+            "text": 79,
+            "viewport": 1440,
+            "scroll": 1440
+          }
+        },
+        {
+          "section": 9,
+          "disposition": "deferred_to_owner_phase"
+        },
+        {
+          "section": 10,
+          "disposition": "printed_in_a1",
+          "bounds": {
+            "width": 1134,
+            "text": 18,
+            "viewport": 1440,
+            "scroll": 1440
+          }
+        },
+        {
+          "section": 11,
+          "disposition": "printed_in_a1",
+          "bounds": {
+            "width": 1134,
+            "text": 15,
+            "viewport": 1440,
+            "scroll": 1440
+          }
+        },
+        {
+          "section": 12,
+          "disposition": "printed_in_a1_and_drill_down",
+          "bounds": {
+            "width": 1134,
+            "text": 62,
+            "viewport": 1440,
+            "scroll": 1440
+          }
+        },
+        {
+          "section": 13,
+          "disposition": "deferred_to_owner_phase"
+        },
+        {
+          "section": 14,
+          "disposition": "deferred_to_owner_phase"
+        },
+        {
+          "section": 15,
+          "disposition": "printed_in_a1_and_deferred_owner",
+          "bounds": {
+            "width": 1134,
+            "text": 11,
+            "viewport": 1440,
+            "scroll": 1440
+          }
+        },
+        {
+          "section": 16,
+          "disposition": "drill_down_in_a1",
+          "bounds": {
+            "width": 1134,
+            "text": 53,
+            "viewport": 1440,
+            "scroll": 1440
+          }
+        },
+        {
+          "section": 17,
+          "disposition": "printed_in_a1",
+          "bounds": {
+            "width": 1100,
+            "text": 10,
+            "viewport": 1440,
+            "scroll": 1440
+          }
+        },
+        {
+          "section": 18,
+          "disposition": "printed_in_a1_and_deferred_owner",
+          "bounds": {
+            "width": 1134,
+            "text": 161,
+            "viewport": 1440,
+            "scroll": 1440
+          }
+        }
+      ]
+    },
+    {
+      "language": "fa",
+      "width": 390,
+      "layout": [
+        {
+          "section": 1,
+          "disposition": "printed_in_a1",
+          "bounds": {
+            "width": 356,
+            "text": 176,
+            "viewport": 390,
+            "scroll": 390
+          }
+        },
+        {
+          "section": 2,
+          "disposition": "printed_in_a1",
+          "bounds": {
+            "width": 356,
+            "text": 176,
+            "viewport": 390,
+            "scroll": 390
+          }
+        },
+        {
+          "section": 3,
+          "disposition": "printed_in_a1",
+          "bounds": {
+            "width": 356,
+            "text": 470,
+            "viewport": 390,
+            "scroll": 390
+          }
+        },
+        {
+          "section": 4,
+          "disposition": "printed_in_a1",
+          "bounds": {
+            "width": 356,
+            "text": 470,
+            "viewport": 390,
+            "scroll": 390
+          }
+        },
+        {
+          "section": 5,
+          "disposition": "printed_in_a1",
+          "bounds": {
+            "width": 356,
+            "text": 470,
+            "viewport": 390,
+            "scroll": 390
+          }
+        },
+        {
+          "section": 6,
+          "disposition": "printed_in_a1",
+          "bounds": {
+            "width": 356,
+            "text": 1333,
+            "viewport": 390,
+            "scroll": 390
+          }
+        },
+        {
+          "section": 7,
+          "disposition": "printed_in_a1",
+          "bounds": {
+            "width": 356,
+            "text": 29,
+            "viewport": 390,
+            "scroll": 390
+          }
+        },
+        {
+          "section": 8,
+          "disposition": "printed_in_a1_and_drill_down",
+          "bounds": {
+            "width": 356,
+            "text": 79,
+            "viewport": 390,
+            "scroll": 390
+          }
+        },
+        {
+          "section": 9,
+          "disposition": "deferred_to_owner_phase"
+        },
+        {
+          "section": 10,
+          "disposition": "printed_in_a1",
+          "bounds": {
+            "width": 356,
+            "text": 18,
+            "viewport": 390,
+            "scroll": 390
+          }
+        },
+        {
+          "section": 11,
+          "disposition": "printed_in_a1",
+          "bounds": {
+            "width": 356,
+            "text": 15,
+            "viewport": 390,
+            "scroll": 390
+          }
+        },
+        {
+          "section": 12,
+          "disposition": "printed_in_a1_and_drill_down",
+          "bounds": {
+            "width": 356,
+            "text": 62,
+            "viewport": 390,
+            "scroll": 390
+          }
+        },
+        {
+          "section": 13,
+          "disposition": "deferred_to_owner_phase"
+        },
+        {
+          "section": 14,
+          "disposition": "deferred_to_owner_phase"
+        },
+        {
+          "section": 15,
+          "disposition": "printed_in_a1_and_deferred_owner",
+          "bounds": {
+            "width": 356,
+            "text": 11,
+            "viewport": 390,
+            "scroll": 390
+          }
+        },
+        {
+          "section": 16,
+          "disposition": "drill_down_in_a1",
+          "bounds": {
+            "width": 356,
+            "text": 53,
+            "viewport": 390,
+            "scroll": 390
+          }
+        },
+        {
+          "section": 17,
+          "disposition": "printed_in_a1",
+          "bounds": {
+            "width": 322,
+            "text": 10,
+            "viewport": 390,
+            "scroll": 390
+          }
+        },
+        {
+          "section": 18,
+          "disposition": "printed_in_a1_and_deferred_owner",
+          "bounds": {
+            "width": 356,
+            "text": 161,
+            "viewport": 390,
+            "scroll": 390
+          }
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "width": 1440,
+      "layout": [
+        {
+          "section": 1,
+          "disposition": "printed_in_a1",
+          "bounds": {
+            "width": 1134,
+            "text": 180,
+            "viewport": 1440,
+            "scroll": 1440
+          }
+        },
+        {
+          "section": 2,
+          "disposition": "printed_in_a1",
+          "bounds": {
+            "width": 1134,
+            "text": 180,
+            "viewport": 1440,
+            "scroll": 1440
+          }
+        },
+        {
+          "section": 3,
+          "disposition": "printed_in_a1",
+          "bounds": {
+            "width": 1134,
+            "text": 495,
+            "viewport": 1440,
+            "scroll": 1440
+          }
+        },
+        {
+          "section": 4,
+          "disposition": "printed_in_a1",
+          "bounds": {
+            "width": 1134,
+            "text": 495,
+            "viewport": 1440,
+            "scroll": 1440
+          }
+        },
+        {
+          "section": 5,
+          "disposition": "printed_in_a1",
+          "bounds": {
+            "width": 1134,
+            "text": 495,
+            "viewport": 1440,
+            "scroll": 1440
+          }
+        },
+        {
+          "section": 6,
+          "disposition": "printed_in_a1",
+          "bounds": {
+            "width": 1134,
+            "text": 1387,
+            "viewport": 1440,
+            "scroll": 1440
+          }
+        },
+        {
+          "section": 7,
+          "disposition": "printed_in_a1",
+          "bounds": {
+            "width": 1134,
+            "text": 33,
+            "viewport": 1440,
+            "scroll": 1440
+          }
+        },
+        {
+          "section": 8,
+          "disposition": "printed_in_a1_and_drill_down",
+          "bounds": {
+            "width": 1134,
+            "text": 93,
+            "viewport": 1440,
+            "scroll": 1440
+          }
+        },
+        {
+          "section": 9,
+          "disposition": "deferred_to_owner_phase"
+        },
+        {
+          "section": 10,
+          "disposition": "printed_in_a1",
+          "bounds": {
+            "width": 1134,
+            "text": 19,
+            "viewport": 1440,
+            "scroll": 1440
+          }
+        },
+        {
+          "section": 11,
+          "disposition": "printed_in_a1",
+          "bounds": {
+            "width": 1134,
+            "text": 16,
+            "viewport": 1440,
+            "scroll": 1440
+          }
+        },
+        {
+          "section": 12,
+          "disposition": "printed_in_a1_and_drill_down",
+          "bounds": {
+            "width": 1134,
+            "text": 56,
+            "viewport": 1440,
+            "scroll": 1440
+          }
+        },
+        {
+          "section": 13,
+          "disposition": "deferred_to_owner_phase"
+        },
+        {
+          "section": 14,
+          "disposition": "deferred_to_owner_phase"
+        },
+        {
+          "section": 15,
+          "disposition": "printed_in_a1_and_deferred_owner",
+          "bounds": {
+            "width": 1134,
+            "text": 9,
+            "viewport": 1440,
+            "scroll": 1440
+          }
+        },
+        {
+          "section": 16,
+          "disposition": "drill_down_in_a1",
+          "bounds": {
+            "width": 1134,
+            "text": 45,
+            "viewport": 1440,
+            "scroll": 1440
+          }
+        },
+        {
+          "section": 17,
+          "disposition": "printed_in_a1",
+          "bounds": {
+            "width": 1100,
+            "text": 18,
+            "viewport": 1440,
+            "scroll": 1440
+          }
+        },
+        {
+          "section": 18,
+          "disposition": "printed_in_a1_and_deferred_owner",
+          "bounds": {
+            "width": 1134,
+            "text": 176,
+            "viewport": 1440,
+            "scroll": 1440
+          }
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "width": 390,
+      "layout": [
+        {
+          "section": 1,
+          "disposition": "printed_in_a1",
+          "bounds": {
+            "width": 356,
+            "text": 180,
+            "viewport": 390,
+            "scroll": 390
+          }
+        },
+        {
+          "section": 2,
+          "disposition": "printed_in_a1",
+          "bounds": {
+            "width": 356,
+            "text": 180,
+            "viewport": 390,
+            "scroll": 390
+          }
+        },
+        {
+          "section": 3,
+          "disposition": "printed_in_a1",
+          "bounds": {
+            "width": 356,
+            "text": 495,
+            "viewport": 390,
+            "scroll": 390
+          }
+        },
+        {
+          "section": 4,
+          "disposition": "printed_in_a1",
+          "bounds": {
+            "width": 356,
+            "text": 495,
+            "viewport": 390,
+            "scroll": 390
+          }
+        },
+        {
+          "section": 5,
+          "disposition": "printed_in_a1",
+          "bounds": {
+            "width": 356,
+            "text": 495,
+            "viewport": 390,
+            "scroll": 390
+          }
+        },
+        {
+          "section": 6,
+          "disposition": "printed_in_a1",
+          "bounds": {
+            "width": 356,
+            "text": 1387,
+            "viewport": 390,
+            "scroll": 390
+          }
+        },
+        {
+          "section": 7,
+          "disposition": "printed_in_a1",
+          "bounds": {
+            "width": 356,
+            "text": 33,
+            "viewport": 390,
+            "scroll": 390
+          }
+        },
+        {
+          "section": 8,
+          "disposition": "printed_in_a1_and_drill_down",
+          "bounds": {
+            "width": 356,
+            "text": 93,
+            "viewport": 390,
+            "scroll": 390
+          }
+        },
+        {
+          "section": 9,
+          "disposition": "deferred_to_owner_phase"
+        },
+        {
+          "section": 10,
+          "disposition": "printed_in_a1",
+          "bounds": {
+            "width": 356,
+            "text": 19,
+            "viewport": 390,
+            "scroll": 390
+          }
+        },
+        {
+          "section": 11,
+          "disposition": "printed_in_a1",
+          "bounds": {
+            "width": 356,
+            "text": 16,
+            "viewport": 390,
+            "scroll": 390
+          }
+        },
+        {
+          "section": 12,
+          "disposition": "printed_in_a1_and_drill_down",
+          "bounds": {
+            "width": 356,
+            "text": 56,
+            "viewport": 390,
+            "scroll": 390
+          }
+        },
+        {
+          "section": 13,
+          "disposition": "deferred_to_owner_phase"
+        },
+        {
+          "section": 14,
+          "disposition": "deferred_to_owner_phase"
+        },
+        {
+          "section": 15,
+          "disposition": "printed_in_a1_and_deferred_owner",
+          "bounds": {
+            "width": 356,
+            "text": 9,
+            "viewport": 390,
+            "scroll": 390
+          }
+        },
+        {
+          "section": 16,
+          "disposition": "drill_down_in_a1",
+          "bounds": {
+            "width": 356,
+            "text": 45,
+            "viewport": 390,
+            "scroll": 390
+          }
+        },
+        {
+          "section": 17,
+          "disposition": "printed_in_a1",
+          "bounds": {
+            "width": 322,
+            "text": 18,
+            "viewport": 390,
+            "scroll": 390
+          }
+        },
+        {
+          "section": 18,
+          "disposition": "printed_in_a1_and_deferred_owner",
+          "bounds": {
+            "width": 356,
+            "text": 176,
+            "viewport": 390,
+            "scroll": 390
+          }
+        }
+      ]
+    }
+  ],
+  "sourceSha": "397980fad937ad0c8de72f42219162e7dbb702b6"
+}
