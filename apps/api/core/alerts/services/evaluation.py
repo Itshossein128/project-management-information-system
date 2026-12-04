@@ -1,6 +1,7 @@
 """Alert evaluation helpers — delegates to alert_engine."""
 
 from alerts.services.alert_engine import fire_alert_for_type
+from subcontractors.services.risk_service import reason_message
 
 
 def ensure_project_rules(project_id):
@@ -9,11 +10,12 @@ def ensure_project_rules(project_id):
 
 
 def fire_subcontractor_at_risk(sub, reasons: list[str]):
+    localized = [reason_message(code, 'fa') for code in reasons]
     fire_alert_for_type(
         sub.project_id,
         'subcontractor_at_risk',
         f'sub_risk:{sub.id}',
-        f'پیمانکار {sub.company_name} در وضعیت ریسک قرار گرفت: {"؛ ".join(reasons)}',
+        f'پیمانکار {sub.company_name} در وضعیت ریسک قرار گرفت: {"؛ ".join(localized)}',
         link=f'/projects/{sub.project_id}/subcontractors/{sub.id}',
     )
 

@@ -10,6 +10,7 @@ from contracts.collection_service import add_collection, collections_total, rema
 from contracts.models import IPC, IPCCollection
 from contracts.serializers import IPCCollectionSerializer
 from permissions.project import HasProjectPermission, IsProjectMember
+from contracts.financial_visibility import require_costs, visible_money
 
 
 class IPCCollectionListCreateView(APIView):
@@ -23,16 +24,21 @@ class IPCCollectionListCreateView(APIView):
 
     @extend_schema(summary='List IPC collections', tags=['Central Data'])
     def get(self, request, project_pk=None, pk=None):
+        require_costs(request.user, project_pk)
         ipc = get_object_or_404(IPC, pk=pk, project_id=project_pk, is_deleted=False)
         rows = IPCCollection.objects.filter(ipc=ipc, is_deleted=False)
         return Response(
-            {
-                'results': IPCCollectionSerializer(rows, many=True).data,
-                'collections_total': str(collections_total(ipc)),
-                'remaining_receivable': str(remaining_receivable(ipc)),
-                'gross_amount': str(ipc.gross_amount),
-                'net_amount': str(ipc.net_amount) if ipc.net_amount is not None else None,
-            }
+            visible_money(
+                {
+                    'results': IPCCollectionSerializer(rows, many=True).data,
+                    'collections_total': str(collections_total(ipc)),
+                    'remaining_receivable': str(remaining_receivable(ipc)),
+                    'gross_amount': str(ipc.gross_amount),
+                    'net_amount': str(ipc.net_amount) if ipc.net_amount is not None else None,
+                },
+                request.user,
+                project_pk,
+            )
         )
 
     @extend_schema(summary='Add IPC collection', tags=['Central Data'])
@@ -51,7 +57,7 @@ class IPCCollectionListCreateView(APIView):
             reference=data.get('reference', ''),
             notes=data.get('notes', ''),
         )
-        return Response(IPCCollectionSerializer(row).data, status=status.HTTP_201_CREATED)
+        return Response(visible_money(IPCCollectionSerializer(row).data, request.user, project_pk), status=status.HTTP_201_CREATED)
 
 
 class IPCCollectionDetailView(APIView):

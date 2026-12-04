@@ -1,5 +1,7 @@
 from rest_framework import serializers
 
+from notifications.services.a2_visibility import safe_notification_text
+
 from .models import Notification
 
 
@@ -28,6 +30,17 @@ class NotificationSerializer(serializers.ModelSerializer):
             'created_at',
         ]
         read_only_fields = fields
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        request = self.context.get('request')
+        language = 'fa'
+        if request is not None:
+            language = request.headers.get('Accept-Language', 'fa')
+        safe = safe_notification_text(instance, language)
+        if safe is not None:
+            data['title'], data['message'] = safe
+        return data
 
     def get_responsible_user_name(self, obj):
         if obj.responsible_user_id and obj.responsible_user:

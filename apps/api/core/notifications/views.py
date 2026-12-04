@@ -15,6 +15,7 @@ from config.pagination import DefaultPageNumberPagination
 
 from .models import Notification
 from .serializers import NotificationSerializer
+from .services.a2_visibility import visible_notification_ids
 
 
 @extend_schema_view(
@@ -47,7 +48,8 @@ class NotificationViewSet(
         project = self.request.query_params.get('project')
         if project:
             qs = qs.filter(project_id=project)
-        return qs
+        allowed = visible_notification_ids(self.request.user, list(qs))
+        return qs.filter(id__in=allowed)
 
     @extend_schema(
         summary='Unread notification count',
@@ -57,7 +59,7 @@ class NotificationViewSet(
     @action(detail=False, methods=['get'], url_path='unread-count')
     # Returns the number of unread notifications for the user
     def unread_count(self, request):
-        count = Notification.objects.filter(user=request.user, is_read=False).count()
+        count = self.get_queryset().filter(is_read=False).count()
         return Response({'unread': count})
 
     @extend_schema(summary='Mark one notification as read', tags=['Notifications'])
@@ -79,7 +81,7 @@ class NotificationViewSet(
     @action(detail=False, methods=['post'], url_path='mark-all-read')
     # Batch updates all unread notifications for the current user
     def mark_all_read(self, request):
-        updated = Notification.objects.filter(user=request.user, is_read=False).update(
+        updated = self.get_queryset().filter(is_read=False).update(
             is_read=True,
             read_at=timezone.now(),
         )

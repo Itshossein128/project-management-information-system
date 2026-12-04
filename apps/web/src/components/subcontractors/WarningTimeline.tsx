@@ -1,6 +1,7 @@
+import { useTranslation } from "react-i18next";
+import { jalaliToIso } from "@/app/lib/jalali-utils";
 import {
   WARNING_TYPE_COLORS,
-  WARNING_TYPE_LABELS,
   type SubcontractorWarning,
 } from "@/app/lib/api/subcontractors";
 import { Button } from "@/components/ui/sprint-button";
@@ -12,8 +13,18 @@ interface Props {
 }
 
 export function WarningTimeline({ warnings, canEdit, onResolve }: Props) {
+  const { t, i18n } = useTranslation();
+  const formatWarningDate = (value: string | null | undefined) => {
+    if (!value) return value ?? "";
+    return i18n.language.startsWith("en") ? jalaliToIso(value) : value;
+  };
+
   if (!warnings.length) {
-    return <p className="text-sm text-muted-foreground">اخطاری ثبت نشده است.</p>;
+    return (
+      <p className="text-sm text-muted-foreground">
+        {t("pages.subcontractors.noWarnings")}
+      </p>
+    );
   }
 
   return (
@@ -27,21 +38,25 @@ export function WarningTimeline({ warnings, canEdit, onResolve }: Props) {
             <span
               className={`rounded px-2 py-0.5 text-xs font-medium ${WARNING_TYPE_COLORS[w.warning_type] ?? ""}`}
             >
-              {WARNING_TYPE_LABELS[w.warning_type] ?? w.warning_type}
+              {t(`pages.subcontractors.warningTypes.${w.warning_type}`, w.warning_type)}
             </span>
-            <span className="text-sm text-muted-foreground">{w.warning_date}</span>
+            <span className="text-sm text-muted-foreground" data-testid="warning-date">
+              {formatWarningDate(w.warning_date)}
+            </span>
             {w.resolved ? (
-              <span className="text-xs text-muted-foreground line-through">
-                رفع شد در {w.resolved_date}
+              <span className="text-xs text-muted-foreground line-through" data-testid="warning-resolved-date">
+                {t("pages.subcontractors.resolvedOn", { date: formatWarningDate(w.resolved_date) })}
               </span>
             ) : (
-              <span className="rounded bg-danger-100 px-2 py-0.5 text-xs text-danger-800">رفع نشده</span>
+              <span className="rounded bg-danger-100 px-2 py-0.5 text-xs text-danger-800">
+                {t("pages.subcontractors.unresolved")}
+              </span>
             )}
           </div>
           <p className={`mt-2 text-sm ${w.resolved ? "line-through" : ""}`}>{w.reason}</p>
           {!w.resolved && canEdit ? (
             <Button variant="secondary" size="sm" className="mt-2" onClick={() => onResolve(w)}>
-              ثبت رفع
+              {t("pages.subcontractors.submitResolve")}
             </Button>
           ) : null}
         </div>

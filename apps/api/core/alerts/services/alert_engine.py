@@ -50,6 +50,34 @@ def _resolve_recipients(rule: AlertRule, project_id):
     return list(user_ids)
 
 
+def _project_recipient_allowed(user, project_id, alert_type: str) -> bool:
+    from subcontractors.services.access import can_read_operational, can_view_evaluations
+
+    if not can_read_operational(user, project_id):
+        return False
+    if alert_type == 'subcontractor_score_low' and not can_view_evaluations(user, project_id):
+        return False
+    return True
+
+
+def _filter_a2_recipients(rule: AlertRule, project_id, user_ids):
+    if rule.alert_type not in _A2_NOTIFICATION_TEXT:
+        return user_ids
+    from django.contrib.auth import get_user_model
+
+    users = {str(user.id): user for user in get_user_model().objects.filter(id__in=list(user_ids))}
+    return [
+        user_id for user_id in user_ids
+        if users.get(str(user_id)) is not None and _project_recipient_allowed(users[str(user_id)], project_id, rule.alert_type)
+    ]
+
+
+_A2_NOTIFICATION_TEXT = {
+    'subcontractor_at_risk': ('پیمانکار فرعی در وضعیت ریسک', 'یک پرونده پیمانکار فرعی نیازمند بررسی است.'),
+    'subcontractor_score_low': ('نمره پیمانکار فرعی پایین است', 'یک پرونده پیمانکار فرعی نمره پایینی دارد.'),
+}
+
+
 def fire_alert(rule_id, trigger_reference: str, message: str, project_id, extra_context=None):
     """Fire an alert if rule is active and cooldown allows."""
     rule = AlertRule.objects.filter(id=rule_id, is_active=True, is_deleted=False).first()
@@ -65,15 +93,21 @@ def fire_alert(rule_id, trigger_reference: str, message: str, project_id, extra_
     if recent:
         return None
 
-    recipients = _resolve_recipients(rule, project_id)
+    recipients = _filter_a2_recipients(rule, project_id, _resolve_recipients(rule, project_id))
     link = (extra_context or {}).get('link', f'/projects/{project_id}/alerts')
     title = rule.name or rule.get_alert_type_display()
+    delivered_message = message
+    if rule.alert_type in _A2_NOTIFICATION_TEXT:
+        title, delivered_message = _A2_NOTIFICATION_TEXT[rule.alert_type]
+        marker = f'a2={rule.alert_type}'
+        if marker not in link:
+            link = f'{link}{"&" if "?" in link else "?"}{marker}'
 
     sent = deliver_alert_notifications(
         user_ids=recipients,
         project_id=project_id,
         title=title,
-        message=message,
+        message=delivered_message,
         link=link,
     )
 

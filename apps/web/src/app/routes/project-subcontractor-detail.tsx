@@ -2,30 +2,42 @@ import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { Link, useParams } from "react-router";
+import { useAuth } from "@/app/contexts/auth-context";
 import { ProjectProvider, usePermission, useProject } from "@/app/contexts/project-context";
 import {
+  asScore,
   computeOverallLive,
   createScore,
   createWarning,
+  exportSubcontractorDossier,
   fetchSubcontractor,
   formatFaAmount,
   resolveWarning,
   scoreBg,
   scoreColor,
+  updateSubcontractor,
   STATUS_COLORS,
-  STATUS_LABELS,
   type SubcontractorWarning,
-  WARNING_TYPE_LABELS,
 } from "@/app/lib/api/subcontractors";
-import { fetchIPCs, IPC_STATUS_LABELS } from "@/app/lib/api/contracts";
+import { fetchIPCs } from "@/app/lib/api/contracts";
+import { jalaliToIso } from "@/app/lib/jalali-utils";
 import { PATHS } from "@/app/routeVars";
 import { Select, TextArea } from "@/components/form";
 import { JalaliDatePicker } from "@/components/form/JalaliDatePicker";
 import { EmptyState } from "@/components/layout/empty-state";
 import { Breadcrumb, LoadingSkeleton } from "@/components/layout/page-header";
 import { QueryErrorState } from "@/components/layout/query-error-state";
-import { PerformanceRadarChart } from "@/components/subcontractors/PerformanceRadarChart";
+import {
+  KEEP_CONTRACT,
+  NO_CONTRACT,
+  SubcontractorForm,
+  contractOptionsKey,
+  contractPayload,
+  isInvalidSubcontractorContract,
+  type SubcontractorFormValue,
+} from "@/components/subcontractors/SubcontractorForm";
 import { RiskBadge } from "@/components/subcontractors/RiskBadge";
+import { PerformanceRadarChart } from "@/components/subcontractors/PerformanceRadarChart";
 import { ScoreSlider } from "@/components/subcontractors/ScoreSlider";
 import { WarningTimeline } from "@/components/subcontractors/WarningTimeline";
 import { Drawer } from "@/components/ui/drawer";
@@ -44,13 +56,28 @@ function trendIcon(trend: string) {
 function SubcontractorDetailContent() {
   const { t, i18n } = useTranslation();
 
+  const { user } = useAuth();
   const { projectId, project, isLoading: projectLoading } = useProject();
   const { subId = "" } = useParams();
   const qc = useQueryClient();
   const toast = useToast();
-  const { has } = usePermission(projectId);
+  const { has, effective } = usePermission(projectId);
   const canView = has("view_contracts");
-  const canEdit = has("edit_contracts");
+  const canEdit = effective.edit_contracts === true;
+  const canContacts = effective.view_sensitive_contacts === true;
+  const canCosts = effective.view_costs === true;
+  const canEval = effective.view_subcontractor_evaluations === true;
+  const canIpcs = effective.view_ipcs === true;
+  const canExport = effective.view_contracts === true && effective.export_subcontractors === true;
+  const [editOpen, setEditOpen] = useState(false);
+  const [editForm, setEditForm] = useState<SubcontractorFormValue>({
+    company_name: "",
+    discipline: "",
+    responsible_person: "",
+    phone: "",
+    contract: NO_CONTRACT,
+    status: "active",
+  });
 
   const [tab, setTab] = useState<Tab>("performance");
   const [scoreDrawer, setScoreDrawer] = useState(false);
@@ -86,16 +113,48 @@ function SubcontractorDetailContent() {
     isError,
     refetch,
   } = useQuery({
-    queryKey: ["subcontractor", projectId, subId],
+    queryKey: ["subcontractor", projectId, subId, user?.id, canContacts, canCosts, canEval],
     queryFn: () => fetchSubcontractor(projectId, subId),
     enabled: canView && Boolean(subId),
   });
 
   const { data: ipcs } = useQuery({
-    queryKey: ["ipcs", projectId, sub?.contract],
+    queryKey: ["ipcs", projectId, sub?.contract, user?.id, canCosts, canIpcs],
     queryFn: () => fetchIPCs(projectId, { contract_id: sub!.contract! }),
-    enabled: Boolean(sub?.contract),
+    enabled: canCosts && canIpcs && sub?.contract_state === "linked" && Boolean(sub?.contract),
   });
+
+  const saveEdit = useMutation({
+    mutationFn: () => {
+      const contract = contractPayload(editForm.contract);
+      const body: Record<string, unknown> = {
+        company_name: editForm.company_name,
+        discipline: editForm.discipline,
+        status: editForm.status,
+      };
+      if (contract !== undefined) body.contract = contract;
+      if (canContacts) {
+        body.responsible_person = editForm.responsible_person;
+        body.phone = editForm.phone;
+      }
+      return updateSubcontractor(projectId, subId, body);
+    },
+    onSuccess: () => {
+      toast.success(t("pages.subcontractors.saved"));
+      setEditOpen(false);
+      void qc.invalidateQueries({ queryKey: ["subcontractor", projectId, subId] });
+      void qc.invalidateQueries({ queryKey: ["subcontractors", projectId] });
+    },
+    onError: (error: Error) => {
+      if (isInvalidSubcontractorContract(error)) {
+        void qc.invalidateQueries({ queryKey: contractOptionsKey(projectId) });
+      } else {
+        toast.error(error.message);
+      }
+    },
+  });
+
+  const contractRejected = isInvalidSubcontractorContract(saveEdit.error);
 
   const liveOverall = useMemo(
     () =>
@@ -112,7 +171,7 @@ function SubcontractorDetailContent() {
   const saveScore = useMutation({
     mutationFn: () => createScore(projectId, subId, scoreForm),
     onSuccess: () => {
-      toast.success("ارزیابی ثبت شد");
+      toast.success(t("pages.subcontractors.scoreSaved"));
       setScoreDrawer(false);
       void qc.invalidateQueries({ queryKey: ["subcontractor", projectId, subId] });
     },
@@ -122,7 +181,7 @@ function SubcontractorDetailContent() {
   const saveWarning = useMutation({
     mutationFn: () => createWarning(projectId, subId, warningForm),
     onSuccess: () => {
-      toast.success("اخطار ثبت شد");
+      toast.success(t("pages.subcontractors.warningSaved"));
       setWarningDrawer(false);
       void qc.invalidateQueries({ queryKey: ["subcontractor", projectId, subId] });
     },
@@ -136,7 +195,7 @@ function SubcontractorDetailContent() {
         ...resolveForm,
       }),
     onSuccess: () => {
-      toast.success("رفع اخطار ثبت شد");
+      toast.success(t("pages.subcontractors.resolveSaved"));
       setResolveModal(null);
       void qc.invalidateQueries({ queryKey: ["subcontractor", projectId, subId] });
     },
@@ -154,20 +213,21 @@ function SubcontractorDetailContent() {
 
   const exportExcel = async () => {
     const XLSX = await import("xlsx");
+    const h = (key: string) => t(`pages.subcontractors.activityExportHeaders.${key}`);
     const rows = filteredActivities.map((a) => ({
-      تاریخ: a.report_date,
-      شیفت: a.shift,
-      قطعه: a.zone ?? "",
-      بلوک: a.block ?? "",
-      طبقه: a.floor ?? "",
-      شرح: a.activity_description,
-      نفر: a.headcount ?? "",
-      مقدار: a.quantity ?? "",
-      واحد: a.unit ?? "",
+      [h("date")]: a.report_date,
+      [h("shift")]: a.shift,
+      [h("zone")]: a.zone ?? "",
+      [h("block")]: a.block ?? "",
+      [h("floor")]: a.floor ?? "",
+      [h("description")]: a.activity_description,
+      [h("headcount")]: a.headcount ?? "",
+      [h("quantity")]: a.quantity ?? "",
+      [h("unit")]: a.unit ?? "",
     }));
     const ws = XLSX.utils.json_to_sheet(rows);
     const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "فعالیت‌ها");
+    XLSX.utils.book_append_sheet(wb, ws, t("pages.subcontractors.activitiesSheet"));
     XLSX.writeFile(wb, `sub-${sub?.company_name ?? subId}.xlsx`);
   };
 
@@ -184,7 +244,7 @@ function SubcontractorDetailContent() {
       <main className="page-main page-shell mx-auto max-w-7xl px-4 py-8">
         <EmptyState
           title={t("common.accessDenied")}
-          description="برای مشاهده جزئیات پیمانکار به مجوز قراردادها نیاز است."
+          description={t("pages.subcontractors.detailAccessDenied")}
         />
       </main>
     );
@@ -201,31 +261,33 @@ function SubcontractorDetailContent() {
   if (!project || !sub) {
     return (
       <main className="page-main page-shell mx-auto max-w-7xl px-4 py-8">
-        <EmptyState title="پیمانکار یافت نشد" />
+        <EmptyState title={t("pages.subcontractors.notFound")} />
       </main>
     );
   }
 
   const latest = sub.performance_history[0] ?? null;
   const fin = sub.financial_status;
+  const advancePaid = Number(fin?.advance_paid ?? 0);
+  const recoveredPercent = advancePaid > 0 ? (Number(fin?.advance_recovered) / advancePaid) * 100 : 0;
   const tabs = [
-    ["performance", "عملکرد"],
-    ["financial", "وضعیت مالی"],
-    ["warnings", "هشدارها"],
-    ["activities", "گزارش فعالیت‌ها"],
+    ["performance", t("pages.subcontractors.tabPerformance")],
+    ["financial", t("pages.subcontractors.tabFinancial")],
+    ["warnings", t("pages.subcontractors.tabWarnings")],
+    ["activities", t("pages.subcontractors.tabActivities")],
   ] as const;
 
   return (
     <main className="page-main page-shell mx-auto max-w-7xl space-y-6 px-4 py-8">
       <Breadcrumb
         items={[
-          { label: "پروژه‌ها", href: `/${PATHS.PROJECT}` },
+          { label: t("pages.subcontractors.breadcrumbProjects"), href: `/${PATHS.PROJECT}` },
           {
             label: project.project_name,
             href: `/${PATHS.PROJECT}/${projectId}/${PATHS.PROJECT_OVERVIEW}`,
           },
           {
-            label: "پیمانکاران فرعی",
+            label: t("pages.subcontractors.title"),
             href: `/${PATHS.PROJECT}/${projectId}/${PATHS.PROJECT_SUBCONTRACTORS}`,
           },
           { label: sub.company_name },
@@ -241,29 +303,64 @@ function SubcontractorDetailContent() {
                 <span className="rounded bg-muted px-2 py-0.5 text-sm">{sub.discipline}</span>
               ) : null}
               <span className={`rounded px-2 py-0.5 text-sm ${STATUS_COLORS[sub.status] ?? ""}`}>
-                {STATUS_LABELS[sub.status] ?? sub.status}
+                {t(`pages.subcontractors.status${sub.status[0]?.toUpperCase()}${sub.status.slice(1)}`, sub.status)}
               </span>
               {sub.risk_flag ? <RiskBadge reasons={sub.risk_reasons} /> : null}
             </div>
           </div>
+          <div className="flex flex-wrap gap-2">
+            {canExport ? (
+              <Button
+                variant="secondary"
+                data-testid="export-subcontractor-dossier"
+                onClick={() => void exportSubcontractorDossier(projectId, subId).catch((error: Error) => toast.error(error.message || t("pages.subcontractors.dossierDownloadError")))}
+              >
+                {t("pages.subcontractors.exportDossier")}
+              </Button>
+            ) : null}
+            {canEdit ? (
+              <Button
+                variant="primary"
+                onClick={() => {
+                  setEditForm({
+                    company_name: sub.company_name,
+                    discipline: sub.discipline || "",
+                    responsible_person: canContacts ? sub.responsible_person || "" : "",
+                    phone: canContacts ? sub.phone || "" : "",
+                    contract: sub.contract_state === "unavailable" ? KEEP_CONTRACT : sub.contract || NO_CONTRACT,
+                    status: sub.status,
+                  });
+                  saveEdit.reset();
+                  setEditOpen(true);
+                }}
+              >
+                {t("pages.subcontractors.edit")}
+              </Button>
+            ) : null}
+          </div>
         </div>
         <div className="mt-4 grid gap-4 text-sm md:grid-cols-2">
           <div className="space-y-1">
-            <p>مسئول: {sub.responsible_person || "—"}</p>
-            <p>تلفن: {sub.phone || "—"}</p>
+            {canContacts ? (
+              <>
+                <p>{t("pages.subcontractors.responsible")}: {sub.responsible_person || "—"}</p>
+                <p>{t("pages.subcontractors.phone")}: {sub.phone || "—"}</p>
+              </>
+            ) : null}
           </div>
           <div className="space-y-1">
-            {sub.contract_summary ? (
+            {sub.contract_state === "unavailable" ? (
+              <p className="text-warning-800">{t("pages.subcontractors.contractUnavailable")}</p>
+            ) : sub.contract_summary ? (
               <>
                 <p>
-                  قرارداد:{" "}
-                  {sub.contract_summary.contract_number ||
-                    sub.contract_summary.counterparty}
+                  {t("pages.subcontractors.contract")}:{" "}
+                  {sub.contract_summary.contract_number || sub.contract_summary.counterparty}
                 </p>
-                <p>مبلغ: {formatFaAmount(sub.contract_summary.adjusted_amount)} ریال</p>
+                {canCosts ? <p>{formatFaAmount(sub.contract_summary.effective_amount)}</p> : null}
               </>
             ) : (
-              <p className="text-muted-foreground">قراردادی متصل نیست</p>
+              <p className="text-muted-foreground">{t("pages.subcontractors.noContract")}</p>
             )}
           </div>
         </div>
@@ -280,113 +377,141 @@ function SubcontractorDetailContent() {
 
         <ShadcnTabsContent value="performance" className="space-y-6 mt-0">
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <span className={`text-4xl font-bold ${scoreColor(latest?.overall_score)}`}>
-                {latest?.overall_score?.toFixed(1) ?? "—"}
-              </span>
-              <span className="text-2xl text-muted-foreground">{trendIcon(sub.trend)}</span>
-            </div>
+            {canEval ? (
+              <div className="flex items-center gap-3">
+                <span className={`text-4xl font-bold ${scoreColor(latest?.overall_score)}`}>
+                  {asScore(latest?.overall_score)?.toFixed(1) ?? "—"}
+                </span>
+                <span className="text-2xl text-muted-foreground">{trendIcon(sub.trend)}</span>
+              </div>
+            ) : (
+              <EmptyState title={t("pages.subcontractors.evalAccessRestricted")} />
+            )}
             {canEdit ? (
               <Button variant="primary" onClick={() => setScoreDrawer(true)}>
-                ثبت ارزیابی جدید
+                {t("pages.subcontractors.addScore")}
               </Button>
             ) : null}
           </div>
-          <PerformanceRadarChart latest={latest} history={sub.performance_history} />
-          {sub.performance_history.length === 0 ? (
-            <EmptyState
-              title="ارزیابی ثبت نشده"
-              description="اولین ارزیابی عملکرد را ثبت کنید."
-              action={
-                canEdit ? (
-                  <Button variant="primary" onClick={() => setScoreDrawer(true)}>
-                    ثبت ارزیابی جدید
-                  </Button>
-                ) : null
-              }
-            />
-          ) : (
-            <div className="overflow-x-auto rounded-lg border">
-              <table className="w-full text-sm">
-                <thead className="bg-muted/50">
-                  <tr>
-                    {["تاریخ", "پیشرفت", "کیفیت", "HSE", "پرداخت", "همکاری", "نمره کل"].map(
-                      (h) => (
-                        <th key={h} className="px-3 py-2 text-start">
-                          {h}
-                        </th>
-                      ),
-                    )}
-                  </tr>
-                </thead>
-                <tbody>
-                  {sub.performance_history.map((s) => (
-                    <tr key={s.id} className="border-t">
-                      <td className="px-3 py-2">{s.score_date}</td>
-                      <td className="px-3 py-2">{s.progress_score ?? "—"}</td>
-                      <td className="px-3 py-2">{s.quality_score ?? "—"}</td>
-                      <td className="px-3 py-2">{s.hse_score ?? "—"}</td>
-                      <td className="px-3 py-2">{s.payment_compliance_score ?? "—"}</td>
-                      <td className="px-3 py-2">{s.cooperation_score ?? "—"}</td>
-                      <td
-                        className={`px-3 py-2 font-medium ${scoreBg(s.overall_score)} ${scoreColor(s.overall_score)}`}
-                      >
-                        {s.overall_score?.toFixed(1) ?? "—"}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+          {canEval ? (
+            <>
+              <PerformanceRadarChart latest={latest} history={sub.performance_history} />
+              {sub.performance_history.length === 0 ? (
+                <EmptyState
+                  title={t("pages.subcontractors.noScores")}
+                  description={t("pages.subcontractors.noScoresHint")}
+                  action={
+                    canEdit ? (
+                      <Button variant="primary" onClick={() => setScoreDrawer(true)}>
+                        {t("pages.subcontractors.addScore")}
+                      </Button>
+                    ) : null
+                  }
+                />
+              ) : (
+                <div className="overflow-x-auto rounded-lg border">
+                  <table className="w-full text-sm">
+                    <thead className="bg-muted/50">
+                      <tr>
+                        {(
+                          [
+                            "date",
+                            "progress",
+                            "quality",
+                            "hse",
+                            "payment",
+                            "cooperation",
+                            "overall",
+                          ] as const
+                        ).map((key) => (
+                          <th key={key} className="px-3 py-2 text-start">
+                            {t(`pages.subcontractors.scoreHistoryHeaders.${key}`)}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {sub.performance_history.map((s) => (
+                        <tr key={s.id} className="border-t">
+                          <td className="px-3 py-2">
+                            {i18n.language.startsWith("en") ? jalaliToIso(s.score_date) : s.score_date}
+                          </td>
+                          <td className="px-3 py-2">{s.progress_score ?? "—"}</td>
+                          <td className="px-3 py-2">{s.quality_score ?? "—"}</td>
+                          <td className="px-3 py-2">{s.hse_score ?? "—"}</td>
+                          <td className="px-3 py-2">{s.payment_compliance_score ?? "—"}</td>
+                          <td className="px-3 py-2">{s.cooperation_score ?? "—"}</td>
+                          <td
+                            className={`px-3 py-2 font-medium ${scoreBg(s.overall_score)} ${scoreColor(s.overall_score)}`}
+                          >
+                            {asScore(s.overall_score)?.toFixed(1) ?? "—"}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </>
+          ) : null}
         </ShadcnTabsContent>
 
         <ShadcnTabsContent value="financial" className="space-y-6 mt-0">
-          {!sub.contract ? (
+          {!canCosts ? (
+            <EmptyState title={t("common.accessDenied")} />
+          ) : sub.contract_state === "unavailable" ? (
             <EmptyState
-              title="قراردادی متصل نیست"
-              description="برای مشاهده وضعیت مالی، ابتدا قرارداد را انتخاب کنید."
+              title={t("pages.subcontractors.contractUnavailable")}
+              description={t("pages.subcontractors.noLinkedContractHint")}
+            />
+          ) : sub.contract_state !== "linked" || !fin ? (
+            <EmptyState
+              title={t("pages.subcontractors.noLinkedContract")}
+              description={t("pages.subcontractors.noLinkedContractHint")}
             />
           ) : (
             <>
               <div className="grid gap-4 md:grid-cols-4">
                 {[
-                  ["صورت وضعیت ارسالی", fin.total_billed],
-                  ["پرداخت شده", fin.total_paid],
-                  ["طلب معوق", fin.outstanding],
-                  ["سپرده نگه‌داشته", fin.retention_held],
+                  [t("pages.subcontractors.totalBilled"), fin.total_billed],
+                  [t("pages.subcontractors.totalPaid"), fin.total_paid],
+                  [t("pages.subcontractors.outstanding"), fin.outstanding],
+                  [t("pages.subcontractors.retentionHeld"), fin.retention_held],
                 ].map(([label, val]) => (
                   <div key={String(label)} className="rounded-lg border p-4">
                     <p className="text-sm text-muted-foreground">{label}</p>
-                    <p className="text-lg font-semibold">{formatFaAmount(Number(val))}</p>
+                    <p className="text-lg font-semibold">{formatFaAmount(val)}</p>
                   </div>
                 ))}
               </div>
               <div className="rounded-lg border p-4">
                 <p className="mb-2 text-sm">
-                  پیش‌پرداخت: {formatFaAmount(fin.advance_paid)} — استهلاک:{" "}
-                  {formatFaAmount(fin.advance_recovered)} — مانده:{" "}
+                  {t("pages.subcontractors.advancePaid")}: {formatFaAmount(fin.advance_paid)} —{" "}
+                  {t("pages.subcontractors.advanceRecovered")}:{" "}
+                  {formatFaAmount(fin.advance_recovered)} — {t("pages.subcontractors.advanceRemaining")}:{" "}
                   {formatFaAmount(fin.advance_remaining)}
                 </p>
                 <div className="h-3 overflow-hidden rounded-full bg-muted">
                   <div
                     className="h-full bg-warning-500"
                     style={{
-                      width: `${fin.advance_paid > 0 ? (fin.advance_recovered / fin.advance_paid) * 100 : 0}%`,
+                      width: `${recoveredPercent}%`,
                     }}
                   />
                 </div>
               </div>
-              {(ipcs?.results?.length ?? 0) === 0 ? (
-                <EmptyState title="صورت وضعیتی ثبت نشده" />
+              {!canIpcs ? (
+                <EmptyState title={t("common.accessDenied")} />
+              ) : (ipcs?.results?.length ?? 0) === 0 ? (
+                <EmptyState title={t("pages.subcontractors.noIpcs")} />
               ) : (
                 <div className="overflow-x-auto rounded-lg border">
                   <table className="w-full text-sm">
                     <thead className="bg-muted/50">
                       <tr>
-                        {["شماره IPC", "ناخالص", "خالص", "وضعیت", "تأخیر"].map((h) => (
-                          <th key={h} className="px-3 py-2 text-start">
-                            {h}
+                        {(["number", "gross", "net", "status", "delay"] as const).map((key) => (
+                          <th key={key} className="px-3 py-2 text-start">
+                            {t(`pages.subcontractors.ipcHeaders.${key}`)}
                           </th>
                         ))}
                       </tr>
@@ -398,10 +523,10 @@ function SubcontractorDetailContent() {
                           <td className="px-3 py-2">{formatFaAmount(ipc.gross_amount)}</td>
                           <td className="px-3 py-2">{formatFaAmount(ipc.net_amount ?? 0)}</td>
                           <td className="px-3 py-2">
-                            {IPC_STATUS_LABELS[ipc.status] ?? ipc.status}
+                            {t(`pages.subcontractors.ipcStatuses.${ipc.status}`, ipc.status)}
                           </td>
                           <td className={`px-3 py-2 ${ipc.days_overdue ? "text-danger-600" : ""}`}>
-                            {ipc.days_overdue ? `${ipc.days_overdue} روز` : "—"}
+                            {ipc.days_overdue ? t("pages.subcontractors.daysOverdue", { count: ipc.days_overdue }) : "—"}
                           </td>
                         </tr>
                       ))}
@@ -417,17 +542,17 @@ function SubcontractorDetailContent() {
           <div className="flex justify-end">
             {canEdit ? (
               <Button variant="primary" onClick={() => setWarningDrawer(true)}>
-                صدور اخطار
+                {t("pages.subcontractors.issueWarning")}
               </Button>
             ) : null}
           </div>
           {sub.warnings.length === 0 ? (
             <EmptyState
-              title="اخطاری ثبت نشده"
+              title={t("pages.subcontractors.noWarnings")}
               action={
                 canEdit ? (
                   <Button variant="primary" onClick={() => setWarningDrawer(true)}>
-                    صدور اخطار
+                    {t("pages.subcontractors.issueWarning")}
                   </Button>
                 ) : null
               }
@@ -445,32 +570,32 @@ function SubcontractorDetailContent() {
           <div className="flex flex-wrap items-end gap-3">
             <JalaliDatePicker
               name="activity_from"
-              label="از تاریخ"
+              label={t("pages.subcontractors.activityFrom")}
               value={activityFrom}
               onChange={setActivityFrom}
               fieldClassName="min-w-[10rem]"
             />
             <JalaliDatePicker
               name="activity_to"
-              label="تا تاریخ"
+              label={t("pages.subcontractors.activityTo")}
               value={activityTo}
               onChange={setActivityTo}
               fieldClassName="min-w-[10rem]"
             />
             <Button variant="secondary" onClick={exportExcel}>
-              خروجی اکسل
+              {t("pages.subcontractors.exportActivities")}
             </Button>
           </div>
           {filteredActivities.length === 0 ? (
-            <EmptyState title="فعالیتی در این بازه یافت نشد" />
+            <EmptyState title={t("pages.subcontractors.noActivities")} />
           ) : (
             <div className="overflow-x-auto rounded-lg border">
               <table className="w-full text-sm">
                 <thead className="bg-muted/50">
                   <tr>
-                    {["تاریخ", "شیفت", "شرح", "نفر", "مقدار", "گزارش"].map((h) => (
-                      <th key={h} className="px-3 py-2 text-start">
-                        {h}
+                    {(["date", "shift", "description", "headcount", "quantity", "report"] as const).map((key) => (
+                      <th key={key} className="px-3 py-2 text-start">
+                        {t(`pages.subcontractors.activityHeaders.${key}`)}
                       </th>
                     ))}
                   </tr>
@@ -490,7 +615,7 @@ function SubcontractorDetailContent() {
                           to={`/${PATHS.PROJECT}/${projectId}/${PATHS.PROJECT_DAILY_REPORTS}/${a.report_id}/view`}
                           className="text-primary underline"
                         >
-                          مشاهده
+                          {t("pages.subcontractors.viewReport")}
                         </Link>
                       </td>
                     </tr>
@@ -505,7 +630,7 @@ function SubcontractorDetailContent() {
       <Drawer
         isOpen={scoreDrawer}
         onClose={() => setScoreDrawer(false)}
-        title="ثبت ارزیابی جدید"
+        title={t("pages.subcontractors.addScore")}
         footer={
           <Button
             variant="primary"
@@ -513,54 +638,54 @@ function SubcontractorDetailContent() {
             onClick={() => saveScore.mutate()}
             disabled={saveScore.isPending}
           >
-            ذخیره
+            {t("pages.subcontractors.saveScore")}
           </Button>
         }
       >
         <div className="space-y-4">
           <JalaliDatePicker
             name="score_date"
-            label="تاریخ"
+            label={t("pages.subcontractors.scoreDate")}
             value={scoreForm.score_date}
             onChange={(iso) => setScoreForm({ ...scoreForm, score_date: iso })}
             required
           />
           <ScoreSlider
-            label="پیشرفت کاری"
+            label={t("pages.subcontractors.progressScore")}
             value={scoreForm.progress_score}
             onChange={(v) => setScoreForm({ ...scoreForm, progress_score: v })}
           />
           <ScoreSlider
-            label="کیفیت اجرا"
+            label={t("pages.subcontractors.qualityScore")}
             value={scoreForm.quality_score}
             onChange={(v) => setScoreForm({ ...scoreForm, quality_score: v })}
           />
           <ScoreSlider
-            label="HSE"
+            label={t("pages.subcontractors.hseScore")}
             value={scoreForm.hse_score}
             onChange={(v) => setScoreForm({ ...scoreForm, hse_score: v })}
           />
           <ScoreSlider
-            label="پرداخت"
+            label={t("pages.subcontractors.paymentScore")}
             value={scoreForm.payment_compliance_score}
             onChange={(v) =>
               setScoreForm({ ...scoreForm, payment_compliance_score: v })
             }
           />
           <ScoreSlider
-            label="همکاری"
+            label={t("pages.subcontractors.cooperationScore")}
             value={scoreForm.cooperation_score}
             onChange={(v) => setScoreForm({ ...scoreForm, cooperation_score: v })}
           />
           {liveOverall != null ? (
             <div className="rounded-lg bg-warning-50 p-4 text-center">
-              <p className="text-sm text-warning-800">نمره کل محاسبه شده</p>
+              <p className="text-sm text-warning-800">{t("pages.subcontractors.computedOverall")}</p>
               <p className="text-2xl font-bold text-warning-900">{liveOverall.toFixed(1)}</p>
             </div>
           ) : null}
           <TextArea
             name="score_notes"
-            label="یادداشت"
+            label={t("pages.subcontractors.scoreNotes")}
             rows={3}
             value={scoreForm.notes}
             onChange={(e) => setScoreForm({ ...scoreForm, notes: e.target.value })}
@@ -571,7 +696,7 @@ function SubcontractorDetailContent() {
       <Drawer
         isOpen={warningDrawer}
         onClose={() => setWarningDrawer(false)}
-        title="صدور اخطار"
+        title={t("pages.subcontractors.issueWarning")}
         footer={
           <Button
             variant="primary"
@@ -579,40 +704,40 @@ function SubcontractorDetailContent() {
             onClick={() => saveWarning.mutate()}
             disabled={saveWarning.isPending || warningForm.reason.length < 20}
           >
-            ثبت
+            {t("pages.subcontractors.submitWarning")}
           </Button>
         }
       >
         <div className="space-y-4">
           <JalaliDatePicker
             name="warning_date"
-            label="تاریخ"
+            label={t("pages.subcontractors.warningDate")}
             value={warningForm.warning_date}
             onChange={(iso) => setWarningForm({ ...warningForm, warning_date: iso })}
             required
           />
           <Select
             name="warning_type"
-            label="نوع اخطار"
+            label={t("pages.subcontractors.warningType")}
             value={warningForm.warning_type}
             onChange={(e) =>
               setWarningForm({ ...warningForm, warning_type: e.target.value })
             }
-            options={Object.entries(WARNING_TYPE_LABELS).map(([k, label]) => ({
+            options={(["verbal", "written", "final", "contract_suspension"] as const).map((k) => ({
               value: k,
-              label,
+              label: t(`pages.subcontractors.warningTypes.${k}`),
             }))}
           />
           <TextArea
             name="warning_reason"
-            label="دلیل"
-            helpText="حداقل ۲۰ کاراکتر"
+            label={t("pages.subcontractors.warningReason")}
+            helpText={t("pages.subcontractors.warningReasonHelp")}
             rows={4}
             value={warningForm.reason}
             onChange={(e) => setWarningForm({ ...warningForm, reason: e.target.value })}
             error={
               warningForm.reason.length > 0 && warningForm.reason.length < 20
-                ? "حداقل ۲۰ کاراکتر وارد کنید"
+                ? t("pages.subcontractors.warningReasonMin")
                 : undefined
             }
           />
@@ -622,11 +747,11 @@ function SubcontractorDetailContent() {
       <Drawer
         isOpen={Boolean(resolveModal)}
         onClose={() => setResolveModal(null)}
-        title="ثبت رفع مشکل"
+        title={t("pages.subcontractors.resolveTitle")}
         footer={
           <div className="flex gap-2">
             <Button variant="secondary" onClick={() => setResolveModal(null)}>
-              انصراف
+              {t("pages.subcontractors.cancel")}
             </Button>
             <Button
               variant="primary"
@@ -634,7 +759,7 @@ function SubcontractorDetailContent() {
               onClick={() => saveResolve.mutate()}
               disabled={saveResolve.isPending}
             >
-              ثبت رفع مشکل
+              {t("pages.subcontractors.submitResolve")}
             </Button>
           </div>
         }
@@ -642,14 +767,14 @@ function SubcontractorDetailContent() {
         <div className="space-y-4">
           <JalaliDatePicker
             name="resolved_date"
-            label="تاریخ رفع"
+            label={t("pages.subcontractors.resolvedDate")}
             value={resolveForm.resolved_date}
             onChange={(iso) => setResolveForm({ ...resolveForm, resolved_date: iso })}
             required
           />
           <TextArea
             name="resolution_notes"
-            label="یادداشت رفع"
+            label={t("pages.subcontractors.resolutionNotes")}
             rows={3}
             value={resolveForm.resolution_notes}
             onChange={(e) =>
@@ -658,12 +783,40 @@ function SubcontractorDetailContent() {
           />
         </div>
       </Drawer>
+      <Drawer
+        isOpen={editOpen}
+        onClose={() => setEditOpen(false)}
+        title={t("pages.subcontractors.edit")}
+        footer={
+          <Button
+            variant="primary"
+            loading={saveEdit.isPending}
+            disabled={saveEdit.isPending || contractRejected || !editForm.company_name.trim()}
+            onClick={() => saveEdit.mutate()}
+          >
+            {t("pages.subcontractors.save")}
+          </Button>
+        }
+      >
+        <SubcontractorForm
+          projectId={projectId}
+          value={editForm}
+          onChange={(next) => {
+            if (contractRejected && next.contract !== editForm.contract) saveEdit.reset();
+            setEditForm(next);
+          }}
+          contractRejected={contractRejected}
+          contractState={sub.contract_state}
+          mode="edit"
+          showContacts={canContacts}
+          idPrefix="sub-edit"
+        />
+      </Drawer>
     </main>
   );
 }
 
 export default function ProjectSubcontractorDetailPage() {
-  const { t, i18n } = useTranslation();
   const { projectId = "" } = useParams();
   return (
     <ProjectProvider projectId={projectId}>

@@ -178,17 +178,18 @@ def _check_report_not_approved(rule, project_id):
 @alert_registry.register('subcontractor_at_risk')
 def _check_subcontractor_risk(rule, project_id):
     from subcontractors.models import Subcontractor
-    from subcontractors.services.risk_service import compute_risk_flag
+    from subcontractors.services.risk_service import compute_risk_flag, reason_message
 
     for sub in Subcontractor.objects.filter(project_id=project_id, is_deleted=False):
         flag, reasons = compute_risk_flag(sub)
         if flag:
+            localized = [reason_message(code, 'fa') for code in reasons]
             fire_alert(
                 rule.id,
                 f'sub_risk:{sub.id}',
-                f'پیمانکار {sub.company_name} در وضعیت ریسک: {"؛ ".join(reasons)}',
+                f'پیمانکار {sub.company_name} در وضعیت ریسک: {"؛ ".join(localized)}',
                 project_id,
-                extra_context={'link': f'/projects/{project_id}/subcontractors/{sub.id}'},
+                extra_context={'link': f'/projects/{project_id}/subcontractors/{sub.id}?a2=subcontractor_at_risk'},
             )
 
 
@@ -205,7 +206,7 @@ def _check_subcontractor_score_low(rule, project_id):
     sub_ids = [sub.id for sub in subs]
     latest_scores = (
         SubcontractorPerformanceScore.objects.filter(subcontractor_id__in=sub_ids, is_deleted=False)
-        .order_by('subcontractor_id', '-score_date')
+        .order_by('subcontractor_id', '-score_date', '-created_at', '-id')
         .distinct('subcontractor_id')
     )
     score_map = {score.subcontractor_id: score for score in latest_scores}
@@ -218,6 +219,7 @@ def _check_subcontractor_score_low(rule, project_id):
                 f'sub_score:{sub.id}',
                 f'نمره عملکرد پیمانکار {sub.company_name} ({latest.overall_score}) کمتر از {threshold} است',
                 project_id,
+                extra_context={'link': f'/projects/{project_id}/subcontractors/{sub.id}?a2=subcontractor_score_low'},
             )
 
 

@@ -2,123 +2,236 @@
 
 from __future__ import annotations
 
-from django.db.models import Sum
+from decimal import Decimal
 
-from contracts.models import IPC, IPCStatus
+from django.db.models import F, Sum
+
+from contracts.models import IPC, IPCDeduction, IPCStatus
 from subcontractors.models import Subcontractor, SubcontractorStatus, WarningType
+from subcontractors.services.contract_links import contract_state
+
+ZERO = Decimal('0')
+SCORE_REASON = 'latest_score_below_6'
+WARNING_REASON = 'unresolved_written_or_final_warning'
+SUSPENDED_REASON = 'status_suspended'
+PROGRESS_REASON = 'progress_behind_schedule'
+
+REASON_MESSAGES = {
+    SCORE_REASON: {
+        'fa': 'آخرین نمره عملکرد کمتر از 6 است',
+        'en': 'Latest performance score is below 6',
+    },
+    WARNING_REASON: {
+        'fa': 'اخطار کتبی یا نهایی حل نشده دارد',
+        'en': 'Has an unresolved written or final warning',
+    },
+    SUSPENDED_REASON: {
+        'fa': 'وضعیت پیمانکار تعلیق است',
+        'en': 'Subcontractor status is suspended',
+    },
+    PROGRESS_REASON: {
+        'fa': 'پیشرفت بیش از 15٪ از برنامه عقب است',
+        'en': 'Progress is more than 15% behind plan',
+    },
+}
 
 
-def financial_summary(sub: Subcontractor) -> dict:
-    # ⚡ Bolt: Cache computed financial summary on instance to eliminate duplicate DB queries
-    if hasattr(sub, '_financial_summary_cache'):
+def reason_message(code: str, language: str = 'fa') -> str:
+    lang = 'en' if str(language).lower().startswith('en') else 'fa'
+    entry = REASON_MESSAGES.get(code, {})
+    return entry.get(lang) or entry.get('fa') or code
+
+
+def localize_risk_reasons(reasons: list[str], language: str = 'fa') -> list[str]:
+    return [reason_message(code, language) for code in reasons]
+
+
+def _decimal(value) -> Decimal:
+    if value is None:
+        return ZERO
+    if isinstance(value, Decimal):
+        return value
+    return Decimal(str(value))
+
+
+def latest_score_record(sub: Subcontractor):
+    valid = [row for row in sub.scores.all() if not row.is_deleted]
+    if not valid:
+        return None
+    return max(valid, key=lambda row: (row.score_date, row.created_at, row.id))
+
+
+def _empty_money():
+    return {
+        'total_billed': ZERO,
+        'total_paid': ZERO,
+        'outstanding': ZERO,
+        'retention_held': ZERO,
+        'advance_paid': ZERO,
+        'advance_recovered': ZERO,
+        'advance_remaining': ZERO,
+        'effective_amount': None,
+    }
+
+
+def contract_effective_amount(contract):
+    if contract is None:
+        return None
+    if contract.adjusted_amount is not None:
+        return contract.adjusted_amount
+    return contract.original_amount
+
+
+def _advance_amount(contract, effective) -> Decimal:
+    if effective is None:
+        return ZERO
+    pct = contract.advance_payment_pct or ZERO
+    return (_decimal(effective) * _decimal(pct)) / Decimal('100')
+
+
+def financial_summary(sub: Subcontractor) -> dict | None:
+    if getattr(sub, '_financial_ready', False):
         return sub._financial_summary_cache
+    if contract_state(sub) != 'linked':
+        return None
+    summaries = batch_financial_summaries([sub])
+    return summaries.get(sub.id)
 
-    empty = {
-        'total_billed': 0,
-        'total_paid': 0,
-        'outstanding': 0,
-        'retention_held': 0,
-        'advance_paid': 0,
-        'advance_recovered': 0,
-        'advance_remaining': 0,
-    }
-    if not sub.contract_id:
-        sub._financial_summary_cache = empty
-        return empty
 
-    ipcs = IPC.objects.filter(contract_id=sub.contract_id, is_deleted=False)
-    approved = ipcs.filter(status__in=[IPCStatus.APPROVED, IPCStatus.PAID])
-    paid = ipcs.filter(status=IPCStatus.PAID)
+def batch_financial_summaries(subs: list[Subcontractor]) -> dict:
+    """One aggregate pass for every linked contract in the result."""
+    linked = []
+    for sub in subs:
+        state = getattr(sub, '_contract_state', None) or contract_state(sub)
+        sub._contract_state = state
+        if state != 'linked':
+            sub._financial_ready = True
+            sub._financial_summary_cache = None
+            continue
+        linked.append(sub)
 
-    total_billed = float(approved.aggregate(t=Sum('gross_amount'))['t'] or 0)
-    total_paid = float(paid.aggregate(t=Sum('net_amount'))['t'] or 0)
+    contract_ids = {sub.contract_id for sub in linked}
+    billed_map = {}
+    paid_map = {}
+    retention_map = {}
+    recovery_map = {}
+    if contract_ids:
+        ipcs = IPC.objects.filter(
+            contract_id__in=contract_ids, project_id=F('contract__project_id'), is_deleted=False,
+        )
+        for row in (
+            ipcs.filter(status__in=[IPCStatus.APPROVED, IPCStatus.PAID])
+            .values('contract_id')
+            .annotate(total=Sum('gross_amount'))
+        ):
+            billed_map[row['contract_id']] = _decimal(row['total'])
+        for row in (
+            ipcs.filter(status=IPCStatus.PAID)
+            .values('contract_id')
+            .annotate(total=Sum('net_amount'))
+        ):
+            paid_map[row['contract_id']] = _decimal(row['total'])
+        for row in (
+            IPCDeduction.objects.filter(
+                ipc__in=ipcs,
+                deduction_type='retention',
+                is_deleted=False,
+            )
+            .values('ipc__contract_id')
+            .annotate(total=Sum('amount'))
+        ):
+            retention_map[row['ipc__contract_id']] = _decimal(row['total'])
+        for row in (
+            IPCDeduction.objects.filter(
+                ipc__in=ipcs,
+                deduction_type='advance_recovery',
+                is_deleted=False,
+            )
+            .values('ipc__contract_id')
+            .annotate(total=Sum('amount'))
+        ):
+            recovery_map[row['ipc__contract_id']] = _decimal(row['total'])
 
-    from contracts.models import IPCDeduction
+    out = {}
+    for sub in linked:
+        contract = sub.contract
+        effective = contract_effective_amount(contract)
+        total_billed = billed_map.get(sub.contract_id, ZERO)
+        total_paid = paid_map.get(sub.contract_id, ZERO)
+        advance_paid = _advance_amount(contract, effective)
+        advance_recovered = recovery_map.get(sub.contract_id, ZERO)
+        summary = {
+            'total_billed': total_billed,
+            'total_paid': total_paid,
+            'outstanding': total_billed - total_paid,
+            'retention_held': retention_map.get(sub.contract_id, ZERO),
+            'advance_paid': advance_paid,
+            'advance_recovered': advance_recovered,
+            'advance_remaining': max(advance_paid - advance_recovered, ZERO),
+            'effective_amount': effective,
+        }
+        sub._financial_ready = True
+        sub._financial_summary_cache = summary
+        out[sub.id] = summary
+    return out
 
-    retention = float(
-        IPCDeduction.objects.filter(
-            ipc__contract_id=sub.contract_id,
-            deduction_type='retention',
-            is_deleted=False,
-        ).aggregate(t=Sum('amount'))['t'] or 0
-    )
 
-    contract = sub.contract
-    advance_paid = contract.advance_amount
-    advance_recovered = float(
-        IPCDeduction.objects.filter(
-            ipc__contract_id=sub.contract_id,
-            deduction_type='advance_recovery',
-            is_deleted=False,
-        ).aggregate(t=Sum('amount'))['t'] or 0
-    )
-
-    res = {
-        'total_billed': total_billed,
-        'total_paid': total_paid,
-        'outstanding': total_billed - total_paid,
-        'retention_held': retention,
-        'advance_paid': advance_paid,
-        'advance_recovered': advance_recovered,
-        'advance_remaining': max(advance_paid - advance_recovered, 0),
-    }
-    sub._financial_summary_cache = res
-    return res
+def _activity_on_project(item, project_id) -> bool:
+    activity = getattr(item, 'activity', None)
+    if activity is None:
+        return item.activity_id is None
+    return str(activity.project_id) == str(project_id)
 
 
 def _compute_risk_flag_with_data(sub: Subcontractor, latest_progresses_by_activity: dict, contract_items_by_contract: dict) -> tuple[bool, list[str]]:
     reasons = []
-
-    valid_scores = [s for s in sub.scores.all() if not s.is_deleted]
-    latest = max(valid_scores, key=lambda x: x.score_date) if valid_scores else None
-    if latest and latest.overall_score is not None and float(latest.overall_score) < 6:
-        reasons.append('آخرین نمره عملکرد کمتر از 6 است')
+    latest = latest_score_record(sub)
+    if latest and latest.overall_score is not None and latest.overall_score < Decimal('6'):
+        reasons.append(SCORE_REASON)
 
     has_critical_warning = any(
-        w.warning_type in [WarningType.WRITTEN, WarningType.FINAL, WarningType.CONTRACT_SUSPENSION]
+        w.warning_type in (WarningType.WRITTEN, WarningType.FINAL, WarningType.CONTRACT_SUSPENSION)
         for w in sub.warnings.all()
         if not w.is_deleted and not w.resolved
     )
     if has_critical_warning:
-        reasons.append('اخطار کتبی یا نهایی حل نشده دارد')
+        reasons.append(WARNING_REASON)
 
     if sub.status == SubcontractorStatus.SUSPENDED:
-        reasons.append('وضعیت پیمانکار تعلیق است')
+        reasons.append(SUSPENDED_REASON)
 
-    if sub.contract_id:
+    if contract_state(sub) == 'linked':
         items = contract_items_by_contract.get(sub.contract_id)
         if items is None:
-            # Fallback if not mapped (e.g., single sub call without prefetch)
-            items = [item for item in sub.contract.items.all() if not item.is_deleted]
-
-        activity_ids = [
-            item.activity_id for item in items
-            if not item.is_deleted and item.activity_id is not None
-        ]
-
-        if activity_ids:
-            for act_id in activity_ids:
-                prog = latest_progresses_by_activity.get(act_id)
-                if prog:
-                    planned = float(prog.planned_progress or 0)
-                    actual = float(prog.actual_progress or 0)
-                    if planned - actual > 0.15:
-                        reasons.append('پیشرفت بیش از 15٪ از برنامه عقب است')
-                        break
+            items = [
+                item for item in sub.contract.items.all()
+                if not item.is_deleted and _activity_on_project(item, sub.project_id)
+            ]
+        else:
+            items = [item for item in items if not item.is_deleted and _activity_on_project(item, sub.project_id)]
+        activity_ids = [item.activity_id for item in items if item.activity_id is not None]
+        for act_id in activity_ids:
+            prog = latest_progresses_by_activity.get(act_id)
+            if not prog:
+                continue
+            planned = _decimal(prog.planned_progress)
+            actual = _decimal(prog.actual_progress)
+            if planned - actual > Decimal('0.15'):
+                reasons.append(PROGRESS_REASON)
+                break
 
     return bool(reasons), reasons
 
 
 def precalculate_risk_flags(subs: list[Subcontractor]) -> dict:
-    from schedule.models import ActivityProgress
     from contracts.models import ContractItem
+    from schedule.models import ActivityProgress
 
     activity_ids = set()
-    contract_ids = {sub.contract_id for sub in subs if sub.contract_id}
-
+    contract_ids = {sub.contract_id for sub in subs if sub.contract_id and contract_state(sub) == 'linked'}
     contract_items_by_contract = {}
     if contract_ids:
-        items = ContractItem.objects.filter(contract_id__in=contract_ids, is_deleted=False)
+        items = ContractItem.objects.filter(contract_id__in=contract_ids, is_deleted=False).select_related('activity')
         for item in items:
             contract_items_by_contract.setdefault(item.contract_id, []).append(item)
             if item.activity_id is not None:
@@ -126,18 +239,15 @@ def precalculate_risk_flags(subs: list[Subcontractor]) -> dict:
 
     latest_progresses_by_activity = {}
     if activity_ids:
-        progresses = ActivityProgress.objects.filter(
-            activity_id__in=activity_ids
-        ).order_by('activity_id', '-report_date')
+        progresses = ActivityProgress.objects.filter(activity_id__in=activity_ids).order_by('activity_id', '-report_date')
         for prog in progresses:
             if prog.activity_id not in latest_progresses_by_activity:
                 latest_progresses_by_activity[prog.activity_id] = prog
 
-    risk_map = {}
-    for sub in subs:
-        risk_map[sub.id] = _compute_risk_flag_with_data(sub, latest_progresses_by_activity, contract_items_by_contract)
-
-    return risk_map
+    return {
+        sub.id: _compute_risk_flag_with_data(sub, latest_progresses_by_activity, contract_items_by_contract)
+        for sub in subs
+    }
 
 
 def compute_risk_flag(sub: Subcontractor) -> tuple[bool, list[str]]:
@@ -146,31 +256,30 @@ def compute_risk_flag(sub: Subcontractor) -> tuple[bool, list[str]]:
     return precalculate_risk_flags([sub]).get(sub.id, (False, []))
 
 
-def score_trend(sub: Subcontractor) -> str:
-    # ⚡ Bolt: Iterate over prefetched collection in Python to avoid N+1 queries from .filter()
-    valid_scores = [
-        s for s in sub.scores.all()
-        if not s.is_deleted and s.overall_score is not None
+def _ordered_scored(sub: Subcontractor):
+    valid = [
+        row for row in sub.scores.all()
+        if not row.is_deleted and row.overall_score is not None
     ]
-    valid_scores.sort(key=lambda x: x.score_date, reverse=True)
-    recent = valid_scores[:3]
+    valid.sort(key=lambda row: (row.score_date, row.created_at, row.id), reverse=True)
+    return valid
+
+
+def score_trend(sub: Subcontractor) -> str:
+    recent = _ordered_scored(sub)[:3]
     if len(recent) < 2:
         return 'stable'
-    newest = float(recent[0].overall_score)
-    oldest = float(recent[-1].overall_score)
-    if newest > oldest + 0.2:
+    newest = recent[0].overall_score
+    oldest = recent[-1].overall_score
+    if newest > oldest + Decimal('0.2'):
         return 'improving'
-    if newest < oldest - 0.2:
+    if newest < oldest - Decimal('0.2'):
         return 'declining'
     return 'stable'
 
 
-def average_overall_score(sub: Subcontractor) -> float | None:
-    # ⚡ Bolt: Iterate over prefetched collection in Python to avoid N+1 queries from .aggregate()
-    scores = [
-        float(s.overall_score) for s in sub.scores.all()
-        if not s.is_deleted and s.overall_score is not None
-    ]
+def average_overall_score(sub: Subcontractor):
+    scores = [row.overall_score for row in sub.scores.all() if not row.is_deleted and row.overall_score is not None]
     if not scores:
         return None
-    return sum(scores) / len(scores)
+    return sum(scores, ZERO) / Decimal(len(scores))

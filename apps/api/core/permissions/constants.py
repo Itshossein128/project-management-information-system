@@ -43,11 +43,17 @@ PERMISSIONS: dict[str, str] = {
     'edit_wage': 'Edit wage and labor rates',
     'view_decision_support': 'View decision support',
     'edit_decision_support': 'Edit decision support',
+    'view_subcontractor_evaluations': 'View subcontractor evaluations',
+    'export_subcontractors': 'Export subcontractors',
 }
 
 ALL_PERMISSION_CODENAMES = frozenset(PERMISSIONS.keys())
 
-_DEFAULT_PM_EXCLUDED = frozenset({'view_person_contacts'})
+_DEFAULT_PM_EXCLUDED = frozenset({
+    'view_person_contacts',
+    'view_subcontractor_evaluations',
+    'export_subcontractors',
+})
 
 DEFAULT_ROLE_PERMISSIONS: dict[str, list[str]] = {
     'project_manager': [c for c in PERMISSIONS if c not in _DEFAULT_PM_EXCLUDED],
