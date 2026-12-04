@@ -337,6 +337,7 @@
       "title": "گزارش روزانه واحد",
       "selectDate": "انتخاب تاریخ",
       "noReport": "هنوز گزارشی برای این تاریخ وجود ندارد",
+      "notesQueued": "یادداشت روی این دستگاه ذخیره شد و پس از اتصال ارسال می‌شود.",
       "createDraft": "ایجاد پیش‌نویس",
       "preparer": "تهیه‌کننده",
       "lastChange": "آخرین تغییر",
@@ -3176,6 +3177,39 @@
       "saved": "پیش‌نویس روش ذخیره شد",
       "approved": "روش اندازه‌گیری تأیید شد",
       "loadHint": "روش اندازه‌گیری این فعالیت را تعریف کنید."
+    },
+    "reconciliation": {
+      "title": "پیشرفت فیزیکی تأییدشده",
+      "reportDate": "تا پایان روز {{date}} به وقت تهران",
+      "trackedProgress": "پیشرفت ثبت‌شدهٔ فعالیت‌ها",
+      "editWeights": "تغییر ضرایب محاسبه",
+      "timeWeight": "ضریب زمان (درصد)",
+      "costWeight": "ضریب هزینه {{value}}",
+      "save": "ذخیرهٔ ضرایب",
+      "restoreDefault": "بازگشت به ضرایب پیش‌فرض",
+      "cancel": "انصراف",
+      "saveError": "ضرایب ذخیره نشدند. دوباره تلاش کنید.",
+      "weights": "ضرایب محاسبه: زمان {{time}} و هزینه {{cost}}",
+      "basis": "نسخهٔ برنامهٔ مبنا: {{schedule}} · نسخهٔ بودجهٔ کنترل: {{budget}}",
+      "completion": "تکمیل {{value}}",
+      "activityBasis": "وزن {{weight}} · حجم تأییدشده {{measured}} از {{total}} · مدت برنامه‌ای {{duration}} روز · هزینهٔ برنامه‌ای {{cost}}",
+      "dailyVersion": "گزارش روزانهٔ {{date}}، نسخهٔ تأییدشدهٔ {{version}}",
+      "unitSource": "واحد {{unit}}، نسخهٔ {{version}}، سهم {{quantity}}، {{status}}",
+      "unknownQuantity": "ثبت‌نشده",
+      "noSources": "برای این فعالیت سهمی از گزارش واحد ثبت نشده است.",
+      "unavailable": "پیشرفت تأییدشده در دسترس نیست.",
+      "statuses": {
+        "submitted": "ارسال‌شده",
+        "approved": "تأییدشده",
+        "unknown": "وضعیت نامشخص"
+      },
+      "reasons": {
+        "missing_approved_baseline_schedule": "برای محاسبه، یک برنامهٔ مبنای تأییدشده و قفل‌شده لازم است.",
+        "missing_approved_control_budget": "برای محاسبه، یک بودجهٔ کنترل تأییدشده لازم است.",
+        "no_activities_in_baseline": "در برنامهٔ مبنا فعالیتی ثبت نشده است.",
+        "missing_approved_activity_quantity": "حجم کل مصوب یکی از فعالیت‌های گزارش‌شده ثبت نشده است.",
+        "invalid_zero_or_negative_denominators": "مجموع مدت و هزینهٔ برنامه‌ای باید هر دو بیشتر از صفر باشند."
+      }
     },
     "evm": {
       "notComputable": "قابل محاسبه نیست",

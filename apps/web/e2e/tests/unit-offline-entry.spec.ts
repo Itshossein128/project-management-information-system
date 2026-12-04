@@ -157,6 +157,13 @@ test.describe("US1 — Offline Entry in Current Unit Page (T018)", () => {
       const rows = await db.getAll("offline_operations");
       return rows.find((operation) => operation.target_type === "general-activities")?.status;
     }), { timeout: 20_000 }).toBe("synced");
+    const mapped = await page.evaluate(async () => {
+      const db = await (await import("/src/app/lib/offlineDB.ts")).initDB();
+      const [snapshot] = await db.getAll("local_snapshots");
+      return { localId: snapshot?.local_report_id, serverId: snapshot?.server_report_id };
+    });
+    expect(mapped.serverId).toBeTruthy();
+    expect(mapped.serverId).not.toBe(mapped.localId);
   });
 
   test("machinery section queues a new row while offline", async ({ page, context }) => {
@@ -181,6 +188,26 @@ test.describe("US1 — Offline Entry in Current Unit Page (T018)", () => {
       const db = await (await import("/src/app/lib/offlineDB.ts")).initDB();
       return (await db.getAll("offline_operations")).find((op) => op.target_type === "machinery")?.status;
     }), { timeout: 20_000 }).toBe("synced");
+  });
+
+  test("saving unit notes while online persists without reloading or reconnecting", async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("tour_seen_unit-report-activities", "true"));
+    const projectBase = await createProjectViaApi(page);
+    await page.goto(`${projectBase}/electrical?date=2026-10-27`);
+    await page.locator("#button-createUnitReportDraft").click();
+
+    const note = page.getByTestId("unit-report-general-notes");
+    await note.fill("Online unit notes");
+    const saved = page.waitForResponse((response) =>
+      new URL(response.url()).pathname.endsWith("/sync-operations/v2/") &&
+      response.request().method() === "POST",
+    );
+    await page.getByTestId("unit-report-save-btn").click();
+    const response = await saved;
+    expect(response.ok()).toBe(true);
+    expect((await response.json()).results[0].outcome).toBe("success");
+    await page.reload();
+    await expect(note).toHaveValue("Online unit notes");
   });
 
   test("interrupted draft request retains a durable local operation", async ({ page }) => {

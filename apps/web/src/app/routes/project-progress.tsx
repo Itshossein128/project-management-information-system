@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { RefreshCw } from "lucide-react";
-import { Link, useParams } from "react-router";
+import { Link, useParams, useSearchParams } from "react-router";
 import { ProjectProvider, useActiveProjectPermission, usePermission, useProject } from "@/app/contexts/project-context";
 import {
   evmIndexValue,
@@ -29,6 +29,7 @@ import { ManualProgressDrawer } from "@/components/progress/ManualProgressDrawer
 import { MeasurementEditor } from "@/components/progress/MeasurementEditor";
 import { PeriodReportsPanel } from "@/components/progress/PeriodReportsPanel";
 import { ProgressHistoryTable } from "@/components/progress/ProgressHistoryTable";
+import { ReconciledProgressCard } from "@/components/progress/ReconciledProgressCard";
 import { SCurveChart } from "@/components/progress/SCurveChart";
 import { ProductTourButton } from "@/components/tour/ProductTourButton";
 import { useProductTour } from "@/components/tour/useProductTour";
@@ -54,7 +55,12 @@ function ProgressPageContent() {
   const canApprove = hasActivePermission("approve_reports");
   const qc = useQueryClient();
 
-  const [dateRange, setDateRange] = useState({ from: "", to: "" });
+  const [search] = useSearchParams();
+  const reportDate = search.get("as_of") ?? "";
+  const [dateRange, setDateRange] = useState({
+    from: "",
+    to: /^\d{4}-\d{2}-\d{2}$/.test(reportDate) ? reportDate : "",
+  });
   const [interval, setInterval] = useState<Interval>("daily");
   const [forceRefresh, setForceRefresh] = useState(false);
   const [behindOnly, setBehindOnly] = useState(false);
@@ -286,13 +292,22 @@ function ProgressPageContent() {
         </div>
       </div>
 
+      {snapshot?.reconciliation ? (
+        <ReconciledProgressCard
+          projectId={projectId}
+          reconciliation={snapshot.reconciliation}
+          canEditWeights={Boolean(snapshot.can_edit_progress_weights)}
+          onWeightsSaved={() => qc.invalidateQueries({ queryKey: ["progress-snapshot", projectId] })}
+        />
+      ) : null}
+
       <div
         className="grid gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"
         data-testid="progress-kpi-grid"
         data-tour="progress-kpi-grid"
       >
         <KPICard
-          title="پیشرفت فیزیکی"
+          title={t("progress.reconciliation.trackedProgress")}
           value={`${(snapshot?.actual_progress_pct ?? 0).toFixed(1)}٪`}
           subtitle={`برنامه: ${(snapshot?.planned_progress_pct ?? 0).toFixed(1)}٪`}
           trend={

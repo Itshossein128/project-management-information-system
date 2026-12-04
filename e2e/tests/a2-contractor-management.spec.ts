@@ -338,4 +338,42 @@ test.describe("A.2 contractor management", () => {
       await projectB.close();
     }
   });
+
+  test("evaluation and warning changes persist after reload", async ({ page, request }) => {
+    const project = fixtures.project_a;
+    const id = fixtures.records["S-A3"];
+    const headers = await signIn(request, page, fixtures.manager, "en");
+    const detailApi = `${apiList(project)}${id}/`;
+    const reason = "Synthetic written warning for browser verification";
+    await page.goto(`${webList(project)}/${id}`);
+    await selectLanguage(page, "en");
+    await page.getByRole("button", { name: "Add evaluation", exact: true }).first().click();
+    await page.getByLabel("Notes", { exact: true }).fill("Synthetic browser evaluation");
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(page.getByText("Evaluation saved", { exact: true })).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole("row").filter({ hasText: "7.0" })).toHaveCount(1);
+
+    await page.getByRole("tab", { name: "Warnings" }).click();
+    await page.getByRole("button", { name: "Issue warning", exact: true }).first().click();
+    await page.getByLabel("Reason", { exact: true }).fill(reason);
+    await page.getByRole("button", { name: "Submit", exact: true }).click();
+    await expect(page.getByText(reason, { exact: true })).toBeVisible();
+    const warning = await (await request.get(detailApi, { headers })).json();
+    expect(warning.risk_flag).toBe(true);
+
+    await page.getByRole("button", { name: "Save resolution", exact: true }).click();
+    await page.getByLabel("Resolution notes", { exact: true }).fill("Synthetic resolution");
+    await page.getByRole("button", { name: "Save resolution", exact: true }).last().click();
+    await expect(page.getByTestId("warning-resolved-date")).toBeVisible();
+    await page.reload();
+    await page.getByRole("tab", { name: "Warnings" }).click();
+    await expect(page.getByText(reason, { exact: true })).toBeVisible();
+    await expect(page.getByTestId("warning-resolved-date")).toBeVisible();
+    const resolved = await (await request.get(detailApi, { headers })).json();
+    expect(resolved.risk_flag).toBe(false);
+    expect(resolved.warnings).toEqual([
+      expect.objectContaining({ reason, resolved: true, resolution_notes: "Synthetic resolution" }),
+    ]);
+  });
 });

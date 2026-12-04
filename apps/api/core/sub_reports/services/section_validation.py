@@ -1093,7 +1093,7 @@ def validate_narrative_rows(report, rows, context=None):
                 row_number=payload.get('row_number') or 1,
                 activity_description=_plain_text(payload.get('activity_description')),
                 location=_plain_text(payload.get('location') or ''),
-                quantity=payload.get('quantity') or None,
+                quantity=payload.get('quantity') if payload.get('quantity') != '' else None,
                 unit=payload.get('unit') or None,
                 notes=_plain_text(payload.get('notes') or ''),
             )

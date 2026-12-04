@@ -8,7 +8,7 @@ formulas, incoming materials, concrete pours, machinery, and daily activities).
 from __future__ import annotations
 
 import io
-from datetime import timezone
+from datetime import date, timezone
 from typing import Tuple
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 import openpyxl
@@ -114,52 +114,71 @@ class ShirazFile4ExcelBuilder:
         self._auto_fit_columns()
         configure_report_print(self.ws, title_rows='1:4', landscape=True)
 
+    def _label(self, english, persian):
+        return english if self.english else persian
+
     def _write_header(self):
         ws = self.ws
         header = project_report_header(self.report)
         english = self.english
         project_name = header['project_name']
-        contract_number = header['contract_number'] or 'ثبت نشده'
+        unrecorded = self._label('Unrecorded', 'ثبت نشده')
+        contract_number = header['contract_number'] or unrecorded
         jalali_date, dow = header['report_date'], header['day_of_week']
+        if english:
+            dow = (date.fromisoformat(self.report.report_date) if isinstance(self.report.report_date, str)
+                   else self.report.report_date).strftime('%A')
 
         # Row 1-2: Title block
         ws.merge_cells('A1:R2')
         title_cell = ws['A1']
-        title_cell.value = f'گزارش روزانه کارگاه — {project_name} (شماره قرارداد: {contract_number})'
+        title_cell.value = self._label(
+            f'Site daily report — {project_name} (Contract number: {contract_number})',
+            f'گزارش روزانه کارگاه — {project_name} (شماره قرارداد: {contract_number})',
+        )
         title_cell.font = STYLE_HEADER_FONT
         title_cell.fill = STYLE_HEADER_FILL
         title_cell.alignment = ALIGN_CENTER
 
         # Row 3: Date, Day, Status, Weather
         ws.merge_cells('A3:B3')
-        ws['A3'] = f'تاریخ: {jalali_date}'
+        ws['A3'] = f"{self._label('Date', 'تاریخ')}: {jalali_date}"
         ws.merge_cells('C3:D3')
-        ws['C3'] = f'روز: {dow}'
+        ws['C3'] = f"{self._label('Day', 'روز')}: {dow}"
         ws.merge_cells('E3:F3')
         if self.report.site_status == 'active':
-            status_text = 'فعال'
+            status_text = self._label('Active', 'فعال')
         elif self.report.site_status == 'inactive':
             reason = self.report.get_inactivity_reason_display()
             status_text = f'غیرفعال ({reason})' if reason else 'غیرفعال (دلیل ثبت نشده)'
+            if english:
+                reason = self.report.inactivity_reason.replace('_', ' ').capitalize() if reason else 'Unrecorded reason'
+                status_text = f'Inactive ({reason})'
         else:
-            status_text = 'نامشخص'
-        ws['E3'] = f'وضعیت کارگاه: {status_text}'
+            status_text = self._label('Unknown', 'نامشخص')
+        ws['E3'] = f"{self._label('Site status', 'وضعیت کارگاه')}: {status_text}"
         ws.merge_cells('G3:H3')
         weather_text = self.report.get_weather_condition_display() if self.report.weather_condition else 'نامشخص'
+        if english:
+            weather_text = self.report.weather_condition.capitalize() if self.report.weather_condition else 'Unknown'
         t_min = self.report.temp_min if self.report.temp_min is not None else '—'
         t_max = self.report.temp_max if self.report.temp_max is not None else '—'
-        ws['G3'] = f'وضعیت جوی: {weather_text} (دما: {t_min} تا {t_max} °C)'
+        ws['G3'] = self._label(
+            f'Weather: {weather_text} ({t_min} to {t_max} °C)',
+            f'وضعیت جوی: {weather_text} (دما: {t_min} تا {t_max} °C)',
+        )
         ws.merge_cells('I3:J3')
-        ws['I3'] = f'شیفت کاری: {self.report.get_shift_display()}'
+        shift = self.report.get_shift_display() if english else {'day': 'روز', 'night': 'شب', 'full': 'کامل'}.get(self.report.shift, '—')
+        ws['I3'] = f"{self._label('Report shift', 'شیفت کاری')}: {shift}"
 
         # Row 4: Shift hours
         ws.merge_cells('A4:C4')
-        ws['A4'] = 'کارفرما: ' + (self.report.project.employer or 'ثبت نشده')
+        ws['A4'] = self._label('Employer: ', 'کارفرما: ') + (self.report.project.employer or unrecorded)
         ws.merge_cells('D4:F4')
-        ws['D4'] = 'مشاور: ' + (self.report.project.consultant or 'ثبت نشده')
+        ws['D4'] = self._label('Consultant: ', 'مشاور: ') + (self.report.project.consultant or unrecorded)
         ws.merge_cells('G4:J4')
         preparer = header['prepared_by_name'] or '—'
-        ws['G4'] = f'تهیه‌کننده: {preparer}'
+        ws['G4'] = f"{self._label('Preparer', 'تهیه‌کننده')}: {preparer}"
 
         if self.report.is_auto_summary:
             from field_reports.services.daily_report_aggregation import build_aggregation_meta
@@ -168,13 +187,20 @@ class ShirazFile4ExcelBuilder:
             completeness = meta['completeness']
             state = completeness['state']
             if state == 'complete':
-                message = 'وضعیت فعلی گزارش‌های واحدها: کامل'
+                message = self._label('Current unit reports: complete', 'وضعیت فعلی گزارش‌های واحدها: کامل')
             elif state == 'configuration_incomplete':
-                message = 'هشدار وضعیت فعلی واحدها: پیکربندی مشخص نیست؛ کامل بودن گزارش قابل احراز نیست.'
+                message = self._label(
+                    'Current unit status is unknown because the expected units have not been configured.',
+                    'هشدار وضعیت فعلی واحدها: پیکربندی مشخص نیست؛ کامل بودن گزارش قابل احراز نیست.',
+                )
             else:
-                missing = '، '.join(completeness['missing_units']) or 'نامشخص'
-                message = f'هشدار وضعیت فعلی واحدها: ناقص؛ واحدهای فاقد گزارش: {missing}'
-            message += f' | آخرین تجمیع: {self.report.aggregated_at.isoformat() if self.report.aggregated_at else "ثبت نشده"}'
+                missing = self._label(', ', '، ').join(completeness['missing_units']) or self._label('Unknown', 'نامشخص')
+                message = self._label(
+                    f'Current unit status: incomplete. Missing reports: {missing}',
+                    f'هشدار وضعیت فعلی واحدها: ناقص؛ واحدهای فاقد گزارش: {missing}',
+                )
+            aggregated_at = self.report.aggregated_at
+            message += f" | {self._label('Last aggregation', 'آخرین تجمیع')}: {aggregated_at.isoformat() if aggregated_at else unrecorded}"
             ws.merge_cells('A5:L5')
             ws['A5'] = message
             ws['A5'].font = STYLE_BOLD_FONT
@@ -184,9 +210,14 @@ class ShirazFile4ExcelBuilder:
             if comparison != 'matching_fingerprint':
                 ws.merge_cells('A6:L6')
                 ws['A6'] = (
-                    'هشدار: منابع پس از آخرین تجمیع تغییر کرده‌اند؛ این خروجی نسخه ذخیره‌شده است.'
-                    if comparison == 'changed'
-                    else 'هشدار: انطباق منابع با نسخه ذخیره‌شده قابل احراز نیست.'
+                    self._label(
+                        'Source reports have changed since aggregation. Figures come from the saved version.',
+                        'هشدار: منابع پس از آخرین تجمیع تغییر کرده‌اند؛ این خروجی نسخه ذخیره‌شده است.',
+                    )
+                    if comparison == 'changed' else self._label(
+                        'Whether source reports match the saved version is unknown.',
+                        'هشدار: انطباق منابع با نسخه ذخیره‌شده قابل احراز نیست.',
+                    )
                 )
                 ws['A6'].font = STYLE_BOLD_FONT
                 ws['A6'].alignment = ALIGN_RIGHT
@@ -240,10 +271,10 @@ class ShirazFile4ExcelBuilder:
                        if entry.labor_category == 'direct']
 
         staff_end, staff_total = self._write_labor_block(
-            start_row, 1, 'نیروی انسانی ستادی و غیرمستقیم', staff,
+            start_row, 1, self._label('Indirect labor', 'نیروی انسانی ستادی و غیرمستقیم'), staff,
         )
         workers_end, workers_total = self._write_labor_block(
-            start_row, 10, 'نیروی انسانی مستقیم و کارگری', workers,
+            start_row, 10, self._label('Direct labor', 'نیروی انسانی مستقیم و کارگری'), workers,
         )
         row = max(staff_end, workers_end) + 1
         subtotals = [staff_total, workers_total]
@@ -254,13 +285,13 @@ class ShirazFile4ExcelBuilder:
             ]
             if appendix:
                 summary, appendix_total = self._write_labor_block(
-                    row, 1, profile['appendix_heading_fa'], appendix,
+                    row, 1, self._label(profile['appendix_heading_en'], profile['appendix_heading_fa']), appendix,
                 )
                 row = summary + 1
                 subtotals.append(appendix_total)
 
         self.ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=6)
-        self.ws.cell(row, 1, 'جمع کل نفر-شیفت کارگاه (ستادی + کارگری)')
+        self.ws.cell(row, 1, self._label('Total site person-shifts (indirect and direct)', 'جمع کل نفر-شیفت کارگاه (ستادی + کارگری)'))
         self.ws.cell(row, 7, f"=SUM({','.join(subtotals)})")
         for cell in self.ws[row][:7]:
             self._style_labor_cell(cell, STYLE_TOTAL_FONT, STYLE_TOTAL_FILL)
@@ -270,8 +301,10 @@ class ShirazFile4ExcelBuilder:
         ws = self.ws
         ws.merge_cells(start_row=start_row, start_column=start_col, end_row=start_row, end_column=start_col + 8)
         self._style_labor_cell(ws.cell(start_row, start_col, title), STYLE_SECTION_FONT, STYLE_SECTION_FILL)
-        headers = ('ردیف', 'عنوان شغلی', 'شیفت ۱', 'شیفت ۲', 'شیفت ۳', 'مرخصی',
-                   'جمع نفر-شیفت', 'اضافه‌کاری (ساعت)', 'پیمانکار')
+        headers = self._label(
+            ('No.', 'Position', 'Shift 1', 'Shift 2', 'Shift 3', 'Leave', 'Person-shifts', 'Overtime (h)', 'Contractor'),
+            ('ردیف', 'عنوان شغلی', 'شیفت ۱', 'شیفت ۲', 'شیفت ۳', 'مرخصی', 'جمع نفر-شیفت', 'اضافه‌کاری (ساعت)', 'پیمانکار'),
+        )
         for col, header in enumerate(headers, start_col):
             self._style_labor_cell(ws.cell(start_row + 1, col, header), STYLE_SUBHEADER_FONT, STYLE_SUBHEADER_FILL)
         first = start_row + 2
@@ -303,7 +336,7 @@ class ShirazFile4ExcelBuilder:
             col = start_col + offset
             cell = ws.cell(subtotal, col)
             if offset == 0:
-                cell.value = 'جمع نفر-شیفت'
+                cell.value = self._label('Total person-shifts', 'جمع نفر-شیفت')
             if offset >= 2:
                 letter = get_column_letter(col)
                 cell.value = f'=SUM({letter}{first}:{letter}{last})'
@@ -323,14 +356,16 @@ class ShirazFile4ExcelBuilder:
         row = start_row
 
         ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=7)
-        c = ws.cell(row=row, column=1, value='بخش ج: مصالح وارده به کارگاه')
+        c = ws.cell(row=row, column=1, value=self._label('Section C: Material receipts', 'بخش ج: مصالح وارده به کارگاه'))
         c.font = STYLE_SECTION_FONT
         c.fill = STYLE_SECTION_FILL
         c.alignment = ALIGN_CENTER
         row += 1
 
-        headers = ['ردیف', 'شرح مصالح', 'نوع تراکنش', 'مقدار', 'واحد', 'محل مصرف / دپو', 'تأمین‌کننده',
-                   'سند انبار', 'تطبیق']
+        headers = self._label(
+            ['No.', 'Material', 'Transaction', 'Quantity', 'Unit', 'Location', 'Supplier', 'Warehouse document', 'Reconciliation'],
+            ['ردیف', 'شرح مصالح', 'نوع تراکنش', 'مقدار', 'واحد', 'محل مصرف / دپو', 'تأمین‌کننده', 'سند انبار', 'تطبیق'],
+        )
         for col_idx, h in enumerate(headers, start=1):
             cell = ws.cell(row=row, column=col_idx, value=h)
             cell.font = STYLE_SUBHEADER_FONT
@@ -339,11 +374,11 @@ class ShirazFile4ExcelBuilder:
             cell.border = THIN_BORDER
         row += 1
 
-        all_items = list(self.report.material_entries.filter(is_deleted=False))
+        all_items = list(self.report.material_entries.filter(is_deleted=False).order_by('id'))
         items = [item for item in all_items if item.transaction_type == 'receipt' and (not self.report.is_auto_summary or item.receipt_resolved is True)]
         if not items:
             ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=7)
-            cell = ws.cell(row=row, column=1, value='موردی برای مصالح وارده در این روز ثبت نشده است.')
+            cell = ws.cell(row=row, column=1, value=self._label('No material receipts recorded for this day.', 'موردی برای مصالح وارده در این روز ثبت نشده است.'))
             cell.font = STYLE_DATA_FONT
             cell.alignment = ALIGN_CENTER
             cell.border = THIN_BORDER
@@ -369,7 +404,7 @@ class ShirazFile4ExcelBuilder:
         other_items = [item for item in all_items if item not in items]
         if other_items:
             ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=7)
-            cell = ws.cell(row=row, column=1, value='سایر گردش‌ها و رسیدهای تأییدنشده (خارج از مصالح وارده)')
+            cell = ws.cell(row=row, column=1, value=self._label('Other material movements and unverified receipts', 'سایر گردش‌ها و رسیدهای تأییدنشده (خارج از مصالح وارده)'))
             cell.font, cell.fill, cell.alignment = STYLE_SUBHEADER_FONT, STYLE_SUBHEADER_FILL, ALIGN_RIGHT
             row += 1
             for idx, item in enumerate(other_items, 1):
@@ -387,7 +422,7 @@ class ShirazFile4ExcelBuilder:
         row = start_row
 
         ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=7)
-        c = ws.cell(row=row, column=1, value='بخش د: احجام بتن‌ریزی')
+        c = ws.cell(row=row, column=1, value=self._label('Section D: Concrete pours', 'بخش د: احجام بتن‌ریزی'))
         c.font = STYLE_SECTION_FONT
         c.fill = STYLE_SECTION_FILL
         c.alignment = ALIGN_CENTER
@@ -408,10 +443,10 @@ class ShirazFile4ExcelBuilder:
             cell.border = THIN_BORDER
         row += 1
 
-        items = list(self.report.concrete_logs.filter(is_deleted=False))
+        items = list(self.report.concrete_logs.filter(is_deleted=False).order_by('id'))
         if not items:
             ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=7)
-            cell = ws.cell(row=row, column=1, value='موردی برای بتن‌ریزی در این روز ثبت نشده است.')
+            cell = ws.cell(row=row, column=1, value=self._label('No concrete pours recorded for this day.', 'موردی برای بتن‌ریزی در این روز ثبت نشده است.'))
             cell.font = STYLE_DATA_FONT
             cell.alignment = ALIGN_CENTER
             cell.border = THIN_BORDER
@@ -421,7 +456,7 @@ class ShirazFile4ExcelBuilder:
             # evaluate this as zero instead of leaving the section without a
             # numeric total/formula row.
             ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=2)
-            total_label = ws.cell(row=row, column=1, value='جمع کل حجم بتن‌ریزی (متر مکعب)')
+            total_label = ws.cell(row=row, column=1, value=self._label('Total concrete volume (m³)', 'جمع کل حجم بتن‌ریزی (متر مکعب)'))
             total_label.font = STYLE_TOTAL_FONT
             total_label.fill = STYLE_TOTAL_FILL
             total_label.alignment = ALIGN_RIGHT
@@ -454,7 +489,7 @@ class ShirazFile4ExcelBuilder:
 
             concrete_end = row - 1
             ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=2)
-            c_tot = ws.cell(row=row, column=1, value='جمع کل حجم بتن‌ریزی (متر مکعب)')
+            c_tot = ws.cell(row=row, column=1, value=self._label('Total concrete volume (m³)', 'جمع کل حجم بتن‌ریزی (متر مکعب)'))
             c_tot.font = STYLE_TOTAL_FONT
             c_tot.fill = STYLE_TOTAL_FILL
             c_tot.alignment = ALIGN_RIGHT
@@ -481,12 +516,15 @@ class ShirazFile4ExcelBuilder:
         ws = self.ws
         row = start_row
 
-        items = list(self.report.equipment_entries.filter(is_deleted=False))
-        derived = list(self.report.machinery_rows.filter(is_deleted=False))
+        items = list(self.report.equipment_entries.filter(is_deleted=False).order_by('id'))
+        derived = list(self.report.machinery_rows.filter(is_deleted=False).order_by('id'))
         if derived or self.report.is_auto_summary:
-            headers = ['ردیف', 'نوع دستگاه', 'تعداد کل', 'فعال', 'آماده', 'غیرفعال', 'در تعمیر', 'ساعت کارکرد', 'ساعت توقف', 'ساعت تعمیر']
+            headers = self._label(
+            ['No.', 'Machine', 'Total', 'Active', 'Ready', 'Inactive', 'Under repair', 'Work h', 'Stop h', 'Repair h'],
+            ['ردیف', 'نوع دستگاه', 'تعداد کل', 'فعال', 'آماده', 'غیرفعال', 'در تعمیر', 'ساعت کارکرد', 'ساعت توقف', 'ساعت تعمیر'],
+        )
             ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=10)
-            cell = ws.cell(row=row, column=1, value='بخش هـ: ماشین‌آلات و تجهیزات کارگاه')
+            cell = ws.cell(row=row, column=1, value=self._label('Section E: Equipment and machinery', 'بخش هـ: ماشین‌آلات و تجهیزات کارگاه'))
             cell.font, cell.fill, cell.alignment = STYLE_SECTION_FONT, STYLE_SECTION_FILL, ALIGN_CENTER
             row += 1
             for col, title in enumerate(headers, 1):
@@ -500,21 +538,24 @@ class ShirazFile4ExcelBuilder:
                     cell.font, cell.border, cell.alignment = STYLE_DATA_FONT, THIN_BORDER, ALIGN_CENTER
                 row += 1
             if not derived and not items:
-                ws.cell(row=row, column=2, value='موردی برای ماشین‌آلات در این روز ثبت نشده است.')
+                ws.cell(row=row, column=2, value=self._label('No machinery recorded for this day.', 'موردی برای ماشین‌آلات در این روز ثبت نشده است.'))
                 row += 1
             if not items:
                 return row
             row += 1
 
         ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=7)
-        title = 'تجهیزات ثبت‌شده در فرم قدیمی' if derived or self.report.is_auto_summary else 'بخش هـ: ماشین‌آلات و تجهیزات کارگاه'
+        title = self._label('Equipment from the legacy form', 'تجهیزات ثبت‌شده در فرم قدیمی') if derived or self.report.is_auto_summary else self._label('Section E: Equipment and machinery', 'بخش هـ: ماشین‌آلات و تجهیزات کارگاه')
         c = ws.cell(row=row, column=1, value=title)
         c.font = STYLE_SECTION_FONT
         c.fill = STYLE_SECTION_FILL
         c.alignment = ALIGN_CENTER
         row += 1
 
-        headers = ['ردیف', 'نام دستگاه و تجهیزات', 'شیفت', 'وضعیت', 'نوع مالکیت', 'ساعات کارکرد مفید', 'ساعات تعمیرات']
+        headers = self._label(
+            ['No.', 'Equipment', 'Shift', 'Status', 'Ownership', 'Work h', 'Repair h'],
+            ['ردیف', 'نام دستگاه و تجهیزات', 'شیفت', 'وضعیت', 'نوع مالکیت', 'ساعات کارکرد مفید', 'ساعات تعمیرات'],
+        )
         for col_idx, h in enumerate(headers, start=1):
             cell = ws.cell(row=row, column=col_idx, value=h)
             cell.font = STYLE_SUBHEADER_FONT
@@ -525,7 +566,7 @@ class ShirazFile4ExcelBuilder:
 
         if not items:
             ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=7)
-            cell = ws.cell(row=row, column=1, value='موردی برای ماشین‌آلات در این روز ثبت نشده است.')
+            cell = ws.cell(row=row, column=1, value=self._label('No machinery recorded for this day.', 'موردی برای ماشین‌آلات در این روز ثبت نشده است.'))
             cell.font = STYLE_DATA_FONT
             cell.alignment = ALIGN_CENTER
             cell.border = THIN_BORDER
@@ -534,7 +575,7 @@ class ShirazFile4ExcelBuilder:
             for idx, item in enumerate(items, start=1):
                 ws.cell(row=row, column=1, value=idx).alignment = ALIGN_CENTER
                 ws.cell(row=row, column=2, value=item.equipment_name).alignment = ALIGN_RIGHT
-                ws.cell(row=row, column=3, value=item.get_shift_display()).alignment = ALIGN_CENTER
+                ws.cell(row=row, column=3, value=self._label(item.shift.replace('_', ' ').capitalize(), item.get_shift_display())).alignment = ALIGN_CENTER
                 ws.cell(row=row, column=4, value=item.get_status_display()).alignment = ALIGN_CENTER
                 ws.cell(row=row, column=5, value=item.get_ownership_type_display()).alignment = ALIGN_CENTER
                 ws.cell(row=row, column=6, value=item.productive_hours).alignment = ALIGN_CENTER
@@ -553,14 +594,16 @@ class ShirazFile4ExcelBuilder:
         row = start_row
 
         ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=12)
-        c = ws.cell(row=row, column=1, value='بخش و: فعالیت‌های اجرایی کارگاه (منطبق بر دیتابیس فعالیت‌ها)')
+        c = ws.cell(row=row, column=1, value=self._label('Section F: Executed site activities', 'بخش و: فعالیت‌های اجرایی کارگاه (منطبق بر دیتابیس فعالیت‌ها)'))
         c.font = STYLE_SECTION_FONT
         c.fill = STYLE_SECTION_FILL
         c.alignment = ALIGN_CENTER
         row += 1
 
-        headers = ['ردیف', 'شرح فعالیت', 'شیفت', 'پیمانکار / اکیپ', 'نفرات', 'قطعه', 'بلوک', 'طبقه',
-                   'مقدار', 'واحد', 'موقعیت', 'توضیحات', 'کد فعالیت']
+        headers = self._label(
+            ['No.', 'Activity', 'Shift', 'Contractor / crew', 'Headcount', 'Parcel', 'Block', 'Floor', 'Quantity', 'Unit', 'Location', 'Notes', 'Activity code'],
+            ['ردیف', 'شرح فعالیت', 'شیفت', 'پیمانکار / اکیپ', 'نفرات', 'قطعه', 'بلوک', 'طبقه', 'مقدار', 'واحد', 'موقعیت', 'توضیحات', 'کد فعالیت'],
+        )
         for col_idx, h in enumerate(headers, start=1):
             cell = ws.cell(row=row, column=col_idx, value=h)
             cell.font = STYLE_SUBHEADER_FONT
@@ -569,10 +612,10 @@ class ShirazFile4ExcelBuilder:
             cell.border = THIN_BORDER
         row += 1
 
-        items = list(self.report.activities.filter(is_deleted=False).select_related('contractor_ref', 'activity_ref'))
+        items = list(self.report.activities.filter(is_deleted=False).order_by('id').select_related('contractor_ref', 'activity_ref'))
         if not items:
             ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=10)
-            cell = ws.cell(row=row, column=1, value='هیچ فعالیت اجرایی در این روز ثبت نشده است.')
+            cell = ws.cell(row=row, column=1, value=self._label('No executed activities recorded for this day.', 'هیچ فعالیت اجرایی در این روز ثبت نشده است.'))
             cell.font = STYLE_DATA_FONT
             cell.alignment = ALIGN_CENTER
             cell.border = THIN_BORDER
@@ -580,7 +623,7 @@ class ShirazFile4ExcelBuilder:
 
             # Preserve a zero-valued native formula for an empty activity table.
             ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=4)
-            total_label = ws.cell(row=row, column=1, value='جمع کل نفرات فعالیت‌ها')
+            total_label = ws.cell(row=row, column=1, value=self._label('Activity-row headcount sum', 'جمع کل نفرات فعالیت‌ها'))
             total_label.font = STYLE_TOTAL_FONT
             total_label.fill = STYLE_TOTAL_FILL
             total_label.alignment = ALIGN_RIGHT
@@ -597,15 +640,15 @@ class ShirazFile4ExcelBuilder:
                 qty_display = float(item.quantity) if item.quantity is not None and item.quantity_measured else '*'
                 ws.cell(row=row, column=1, value=idx).alignment = ALIGN_CENTER
                 ws.cell(row=row, column=2, value=item.activity_description).alignment = ALIGN_RIGHT
-                ws.cell(row=row, column=3, value=item.get_shift_display()).alignment = ALIGN_CENTER
+                ws.cell(row=row, column=3, value=self._label(item.shift.replace('_', ' ').capitalize(), item.get_shift_display())).alignment = ALIGN_CENTER
                 contractor = item.contractor_ref.name if item.contractor_ref_id else item.subcontractor_name
                 parties = []
                 if contractor:
-                    parties.append(f'پیمانکار: {contractor}')
+                    parties.append(f"{self._label('Contractor', 'پیمانکار')}: {contractor}")
                 if item.crew_name:
-                    parties.append(f'اکیپ: {item.crew_name}')
+                    parties.append(f"{self._label('Crew', 'اکیپ')}: {item.crew_name}")
                 if not parties and item.responsible_name:
-                    parties.append(f'مسئول: {item.responsible_name}')
+                    parties.append(f"{self._label('Responsible person', 'مسئول')}: {item.responsible_name}")
                 ws.cell(row=row, column=4, value=' / '.join(parties) or '—').alignment = ALIGN_RIGHT
                 ws.cell(row=row, column=5, value=item.headcount).alignment = ALIGN_CENTER
                 ws.cell(row=row, column=6, value=item.parcel or item.zone or '—').alignment = ALIGN_CENTER
@@ -627,10 +670,13 @@ class ShirazFile4ExcelBuilder:
     def _write_general_activities(self, row):
         ws = self.ws
         ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=7)
-        cell = ws.cell(row=row, column=1, value='فعالیت‌های عمومی کارگاه')
+        cell = ws.cell(row=row, column=1, value=self._label('General site activities', 'فعالیت‌های عمومی کارگاه'))
         cell.font, cell.fill, cell.alignment = STYLE_SECTION_FONT, STYLE_SECTION_FILL, ALIGN_CENTER
         row += 1
-        for col, label in enumerate(['ردیف', 'شرح فعالیت', 'محل', 'مقدار', 'واحد', 'توضیحات', 'واحد مبدأ'], 1):
+        for col, label in enumerate(self._label(
+            ['No.', 'Activity', 'Location', 'Quantity', 'Unit', 'Notes', 'Source unit'],
+            ['ردیف', 'شرح فعالیت', 'محل', 'مقدار', 'واحد', 'توضیحات', 'واحد مبدأ'],
+        ), 1):
             cell = ws.cell(row=row, column=col, value=label)
             cell.font, cell.fill, cell.border, cell.alignment = STYLE_SUBHEADER_FONT, STYLE_SUBHEADER_FILL, THIN_BORDER, ALIGN_CENTER
         row += 1
@@ -643,7 +689,7 @@ class ShirazFile4ExcelBuilder:
         return row
 
     def _write_notes(self, row):
-        for label, value in [('توضیحات عمومی و موانع', self.report.general_notes), ('نظر مدیریت', self.report.management_opinion), ('تأثیر شرایط جوی', self.report.weather_impact_notes)]:
+        for label, value in [(self._label('General notes and issues', 'توضیحات عمومی و موانع'), self.report.general_notes), (self._label('Management opinion', 'نظر مدیریت'), self.report.management_opinion), (self._label('Weather impact', 'تأثیر شرایط جوی'), self.report.weather_impact_notes)]:
             self.ws.cell(row=row, column=1, value=label).font = STYLE_BOLD_FONT
             self.ws.merge_cells(start_row=row, start_column=2, end_row=row, end_column=10)
             literalize_cell(self.ws.cell(row=row, column=2, value=value or '—')).alignment = ALIGN_RIGHT
@@ -671,12 +717,18 @@ class ShirazFile4ExcelBuilder:
                 cell.font, cell.border, cell.alignment = STYLE_DATA_FONT, THIN_BORDER, ALIGN_RIGHT
             row += 1
 
-        heading('بازدیدهای کارگاه', ['ردیف', 'شرح بازدید', 'واحد مبدأ'])
+        heading(self._label('Site visits', 'بازدیدهای کارگاه'), self._label(
+            ['No.', 'Visit description', 'Source unit'],
+            ['ردیف', 'شرح بازدید', 'واحد مبدأ'],
+        ))
         for visit in self.report.visits.filter(is_deleted=False).order_by('row_number', 'id'):
             data_row([visit.row_number, visit.text, visit.source_discipline or '—'])
 
-        heading('مسائل، موانع و حوادث ایمنی',
-                ['ردیف', 'نوع', 'شرح', 'مسئول پیگیری', 'موعد', 'اقدام اصلاحی / فوری', 'شدت', 'واحد مبدأ'])
+        heading(self._label('Issues, barriers and safety incidents', 'مسائل، موانع و حوادث ایمنی'),
+                self._label(
+            ['No.', 'Type', 'Description', 'Follow-up owner', 'Due date', 'Corrective action', 'Severity', 'Source unit'],
+            ['ردیف', 'نوع', 'شرح', 'مسئول پیگیری', 'موعد', 'اقدام اصلاحی / فوری', 'شدت', 'واحد مبدأ'],
+        ))
         type_labels = {} if self.english else INCIDENT_LABELS_FA
         severity_labels = {} if self.english else SEVERITY_LABELS_FA
         incidents = self.report.incidents.filter(is_deleted=False).select_related('follow_up_owner_user', 'source_report')

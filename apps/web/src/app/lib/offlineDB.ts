@@ -161,6 +161,7 @@ export interface LocalReportSnapshot {
 export interface OfflineOperation {
   operation_id: string;
   local_report_id: string;
+  base_report_id?: string | null;
   client_id?: string;
   actor_id: string;
   project_id: string;
@@ -201,6 +202,7 @@ export interface OfflineConflict {
   local_snapshot: unknown;
   server_snapshot: unknown;
   status: "unresolved" | "resolved_server" | "resolved_correction";
+  transfer_operation_id?: string;
   destination_transfer_id?: string | null;
   created_at: string;
 }

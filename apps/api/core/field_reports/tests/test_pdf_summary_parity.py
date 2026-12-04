@@ -302,3 +302,38 @@ def test_b03_legacy_equipment_zero_and_unknown_across_exports(project, user, mon
     monkeypatch.setattr(pdf, '_section', section)
     pdf.generate_daily_report_pdf(report)
     assert {row[0]: row[4] for row in captured['ماشین‌آلات']} == {'Unknown machine': '—', 'Measured machine': 0}
+
+
+@pytest.mark.django_db
+def test_english_daily_exports_localize_structure_and_keep_recorded_text(project, user, monkeypatch):
+    import io
+
+    import openpyxl
+
+    import field_reports.pdf as pdf
+    from field_reports.services.daily_report_aggregation import ensure_daily_report_summary
+    from field_reports.shiraz_file4_excel import ShirazFile4ExcelBuilder
+
+    report = ensure_daily_report_summary(project.id, date(2027, 5, 22), user=user)
+    report.work_front = 'بلوک نمونه'
+    report.save(update_fields=['work_front'])
+    captured = []
+    original = pdf._fa
+
+    def capture(value):
+        captured.append(str(value))
+        return original(value)
+
+    monkeypatch.setattr(pdf, '_fa', capture)
+    generate_daily_report_pdf(report, language='en')
+    assert 'Daily report — 1406/03/01 (Saturday)' in captured
+    assert 'Current unit status' in captured
+    assert 'Source comparison' in captured
+    assert 'بلوک نمونه' in captured
+
+    content, _ = ShirazFile4ExcelBuilder(report, language='en').build()
+    sheet = openpyxl.load_workbook(io.BytesIO(content)).active
+    assert sheet['A1'].value.startswith('Site daily report')
+    assert sheet['C3'].value == 'Day: Saturday'
+    assert 'expected units have not been configured' in sheet['A5'].value
+    assert 'Activity-row headcount sum' in {cell.value for row in sheet for cell in row}

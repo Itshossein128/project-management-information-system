@@ -32,7 +32,7 @@ import {
   updateOperation,
   updateQueueItem,
 } from "@/app/lib/offlineDB";
-import { getStoredAccessToken } from "@/app/lib/auth-storage";
+import { getStoredAccessToken, getStoredActorId } from "@/app/lib/auth-storage";
 import { ackAllowed, CLAIM_LEASE_MS, decideClaim, recoverAbandonedSyncing } from "@/app/lib/offlineClaims";
 import { buildSyncRequest, operationToV2, reconcileOperationAcks } from "@/app/lib/syncOperations";
 import { reconcileServerChoice, retainUntilReceipts } from "@/app/lib/offlineConflictResolution";
@@ -518,13 +518,10 @@ async function syncUnitOperationBatch(
         failed += 1;
         continue;
       }
-      ready.push(
-        operationToV2(
-          operation,
-          snapshot.report_date,
-          snapshot.server_report_id ?? null,
-        ),
-      );
+      const legacyLocalReference = operation.base_report_id === undefined &&
+        operation.operation_kind !== "create_report" && snapshot.server_report_id === snapshot.local_report_id &&
+        (await getOperationsForReport(snapshot.local_report_id)).some((op) => op.operation_kind === "create_report");
+      ready.push(operationToV2(operation, snapshot.report_date, legacyLocalReference ? null : snapshot.server_report_id));
     }
     if (ready.length === 0) continue;
     let response: Awaited<ReturnType<typeof syncOperationsV2>>;
@@ -556,15 +553,30 @@ async function syncUnitOperationBatch(
         target: item.target,
       })),
     );
-    for (const operationId of decision.acknowledged) {
-      await updateOperation(operationId, { status: "synced", result: decision.mappings.find((item) => item.operationId === operationId) ?? null });
+    for (const mapping of decision.mappings) {
+      const queued = operations.find((op) => op.operation_id === mapping.operationId);
+      if (queued?.operation_kind === "create_report" && mapping.serverId) {
+        const tx = db.transaction(["local_snapshots", "offline_operations"], "readwrite");
+        const snapshots = tx.objectStore("local_snapshots");
+        const opStore = tx.objectStore("offline_operations");
+        const snapshot = await snapshots.get(queued.local_report_id);
+        const operation = await opStore.get(queued.operation_id);
+        if (snapshot && operation) {
+          await snapshots.put({ ...snapshot, server_report_id: mapping.serverId });
+          await opStore.put({ ...operation, status: "synced", result: mapping });
+        }
+        await tx.done;
+        if (!snapshot || !operation) continue;
+      } else {
+        await updateOperation(mapping.operationId, { status: "synced", result: mapping });
+      }
       synced += 1;
     }
     for (const operationId of decision.retained) {
       const match = response.results.find((item) => item.operation_id === operationId);
       if (match?.outcome === "conflict") {
         conflicts += 1;
-        await updateOperation(operationId, { status: "conflict", error_code: match.error?.code ?? null });
+        await updateOperation(operationId, { status: "conflict", error_code: match.error?.code ?? null, result: ready.find((item) => item.operation_id === operationId) });
         const sourceOp = operations.find((op) => op.operation_id === operationId);
         const snapshot = sourceOp ? await getLocalSnapshot(sourceOp.local_report_id) : undefined;
         if (sourceOp && snapshot) {
@@ -669,33 +681,54 @@ export async function requestCorrectionTransfer(conflict: {
   source_operation_ids: string[];
 }): Promise<boolean> {
   const snapshot = await getLocalSnapshot(conflict.local_report_id);
-  if (!snapshot?.report_date) return false;
-  const operationId = generateUUID();
+  const source = await getOperation(conflict.source_operation_ids[0]);
+  const actorId = getStoredActorId();
+  if (!snapshot?.server_report_id || !source || !actorId ||
+      source.actor_id !== actorId || snapshot.actor_id !== actorId ||
+      source.local_report_id !== conflict.local_report_id || source.project_id !== conflict.project_id ||
+      source.unit !== conflict.unit || conflict.source_operation_ids.length !== 1) return false;
+
+  const original = source.result && typeof source.result === "object" && "scope" in source.result
+    ? source.result
+    : operationToV2(source, snapshot.report_date, snapshot.server_report_id);
+  const db = await initDB();
+  const claim = db.transaction("offline_conflicts", "readwrite");
+  const stored = await claim.store.get(conflict.conflict_id);
+  if (!stored || stored.actor_id !== actorId || stored.status !== "unresolved") {
+    await claim.done;
+    return false;
+  }
+  const operationId = stored.transfer_operation_id ?? generateUUID();
+  await claim.store.put({ ...stored, transfer_operation_id: operationId });
+  await claim.done;
   const response = await syncOperationsV2(conflict.project_id, {
     contract_version: 2,
-    operations: [
-      {
-        operation_id: operationId,
-        local_report_id: conflict.local_report_id,
-        scope: {
-          kind: "unit",
-          unit: conflict.unit,
-          report_date: snapshot.report_date,
-          report_id: snapshot.server_report_id ?? null,
-        },
-        action: "correct_transfer",
-        target: { kind: "header", client_id: null, server_id: snapshot.server_report_id ?? null },
-        base_revision: snapshot.base_revision ?? null,
-        depends_on: [],
-        payload: { reason: "a8_02_explicit_correction_transfer" },
+    operations: [{
+      operation_id: operationId,
+      local_report_id: conflict.local_report_id,
+      scope: {
+        kind: "unit", unit: conflict.unit,
+        report_date: snapshot.report_date, report_id: snapshot.server_report_id,
       },
-    ],
+      action: "correct_transfer",
+      target: { kind: "header", server_id: snapshot.server_report_id },
+      base_revision: null,
+      depends_on: [],
+      payload: { reason: "a8_02_explicit_correction_transfer", source_operation: original },
+    }],
   });
   const result = response.results.find((item) => item.operation_id === operationId);
-  if (result?.outcome !== "success") return false;
-  await updateOfflineConflict(conflict.conflict_id, {
-    status: "resolved_correction",
-    destination_transfer_id: result.target?.report_id ?? result.target?.server_id ?? null,
+  const destination = result?.target?.report_id;
+  if (getStoredActorId() !== actorId || result?.outcome !== "success" ||
+      !response.synced_ids.includes(operationId) ||
+      !destination || destination === snapshot.server_report_id ||
+      result.target?.supersedes !== snapshot.server_report_id || result.target.server_id !== destination ||
+      !result.target.revision) return false;
+  const ack = db.transaction(["offline_conflicts", "offline_operations"], "readwrite");
+  await ack.objectStore("offline_conflicts").put({
+    ...stored, transfer_operation_id: operationId, status: "resolved_correction", destination_transfer_id: destination,
   });
+  await ack.objectStore("offline_operations").put({ ...source, status: "synced", result });
+  await ack.done;
   return true;
 }

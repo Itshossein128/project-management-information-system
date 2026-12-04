@@ -159,6 +159,7 @@ class DisciplineSubReport(SyncRevisionMixin, AuditSoftDeleteModel):
     )
     form_code = models.CharField(max_length=60, blank=True, default='')
     revision_number = models.CharField(max_length=20, blank=True, default='')
+    general_notes = models.TextField(blank=True, default='')
     status = models.CharField(max_length=20, choices=SubReportStatus.choices, default=SubReportStatus.DRAFT)
     submitted_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,

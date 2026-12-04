@@ -1,4 +1,8 @@
+import { readFileSync } from "node:fs";
 import type { Page } from "@playwright/test";
+
+const apiBase = process.env.A801_API_BASE_URL ?? "http://127.0.0.1:8000/api";
+const credentialFile = process.env.A801_TEST_CREDENTIALS_FILE;
 
 export const A8_01_FIXTURE = {
   projectId: "a8010000-0000-0000-0000-000000000001",
@@ -7,11 +11,11 @@ export const A8_01_FIXTURE = {
   reportDate: "2027-05-22",
   reportDateJalali: "1406-03-01",
   users: {
-    submitter: { phone: "+18880000001", password: "devpass123", id: "a8010000-0000-0000-0000-000000000002" },
-    approver: { phone: "+18880000002", password: "devpass123", id: "a8010000-0000-0000-0000-000000000003" },
-    controller: { phone: "+18880000003", password: "devpass123", id: "a8010000-0000-0000-0000-000000000004" },
-    unauthorized: { phone: "+18880000004", password: "devpass123", id: "a8010000-0000-0000-0000-000000000005" },
-    outside: { phone: "+18880000005", password: "devpass123", id: "a8010000-0000-0000-0000-000000000006" },
+    submitter: { phone: "+18880000001", id: "a8010000-0000-0000-0000-000000000002" },
+    approver: { phone: "+18880000002", id: "a8010000-0000-0000-0000-000000000003" },
+    controller: { phone: "+18880000003", id: "a8010000-0000-0000-0000-000000000004" },
+    unauthorized: { phone: "+18880000004", id: "a8010000-0000-0000-0000-000000000005" },
+    outside: { phone: "+18880000005", id: "a8010000-0000-0000-0000-000000000006" },
   },
   expected: {
     defaultProgressPct: 72.5,
@@ -37,11 +41,15 @@ export const A8_01_FIXTURE = {
 
 export async function loginAsA8User(page: Page, userKey: keyof typeof A8_01_FIXTURE.users) {
   const user = A8_01_FIXTURE.users[userKey];
-  const res = await page.request.post("http://127.0.0.1:8000/api/auth/login/", {
-    data: { phone_number: user.phone, password: user.password },
+  const password = credentialFile
+    ? JSON.parse(readFileSync(credentialFile, "utf8"))[userKey]
+    : ["127.0.0.1", "localhost"].includes(new URL(apiBase).hostname) ? "devpass123" : undefined;
+  if (typeof password !== "string" || !password) throw new Error(`Missing test credential for ${userKey}`);
+  const res = await page.request.post(`${apiBase}/auth/login/`, {
+    data: { phone_number: user.phone, password },
   });
   if (!res.ok()) {
-    throw new Error(`loginAsA8User failed: ${res.status()} ${await res.text()}`);
+    throw new Error(`loginAsA8User failed: ${res.status()}`);
   }
   const data = (await res.json()) as {
     access: string;

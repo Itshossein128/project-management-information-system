@@ -113,7 +113,15 @@ class ActivityLogView(APIView):
                 with connection.cursor() as cursor:
                     cursor.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY')
             aggregates = activity_log_aggregates(qs)
-            page = paginator.paginate_queryset(qs, request)
+            visible_fields = (
+                'id', 'activity_description', 'source_discipline', 'parcel', 'shift',
+                'subcontractor_name', 'headcount', 'zone', 'block', 'floor', 'location_detail',
+                'quantity', 'quantity_measured', 'unit', 'report__id', 'report__report_date',
+                'report__project_id', 'report__status', 'activity_ref__id', 'activity_ref__project_id',
+                'activity_ref__activity_code', 'activity_ref__activity_name',
+                'contractor_ref__id', 'contractor_ref__project_id', 'contractor_ref__name',
+            )
+            page = paginator.paginate_queryset(qs.only(*visible_fields), request)
             rows = [serialize_activity_log_row(row) for row in page]
         response = paginator.get_paginated_response(rows)
         response.data['aggregates'] = aggregates

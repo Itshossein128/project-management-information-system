@@ -349,6 +349,8 @@ export async function queueUnitReportOperation(
 
   const localReportId = snapshot?.local_report_id ?? params.localReportId ?? generateUUID();
   const now = new Date().toISOString();
+  const existingOps = await getOperationsForReport(localReportId);
+  const localCreation = existingOps.find((op) => op.operation_kind === "create_report");
 
   if (!snapshot) {
     if (!reportDate) throw new Error("offline_report_date_unavailable");
@@ -372,10 +374,13 @@ export async function queueUnitReportOperation(
       created_at: now,
       updated_at: now,
     };
-  } else if (!snapshot.server_report_id && operationKind !== "create_report") {
-    // Backfill for snapshots created before server_report_id was set.
-    if (snapshot.local_report_id && !snapshot.server_report_id) {
-      snapshot.server_report_id = snapshot.local_report_id;
+  } else if (operationKind !== "create_report") {
+    if (localCreation && snapshot.server_report_id === snapshot.local_report_id) {
+      // Older clients could mistake a browser-generated identity for a server id.
+      snapshot.server_report_id = null;
+    }
+    if (!localCreation && !snapshot.server_report_id && params.localReportId === snapshot.local_report_id) {
+      snapshot.server_report_id = params.localReportId;
     }
   }
 
@@ -384,7 +389,6 @@ export async function queueUnitReportOperation(
       ? undefined
       : params.clientId ?? generateUUID();
 
-  const existingOps = await getOperationsForReport(localReportId);
   const pendingOrSyncing = existingOps.filter((o) => o.status === "pending" || o.status === "syncing");
   // Real predecessors only: pending report creation and ordered changes to the same target.
   // Independent row ops must not fan-in to an unrelated failed sibling (A.8.02 US2).
@@ -396,6 +400,9 @@ export async function queueUnitReportOperation(
       return false;
     })
     .map((o) => o.operation_id);
+  if (!snapshot.server_report_id && localCreation?.status === "synced") {
+    predecessorIds.push(localCreation.operation_id);
+  }
 
   if (operationKind === "header_update") {
     snapshot.overlay_header = {
@@ -452,6 +459,7 @@ export async function queueUnitReportOperation(
   const operation: OfflineOperation = {
     operation_id: generateUUID(),
     local_report_id: localReportId,
+    base_report_id: operationKind === "create_report" ? null : snapshot.server_report_id ?? null,
     client_id: clientId,
     actor_id: actorId,
     project_id: projectId,

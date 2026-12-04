@@ -158,6 +158,7 @@ def compute_capabilities(report, user) -> dict:
 
 
 class UnitReportDetailSerializer(serializers.ModelSerializer):
+    notes = serializers.CharField(source="general_notes", read_only=True)
     project_id = serializers.SerializerMethodField()
     report_date = JalaliDateField()
     last_changed_at = serializers.DateTimeField(source='updated_at')
@@ -170,7 +171,7 @@ class UnitReportDetailSerializer(serializers.ModelSerializer):
         fields = [
             'id', 'lineage_id', 'version_number', 'is_current', 'project_id',
             'unit', 'sub_discipline', 'report_date', 'status', 'last_changed_at', 'sync_revision',
-            'audit', 'capabilities', 'content',
+            'audit', 'capabilities', 'content', 'notes',
         ]
         read_only_fields = fields
 

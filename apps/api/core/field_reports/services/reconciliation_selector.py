@@ -3,26 +3,33 @@
 from __future__ import annotations
 
 from datetime import date
-from decimal import Decimal
 from typing import Any
 from uuid import UUID
 
-from django.db.models import Sum
+from django.db.models import Exists, OuterRef, Q
 
-from field_reports.models import DailyReport, DailyReportActivity, DailyReportDerivedSource, ReportStatus
+from field_reports.models import DailyReportActivity, DailyReportCorrectionRequest, DailyReportDerivedSource, ReportStatus
+from field_reports.services.correction_service import OPEN_CORRECTION_STATUSES
 
 
 def get_official_daily_activities(project_id: UUID | str, report_date: date) -> list[DailyReportActivity]:
     """
     Select official derived daily activities for a project on or before report_date.
-    Only approved, non-deleted, current daily reports contribute.
+    Keep the approved source while its current replacement awaits approval.
     """
+    open_replacement = DailyReportCorrectionRequest.objects.filter(
+        source_report_id=OuterRef('report_id'),
+        status__in=OPEN_CORRECTION_STATUSES,
+        is_deleted=False,
+        result_report__is_current=True,
+        result_report__is_deleted=False,
+    ).exclude(result_report__status=ReportStatus.APPROVED)
     return list(
         DailyReportActivity.objects.filter(
+            Q(report__is_current=True) | Exists(open_replacement),
             report__project_id=project_id,
             report__report_date__lte=report_date,
             report__status=ReportStatus.APPROVED,
-            report__is_current=True,
             report__is_deleted=False,
             is_deleted=False,
             quantity_measured=True,

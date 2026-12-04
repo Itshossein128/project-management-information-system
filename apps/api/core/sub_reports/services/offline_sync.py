@@ -10,7 +10,8 @@ import json
 from datetime import date
 from uuid import UUID
 
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.core.serializers.json import DjangoJSONEncoder
 from django.db import transaction
 from django.utils import timezone
 
@@ -107,7 +108,7 @@ def match_or_create_unit_draft(*, project, actor, unit, report_date, header_payl
 
         # Check for divergence between local header payload and server state
         divergent = False
-        for key in ('form_code', 'weather_condition', 'site_status', 'inactivity_reason'):
+        for key in ('form_code', 'weather_condition', 'site_status'):
             if key in header_payload and header_payload[key] is not None:
                 val = getattr(existing, key, None)
                 if val != header_payload[key]:
@@ -264,6 +265,7 @@ def dispatch_operations(*, project, actor, body):
 
     ordered = []
     synced_ids = []
+    can_view_report = member_has_codename(actor, project.id, 'view_reports')
     for operation in operations:
         if not isinstance(operation, dict):
             continue
@@ -274,7 +276,12 @@ def dispatch_operations(*, project, actor, body):
         result = completed.get(operation_id)
         if result is None:
             continue
-        ordered.append(result)
+        public_result = {key: value for key, value in result.items() if key != 'transfer_context'}
+        if not can_view_report and result.get('error', {}).get('code') == 'conflict_report_approved':
+            target = public_result.get('target')
+            if target:
+                public_result['target'] = {key: value for key, value in target.items() if key != 'values'}
+        ordered.append(public_result)
         if result.get('outcome') == 'success':
             synced_ids.append(str(operation_id))
     return {'contract_version': 2, 'synced_ids': synced_ids, 'results': results + ordered}
@@ -419,11 +426,11 @@ def _execute_operation(project, actor, operation, completed):
         return _error_result(operation, 'report_not_in_project')
     if action == 'correct_transfer':
         return _correction_transfer(operation, report, actor)
-    locked = _guard_locked_report(operation, report)
+    locked = _guard_locked_report(operation, report, actor)
     if locked is not None:
         return locked
     kind = target.get('kind')
-    if isinstance(payload, list):
+    if not isinstance(payload, dict):
         return _error_result(operation, 'snapshot_replacement_forbidden')
     if action == 'update' and kind == 'header':
         return _update_header(operation, report, payload)
@@ -433,7 +440,7 @@ def _execute_operation(project, actor, operation, completed):
     return _error_result(operation, 'unsupported_target')
 
 
-def _guard_locked_report(operation, report):
+def _guard_locked_report(operation, report, actor):
     """Re-check the locked parent. A sync write never approves or retargets it."""
     if not report.is_current or report.is_deleted:
         return _operation_result(
@@ -443,6 +450,7 @@ def _guard_locked_report(operation, report):
     if report.status == 'approved':
         return _operation_result(
             operation, 'conflict', status='sync_conflict',
+            target=_approved_conflict_target(operation, report, actor),
             error={'code': 'conflict_report_approved', 'message': 'گزارش تأیید شده است و قابل ویرایش نیست'},
         )
     if report.status not in {'draft', 'rejected'}:
@@ -453,21 +461,137 @@ def _guard_locked_report(operation, report):
     return None
 
 
+def _approved_conflict_target(operation, report, actor):
+    target = operation.get('target')
+    target = target if isinstance(target, dict) else {}
+    kind = target.get('kind')
+    kind = kind if isinstance(kind, str) else None
+    snapshot = {
+        'report_id': str(report.pk), 'report_version': report.version_number,
+        'report_status': report.status, 'kind': kind,
+    }
+    if not member_has_codename(actor, report.project_id, 'view_reports'):
+        return snapshot
+
+    if kind == 'header':
+        values = {
+            'notes': report.general_notes,
+            'form_code': report.form_code,
+            'weather_condition': report.weather_condition,
+            'site_status': report.site_status,
+        }
+    elif isinstance(kind, str) and kind in _SECTION_RELATED:
+        row = _section_row(report, kind, target)
+        values = {
+            field.name: getattr(row, field.attname)
+            for field in _editable_scalar_fields(row).values()
+        } if row is not None else None
+    else:
+        values = None
+    snapshot['values'] = json.loads(json.dumps(values, cls=DjangoJSONEncoder))
+    return snapshot
+
+
 def _correction_transfer(operation, report, actor):
     """Official correction only. Replay returns the same destination version."""
     from sub_reports.unit_report_services import UnitReportError, correct_unit_report
 
-    if not report.is_current or report.status != 'approved':
-        return _operation_result(
-            operation, 'conflict', status='sync_conflict',
-            error={'code': 'conflict_report_approved', 'message': 'اصلاح فقط برای نسخه جاری تأییدشده است'},
+    if report.status != 'approved':
+        return _correction_destination_unavailable(operation)
+    payload = operation.get('payload') or {}
+    if not isinstance(payload, dict):
+        return _error_result(operation, 'malformed_operation')
+    reason = payload.get('reason') or ''
+    source = payload.get('source_operation')
+    target = {}
+    original_row = None
+    if source is not None:
+        if not isinstance(source, dict):
+            return _error_result(operation, 'invalid_transfer_source')
+        scope = source.get('scope') or {}
+        target = source.get('target') or {}
+        if not isinstance(scope, dict) or not isinstance(target, dict):
+            return _error_result(operation, 'invalid_transfer_source')
+        action = source.get('action')
+        kind = target.get('kind')
+        if not isinstance(kind, str) or not isinstance(action, str):
+            return _error_result(operation, 'invalid_transfer_source')
+        try:
+            source_id = UUID(str(source.get('operation_id')))
+        except (ValueError, TypeError):
+            return _error_result(operation, 'invalid_transfer_source')
+        receipt = OfflineOperationReceipt.objects.filter(
+            project=report.project, actor=actor, operation_id=source_id, outcome='conflict',
+        ).first()
+        if (receipt is None or receipt.result.get('error', {}).get('code') != 'conflict_report_approved'
+                or receipt.fingerprint != _fingerprint(source)
+                or source.get('local_report_id') != operation.get('local_report_id')
+                or scope.get('kind') != 'unit' or scope.get('unit') != report.unit
+                or scope.get('report_id') != str(report.pk)
+                or not isinstance(source.get('payload'), dict)):
+            return _error_result(operation, 'invalid_transfer_source')
+        previous_transfers = OfflineOperationReceipt.objects.filter(
+            project=report.project, actor=actor, outcome='success',
+            result__target__supersedes=str(report.pk), result__transfer_context__isnull=False,
         )
-    reason = (operation.get('payload') or {}).get('reason') or ''
-    try:
-        destination = correct_unit_report(report, user=actor, enforce_permission=True)
-    except UnitReportError as exc:
-        return _error_result(operation, getattr(exc, 'code', None) or 'invalid_unit_report_transition', message=str(exc))
-    return _operation_result(
+        applied = previous_transfers.filter(result__transfer_context__source_id=str(source_id)).first()
+        if applied:
+            return dict(
+                {key: value for key, value in applied.result.items() if key != 'transfer_context'},
+                operation_id=str(operation['operation_id']),
+            )
+        if kind != 'header' or action != 'update':
+            if kind not in _SECTION_RELATED or action not in {'create', 'update', 'delete'}:
+                return _error_result(operation, 'unsupported_target')
+            if action != 'create':
+                original_row = _section_row(report, kind, target)
+                if original_row is None:
+                    return _error_result(operation, 'target_not_found')
+                conflict = _revision_conflict(source, original_row.sync_revision)
+                if conflict:
+                    return {**conflict, 'operation_id': str(operation['operation_id'])}
+    if report.is_current:
+        cloned_rows = {}
+        try:
+            destination = correct_unit_report(report, user=actor, enforce_permission=True, cloned_rows=cloned_rows)
+        except UnitReportError as exc:
+            return _error_result(operation, getattr(exc, 'code', None) or 'invalid_unit_report_transition', message=str(exc))
+        context = {'rows': cloned_rows, 'header_revision': str(destination.sync_revision)}
+    else:
+        saved = previous_transfers.order_by('-created_at', '-id').first() if source is not None else None
+        if saved is None:
+            return _correction_destination_unavailable(operation)
+        destination = _load_project_report(report.project, saved.result['target']['report_id'])
+        if (destination is None or destination.supersedes_id != report.pk
+                or not destination.is_current or destination.status != 'draft'):
+            return _correction_destination_unavailable(operation)
+        context = saved.result['transfer_context']
+
+    if source is not None:
+        context['source_id'] = str(source_id)
+        if kind == 'header':
+            transferred = _update_header(
+                {**operation, 'base_revision': context['header_revision']}, destination, source['payload'],
+            )
+            context['header_revision'] = str(destination.sync_revision)
+        else:
+            base_revision = None
+            if original_row is not None:
+                original_id = str(original_row.pk)
+                clone = context['rows'].get(original_id)
+                if clone is None:
+                    return _correction_destination_unavailable(operation)
+                target = {**target, 'server_id': clone['id']}
+                base_revision = clone['revision']
+            transferred = _mutate_section_row(
+                {**operation, 'base_revision': base_revision}, destination, source['payload'], target, action, kind,
+            )
+            if transferred['outcome'] == 'success' and original_row is not None:
+                context['rows'][original_id]['revision'] = transferred['target']['revision']
+        if transferred['outcome'] != 'success':
+            return transferred
+
+    result = _operation_result(
         operation, 'success', local_report_id=operation.get('local_report_id'),
         target={
             'report_id': str(destination.id),
@@ -477,6 +601,16 @@ def _correction_transfer(operation, report, actor):
             'supersedes': str(report.id),
             'reason': reason,
         },
+    )
+    if source is not None:
+        result['transfer_context'] = context
+    return result
+
+
+def _correction_destination_unavailable(operation):
+    return _operation_result(
+        operation, 'conflict', status='sync_conflict',
+        error={'code': 'conflict_report_approved', 'message': 'نسخه اصلاحی قابل ویرایش در دسترس نیست'},
     )
 
 
@@ -490,17 +624,27 @@ def _revision_conflict(operation, current):
     return None
 
 
-def _update_header(operation, report, payload):
-    conflict = _revision_conflict(operation, report.sync_revision)
+def _update_header(operation, report, payload, *, check_revision=True):
+    conflict = _revision_conflict(operation, report.sync_revision) if check_revision else None
     if conflict:
         return conflict
     fields = []
-    for key in ('form_code', 'weather_condition', 'site_status', 'inactivity_reason'):
+    for key in ('form_code', 'weather_condition', 'site_status'):
         if key in payload and payload[key] is not None:
-            setattr(report, key, payload[key])
+            try:
+                value = report._meta.get_field(key).clean(payload[key], report)
+            except ValidationError:
+                return _error_result(operation, 'invalid_row_payload', field=key)
+            setattr(report, key, value)
             fields.append(key)
-    if fields:
-        report.save(update_fields=fields)
+    if 'notes' in payload:
+        if not isinstance(payload['notes'], str):
+            return _error_result(operation, 'invalid_row_payload', field='notes')
+        report.general_notes = payload['notes']
+        fields.append('general_notes')
+    if not fields:
+        return _error_result(operation, 'unsupported_target')
+    report.save(update_fields=fields)
     return _operation_result(
         operation, 'success', local_report_id=operation.get('local_report_id'),
         target={'report_id': str(report.id), 'server_id': str(report.id), 'revision': str(report.sync_revision)},
@@ -582,6 +726,14 @@ def _success_row(operation, report, row, target):
     )
 
 
+def _editable_scalar_fields(row):
+    return {
+        field.name: field for field in row._meta.concrete_fields
+        if field.editable and not field.primary_key and not field.is_relation
+        and field.name not in {'is_deleted', 'deleted_at'}
+    }
+
+
 def _mutate_section_row(operation, report, payload, target, action, kind):
     from sub_reports.services import section_validation
     from sub_reports.services.section_validation import SectionContractError
@@ -610,11 +762,15 @@ def _mutate_section_row(operation, report, payload, target, action, kind):
             if updater_name:
                 updated = getattr(section_validation, updater_name)(report, row, payload)
             else:
+                editable = _editable_scalar_fields(row)
                 for key, value in payload.items():
-                    if key in {'id', 'sub_report', 'sub_report_id'}:
-                        continue
-                    if hasattr(row, key):
-                        setattr(row, key, value)
+                    field = editable.get(key)
+                    if field is None:
+                        return _error_result(operation, 'unsupported_target', field=key)
+                    try:
+                        setattr(row, key, field.clean(value, row))
+                    except ValidationError:
+                        return _error_result(operation, 'invalid_row_payload', field=key)
                 row.save()
                 updated = row
         except SectionContractError as exc:

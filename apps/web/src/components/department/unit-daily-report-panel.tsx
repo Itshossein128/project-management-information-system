@@ -40,9 +40,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Modal } from "@/components/overlay/modal";
+import { syncSelectedUnitOperations } from "@/app/lib/syncService";
+import { useToast } from "@/components/ui/toast";
 import { queueUnitReportOperation } from "@/app/lib/offlineWrite";
 import {
   getLocalSnapshotsByProject,
+  getOperation,
   type LocalReportSnapshot,
 } from "@/app/lib/offlineDB";
 import { SectionActivities } from "./section-activities";
@@ -115,6 +118,7 @@ export function UnitDailyReportPanel({
   onDateChange,
 }: UnitDailyReportPanelProps) {
   const { t, i18n } = useTranslation();
+  const toast = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const urlDate = searchParams.get("date");
@@ -208,11 +212,10 @@ export function UnitDailyReportPanel({
   const [selectedSubDiscipline, setSelectedSubDiscipline] = useState<string>("");
 
   const [headerNotes, setHeaderNotes] = useState("");
+  const [savingHeaderNotes, setSavingHeaderNotes] = useState(false);
   useEffect(() => {
-    if (report && "notes" in report && typeof (report as any).notes === "string") {
-      setHeaderNotes((report as any).notes);
-    }
-  }, [report]);
+    setHeaderNotes(report?.notes ?? "");
+  }, [report?.id, report?.notes]);
 
   const [downloadingExcel, setDownloadingExcel] = useState(false);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
@@ -242,11 +245,12 @@ export function UnitDailyReportPanel({
   };
 
   const handleSaveHeaderNotes = async () => {
-    if (!report) return;
+    if (!report?.capabilities.can_edit || savingHeaderNotes) return;
+    setSavingHeaderNotes(true);
     setActionError(null);
     try {
       const actorId = requireStoredActorId();
-      await queueUnitReportOperation({
+      const { operation } = await queueUnitReportOperation({
         actorId,
         projectId: String(businessId),
         unit,
@@ -256,9 +260,31 @@ export function UnitDailyReportPanel({
         targetType: "header",
         payload: { notes: headerNotes },
       });
+      if (navigator.onLine) {
+        try {
+          await syncSelectedUnitOperations(actorId, [operation.operation_id]);
+        } catch (error) {
+          if (navigator.onLine && !(error instanceof TypeError)) throw error;
+        }
+      }
+
+      const saved = await getOperation(operation.operation_id);
+      if (saved?.status === "synced") {
+        toast.success(t("toast.saved"));
+      } else if (saved?.status === "conflict") {
+        setActionError(t("toast.syncConflicts", { count: 1 }));
+        return;
+      } else if (saved?.status === "failed") {
+        setActionError(t("toast.syncFailed", { count: 1 }));
+        return;
+      } else {
+        toast.warning(t("businessDepartment.unitReport.notesQueued"));
+      }
       void currentQuery.refetch();
     } catch (e) {
       setActionError(formatError(e));
+    } finally {
+      setSavingHeaderNotes(false);
     }
   };
 
@@ -495,14 +521,15 @@ export function UnitDailyReportPanel({
               name="unitReportNotes"
               label={t("businessDepartment.unitReport.generalNotes", "یادداشت‌های عمومی واحد")}
               value={headerNotes}
-              readOnly={Boolean(reportVersion)}
+              readOnly={!report.capabilities.can_edit || savingHeaderNotes}
               onChange={(e) => setHeaderNotes(e.target.value)}
               rows={2}
             />
-            {!reportVersion && <div className="flex justify-end">
+            {report.capabilities.can_edit && <div className="flex justify-end">
               <Button
                 id="button-saveUnitReportNotes"
                 data-testid="unit-report-save-btn"
+                disabled={savingHeaderNotes}
                 size="sm"
                 type="button"
                 onClick={() => void handleSaveHeaderNotes()}
@@ -621,7 +648,7 @@ export function UnitDailyReportPanel({
                 id="button-submitUnitReport"
                 type="button"
                 size="sm"
-                disabled={submitMutation.isPending}
+                disabled={submitMutation.isPending || savingHeaderNotes}
                 onClick={() => void handleSubmit()}
               >
                 {submitMutation.isPending

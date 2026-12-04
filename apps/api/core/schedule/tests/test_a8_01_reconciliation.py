@@ -32,6 +32,8 @@ class TestA801ReconciliationCalculation:
 
         project = Project.objects.get(project_code='SIM-A8-01')
         report_date = date(2027, 5, 22)
+        # A mutable planning value must not override the approved measurement.
+        project.activities.filter(activity_code='ACT-A8-A').update(total_quantity=Decimal('99'))
 
         res = calculate_reconciled_progress(project.id, report_date)
         assert res['status'] == 'available'
@@ -75,7 +77,7 @@ class TestA801ReconciliationCalculation:
         assert res['status'] == 'available'
         assert res['approved_physical_progress_pct'] == Decimal('0.00')
 
-    def test_opt_in_reconciliation_api_query_param(self):
+    def test_opt_in_reconciliation_api_query_param(self, project_controls_role):
         """Standard snapshot endpoint returns legacy shape unless reconciliation=true."""
         from django.core.management import call_command
         from django.contrib.auth import get_user_model

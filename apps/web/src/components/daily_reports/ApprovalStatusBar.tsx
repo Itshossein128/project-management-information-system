@@ -108,7 +108,7 @@ export function ApprovalStatusBar({
           ) : null}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {status === "draft" || status === "rejected" ? (
+          {canEdit && !locked && report.is_current !== false && (status === "draft" || status === "rejected") ? (
             <button
               type="button"
               disabled={busy}

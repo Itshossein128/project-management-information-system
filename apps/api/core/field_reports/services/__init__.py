@@ -72,9 +72,16 @@ def review_report(report: DailyReport, user, notes: str = '') -> DailyReport:
     return report
 
 
+@transaction.atomic
 def approve_report(report: DailyReport, user) -> DailyReport:
+    from field_reports.services.activity_log import invalidate_activity_log_cache
+    from field_reports.services.correction_service import mark_correction_approved_for_report
     from field_reports.services.weather_forecast import capture_report_weather
 
+    # Saving triggers alert publication after commit. Refresh the activity log
+    # first so broker latency cannot keep the committed version out of the log.
+    project_id = report.project_id
+    transaction.on_commit(lambda: invalidate_activity_log_cache(project_id))
     report.export_weather_snapshot = capture_report_weather(report, cache_only=True)
     report.status = ReportStatus.APPROVED
     report.approved_by = user
@@ -90,11 +97,7 @@ def approve_report(report: DailyReport, user) -> DailyReport:
         ],
     )
 
-    from field_reports.services.correction_service import mark_correction_approved_for_report
-    from field_reports.services.activity_log import invalidate_activity_log_cache
-
     mark_correction_approved_for_report(report, user)
-    transaction.on_commit(lambda: invalidate_activity_log_cache(report.project_id))
     _publish_approved(report)
     _enqueue_progress_recalc(report)
     _notify_approved(report)

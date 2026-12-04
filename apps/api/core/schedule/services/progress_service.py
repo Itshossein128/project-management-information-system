@@ -609,20 +609,14 @@ def calculate_reconciled_progress(project_id, report_date: date) -> dict[str, An
     Derive official project physical progress and lineage for a Tehran reporting day.
     """
     from decimal import Decimal
-    from cost_control.models import Budget, BudgetLineLevel, BudgetVersion, BudgetVersionKind, BudgetVersionStatus
+    from cost_control.models import Budget, BudgetLineLevel, BudgetVersion, BudgetVersionStatus
     from field_reports.services.reconciliation_selector import (
         get_official_daily_activities,
         get_activity_sources_and_lineage,
     )
     from projects.models import Activity, Project
-    from schedule.models import (
-        ActivityMeasurementDefinition,
-        ActivityMeasurementVersion,
-        BaselineActivity,
-        BaselineSchedule,
-        MeasurementMethod,
-        MeasurementStatus,
-    )
+    from schedule.models import BaselineActivity, BaselineSchedule
+    from schedule.services.measurement_service import effective_total_quantity
 
     project = Project.objects.filter(pk=project_id).first()
     if not project:
@@ -744,6 +738,10 @@ def calculate_reconciled_progress(project_id, report_date: date) -> dict[str, An
                 sources_by_activity[act_id] = []
             for src in lineage:
                 sources_by_activity[act_id].append({
+                    'daily_report_id': str(da.report_id),
+                    'daily_report_version': da.report.version_number,
+                    'daily_activity_id': str(da.id),
+                    'source_row_id': src['source_row_id'],
                     'source_report_id': src['source_report_id'],
                     'source_report_version': src['source_report_version'],
                     'unit': src['source_unit'],
@@ -769,9 +767,16 @@ def calculate_reconciled_progress(project_id, report_date: date) -> dict[str, An
 
         # Approved total quantity from measurement definition
         approved_cum_qty = approved_qty_by_activity.get(act.id, Decimal('0'))
-        total_qty = Decimal(str(act.total_quantity if act.total_quantity is not None else 1))
+        total_qty = effective_total_quantity(act)
+        if approved_cum_qty and (total_qty is None or total_qty <= 0):
+            return {
+                'status': 'incomplete_basis',
+                'reason': 'missing_approved_activity_quantity',
+                'approved_physical_progress_pct': None,
+                'report_date': report_date.isoformat(),
+            }
 
-        if total_qty > 0:
+        if total_qty is not None and total_qty > 0:
             completion_pct = (approved_cum_qty / total_qty) * Decimal('100.0')
         else:
             completion_pct = Decimal('0.0')
