@@ -9,7 +9,29 @@ from rest_framework.views import APIView
 from alerts.models import AlertLog, AlertRule
 from alerts.serializers import AlertLogSerializer, AlertRuleSerializer
 from common.cache_helpers import cache_key, get_cached_or_compute, params_fingerprint
+from master_data.models import MemberStatus, ProjectMember
 from permissions.project import HasProjectPermission, IsProjectMember
+from subcontractors.services.access import can_view_evaluations, same_unit_observer
+
+A2_ALERT_TYPES = ('subcontractor_at_risk', 'subcontractor_score_low')
+
+
+def _sees_a2_alerts(user, project_id) -> bool:
+    if ProjectMember.objects.filter(project_id=project_id, user_id=user.id, status=MemberStatus.ACTIVE).exists():
+        return True
+    return same_unit_observer(user, project_id)
+
+
+def _hidden_a2_alert_types(user, project_id):
+    if not _sees_a2_alerts(user, project_id):
+        return A2_ALERT_TYPES
+    if not can_view_evaluations(user, project_id):
+        return ('subcontractor_score_low',)
+    return ()
+
+
+def restrict_a2_alert_queryset(qs, user, project_id):
+    return qs.exclude(rule__alert_type__in=_hidden_a2_alert_types(user, project_id))
 
 
 class AlertRuleListCreateView(APIView):
@@ -76,7 +98,8 @@ class AlertLogListView(APIView):
         date_to = request.query_params.get('date_to')
         if date_to:
             qs = qs.filter(fired_at__date__lte=date_to)
-        return Response({'results': AlertLogSerializer(qs[:200], many=True).data})
+        qs = restrict_a2_alert_queryset(qs, request.user, project_pk)
+        return Response({'results': AlertLogSerializer(qs[:200], many=True, context={'request': request}).data})
 
 
 class AlertAcknowledgeView(APIView):
@@ -84,13 +107,14 @@ class AlertAcknowledgeView(APIView):
     required_permission = 'edit_project'
 
     def post(self, request, project_pk=None, lid=None):
-        log = AlertLog.objects.filter(id=lid, project_id=project_pk).first()
-        if not log:
+        qs = AlertLog.objects.select_related('rule').filter(id=lid, project_id=project_pk)
+        log = restrict_a2_alert_queryset(qs, request.user, project_pk).first()
+        if log is None:
             return Response({'detail': 'Not found'}, status=404)
         log.acknowledged_at = timezone.now()
         log.acknowledged_by = request.user
         log.save(update_fields=['acknowledged_at', 'acknowledged_by'])
-        return Response(AlertLogSerializer(log).data)
+        return Response(AlertLogSerializer(log, context={'request': request}).data)
 
 
 class ActiveAlertsView(APIView):
@@ -99,15 +123,17 @@ class ActiveAlertsView(APIView):
 
     @extend_schema(summary='Unacknowledged alert counts by type', tags=['Alerts'])
     def get(self, request, project_pk=None):
-        fp = params_fingerprint({})
+        hidden = _hidden_a2_alert_types(request.user, project_pk)
+        fp = params_fingerprint({'excluded_a2': hidden})
         key = cache_key('alerts_active', project_pk, fp)
 
         def compute():
             qs = AlertLog.objects.filter(project_id=project_pk, acknowledged_at__isnull=True)
+            qs = qs.exclude(rule__alert_type__in=hidden)
             counts = {}
             for row in qs.values('rule__alert_type').annotate(c=models.Count('id')):
-                t = row['rule__alert_type'] or 'unknown'
-                counts[t] = row['c']
+                alert_type = row['rule__alert_type'] or 'unknown'
+                counts[alert_type] = row['c']
             return {'counts': counts, 'total': sum(counts.values())}
 
         return Response(get_cached_or_compute(key, 300, compute))

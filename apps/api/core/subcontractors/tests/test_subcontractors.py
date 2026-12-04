@@ -15,6 +15,7 @@ from subcontractors.models import (
     SubcontractorWarning,
     WarningType,
 )
+from subcontractors.tests.a2_factory import grant
 from subcontractors.services.risk_service import compute_risk_flag, financial_summary, score_trend
 
 BASE = '/api/v1/projects/{project_id}/subcontractors'
@@ -24,15 +25,9 @@ BASE = '/api/v1/projects/{project_id}/subcontractors'
 def finance_client(api_client, user, project, finance_manager_role):
     member = ProjectMember.objects.get(project=project, user=user)
     ProjectMemberRole.objects.create(member=member, role=finance_manager_role)
+    grant(member, "view_subcontractor_evaluations")
     api_client.force_authenticate(user=user)
     return api_client
-
-
-@pytest.fixture
-def finance_manager_role(db):
-    from master_data.models import Role
-
-    return Role.objects.get(role_name='finance_manager')
 
 
 @pytest.fixture
@@ -97,7 +92,7 @@ def test_risk_flag_low_score(subcontractor, user):
     )
     flag, reasons = compute_risk_flag(subcontractor)
     assert flag is True
-    assert any('نمره' in r for r in reasons)
+    assert 'latest_score_below_6' in reasons
 
 
 def test_risk_flag_progress_behind(subcontractor, user, activity, sub_contract):
@@ -119,7 +114,7 @@ def test_risk_flag_progress_behind(subcontractor, user, activity, sub_contract):
     )
     flag, reasons = compute_risk_flag(subcontractor)
     assert flag is True
-    assert 'پیشرفت بیش از 15٪ از برنامه عقب است' in reasons
+    assert 'progress_behind_schedule' in reasons
 
 
 def test_financial_summary_from_ipc(subcontractor, project, sub_contract, user):

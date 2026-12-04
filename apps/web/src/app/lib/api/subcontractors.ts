@@ -1,19 +1,19 @@
 import { PATHS } from "@/app/routeVars";
-import { apiJson } from "@/app/lib/api-client";
+import { apiJson, downloadApiAttachment } from "@/app/lib/api-client";
 
 const base = (projectId: string) => `/${PATHS.API_PROJECTS}/${projectId}`;
 
 export interface FinancialSummary {
-  outstanding: number;
-  retention_held: number;
+  outstanding: number | string;
+  retention_held: number | string;
 }
 
 export interface FinancialStatus extends FinancialSummary {
-  total_billed: number;
-  total_paid: number;
-  advance_paid: number;
-  advance_recovered: number;
-  advance_remaining: number;
+  total_billed: number | string;
+  total_paid: number | string;
+  advance_paid: number | string;
+  advance_recovered: number | string;
+  advance_remaining: number | string;
 }
 
 export interface PerformanceScore {
@@ -58,13 +58,14 @@ export interface SubcontractorRow {
   id: string;
   company_name: string;
   contract: string | null;
+  contract_state?: "linked" | "unlinked" | "unavailable";
   discipline: string;
-  responsible_person?: string;
-  phone?: string;
+  responsible_person?: string | null;
+  phone?: string | null;
   status: string;
-  latest_score: number | null;
+  latest_score: number | string | null;
   latest_score_date?: string | null;
-  financial_summary: FinancialSummary;
+  financial_summary: FinancialSummary | null;
   risk_flag: boolean;
   risk_reasons: string[];
   warning_count: number;
@@ -77,11 +78,12 @@ export interface SubcontractorDetail extends SubcontractorRow {
     contract_number: string;
     counterparty: string;
     contract_type: string;
-    original_amount: number;
-    adjusted_amount: number;
+    original_amount: number | string | null;
+    adjusted_amount: number | string | null;
+    effective_amount?: number | string | null;
     status: string;
   } | null;
-  financial_status: FinancialStatus;
+  financial_status: FinancialStatus | null;
   performance_history: PerformanceScore[];
   warnings: SubcontractorWarning[];
   recent_activities: RecentActivity[];
@@ -95,10 +97,41 @@ export interface ScoreListResponse {
   trend: string;
 }
 
-export function fetchSubcontractors(projectId: string, params: Record<string, string> = {}) {
+export interface ContractOption {
+  id: string;
+  contract_number: string;
+  counterparty: string;
+  status: string;
+}
+
+export function fetchSubcontractors(
+  projectId: string,
+  params: Record<string, string> = {},
+  signal?: AbortSignal,
+) {
   const qs = new URLSearchParams(params).toString();
-  return apiJson<{ results: SubcontractorRow[] }>(
+  return apiJson<{ results: SubcontractorRow[]; count: number }>(
     `${base(projectId)}/subcontractors/${qs ? `?${qs}` : ""}`,
+    { signal },
+  );
+}
+
+export function fetchContractOptions(projectId: string) {
+  return apiJson<{ results: ContractOption[] }>(`${base(projectId)}/subcontractors/contract-options/`);
+}
+
+export function exportSubcontractorList(projectId: string, params: Record<string, string>) {
+  const qs = new URLSearchParams(params).toString();
+  return downloadApiAttachment(
+    `${base(projectId)}/subcontractors/export.xlsx${qs ? `?${qs}` : ""}`,
+    "subcontractors.xlsx",
+  );
+}
+
+export function exportSubcontractorDossier(projectId: string, id: string) {
+  return downloadApiAttachment(
+    `${base(projectId)}/subcontractors/${id}/export.xlsx`,
+    `subcontractor-${id}.xlsx`,
   );
 }
 
@@ -150,8 +183,20 @@ export function resolveWarning(
   );
 }
 
-export function formatFaAmount(v: number) {
-  return new Intl.NumberFormat("fa-IR").format(Math.round(v));
+export function formatFaAmount(v: number | string | null | undefined) {
+  if (v == null || v === "") return "—";
+  const raw = String(v);
+  const digits = raw.replace(".", "").replace("-", "").replace(/^0+/, "");
+  if (digits.length > 15) return raw;
+  const n = Number(raw);
+  if (!Number.isFinite(n)) return raw;
+  return new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 8 }).format(n);
+}
+
+export function asScore(v: number | string | null | undefined): number | null {
+  if (v == null || v === "") return null;
+  const n = typeof v === "number" ? v : Number(v);
+  return Number.isFinite(n) ? n : null;
 }
 
 export const STATUS_LABELS: Record<string, string> = {
@@ -182,17 +227,19 @@ export const WARNING_TYPE_COLORS: Record<string, string> = {
   contract_suspension: "bg-danger-200 text-danger-900",
 };
 
-export function scoreColor(score: number | null | undefined): string {
-  if (score == null) return "text-muted-foreground";
-  if (score >= 8) return "text-success-600";
-  if (score >= 6) return "text-warning-600";
+export function scoreColor(score: number | string | null | undefined): string {
+  const value = asScore(score);
+  if (value == null) return "text-muted-foreground";
+  if (value >= 8) return "text-success-600";
+  if (value >= 6) return "text-warning-600";
   return "text-danger-600";
 }
 
-export function scoreBg(score: number | null | undefined): string {
-  if (score == null) return "";
-  if (score >= 8) return "bg-success-50";
-  if (score >= 6) return "bg-warning-50";
+export function scoreBg(score: number | string | null | undefined): string {
+  const value = asScore(score);
+  if (value == null) return "";
+  if (value >= 8) return "bg-success-50";
+  if (value >= 6) return "bg-warning-50";
   return "bg-danger-50";
 }
 

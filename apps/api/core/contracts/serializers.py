@@ -1,5 +1,7 @@
 """Contract and IPC serializers."""
 
+from decimal import Decimal
+
 from rest_framework import serializers
 
 from common.serializers import JalaliDateField
@@ -17,7 +19,7 @@ from contracts.models import (
 def _format_amount(value) -> str:
     if value is None:
         return '0'
-    return f'{float(value):,.0f}'
+    return f'{Decimal(value):,.0f}'
 
 
 class ContractItemSerializer(serializers.ModelSerializer):
@@ -71,10 +73,15 @@ class ContractListSerializer(serializers.ModelSerializer):
         ]
 
     def get_effective_amount(self, obj):
-        return float(obj.effective_amount)
+        if obj.adjusted_amount is not None:
+            return obj.adjusted_amount
+        if obj.original_amount is not None:
+            return obj.original_amount
+        return Decimal('0')
 
     def get_advance_amount(self, obj):
-        return obj.advance_amount
+        pct = obj.advance_payment_pct or Decimal('0')
+        return (Decimal(self.get_effective_amount(obj)) * Decimal(pct)) / Decimal('100')
 
     def _ipc_stats(self, obj):
         return getattr(obj, '_ipc_stats', None)
@@ -132,10 +139,15 @@ class ContractDetailSerializer(serializers.ModelSerializer):
         read_only_fields = ['id']
 
     def get_effective_amount(self, obj):
-        return float(obj.effective_amount)
+        if obj.adjusted_amount is not None:
+            return obj.adjusted_amount
+        if obj.original_amount is not None:
+            return obj.original_amount
+        return Decimal('0')
 
     def get_advance_amount(self, obj):
-        return obj.advance_amount
+        pct = obj.advance_payment_pct or Decimal('0')
+        return (Decimal(self.get_effective_amount(obj)) * Decimal(pct)) / Decimal('100')
 
 
 class ContractWriteSerializer(serializers.ModelSerializer):

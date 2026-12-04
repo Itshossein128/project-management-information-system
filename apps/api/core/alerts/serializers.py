@@ -1,6 +1,8 @@
 from rest_framework import serializers
 
 from alerts.models import AlertLog, AlertRule
+from notifications.services.a2_visibility import SAFE_TEXT
+from subcontractors.services.access import can_view_evaluations
 
 
 class AlertRuleSerializer(serializers.ModelSerializer):
@@ -38,3 +40,20 @@ class AlertLogSerializer(serializers.ModelSerializer):
 
     def get_rule_name(self, obj):
         return obj.rule.name if obj.rule else ''
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        alert_type = data.get('alert_type')
+        if alert_type not in SAFE_TEXT:
+            return data
+        request = self.context.get('request')
+        user = getattr(request, 'user', None)
+        project_id = instance.project_id
+        if user is not None and project_id and can_view_evaluations(user, project_id):
+            return data
+        language = 'fa'
+        if request is not None:
+            language = request.headers.get('Accept-Language', 'fa')
+        lang = 'en' if str(language).lower().startswith('en') else 'fa'
+        data['message'] = SAFE_TEXT[alert_type][lang][1]
+        return data

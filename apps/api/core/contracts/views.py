@@ -2,6 +2,7 @@
 
 import logging
 from datetime import date, timedelta
+from decimal import Decimal
 
 from django.db import models
 from django.db.models import Count, Sum
@@ -48,6 +49,7 @@ from contracts.services.ipc_service import (
     MANUAL_DEDUCTION_TYPES
 )
 from permissions.project import HasProjectPermission, IsProjectMember
+from contracts.financial_visibility import require_costs, visible_money
 
 logger = logging.getLogger(__name__)
 
@@ -83,8 +85,8 @@ class ContractViewSet(ContractScopedViewSet):
             row['contract_id']: {
                 'total': row['total'],
                 'paid': row['paid'],
-                'billed': float(row['billed'] or 0),
-                'paid_amount': float(row['paid_amount'] or 0),
+            'billed': row['billed'] or Decimal('0'),
+            'paid_amount': row['paid_amount'] or Decimal('0'),
             }
             for row in ipc_agg
         }
@@ -93,11 +95,11 @@ class ContractViewSet(ContractScopedViewSet):
             c._ipc_stats = stats_map.get(c.id)
 
         serializer = ContractListSerializer(contracts, many=True)
-        return Response({'results': serializer.data})
+        return Response({'results': visible_money(serializer.data, request.user, self.get_project_id())})
 
     def retrieve(self, request, *args, **kwargs):
         instance = self.get_object()
-        return Response(ContractDetailSerializer(instance).data)
+        return Response(visible_money(ContractDetailSerializer(instance).data, request.user, self.get_project_id()))
 
     def create(self, request, *args, **kwargs):
         serializer = ContractWriteSerializer(data=request.data)
@@ -110,14 +112,14 @@ class ContractViewSet(ContractScopedViewSet):
         if contract.adjusted_amount is None:
             contract.adjusted_amount = contract.original_amount
             contract.save(update_fields=['adjusted_amount'])
-        return Response(ContractDetailSerializer(contract).data, status=201)
+        return Response(visible_money(ContractDetailSerializer(contract).data, request.user, self.get_project_id()), status=201)
 
     def partial_update(self, request, *args, **kwargs):
         instance = self.get_object()
         serializer = ContractWriteSerializer(instance, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         serializer.save(updated_by=request.user)
-        return Response(ContractDetailSerializer(instance).data)
+        return Response(visible_money(ContractDetailSerializer(instance).data, request.user, self.get_project_id()))
 
 
 class ContractItemsBulkView(APIView):
@@ -129,7 +131,9 @@ class ContractItemsBulkView(APIView):
         contract = get_object_or_404(Contract, pk=pk, project_id=project_pk, is_deleted=False)
         rows = request.data if isinstance(request.data, list) else request.data.get('items', [])
         saved = bulk_upsert_contract_items(contract, rows, request.user)
-        return Response(ContractItemSerializer(saved, many=True).data)
+        return Response(visible_money(
+            ContractItemSerializer(saved, many=True).data, request.user, project_pk,
+        ))
 
 
 class ChangeOrderView(APIView):
@@ -145,7 +149,7 @@ class ChangeOrderView(APIView):
             request.data.get('amount_change', 0),
             request.user,
         )
-        return Response(ChangeOrderSerializer(co).data, status=201)
+        return Response(visible_money(ChangeOrderSerializer(co).data, request.user, project_pk), status=201)
 
 
 class ChangeOrderDetailView(APIView):
@@ -159,7 +163,7 @@ class ChangeOrderDetailView(APIView):
         serializer = ChangeOrderSerializer(co, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         serializer.save(updated_by=request.user)
-        return Response(serializer.data)
+        return Response(visible_money(serializer.data, request.user, project_pk))
 
 
 class ChangeOrderApproveView(APIView):
@@ -174,7 +178,7 @@ class ChangeOrderApproveView(APIView):
         try:
             reason = (request.data or {}).get('break_glass_reason')
             co = approve_change_order(co, request.user, break_glass_reason=reason)
-            return Response(ChangeOrderSerializer(co).data)
+            return Response(visible_money(ChangeOrderSerializer(co).data, request.user, project_pk))
         except CodedValidationError as e:
             return Response(
                 {'code': e.default_code, 'detail': e.detail},
@@ -197,7 +201,7 @@ class ChangeOrderRejectView(APIView):
             ChangeOrder, pk=chid, contract_id=pk, contract__project_id=project_pk, is_deleted=False
         )
         co = reject_change_order(co, request.user)
-        return Response(ChangeOrderSerializer(co).data)
+        return Response(visible_money(ChangeOrderSerializer(co).data, request.user, project_pk))
 
 
 class IPCViewSet(viewsets.ViewSet):
@@ -219,6 +223,7 @@ class IPCViewSet(viewsets.ViewSet):
 
     def list(self, request, project_pk=None):
         self.action = 'list'
+        require_costs(request.user, project_pk)
         qs = IPC.objects.filter(project_id=project_pk, is_deleted=False).select_related('contract')
         if request.query_params.get('contract_id'):
             qs = qs.filter(contract_id=request.query_params['contract_id'])
@@ -234,8 +239,9 @@ class IPCViewSet(viewsets.ViewSet):
 
     def retrieve(self, request, project_pk=None, pk=None):
         self.action = 'retrieve'
+        require_costs(request.user, project_pk)
         ipc = get_object_or_404(IPC.objects.prefetch_related('items', 'deductions', 'collections'), pk=pk, project_id=project_pk, is_deleted=False)
-        return Response(IPCDetailSerializer(ipc).data)
+        return Response(visible_money(IPCDetailSerializer(ipc).data, request.user, project_pk))
 
     def create(self, request, project_pk=None):
         self.action = 'create'
@@ -245,7 +251,7 @@ class IPCViewSet(viewsets.ViewSet):
             Contract, pk=ser.validated_data['contract_id'], project_id=project_pk, is_deleted=False
         )
         ipc = create_ipc(project_pk, contract, ser.validated_data, request.user)
-        return Response(IPCDetailSerializer(ipc).data, status=201)
+        return Response(visible_money(IPCDetailSerializer(ipc).data, request.user, project_pk), status=201)
 
     def partial_update(self, request, project_pk=None, pk=None):
         self.action = 'partial_update'
@@ -253,7 +259,7 @@ class IPCViewSet(viewsets.ViewSet):
         ser = IPCDetailSerializer(ipc, data=request.data, partial=True)
         ser.is_valid(raise_exception=True)
         ipc = update_ipc(ipc, ser.validated_data, request.user)
-        return Response(IPCDetailSerializer(ipc).data)
+        return Response(visible_money(IPCDetailSerializer(ipc).data, request.user, project_pk))
 
 
 class IPCPopulateView(APIView):
@@ -266,7 +272,7 @@ class IPCPopulateView(APIView):
         auto_populate_ipc(ipc.id)
         apply_deductions(ipc.id)
         ipc.refresh_from_db()
-        return Response(IPCDetailSerializer(ipc).data)
+        return Response(visible_money(IPCDetailSerializer(ipc).data, request.user, project_pk))
 
 
 class IPCItemUpdateView(APIView):
@@ -278,7 +284,7 @@ class IPCItemUpdateView(APIView):
         item = get_object_or_404(IPCItem, pk=itemid, ipc=ipc, is_deleted=False)
         qty_current = request.data.get('qty_current', item.qty_current)
         ipc = update_ipc_item(ipc, item, qty_current, request.user)
-        return Response(IPCDetailSerializer(ipc).data)
+        return Response(visible_money(IPCDetailSerializer(ipc).data, request.user, project_pk))
 
 
 class IPCSubmitView(APIView):
@@ -289,7 +295,7 @@ class IPCSubmitView(APIView):
         ipc = get_object_or_404(IPC, pk=pk, project_id=project_pk, is_deleted=False)
         try:
             ipc = submit_ipc(ipc, request.user)
-            return Response(IPCDetailSerializer(ipc).data)
+            return Response(visible_money(IPCDetailSerializer(ipc).data, request.user, project_pk))
         except ValueError as e:
             return Response({'detail': str(e)}, status=400)
 
@@ -300,6 +306,7 @@ class IPCReceivablesReportView(APIView):
 
     @extend_schema(summary='Overdue and near-due IPC receivables report', tags=['Contracts'])
     def get(self, request, project_pk=None):
+        require_costs(request.user, project_pk)
         from contracts.services.receivables_service import build_receivables_report
 
         try:
@@ -334,7 +341,7 @@ class IPCDeductionListView(APIView):
                 request.data.get('description', ''),
                 request.user
             )
-            return Response(IPCDetailSerializer(ipc).data, status=201)
+            return Response(visible_money(IPCDetailSerializer(ipc).data, request.user, project_pk), status=201)
         except ValueError as e:
             return Response({'detail': str(e)}, status=400)
 
@@ -356,7 +363,7 @@ class IPCDeductionDetailView(APIView):
                 request.data.get('description'),
                 request.user
             )
-            return Response(IPCDetailSerializer(ipc).data)
+            return Response(visible_money(IPCDetailSerializer(ipc).data, request.user, project_pk))
         except ValueError as e:
             return Response({'detail': str(e)}, status=400)
 
@@ -367,7 +374,7 @@ class IPCDeductionDetailView(APIView):
         )
         try:
             ipc = delete_manual_deduction(ipc, deduction, request.user)
-            return Response(IPCDetailSerializer(ipc).data)
+            return Response(visible_money(IPCDetailSerializer(ipc).data, request.user, project_pk))
         except ValueError as e:
             return Response({'detail': str(e)}, status=400)
 
@@ -391,7 +398,7 @@ class IPCApproveView(APIView):
             approval_variance_note=note,
             planned_payment_date=planned,
         )
-        return Response(IPCDetailSerializer(ipc).data)
+        return Response(visible_money(IPCDetailSerializer(ipc).data, request.user, project_pk))
 
 
 class IPCPayView(APIView):
@@ -404,7 +411,7 @@ class IPCPayView(APIView):
         payment_date_raw = request.data.get('actual_payment_date')
         payment_date = parse_jalali_or_gregorian(payment_date_raw) if payment_date_raw else date.today()
         ipc = pay_ipc(ipc, request.user, payment_date)
-        return Response(IPCDetailSerializer(ipc).data)
+        return Response(visible_money(IPCDetailSerializer(ipc).data, request.user, project_pk))
 
 
 class IPCRejectView(APIView):
@@ -414,7 +421,7 @@ class IPCRejectView(APIView):
     def post(self, request, project_pk=None, pk=None):
         ipc = get_object_or_404(IPC, pk=pk, project_id=project_pk, is_deleted=False)
         ipc = reject_ipc(ipc, request.user, request.data.get('reason', ''))
-        return Response(IPCDetailSerializer(ipc).data)
+        return Response(visible_money(IPCDetailSerializer(ipc).data, request.user, project_pk))
 
 
 class IPCPdfView(APIView):
@@ -423,6 +430,7 @@ class IPCPdfView(APIView):
 
     @extend_schema(summary='Export IPC as PDF', tags=['Contracts'])
     def get(self, request, project_pk=None, pk=None):
+        require_costs(request.user, project_pk)
         from contracts.pdf import render_ipc_pdf
         from django.http import HttpResponse
 
