@@ -156,3 +156,18 @@ def test_contract_viewset_helpers(user, project):
     assert ipc_vs.required_permission == 'approve_ipcs'
     ipc_vs.action = 'reject'
     assert ipc_vs.required_permission == 'approve_ipcs'
+
+
+def test_contract_serializers_effective_amount_fallbacks():
+    from types import SimpleNamespace
+    from contracts.serializers import ContractDetailSerializer, ContractListSerializer
+
+    list_ser = ContractListSerializer()
+    detail_ser = ContractDetailSerializer()
+
+    both_none = SimpleNamespace(adjusted_amount=None, original_amount=None)
+    orig_only = SimpleNamespace(adjusted_amount=None, original_amount=Decimal('500'))
+
+    assert list_ser.get_effective_amount(both_none) == Decimal('0')
+    assert detail_ser.get_effective_amount(orig_only) == Decimal('500')
+    assert detail_ser.get_effective_amount(both_none) == Decimal('0')
