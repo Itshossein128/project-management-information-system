@@ -110,6 +110,7 @@ def test_reverse_after_real_undos_and_bound_repair_preserves_old_business_and_al
         'suspension_event_id', 'completion_event_id', 'completed_from_status',
         'contractor_ref_id', 'approval_submitted_by_id', 'measurement_unit_id',
         'latitude', 'longitude',
+        'progress_time_weight_override', 'progress_cost_weight_override',
     }
     root = Project.objects.filter(pk=p.pk).values().get()
     old_fields = {key: value for key, value in root.items() if key not in later_fields}

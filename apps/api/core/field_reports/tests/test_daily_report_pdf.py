@@ -27,8 +27,10 @@ def test_pdf_export_contains_unconditional_weather_impact_row_with_empty_notes(p
     # Run pdftotext to extract text
     proc = subprocess.run(['pdftotext', '-', '-'], input=pdf_bytes, capture_output=True)
     text = unicodedata.normalize('NFKD', proc.stdout.decode('utf-8', errors='ignore'))
-    # Label «توضیحات و اثرات شرایط جوی» or its shaped form should appear in the generated document
-    assert 'توضیحات و اثرات شرایط جوی' in text or 'شرایط جوی' in text
+    cleaned = ''.join(ch for ch in text if unicodedata.category(ch) != 'Cf')
+    collapsed = ' '.join(cleaned.split())
+    # Label «توضیحات و اثرات شرایط جوی» should appear even when wrapped across two lines in the header label column
+    assert 'توضیحات و اثرات شرایط جوی' in collapsed or 'شرایط جوی' in collapsed
 
 
 @pytest.mark.django_db
