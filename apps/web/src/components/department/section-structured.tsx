@@ -209,25 +209,48 @@ export function StructuredSection({
   const rows = query.data ?? [];
 
   return (
-    <section className="space-y-3" data-testid={`unit-section-${section}`}>
-      <h3 className="text-sm font-semibold">{t(titleKey)}</h3>
-      {rows.length === 0 ? <p className="text-sm text-muted-foreground">{t(emptyKey)}</p> : null}
-      <ul className="space-y-2">
+    <section className="space-y-4" data-testid={`unit-section-${section}`}>
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="text-sm font-semibold tracking-tight">{t(titleKey)}</h3>
+        <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
+          {rows.length.toLocaleString("fa-IR")}
+        </span>
+      </div>
+      {rows.length === 0 ? (
+        <p className="rounded-lg border border-dashed border-border bg-muted/30 px-4 py-6 text-center text-sm text-muted-foreground">
+          {t(emptyKey)}
+        </p>
+      ) : null}
+      <ul className="space-y-2.5">
         {rows.map((row) => (
-          <li key={row.id || (row as UnitSectionRow & { client_id?: string }).client_id} className="flex items-start justify-between gap-2 rounded border p-2 text-sm">
-            <div className="flex min-w-0 flex-1 items-start gap-2">
-              <RowSyncStatusBadge
-                status={(row as UnitSectionRow & { sync_status?: string }).sync_status ?? "synced"}
-              />
-              {(row as UnitSectionRow & { field_error?: { field: string; code: string } }).field_error ? (
-                <p role="alert" data-testid="row-field-error" className="text-xs text-destructive">
-                  {t("offline.fieldError", (row as unknown as { field_error: { field: string; code: string } }).field_error)}
-                </p>
-              ) : null}
-              <RowSummary row={row} overdueLabel={t("businessDepartment.unitReport.sections.issues.overdue")} />
+          <li
+            key={row.id || (row as UnitSectionRow & { client_id?: string }).client_id}
+            className="flex items-start justify-between gap-3 rounded-xl border border-border/70 bg-card p-3.5 text-sm shadow-2xs transition-colors hover:border-border"
+          >
+            <div className="flex min-w-0 flex-1 items-start gap-3">
+              <div className="pt-0.5 shrink-0">
+                <RowSyncStatusBadge
+                  status={(row as UnitSectionRow & { sync_status?: string }).sync_status ?? "synced"}
+                />
+              </div>
+              <div className="min-w-0 flex-1 space-y-1">
+                {(row as UnitSectionRow & { field_error?: { field: string; code: string } }).field_error ? (
+                  <p role="alert" data-testid="row-field-error" className="text-xs text-destructive">
+                    {t("offline.fieldError", (row as unknown as { field_error: { field: string; code: string } }).field_error)}
+                  </p>
+                ) : null}
+                <RowSummary row={row} overdueLabel={t("businessDepartment.unitReport.sections.issues.overdue")} />
+              </div>
             </div>
             {editable ? (
-              <Button type="button" variant="ghost" onClick={() => remove.mutate(row)} aria-label={t("common.delete", { defaultValue: "Delete" })}>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="shrink-0 text-muted-foreground hover:text-destructive"
+                onClick={() => remove.mutate(row)}
+                aria-label={t("common.delete", { defaultValue: "Delete" })}
+              >
                 <Trash2 className="size-4" />
               </Button>
             ) : null}
@@ -353,6 +376,32 @@ function sectionKey(section: string): string {
   return "visits";
 }
 
+const SEVERITY_META: Record<string, { labelFa: string; className: string }> = {
+  minor: {
+    labelFa: "جزئی",
+    className: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30",
+  },
+  moderate: {
+    labelFa: "متوسط",
+    className: "bg-orange-500/15 text-orange-700 dark:text-orange-300 border-orange-500/30",
+  },
+  major: {
+    labelFa: "شدید",
+    className: "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30",
+  },
+};
+
+const ISSUE_KIND_META: Record<string, { labelFa: string; className: string }> = {
+  barrier: {
+    labelFa: "مانع اجرایی",
+    className: "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30",
+  },
+  issue: {
+    labelFa: "مشکل",
+    className: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30",
+  },
+};
+
 function RowSummary({ row, overdueLabel }: { row: UnitSectionRow; overdueLabel: string }) {
   const label =
     row.activity_description ||
@@ -361,11 +410,64 @@ function RowSummary({ row, overdueLabel }: { row: UnitSectionRow; overdueLabel: 
     row.volume_m3 ||
     row.id;
   const overdue = row.due_date ? row.due_date < new Date().toISOString().slice(0, 10) : false;
+  const severityInfo = row.severity ? SEVERITY_META[row.severity] : null;
+  const kindInfo = row.kind ? ISSUE_KIND_META[row.kind] : null;
+  const extra = row as UnitSectionRow & {
+    immediate_action?: string;
+    structural_element?: string;
+    batching_plant?: string;
+    sampling_state?: string;
+    location?: string;
+    quantity?: string | number | null;
+    unit?: string | null;
+    notes?: string;
+  };
+
   return (
-    <div>
-      <p>{label}</p>
-      {row.severity ? <p className="text-xs">{row.severity}</p> : null}
-      {overdue ? <p className="text-xs text-destructive">{overdueLabel}</p> : null}
+    <div className="space-y-1.5">
+      <div className="flex flex-wrap items-center gap-2">
+        {kindInfo ? (
+          <span className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-medium ${kindInfo.className}`}>
+            {kindInfo.labelFa}
+          </span>
+        ) : null}
+        {severityInfo ? (
+          <span className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-medium ${severityInfo.className}`}>
+            شدت: {severityInfo.labelFa}
+          </span>
+        ) : row.severity ? (
+          <span className="inline-flex items-center rounded-md border border-border bg-muted px-2 py-0.5 text-[11px] font-medium">
+            {row.severity}
+          </span>
+        ) : null}
+        {row.volume_m3 ? (
+          <span className="inline-flex items-center rounded-md border border-brand-500/30 bg-brand-500/10 px-2 py-0.5 text-[11px] font-semibold text-brand-700 dark:text-brand-300">
+            {row.volume_m3} m³
+          </span>
+        ) : null}
+        {extra.sampling_state === "sampling_declared" ? (
+          <span className="inline-flex items-center rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
+            نمونه‌گیری شده
+          </span>
+        ) : null}
+        {overdue ? (
+          <span className="inline-flex items-center rounded-md border border-destructive/30 bg-destructive/10 px-2 py-0.5 text-[11px] font-medium text-destructive">
+            {overdueLabel}
+          </span>
+        ) : null}
+      </div>
+      <p className="font-medium leading-relaxed text-foreground">{label}</p>
+      {(extra.immediate_action || extra.structural_element || extra.batching_plant || extra.location || extra.quantity || extra.notes || row.due_date) ? (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+          {extra.immediate_action ? <span>اقدام فوری: {extra.immediate_action}</span> : null}
+          {extra.structural_element ? <span>عضو: {extra.structural_element}</span> : null}
+          {extra.batching_plant ? <span>بچینگ: {extra.batching_plant}</span> : null}
+          {extra.location ? <span>محل: {extra.location}</span> : null}
+          {extra.quantity ? <span>مقدار: {extra.quantity} {extra.unit || ""}</span> : null}
+          {row.due_date ? <span>سررسید: {row.due_date}</span> : null}
+          {extra.notes ? <span>یادداشت: {extra.notes}</span> : null}
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -1,8 +1,12 @@
 import { useTranslation } from "react-i18next";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, useParams } from "react-router";
-import { Download } from "lucide-react";
+import { Link, useNavigate, useParams } from "react-router";
+import { ArrowRight, Download, FileSpreadsheet, FileText } from "lucide-react";
+import { SpecialtyUnitsQuickBar } from "@/components/department/specialty-units-quick-bar";
+import { buildDailyReportViewTour } from "@/components/daily_reports/tours/daily-report-view.tour";
+import { ProductTourButton } from "@/components/tour/ProductTourButton";
+import { useProductTour } from "@/components/tour/useProductTour";
 import { useToast } from "@/components/ui/toast";
 import { usePermission } from "@/app/contexts/project-context";
 import { dailyReportWorkflowErrorMessage } from "@/components/daily_reports/workflow-error-message";
@@ -45,8 +49,16 @@ import { DailyReportSummaryView } from "@/components/daily_reports/summary/Daily
 import { Button } from "@/components/ui/sprint-button";
 
 export default function DailyReportViewPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isFa = (i18n.language || "fa").startsWith("fa");
+  const tourSteps = useMemo(() => buildDailyReportViewTour({ isFa }), [isFa]);
+  const { startTour } = useProductTour({
+    tourId: "daily-report-view",
+    steps: tourSteps,
+    autoStart: true,
+  });
   const { projectId = "", reportId = "" } = useParams();
+  const navigate = useNavigate();
   const toast = useToast();
   const queryClient = useQueryClient();
   const { has } = usePermission(projectId);
@@ -232,79 +244,123 @@ export default function DailyReportViewPage() {
   };
 
   return (
-    <main className='page-main page-shell mx-auto  px-4 py-6'>
-      <Breadcrumb
-        items={[
-          { label: "گزارش‌های روزانه", href: base },
-          { label: `گزارش ${formatDisplayDate(report.report_date)}` },
-        ]}
-      />
-      <PageHeader
-        title={t("dailyReports.referenceHeader.title", {
-          date: formatDisplayDate(header?.report_date ?? report.report_date),
-          day: header?.day_of_week ?? report.day_of_week,
-        })}
-        subtitle={
-          report.prepared_by_name
-            ? t("dailyReports.referenceHeader.preparer", { name: header?.prepared_by_name ?? report.prepared_by_name })
-            : undefined
-        }
-        actions={
-          <div className='flex gap-2'>
-            {canEditVersion && !report.is_auto_summary &&
-            (report.status === "draft" || report.status === "rejected") ? (
-              <Link
-                to={`${base}/${reportId}/edit`}
-                className='rounded-md border border-border px-4 py-2 text-sm hover:bg-muted/40'
+    <main className='mx-auto w-full max-w-[1400px] space-y-5 px-4 py-5 sm:px-6'>
+      <header className='overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm' data-tour='dr-view-header'>
+        <div className='h-1 w-full bg-gradient-to-l from-safety-500 via-safety-600 to-brand-800' aria-hidden='true' />
+        <div className='space-y-3.5 p-4 sm:px-6 sm:py-4'>
+          <div className='flex flex-wrap items-center justify-between gap-3'>
+            <div className='flex min-w-0 flex-1 items-center gap-3.5'>
+              <span
+                className='flex size-11 shrink-0 items-center justify-center rounded-2xl border border-safety-500/25 bg-safety-500/12 text-safety-700 shadow-2xs dark:text-safety-300'
+                aria-hidden='true'
               >
-                {t("common.edit")}
-              </Link>
-            ) : null}
-            <button
-              type='button'
-              onClick={exportExcel}
-              disabled={downloadingExcel}
-              className='inline-flex items-center gap-1 rounded-md border border-border bg-card px-4 py-2 text-sm text-foreground hover:bg-muted disabled:opacity-50'
-            >
-              <Download className='size-4' />
-              {t("dailyReports.referenceHeader.dailyExcel")}
-            </button>
-            <button
-              type='button'
-              onClick={exportPdf}
-              disabled={downloading}
-              className='inline-flex items-center gap-1 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:bg-primary/90 disabled:opacity-50'
-            >
-              <Download className='size-4' />
-              {t("dailyReports.referenceHeader.dailyPdf")}
-            </button>
+                <FileText className='size-5' />
+              </span>
+              <div className='min-w-0'>
+                <div className='flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground'>
+                  <button
+                    type='button'
+                    onClick={() => navigate(base)}
+                    className='inline-flex items-center gap-1 transition-colors hover:text-foreground'
+                  >
+                    <ArrowRight className='size-3.5 rtl:rotate-0 ltr:rotate-180' aria-hidden='true' />
+                    <span>گزارش‌های روزانه</span>
+                  </button>
+                  {report.prepared_by_name ? (
+                    <>
+                      <span aria-hidden='true'>·</span>
+                      <span>
+                        {t("dailyReports.referenceHeader.preparer", {
+                          name: header?.prepared_by_name ?? report.prepared_by_name,
+                        })}
+                      </span>
+                    </>
+                  ) : null}
+                </div>
+                <h1 className='mt-0.5 truncate text-lg font-bold tracking-tight text-foreground sm:text-xl'>
+                  {t("dailyReports.referenceHeader.title", {
+                    date: formatDisplayDate(header?.report_date ?? report.report_date),
+                    day: header?.day_of_week ?? report.day_of_week,
+                  })}
+                </h1>
+              </div>
+            </div>
+
+            <div className='flex flex-wrap items-center gap-2'>
+              {canEditVersion && !report.is_auto_summary &&
+              (report.status === "draft" || report.status === "rejected") ? (
+                <Link
+                  to={`${base}/${reportId}/edit`}
+                  className='inline-flex h-9 items-center rounded-xl border border-border px-3.5 text-xs font-medium hover:bg-muted/40'
+                >
+                  {t("common.edit")}
+                </Link>
+              ) : null}
+              <div className='flex flex-wrap items-center gap-2' data-tour='dr-view-exports'>
+                <button
+                  type='button'
+                  onClick={exportExcel}
+                  disabled={downloadingExcel}
+                  className='inline-flex h-9 items-center gap-1.5 rounded-xl border border-border/80 bg-background px-3.5 text-xs font-medium text-foreground shadow-2xs transition-colors hover:bg-muted disabled:opacity-50'
+                >
+                  <FileSpreadsheet className='size-4 text-emerald-600 dark:text-emerald-400' aria-hidden='true' />
+                  {t("dailyReports.referenceHeader.dailyExcel")}
+                </button>
+                <button
+                  type='button'
+                  onClick={exportPdf}
+                  disabled={downloading}
+                  className='inline-flex h-9 items-center gap-1.5 rounded-xl border border-border/80 bg-background px-3.5 text-xs font-medium text-foreground shadow-2xs transition-colors hover:bg-muted disabled:opacity-50'
+                >
+                  <Download className='size-4 text-rose-600 dark:text-rose-400' aria-hidden='true' />
+                  {t("dailyReports.referenceHeader.dailyPdf")}
+                </button>
+              </div>
+              <div data-tour='dr-view-tour-trigger'>
+                <ProductTourButton onClick={startTour} />
+              </div>
+            </div>
           </div>
-        }
-      />
+
+          <SpecialtyUnitsQuickBar
+            projectId={projectId}
+            activeSlug='daily-reports'
+            date={report.report_date}
+          />
+        </div>
+      </header>
 
       <div className='space-y-5'>
         {headerQuery.isError ? <QueryErrorState onRetry={() => void headerQuery.refetch()} /> : null}
         {header ? (
-          <div className='grid gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-2 lg:grid-cols-4'>
-            <Info label={t("dailyReports.referenceHeader.project")} value={header.project_name} />
-            <Info label={t("dailyReports.referenceHeader.contract")} value={header.contract_number ?? unknown} />
-            <Info label={t("dailyReports.referenceHeader.number")} value={header.official_numbering.official_report_number ?? unknown} />
-            <Info label={t("dailyReports.referenceHeader.day")} value={String(header.official_numbering.project_day ?? unknown)} />
-            <Info label={t("dailyReports.referenceHeader.wind")} value={header.weather.wind_speed ?? unknown} />
-            <Info label={t("dailyReports.referenceHeader.ground")} value={header.weather.soil_condition ?? unknown} />
-            <Info label={t("dailyReports.referenceHeader.forecast", { provider: header.weather.forecast_provider })}
-              value={header.weather.forecast_days.map(
-                (day) => `${formatDisplayDate(day.date)} · ${day.air_temperature_c} °C`,
-              ).join("\n") || unknown}
-            />
-            <Info label={t("dailyReports.referenceHeader.shifts")}
-              value={header.worked_shifts.map((shift) => t("dailyReports.referenceHeader.shiftLine", {
-                shift: shift.shift_id,
-                start: shiftTimestamp(shift.actual_start_at),
-                end: shiftTimestamp(shift.actual_end_at),
-                duration: shift.actual_duration_hours ?? unknown,
-              })).join("\n") || unknown}
-            />
+          <div className='overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm' data-tour='dr-view-reference'>
+            <div className='grid grid-cols-2 divide-y divide-border/60 sm:grid-cols-4 sm:divide-y-0 sm:divide-x sm:divide-x-reverse'>
+              <Info label={t("dailyReports.referenceHeader.project")} value={header.project_name} unknown={unknown} />
+              <Info label={t("dailyReports.referenceHeader.number")} value={header.official_numbering.official_report_number ?? unknown} unknown={unknown} mono />
+              <Info label={t("dailyReports.referenceHeader.contract")} value={header.contract_number ?? unknown} unknown={unknown} mono />
+              <Info label={t("dailyReports.referenceHeader.day")} value={String(header.official_numbering.project_day ?? unknown)} unknown={unknown} />
+            </div>
+            {(header.weather.wind_speed || header.weather.soil_condition || header.weather.forecast_days.length > 0 || header.worked_shifts.length > 0) ? (
+              <div className='grid grid-cols-2 gap-3 border-t border-border/60 bg-muted/20 px-4 py-3 sm:grid-cols-4'>
+                <Info compact label={t("dailyReports.referenceHeader.wind")} value={header.weather.wind_speed ?? unknown} unknown={unknown} />
+                <Info compact label={t("dailyReports.referenceHeader.ground")} value={header.weather.soil_condition ?? unknown} unknown={unknown} />
+                <Info compact label={t("dailyReports.referenceHeader.forecast", { provider: header.weather.forecast_provider })}
+                  value={header.weather.forecast_days.map(
+                    (day) => `${formatDisplayDate(day.date)} · ${day.air_temperature_c} °C`,
+                  ).join("\n") || unknown}
+                  unknown={unknown}
+                />
+                <Info compact label={t("dailyReports.referenceHeader.shifts")}
+                  value={header.worked_shifts.map((shift) => t("dailyReports.referenceHeader.shiftLine", {
+                    shift: shift.shift_id,
+                    start: shiftTimestamp(shift.actual_start_at),
+                    end: shiftTimestamp(shift.actual_end_at),
+                    duration: shift.actual_duration_hours ?? unknown,
+                  })).join("\n") || unknown}
+                  unknown={unknown}
+                />
+              </div>
+            ) : null}
           </div>
         ) : null}
         <ApprovalStatusBar
@@ -321,13 +377,15 @@ export default function DailyReportViewPage() {
 
         {report.is_auto_summary ? (
           <>
-            <DailyReportSummaryView
-              report={report}
-              workedShifts={header?.worked_shifts}
-              projectName={projectQuery.data?.project_name}
-              contractNumber={projectQuery.data?.contract_number}
-              employer={projectQuery.data?.employer}
-            />
+            <div data-tour='dr-view-summary'>
+              <DailyReportSummaryView
+                report={report}
+                workedShifts={header?.worked_shifts}
+                projectName={projectQuery.data?.project_name}
+                contractNumber={projectQuery.data?.contract_number}
+                employer={projectQuery.data?.employer}
+              />
+            </div>
             {canEditVersion ? (
               <div
                 className='space-y-4 rounded-xl border border-border bg-card p-4'
@@ -622,11 +680,33 @@ export default function DailyReportViewPage() {
   );
 }
 
-function Info({ label, value }: { label: string; value: string }) {
+function Info({
+  label,
+  value,
+  unknown,
+  mono,
+  compact,
+}: {
+  label: string;
+  value: string;
+  unknown?: string;
+  mono?: boolean;
+  compact?: boolean;
+}) {
+  const isMuted = Boolean(unknown && value === unknown);
   return (
-    <div>
-      <p className='text-xs text-muted-foreground'>{label}</p>
-      <p className='whitespace-pre-line text-sm font-medium' dir='auto'>{value}</p>
+    <div className={compact ? "" : "px-4 py-3.5"}>
+      <p className='text-[11px] font-medium text-muted-foreground'>{label}</p>
+      <p
+        className={`mt-1 whitespace-pre-line text-sm tabular-nums ${
+          mono && !isMuted ? "font-mono text-xs" : ""
+        } ${
+          isMuted ? "font-normal text-muted-foreground/75" : "font-semibold text-foreground"
+        }`}
+        dir='auto'
+      >
+        {value}
+      </p>
     </div>
   );
 }
@@ -639,7 +719,7 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <div className='rounded-xl border border-border bg-card p-4'>
+    <div className='rounded-2xl border border-border bg-card p-5 shadow-sm'>
       <h3 className='mb-3 text-base font-semibold'>{title}</h3>
       {children}
     </div>

@@ -3,7 +3,28 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Download } from "lucide-react";
+import {
+  AlertTriangle,
+  Calendar,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  ClipboardList,
+  Clock,
+  Download,
+  Eye,
+  FileSpreadsheet,
+  FileText,
+  History,
+  Layers,
+  Lock,
+  Package,
+  Send,
+  ShieldAlert,
+  Truck,
+  User,
+  Users,
+} from "lucide-react";
 import {
   downloadUnitReportPdf,
   downloadUnitReportExcel,
@@ -403,19 +424,30 @@ export function UnitDailyReportPanel({
     }
   };
 
+  const handleShiftDate = (deltaDays: number) => {
+    const base = activeDate ? new Date(`${activeDate}T00:00:00Z`) : new Date();
+    if (Number.isNaN(base.getTime())) return;
+    base.setUTCDate(base.getUTCDate() + deltaDays);
+    handleDateChange(base.toISOString().slice(0, 10));
+  };
+
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const isFa = (i18n.language || "fa").startsWith("fa");
+
   return (
     <section
       id="container-unitDailyReportPanel"
       aria-labelledby="text-unitDailyReportTitle"
-      className="space-y-5 rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6"
+      className="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
-        <div className="flex flex-wrap items-center gap-3">
-          <h2 id="text-unitDailyReportTitle" className="text-lg font-semibold tracking-tight">
+      {/* Band 1: Unified Editorial Command Bar (Title + Status + Joined Date Stepper) */}
+      <div className="flex flex-col gap-3 border-b border-border/70 bg-gradient-to-b from-muted/35 to-card px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <h2 id="text-unitDailyReportTitle" className="text-base font-bold tracking-tight text-foreground sm:text-lg">
             {t("businessDepartment.unitReport.title")}
           </h2>
           {report ? (
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Badge
                 id="badge-unitReportStatus"
                 variant={statusToVariant(report.status)}
@@ -432,74 +464,145 @@ export function UnitDailyReportPanel({
                   )}
                 />
               ) : null}
-              <span id="text-unitReportVersion" className="text-xs font-mono text-muted-foreground">
+              <span
+                id="text-unitReportVersion"
+                className="rounded-md border border-border/60 bg-background px-2 py-0.5 text-[11px] font-medium tabular-nums text-muted-foreground"
+              >
                 {t("businessDepartment.unitReport.version")} {report.version_number}
               </span>
-              {reportVersion ? <time dateTime={report.report_date}>{report.report_date}</time> : null}
+              {reportVersion ? <time dateTime={report.report_date} className="text-xs tabular-nums text-muted-foreground">{report.report_date}</time> : null}
             </div>
           ) : null}
+          {reportQuery.isFetching ? (
+            <span className="text-xs text-muted-foreground">{t("common.loading")}</span>
+          ) : null}
         </div>
-        {reportQuery.isFetching ? (
-          <span className="text-xs text-muted-foreground">{t("common.loading")}</span>
-        ) : null}
+
+        {!reportVersion && (
+          <div className="flex flex-wrap items-center gap-2" data-tour="unit-date-navigator">
+            <div className="inline-flex items-center overflow-hidden rounded-xl border border-border bg-background shadow-2xs">
+              <button
+                type="button"
+                className="inline-flex h-9 w-9 items-center justify-center border-e border-border/70 text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+                title={isFa ? "روز قبل" : "Previous day"}
+                aria-label={isFa ? "روز قبل" : "Previous day"}
+                onClick={() => handleShiftDate(-1)}
+              >
+                <ChevronRight className="size-4 rtl:rotate-0 ltr:rotate-180" aria-hidden="true" />
+              </button>
+              <div className="w-36 sm:w-40 [&>div]:gap-0 [&_input]:h-9 [&_input]:border-0 [&_input]:bg-transparent [&_input]:text-center [&_input]:text-sm [&_input]:font-medium [&_input]:shadow-none [&_input]:focus-visible:ring-0">
+                <JalaliDatePicker
+                  id="input-unitReportDate"
+                  name="unitReportDate"
+                  value={activeDate}
+                  onChange={handleDateChange}
+                />
+              </div>
+              <button
+                type="button"
+                className="inline-flex h-9 w-9 items-center justify-center border-s border-border/70 text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+                title={isFa ? "روز بعد" : "Next day"}
+                aria-label={isFa ? "روز بعد" : "Next day"}
+                onClick={() => handleShiftDate(1)}
+              >
+                <ChevronLeft className="size-4 rtl:rotate-0 ltr:rotate-180" aria-hidden="true" />
+              </button>
+            </div>
+            {activeDate !== todayIso ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-9 gap-1.5 rounded-xl px-3 text-xs font-medium text-safety-700 border-safety-500/30 bg-safety-500/8 hover:bg-safety-500/15 dark:text-safety-300"
+                onClick={() => handleDateChange(todayIso)}
+              >
+                <Calendar className="size-3.5" aria-hidden="true" />
+                {isFa ? "امروز" : "Today"}
+              </Button>
+            ) : null}
+          </div>
+        )}
       </div>
 
       {reportVersion && versionQuery.isError ? (
-        <p role="alert">{t("businessDepartment.unitReport.sourceVersionUnavailable")}</p>
+        <p role="alert" className="px-5 py-3 text-sm text-destructive">{t("businessDepartment.unitReport.sourceVersionUnavailable")}</p>
       ) : null}
 
-      {!reportVersion && <>
-      <LocalDraftList
-        businessId={businessId}
-        unit={unit}
-        activeDate={activeDate}
-        onOpen={handleDateChange}
-      />
-
-      <div className="flex flex-wrap items-end gap-4">
-        <div className="w-full sm:w-64">
-          <JalaliDatePicker
-            id="input-unitReportDate"
-            name="unitReportDate"
-            label={t("businessDepartment.unitReport.selectDate")}
-            fieldClassName="gap-2.5"
-            className="h-11 rounded-lg bg-background"
-            value={activeDate}
-            onChange={handleDateChange}
+      {!reportVersion && (
+        <>
+          <LocalDraftList
+            businessId={businessId}
+            unit={unit}
+            activeDate={activeDate}
+            onOpen={handleDateChange}
           />
-        </div>
 
-        {report === null && !currentQuery.isLoading ? (
-          <>
-            {SUB_DISCIPLINE_OPTIONS[unit] ? (
-              <div className="w-full sm:w-64">
-                <Label htmlFor="select-unitReportSubDiscipline" className="mb-2.5 leading-5">{t("businessDepartment.unitReport.selectSubDisciplineDefault", "انتخاب زیررشته (اختیاری)")}</Label>
-                <Select dir={i18n.dir()} value={selectedSubDiscipline || "__none__"} onValueChange={(value) => setSelectedSubDiscipline(value === "__none__" ? "" : value)}>
-                  <SelectTrigger id="select-unitReportSubDiscipline" data-testid="select-sub-discipline" className="w-full rounded-lg bg-background data-[size=default]:h-11"><SelectValue /></SelectTrigger>
-                  <SelectContent position="popper">
-                    <SelectItem value="__none__">{t("businessDepartment.unitReport.selectSubDisciplineDefault", "انتخاب زیررشته (اختیاری)")}</SelectItem>
-                    {SUB_DISCIPLINE_OPTIONS[unit]?.map((opt) => <SelectItem key={opt.value} value={opt.value}>{t(opt.labelKey, opt.value)}</SelectItem>)}
-                  </SelectContent>
-                </Select>
+          {report === null && !currentQuery.isLoading ? (
+            <div className="m-5 flex flex-col gap-4 rounded-xl border border-dashed border-border bg-muted/25 p-5 sm:flex-row sm:items-end sm:justify-between">
+              <div className="space-y-1">
+                <p id="text-noUnitReport" className="text-sm font-semibold text-foreground">
+                  {t("businessDepartment.unitReport.noReport")}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {isFa
+                    ? "برای ثبت فعالیت‌ها، نیروی انسانی و وقایع این تاریخ، پیش‌نویس گزارش واحد را ایجاد کنید."
+                    : "Create a draft unit daily report to log activities, workforce, and site events for this date."}
+                </p>
               </div>
-            ) : null}
-            <Button id="button-createUnitReportDraft" type="button" className="h-11 rounded-lg" disabled={openMutation.isPending || !activeDate} onClick={() => void handleCreateDraft()}>
-              {openMutation.isPending ? t("common.loading") : t("businessDepartment.unitReport.createDraft")}
-            </Button>
-            <p id="text-noUnitReport" className="w-full rounded-lg border border-dashed border-border bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
-              {t("businessDepartment.unitReport.noReport")}
-            </p>
-          </>
-        ) : null}
-      </div>
-      </>}
+              <div className="flex flex-wrap items-end gap-3">
+                {SUB_DISCIPLINE_OPTIONS[unit] ? (
+                  <div className="w-full sm:w-56">
+                    <Label htmlFor="select-unitReportSubDiscipline" className="mb-1.5 text-xs">
+                      {t("businessDepartment.unitReport.selectSubDisciplineDefault", "انتخاب زیررشته (اختیاری)")}
+                    </Label>
+                    <Select
+                      dir={i18n.dir()}
+                      value={selectedSubDiscipline || "__none__"}
+                      onValueChange={(value) => setSelectedSubDiscipline(value === "__none__" ? "" : value)}
+                    >
+                      <SelectTrigger
+                        id="select-unitReportSubDiscipline"
+                        data-testid="select-sub-discipline"
+                        className="w-full rounded-lg bg-background data-[size=default]:h-10"
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent position="popper">
+                        <SelectItem value="__none__">
+                          {t("businessDepartment.unitReport.selectSubDisciplineDefault", "انتخاب زیررشته (اختیاری)")}
+                        </SelectItem>
+                        {SUB_DISCIPLINE_OPTIONS[unit]?.map((opt) => (
+                          <SelectItem key={opt.value} value={opt.value}>
+                            {t(opt.labelKey, opt.value)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                ) : null}
+                <Button
+                  id="button-createUnitReportDraft"
+                  type="button"
+                  className="h-10 rounded-xl px-5"
+                  disabled={openMutation.isPending || !activeDate}
+                  onClick={() => void handleCreateDraft()}
+                >
+                  {openMutation.isPending
+                    ? t("common.loading")
+                    : t("businessDepartment.unitReport.createDraft")}
+                </Button>
+              </div>
+            </div>
+          ) : null}
+        </>
+      )}
 
       {actionError ? (
         <div
           id="alert-unitReportActionError"
           role="alert"
           data-error-code={actionErrorCode || undefined}
-          className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
+          className="mx-5 mt-4 rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
         >
           <div className="flex items-center justify-between gap-2">
             <span>{actionError}</span>
@@ -513,113 +616,218 @@ export function UnitDailyReportPanel({
       ) : null}
 
       {report ? (
-        <div className="space-y-4">
-          <div className="space-y-2 rounded-lg border border-border/40 p-3 bg-muted/10">
-            <TextArea
-              id="input-unitReportGeneralNotes"
-              data-testid="unit-report-general-notes"
-              name="unitReportNotes"
-              label={t("businessDepartment.unitReport.generalNotes", "یادداشت‌های عمومی واحد")}
-              value={headerNotes}
-              readOnly={!report.capabilities.can_edit || savingHeaderNotes}
-              onChange={(e) => setHeaderNotes(e.target.value)}
-              rows={2}
-            />
-            {report.capabilities.can_edit && <div className="flex justify-end">
-              <Button
-                id="button-saveUnitReportNotes"
-                data-testid="unit-report-save-btn"
-                disabled={savingHeaderNotes}
-                size="sm"
-                type="button"
-                onClick={() => void handleSaveHeaderNotes()}
+        <div>
+          {/* Band 2: Flat Workflow Stepper + Inline Audit Metadata (Zero nested box) */}
+          <div className="border-b border-border/60 bg-muted/20 px-5 py-3 space-y-2.5" data-tour="unit-workflow-bar">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <ol
+                aria-label={isFa ? "مراحل تأیید گزارش" : "Report approval workflow"}
+                className="flex flex-wrap items-center gap-2 text-xs font-medium"
               >
-                {t("common.save", "ذخیره")}
-              </Button>
-            </div>}
+                {[
+                  {
+                    key: "draft",
+                    label: t("businessDepartment.unitReport.statusDraft"),
+                    done: report.status === "submitted" || report.status === "approved",
+                    active: report.status === "draft" || report.status === "rejected",
+                  },
+                  {
+                    key: "submitted",
+                    label: t("businessDepartment.unitReport.statusSubmitted"),
+                    done: report.status === "approved",
+                    active: report.status === "submitted",
+                  },
+                  {
+                    key: "approved",
+                    label:
+                      report.status === "rejected"
+                        ? t("businessDepartment.unitReport.statusRejected")
+                        : t("businessDepartment.unitReport.statusApproved"),
+                    done: report.status === "approved",
+                    active: report.status === "approved" || report.status === "rejected",
+                    isRejected: report.status === "rejected",
+                  },
+                ].map((step, idx) => (
+                  <li key={step.key} className="flex items-center gap-2">
+                    {idx > 0 ? <span className="h-px w-5 bg-border" aria-hidden="true" /> : null}
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 ${
+                        step.isRejected
+                          ? "bg-destructive/15 text-destructive"
+                          : step.done
+                            ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                            : step.active
+                              ? "bg-safety-500/15 text-safety-700 dark:text-safety-300"
+                              : "bg-muted text-muted-foreground"
+                      }`}
+                    >
+                      {step.done ? (
+                        <CheckCircle2 className="size-3.5" aria-hidden="true" />
+                      ) : (
+                        <span className="inline-flex size-4 items-center justify-center rounded-full bg-current/15 text-[10px]">
+                          {idx + 1}
+                        </span>
+                      )}
+                      {step.label}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+
+              {!report.capabilities.can_edit &&
+              report.status !== "draft" &&
+              report.status !== "rejected" ? (
+                <span
+                  id="text-unitReportReadonlyNotice"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-background px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground"
+                >
+                  <Lock className="size-3" aria-hidden="true" />
+                  {t("businessDepartment.unitReport.readonlyState")}
+                </span>
+              ) : null}
+            </div>
+
+            <dl
+              id="dl-unitReportAudit"
+              className="grid grid-cols-2 gap-x-4 gap-y-2 border-t border-border/50 pt-2.5 lg:grid-cols-4"
+            >
+              <div className="flex items-center gap-2">
+                <User className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <div className="min-w-0">
+                  <dt className="text-[11px] text-muted-foreground">
+                    {t("businessDepartment.unitReport.preparer")}
+                  </dt>
+                  <dd id="text-unitReportPreparer" className="truncate text-xs font-semibold text-foreground">
+                    {report.audit.prepared_by?.display_name || "—"}
+                  </dd>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <Clock className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <div className="min-w-0">
+                  <dt className="text-[11px] text-muted-foreground">
+                    {t("businessDepartment.unitReport.lastChange")}
+                  </dt>
+                  <dd id="text-unitReportLastChange" className="truncate text-xs font-medium tabular-nums text-foreground" dir="ltr">
+                    {report.last_changed_at ? (
+                      <time dateTime={report.last_changed_at}>
+                        {formatDateTime(report.last_changed_at)}
+                      </time>
+                    ) : (
+                      "—"
+                    )}
+                  </dd>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <Send className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <div className="min-w-0">
+                  <dt className="text-[11px] text-muted-foreground">
+                    {t("businessDepartment.unitReport.submitter")}
+                  </dt>
+                  <dd id="text-unitReportSubmitter" className="flex flex-wrap items-baseline gap-x-1.5 text-xs font-semibold text-foreground">
+                    <span>{report.audit.submitted_by?.display_name || "—"}</span>
+                    {report.audit.submitted_at ? (
+                      <span className="text-[11px] font-normal tabular-nums text-muted-foreground" dir="ltr">
+                        <time dateTime={report.audit.submitted_at}>
+                          {formatDateTime(report.audit.submitted_at)}
+                        </time>
+                      </span>
+                    ) : null}
+                  </dd>
+                </div>
+              </div>
+              {report.status === "approved" ? (
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 className="size-3.5 shrink-0 text-emerald-600" aria-hidden="true" />
+                  <div className="min-w-0">
+                    <dt className="text-[11px] text-muted-foreground">
+                      {t("businessDepartment.unitReport.approver")}
+                    </dt>
+                    <dd id="text-unitReportApprover" className="flex flex-wrap items-baseline gap-x-1.5 text-xs font-semibold text-foreground">
+                      <span>{report.audit.approved_by?.display_name || "—"}</span>
+                      {report.audit.approved_at ? (
+                        <span className="text-[11px] font-normal tabular-nums text-muted-foreground" dir="ltr">
+                          <time dateTime={report.audit.approved_at}>
+                            {formatDateTime(report.audit.approved_at)}
+                          </time>
+                        </span>
+                      ) : null}
+                    </dd>
+                  </div>
+                </div>
+              ) : null}
+              {report.status === "rejected" ? (
+                <div className="flex items-center gap-2">
+                  <AlertTriangle className="size-3.5 shrink-0 text-destructive" aria-hidden="true" />
+                  <div className="min-w-0">
+                    <dt className="text-[11px] text-muted-foreground">
+                      {t("businessDepartment.unitReport.rejector")}
+                    </dt>
+                    <dd id="text-unitReportRejector" className="flex flex-wrap items-baseline gap-x-1.5 text-xs font-semibold text-foreground">
+                      <span>{report.audit.rejected_by?.display_name || "—"}</span>
+                      {report.audit.rejected_at ? (
+                        <span className="text-[11px] font-normal tabular-nums text-muted-foreground" dir="ltr">
+                          <time dateTime={report.audit.rejected_at}>
+                            {formatDateTime(report.audit.rejected_at)}
+                          </time>
+                        </span>
+                      ) : null}
+                    </dd>
+                  </div>
+                </div>
+              ) : null}
+            </dl>
           </div>
 
-          <dl
-            id="dl-unitReportAudit"
-            className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 rounded-lg border border-border/60 bg-muted/20 p-4"
-          >
-            <div className="space-y-0.5">
-              <dt className="text-xs text-muted-foreground">
-                {t("businessDepartment.unitReport.preparer")}
-              </dt>
-              <dd id="text-unitReportPreparer" className="text-sm font-medium">
-                {report.audit.prepared_by?.display_name || "—"}
-              </dd>
-            </div>
-            <div className="space-y-0.5">
-              <dt className="text-xs text-muted-foreground">
-                {t("businessDepartment.unitReport.lastChange")}
-              </dt>
-              <dd id="text-unitReportLastChange" className="text-sm font-medium">
-                {report.last_changed_at ? (
-                  <time dateTime={report.last_changed_at}>
-                    {formatDateTime(report.last_changed_at)}
-                  </time>
-                ) : (
-                  "—"
-                )}
-              </dd>
-            </div>
-            <div className="space-y-0.5">
-              <dt className="text-xs text-muted-foreground">
-                {t("businessDepartment.unitReport.submitter")}
-              </dt>
-              <dd id="text-unitReportSubmitter" className="text-sm font-medium">
-                {report.audit.submitted_by?.display_name || "—"}
-                {report.audit.submitted_at ? (
-                  <span className="block text-xs text-muted-foreground">
-                    <time dateTime={report.audit.submitted_at}>
-                      {formatDateTime(report.audit.submitted_at)}
-                    </time>
-                  </span>
-                ) : null}
-              </dd>
-            </div>
-            {report.status === "approved" ? (
-              <div className="space-y-0.5">
-                <dt className="text-xs text-muted-foreground">
-                  {t("businessDepartment.unitReport.approver")}
-                </dt>
-                <dd id="text-unitReportApprover" className="text-sm font-medium">
-                  {report.audit.approved_by?.display_name || "—"}
-                  {report.audit.approved_at ? (
-                    <span className="block text-xs text-muted-foreground">
-                      <time dateTime={report.audit.approved_at}>
-                        {formatDateTime(report.audit.approved_at)}
-                      </time>
-                    </span>
-                  ) : null}
-                </dd>
+          {/* Band 3: Right-Accented General Notes Band */}
+          {report.capabilities.can_edit ? (
+            <div className="space-y-2 border-b border-border/60 bg-background/50 px-5 py-3.5">
+              <TextArea
+                id="input-unitReportGeneralNotes"
+                data-testid="unit-report-general-notes"
+                name="unitReportNotes"
+                label={t("businessDepartment.unitReport.generalNotes", "یادداشت‌های عمومی واحد")}
+                value={headerNotes}
+                readOnly={savingHeaderNotes}
+                onChange={(e) => setHeaderNotes(e.target.value)}
+                rows={2}
+              />
+              <div className="flex justify-end">
+                <Button
+                  id="button-saveUnitReportNotes"
+                  data-testid="unit-report-save-btn"
+                  disabled={savingHeaderNotes}
+                  size="sm"
+                  type="button"
+                  onClick={() => void handleSaveHeaderNotes()}
+                >
+                  {t("common.save", "ذخیره")}
+                </Button>
               </div>
-            ) : null}
-            {report.status === "rejected" ? (
-              <div className="space-y-0.5">
-                <dt className="text-xs text-muted-foreground">
-                  {t("businessDepartment.unitReport.rejector")}
-                </dt>
-                <dd id="text-unitReportRejector" className="text-sm font-medium">
-                  {report.audit.rejected_by?.display_name || "—"}
-                  {report.audit.rejected_at ? (
-                    <span className="block text-xs text-muted-foreground">
-                      <time dateTime={report.audit.rejected_at}>
-                        {formatDateTime(report.audit.rejected_at)}
-                      </time>
-                    </span>
-                  ) : null}
-                </dd>
+            </div>
+          ) : headerNotes.trim() ? (
+            <div
+              id="input-unitReportGeneralNotes"
+              data-testid="unit-report-general-notes"
+              className="flex items-start gap-3 border-b border-border/60 border-s-4 border-s-brand-600 bg-brand-50/40 px-5 py-3 dark:bg-brand-950/20"
+            >
+              <FileText className="mt-0.5 size-4 shrink-0 text-brand-600 dark:text-brand-400" aria-hidden="true" />
+              <div className="min-w-0 space-y-0.5">
+                <div className="text-[11px] font-semibold text-brand-700 dark:text-brand-300">
+                  {t("businessDepartment.unitReport.generalNotes", "یادداشت‌های عمومی واحد")}
+                </div>
+                <p dir="auto" className="text-sm leading-relaxed text-foreground whitespace-pre-wrap">
+                  {headerNotes}
+                </p>
               </div>
-            ) : null}
-          </dl>
+            </div>
+          ) : null}
 
           {report.status === "rejected" && report.audit.rejection_reason ? (
             <div
               id="container-unitReportRejectionReason"
-              className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 space-y-1"
+              className="border-b border-destructive/25 border-s-4 border-s-destructive bg-destructive/8 px-5 py-3 space-y-1"
             >
               <div className="text-xs font-semibold text-destructive">
                 {t("businessDepartment.unitReport.rejectionReason")}
@@ -634,131 +842,143 @@ export function UnitDailyReportPanel({
             </div>
           ) : null}
 
-          {!report.capabilities.can_edit &&
-          report.status !== "draft" &&
-          report.status !== "rejected" ? (
-            <p id="text-unitReportReadonlyNotice" className="text-xs text-muted-foreground">
-              {t("businessDepartment.unitReport.readonlyState")}
-            </p>
-          ) : null}
+          {/* Band 4: Flat Grouped Action Toolbar */}
+          <div
+            id="container-unitReportActions"
+            data-tour="unit-actions-bar"
+            className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 bg-card px-5 py-2.5"
+          >
+            <div className="flex flex-wrap items-center gap-2">
+              {report.capabilities.can_submit ? (
+                <Button
+                  id="button-submitUnitReport"
+                  type="button"
+                  size="sm"
+                  disabled={submitMutation.isPending || savingHeaderNotes}
+                  onClick={() => void handleSubmit()}
+                >
+                  <Send className="size-3.5 me-1.5" aria-hidden="true" />
+                  {submitMutation.isPending
+                    ? t("common.loading")
+                    : t("businessDepartment.unitReport.actionSubmit")}
+                </Button>
+              ) : null}
 
-          <div id="container-unitReportActions" className="flex flex-wrap items-center gap-2">
-            {report.capabilities.can_submit ? (
-              <Button
-                id="button-submitUnitReport"
-                type="button"
-                size="sm"
-                disabled={submitMutation.isPending || savingHeaderNotes}
-                onClick={() => void handleSubmit()}
-              >
-                {submitMutation.isPending
-                  ? t("common.loading")
-                  : t("businessDepartment.unitReport.actionSubmit")}
-              </Button>
-            ) : null}
+              {report.capabilities.can_approve ? (
+                <Button
+                  id="button-approveUnitReport"
+                  type="button"
+                  size="sm"
+                  variant="default"
+                  disabled={approveMutation.isPending}
+                  onClick={() => void handleApprove()}
+                >
+                  <CheckCircle2 className="size-3.5 me-1.5" aria-hidden="true" />
+                  {approveMutation.isPending
+                    ? t("common.loading")
+                    : t("businessDepartment.unitReport.actionApprove")}
+                </Button>
+              ) : null}
 
-            {report.capabilities.can_approve ? (
-              <Button
-                id="button-approveUnitReport"
-                type="button"
-                size="sm"
-                variant="default"
-                disabled={approveMutation.isPending}
-                onClick={() => void handleApprove()}
-              >
-                {approveMutation.isPending
-                  ? t("common.loading")
-                  : t("businessDepartment.unitReport.actionApprove")}
-              </Button>
-            ) : null}
+              {report.capabilities.can_reject ? (
+                <Button
+                  id="button-openRejectUnitReportModal"
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    setRejectionReason("");
+                    setRejectionError(null);
+                    setRejectionErrorCode(null);
+                    setRejectModalOpen(true);
+                  }}
+                >
+                  {t("businessDepartment.unitReport.actionReject")}
+                </Button>
+              ) : null}
 
-            {report.capabilities.can_reject ? (
+              {report.capabilities.can_correct ? (
+                <Button
+                  id="button-correctUnitReport"
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={correctMutation.isPending}
+                  onClick={() => void handleCorrect()}
+                >
+                  {correctMutation.isPending
+                    ? t("common.loading")
+                    : t("businessDepartment.unitReport.actionCorrect")}
+                </Button>
+              ) : null}
+
+              {report.capabilities.can_delete ? (
+                <Button
+                  id="button-deleteUnitReport"
+                  type="button"
+                  size="sm"
+                  variant="destructive"
+                  disabled={deleteMutation.isPending}
+                  onClick={() => void handleDelete()}
+                >
+                  {deleteMutation.isPending
+                    ? t("common.loading")
+                    : t("businessDepartment.unitReport.actionDelete")}
+                </Button>
+              ) : null}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {report.capabilities.can_view_history ? (
+                <Button
+                  id="button-viewUnitReportHistory"
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  className="gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+                  onClick={() => setHistoryModalOpen(true)}
+                >
+                  <History className="size-3.5" aria-hidden="true" />
+                  {t("businessDepartment.unitReport.actionHistory")}
+                </Button>
+              ) : null}
+
               <Button
-                id="button-openRejectUnitReportModal"
+                id="button-exportUnitReportExcel"
                 type="button"
                 size="sm"
                 variant="outline"
-                onClick={() => {
-                  setRejectionReason("");
-                  setRejectionError(null);
-                  setRejectionErrorCode(null);
-                  setRejectModalOpen(true);
-                }}
+                className="gap-1.5 text-xs"
+                disabled={downloadingExcel}
+                onClick={() => void handleExportExcel()}
               >
-                {t("businessDepartment.unitReport.actionReject")}
+                <FileSpreadsheet className="size-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                {t(`dailyReports.referenceHeader.${unit === "buildings" ? "file5" : unit === "electrical" ? "file6" : "unitExcel"}`)}
               </Button>
-            ) : null}
-
-            {report.capabilities.can_correct ? (
               <Button
-                id="button-correctUnitReport"
+                id="button-exportUnitReportPdf"
                 type="button"
                 size="sm"
                 variant="outline"
-                disabled={correctMutation.isPending}
-                onClick={() => void handleCorrect()}
+                className="gap-1.5 text-xs"
+                disabled={downloadingPdf}
+                onClick={() => void handleExportPdf(report.id)}
               >
-                {correctMutation.isPending
-                  ? t("common.loading")
-                  : t("businessDepartment.unitReport.actionCorrect")}
+                <Download aria-hidden="true" className="size-3.5 text-rose-600 dark:text-rose-400" />
+                {t(`dailyReports.referenceHeader.${downloadingPdf ? "downloading" : "unitPdf"}`)}
               </Button>
-            ) : null}
-
-            {report.capabilities.can_delete ? (
-              <Button
-                id="button-deleteUnitReport"
-                type="button"
-                size="sm"
-                variant="destructive"
-                disabled={deleteMutation.isPending}
-                onClick={() => void handleDelete()}
-              >
-                {deleteMutation.isPending
-                  ? t("common.loading")
-                  : t("businessDepartment.unitReport.actionDelete")}
-              </Button>
-            ) : null}
-
-            {report.capabilities.can_view_history ? (
-              <Button
-                id="button-viewUnitReportHistory"
-                type="button"
-                size="sm"
-                variant="ghost"
-                onClick={() => setHistoryModalOpen(true)}
-              >
-                {t("businessDepartment.unitReport.actionHistory")}
-              </Button>
-            ) : null}
-
-            <Button
-              id="button-exportUnitReportExcel"
-              type="button"
-              size="sm"
-              variant="outline"
-              disabled={downloadingExcel}
-              onClick={() => void handleExportExcel()}
-            >
-              <Download className="size-4 ml-1" />
-              {t(`dailyReports.referenceHeader.${unit === "buildings" ? "file5" : unit === "electrical" ? "file6" : "unitExcel"}`)}
-            </Button>
-            <Button
-              id="button-exportUnitReportPdf"
-              type="button"
-              size="sm"
-              variant="outline"
-              disabled={downloadingPdf}
-              onClick={() => void handleExportPdf(report.id)}
-            >
-              <Download aria-hidden="true" className="size-4 ms-1" />
-              {t(`dailyReports.referenceHeader.${downloadingPdf ? "downloading" : "unitPdf"}`)}
-            </Button>
+            </div>
           </div>
 
           {unitSupportsActivitiesSection(unit) ||
           unitSupportsLaborSection(unit) ||
           unitSupportsMachinerySection(unit) ||
-          unitSupportsMaterialsSection(unit) ? (
+          unitSupportsMaterialsSection(unit) ||
+          unitSupportsConcreteSection(unit) ||
+          unitSupportsGeneralSection(unit) ||
+          unitSupportsIssuesSection(unit) ||
+          unitSupportsVisitsSection(unit) ||
+          unitSupportsHseSection(unit) ? (
             <Tabs
               defaultValue={
                 unitSupportsActivitiesSection(unit)
@@ -767,78 +987,126 @@ export function UnitDailyReportPanel({
                     ? "labor"
                     : unitSupportsMachinerySection(unit)
                       ? "machinery"
-                      : "materials"
+                      : unitSupportsMaterialsSection(unit)
+                        ? "materials"
+                        : unitSupportsHseSection(unit)
+                          ? "hse"
+                          : unitSupportsIssuesSection(unit)
+                            ? "issues"
+                            : unitSupportsVisitsSection(unit)
+                              ? "visits"
+                              : unitSupportsConcreteSection(unit)
+                                ? "concrete"
+                                : "general"
               }
               dir={i18n.dir()}
-              className="w-full pt-2"
+              className="w-full"
               data-testid="unit-report-sections-tabs"
             >
-              <TabsList
-                id="tablist-unitReportSections"
-                className="flex h-auto flex-wrap justify-start gap-1"
-              >
-                {unitSupportsActivitiesSection(unit) ? (
-                  <TabsTrigger
-                    id="tab-unitReportSection-activities"
-                    data-testid="unit-section-tab-activities"
-                    value="activities"
-                  >
-                    {t("businessDepartment.unitReport.sections.activities.tab")}
-                  </TabsTrigger>
-                ) : null}
-                {unitSupportsLaborSection(unit) ? (
-                  <TabsTrigger
-                    id="tab-unitReportSection-labor"
-                    data-testid="unit-section-tab-labor"
-                    value="labor"
-                  >
-                    {t("businessDepartment.unitReport.sections.labor.tab")}
-                  </TabsTrigger>
-                ) : null}
-                {unitSupportsMachinerySection(unit) ? (
-                  <TabsTrigger
-                    id="tab-unitReportSection-machinery"
-                    data-testid="unit-section-tab-machinery"
-                    value="machinery"
-                  >
-                    {t("businessDepartment.unitReport.sections.machinery.tab")}
-                  </TabsTrigger>
-                ) : null}
-                {unitSupportsMaterialsSection(unit) ? (
-                  <TabsTrigger
-                    id="tab-unitReportSection-materials"
-                    data-testid="unit-section-tab-materials"
-                    value="materials"
-                  >
-                    {t("businessDepartment.unitReport.sections.materials.tab")}
-                  </TabsTrigger>
-                ) : null}
-                {unitSupportsConcreteSection(unit) ? (
-                  <TabsTrigger id="tab-unitReportSection-concrete" value="concrete">
-                    {t("businessDepartment.unitReport.sections.concrete.tab")}
-                  </TabsTrigger>
-                ) : null}
-                {unitSupportsGeneralSection(unit) ? (
-                  <TabsTrigger id="tab-unitReportSection-general" value="general">
-                    {t("businessDepartment.unitReport.sections.general.tab")}
-                  </TabsTrigger>
-                ) : null}
-                {unitSupportsIssuesSection(unit) ? (
-                  <TabsTrigger id="tab-unitReportSection-issues" value="issues">
-                    {t("businessDepartment.unitReport.sections.issues.tab")}
-                  </TabsTrigger>
-                ) : null}
-                {unitSupportsVisitsSection(unit) ? (
-                  <TabsTrigger id="tab-unitReportSection-visits" value="visits">
-                    {t("businessDepartment.unitReport.sections.visits.tab")}
-                  </TabsTrigger>
-                ) : null}
-                {unitSupportsHseSection(unit) ? (
-                  <TabsTrigger id="tab-unitReportSection-hse" value="hse">
-                    {t("businessDepartment.unitReport.sections.hse.tab")}
-                  </TabsTrigger>
-                ) : null}
-              </TabsList>
+              {/* Band 5: Clean Editorial Underline Tabs (Safety-Orange active indicator) */}
+              <div className="border-b border-border/70 bg-muted/15 px-5 pt-2">
+                <TabsList
+                  id="tablist-unitReportSections"
+                  className="flex h-auto w-full flex-wrap justify-start gap-1 rounded-none bg-transparent p-0"
+                >
+                  {unitSupportsActivitiesSection(unit) ? (
+                    <TabsTrigger
+                      id="tab-unitReportSection-activities"
+                      data-testid="unit-section-tab-activities"
+                      value="activities"
+                      className="gap-1.5 rounded-none border-0 border-b-2 border-b-transparent bg-transparent px-3.5 pb-2.5 pt-2 text-xs font-medium text-muted-foreground shadow-none transition-colors hover:text-foreground data-[state=active]:border-b-safety-600 data-[state=active]:bg-transparent data-[state=active]:font-semibold data-[state=active]:text-foreground data-[state=active]:shadow-none"
+                    >
+                      <ClipboardList className="size-3.5" aria-hidden="true" />
+                      {t("businessDepartment.unitReport.sections.activities.tab")}
+                    </TabsTrigger>
+                  ) : null}
+                  {unitSupportsLaborSection(unit) ? (
+                    <TabsTrigger
+                      id="tab-unitReportSection-labor"
+                      data-testid="unit-section-tab-labor"
+                      value="labor"
+                      className="gap-1.5 rounded-none border-0 border-b-2 border-b-transparent bg-transparent px-3.5 pb-2.5 pt-2 text-xs font-medium text-muted-foreground shadow-none transition-colors hover:text-foreground data-[state=active]:border-b-safety-600 data-[state=active]:bg-transparent data-[state=active]:font-semibold data-[state=active]:text-foreground data-[state=active]:shadow-none"
+                    >
+                      <Users className="size-3.5" aria-hidden="true" />
+                      {t("businessDepartment.unitReport.sections.labor.tab")}
+                    </TabsTrigger>
+                  ) : null}
+                  {unitSupportsMachinerySection(unit) ? (
+                    <TabsTrigger
+                      id="tab-unitReportSection-machinery"
+                      data-testid="unit-section-tab-machinery"
+                      value="machinery"
+                      className="gap-1.5 rounded-none border-0 border-b-2 border-b-transparent bg-transparent px-3.5 pb-2.5 pt-2 text-xs font-medium text-muted-foreground shadow-none transition-colors hover:text-foreground data-[state=active]:border-b-safety-600 data-[state=active]:bg-transparent data-[state=active]:font-semibold data-[state=active]:text-foreground data-[state=active]:shadow-none"
+                    >
+                      <Truck className="size-3.5" aria-hidden="true" />
+                      {t("businessDepartment.unitReport.sections.machinery.tab")}
+                    </TabsTrigger>
+                  ) : null}
+                  {unitSupportsMaterialsSection(unit) ? (
+                    <TabsTrigger
+                      id="tab-unitReportSection-materials"
+                      data-testid="unit-section-tab-materials"
+                      value="materials"
+                      className="gap-1.5 rounded-none border-0 border-b-2 border-b-transparent bg-transparent px-3.5 pb-2.5 pt-2 text-xs font-medium text-muted-foreground shadow-none transition-colors hover:text-foreground data-[state=active]:border-b-safety-600 data-[state=active]:bg-transparent data-[state=active]:font-semibold data-[state=active]:text-foreground data-[state=active]:shadow-none"
+                    >
+                      <Package className="size-3.5" aria-hidden="true" />
+                      {t("businessDepartment.unitReport.sections.materials.tab")}
+                    </TabsTrigger>
+                  ) : null}
+                  {unitSupportsConcreteSection(unit) ? (
+                    <TabsTrigger
+                      id="tab-unitReportSection-concrete"
+                      value="concrete"
+                      className="gap-1.5 rounded-none border-0 border-b-2 border-b-transparent bg-transparent px-3.5 pb-2.5 pt-2 text-xs font-medium text-muted-foreground shadow-none transition-colors hover:text-foreground data-[state=active]:border-b-safety-600 data-[state=active]:bg-transparent data-[state=active]:font-semibold data-[state=active]:text-foreground data-[state=active]:shadow-none"
+                    >
+                      <Layers className="size-3.5" aria-hidden="true" />
+                      {t("businessDepartment.unitReport.sections.concrete.tab")}
+                    </TabsTrigger>
+                  ) : null}
+                  {unitSupportsGeneralSection(unit) ? (
+                    <TabsTrigger
+                      id="tab-unitReportSection-general"
+                      value="general"
+                      className="gap-1.5 rounded-none border-0 border-b-2 border-b-transparent bg-transparent px-3.5 pb-2.5 pt-2 text-xs font-medium text-muted-foreground shadow-none transition-colors hover:text-foreground data-[state=active]:border-b-safety-600 data-[state=active]:bg-transparent data-[state=active]:font-semibold data-[state=active]:text-foreground data-[state=active]:shadow-none"
+                    >
+                      <FileText className="size-3.5" aria-hidden="true" />
+                      {t("businessDepartment.unitReport.sections.general.tab")}
+                    </TabsTrigger>
+                  ) : null}
+                  {unitSupportsIssuesSection(unit) ? (
+                    <TabsTrigger
+                      id="tab-unitReportSection-issues"
+                      value="issues"
+                      className="gap-1.5 rounded-none border-0 border-b-2 border-b-transparent bg-transparent px-3.5 pb-2.5 pt-2 text-xs font-medium text-muted-foreground shadow-none transition-colors hover:text-foreground data-[state=active]:border-b-safety-600 data-[state=active]:bg-transparent data-[state=active]:font-semibold data-[state=active]:text-foreground data-[state=active]:shadow-none"
+                    >
+                      <AlertTriangle className="size-3.5" aria-hidden="true" />
+                      {t("businessDepartment.unitReport.sections.issues.tab")}
+                    </TabsTrigger>
+                  ) : null}
+                  {unitSupportsVisitsSection(unit) ? (
+                    <TabsTrigger
+                      id="tab-unitReportSection-visits"
+                      value="visits"
+                      className="gap-1.5 rounded-none border-0 border-b-2 border-b-transparent bg-transparent px-3.5 pb-2.5 pt-2 text-xs font-medium text-muted-foreground shadow-none transition-colors hover:text-foreground data-[state=active]:border-b-safety-600 data-[state=active]:bg-transparent data-[state=active]:font-semibold data-[state=active]:text-foreground data-[state=active]:shadow-none"
+                    >
+                      <Eye className="size-3.5" aria-hidden="true" />
+                      {t("businessDepartment.unitReport.sections.visits.tab")}
+                    </TabsTrigger>
+                  ) : null}
+                  {unitSupportsHseSection(unit) ? (
+                    <TabsTrigger
+                      id="tab-unitReportSection-hse"
+                      value="hse"
+                      className="gap-1.5 rounded-none border-0 border-b-2 border-b-transparent bg-transparent px-3.5 pb-2.5 pt-2 text-xs font-medium text-muted-foreground shadow-none transition-colors hover:text-foreground data-[state=active]:border-b-safety-600 data-[state=active]:bg-transparent data-[state=active]:font-semibold data-[state=active]:text-foreground data-[state=active]:shadow-none"
+                    >
+                      <ShieldAlert className="size-3.5" aria-hidden="true" />
+                      {t("businessDepartment.unitReport.sections.hse.tab")}
+                    </TabsTrigger>
+                  ) : null}
+                </TabsList>
+              </div>
+              {/* Band 6: Airy De-Boxed Section Body */}
+              <div className="p-5">
               {unitSupportsActivitiesSection(unit) ? (
                 <TabsContent value="activities" data-testid="unit-section-activities" className="mt-3">
                   <SectionActivities
@@ -896,10 +1164,11 @@ export function UnitDailyReportPanel({
                 </TabsContent>
               ) : null}
               {unitSupportsHseSection(unit) ? (
-                <TabsContent value="hse" data-testid="unit-section-hse" className="mt-3">
+                <TabsContent value="hse" data-testid="unit-section-hse" className="mt-0">
                   <SectionHse businessId={businessId} unit={unit} report={report} />
                 </TabsContent>
               ) : null}
+              </div>
             </Tabs>
           ) : null}
         </div>

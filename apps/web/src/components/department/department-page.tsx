@@ -23,7 +23,15 @@ import { Modal } from "@/components/overlay/modal";
 import { DataTable, useGridState } from "@/components/grid";
 import { DepartmentActivityRecordModal } from "@/components/department/department-activity-record-modal";
 import { UnitDailyReportPanel } from "@/components/department/unit-daily-report-panel";
+import {
+  DEPT_VISUAL_META,
+  SpecialtyUnitsQuickBar,
+} from "@/components/department/specialty-units-quick-bar";
+import { getDepartmentTourSteps } from "@/components/department/tours";
+import { ProductTourButton } from "@/components/tour/ProductTourButton";
+import { useProductTour } from "@/components/tour/useProductTour";
 import { findDepartmentBySlug } from "@/config/business-departments.config";
+import { ArrowRight } from "lucide-react";
 import type { ColumnDef } from "@tanstack/react-table";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -58,7 +66,7 @@ function formatQuantityNumber(val: string | number | null | undefined): string {
 }
 
 export function DepartmentPage({ slug }: DepartmentPageProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { businessId } = useParams();
   const [searchParams] = useSearchParams();
   const reportVersion = searchParams.get("reportVersion");
@@ -72,6 +80,17 @@ export function DepartmentPage({ slug }: DepartmentPageProps) {
   const department = slug as DepartmentSlug;
   const showsUnit = departmentUsesUnit(department);
   const isWarehouse = isWarehouseDepartment(department);
+
+  const isFa = (i18n.language || "fa").startsWith("fa");
+  const departmentTourSteps = useMemo(
+    () => getDepartmentTourSteps(department, { isFa, t }),
+    [department, isFa, t],
+  );
+  const { startTour: startDepartmentTour } = useProductTour({
+    tourId: `department-${department}`,
+    steps: departmentTourSteps,
+    autoStart: true,
+  });
 
   const grid = useGridState({ initialPageIndex: 0, initialPageSize: 20 });
 
@@ -510,51 +529,85 @@ export function DepartmentPage({ slug }: DepartmentPageProps) {
         department={department}
         defaultDate={urlDate || undefined}
       />
-      <header className="page-route-header">
-        <div className="page-route-header-inner">
-          <div className="page-route-header-title">
-            <Button
-              id="button-backFromDepartmentToBusiness"
-              variant="ghost"
-              size="sm"
-              type="button"
-              onClick={() =>
-                navigate(
-                  `/${PATHS.BUSINESS}/${businessId ?? ""}`.replace(/\/+$/, ""),
-                )
-              }
+      <main
+        className="mx-auto w-full max-w-[1400px] space-y-5 px-4 py-5 sm:px-6"
+        id="container-businessDepartmentMain"
+      >
+        {(() => {
+          const meta = DEPT_VISUAL_META[department] ?? DEPT_VISUAL_META.buildings;
+          const DeptIcon = meta.Icon;
+          return (
+            <header
+              data-tour="department-header"
+              className="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm"
             >
-              {t("businessDepartment.back")}
-            </Button>
-            <h1
-              id="text-departmentTitle"
-              className="min-w-0 truncate text-base font-semibold sm:text-lg"
-            >
-              {deptTitle}
-            </h1>
-            {business && (
-              <span
-                id="text-departmentBusinessName"
-                className="hidden text-muted-foreground text-sm sm:inline"
-              >
-                {business.name}
-              </span>
-            )}
-          </div>
-        </div>
-      </header>
+              <div className={`h-1 w-full bg-gradient-to-l ${meta.topBarClass}`} aria-hidden="true" />
+              <div className="space-y-3.5 p-4 sm:px-6 sm:py-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex min-w-0 flex-1 items-center gap-3.5">
+                    <span
+                      className={`flex size-11 shrink-0 items-center justify-center rounded-2xl border shadow-2xs ${meta.accentClass}`}
+                      aria-hidden="true"
+                    >
+                      <DeptIcon className="size-5" />
+                    </span>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                        <button
+                          id="button-backFromDepartmentToBusiness"
+                          type="button"
+                          onClick={() =>
+                            navigate(
+                              `/${PATHS.BUSINESS}/${businessId ?? ""}`.replace(/\/+$/, ""),
+                            )
+                          }
+                          className="inline-flex items-center gap-1 transition-colors hover:text-foreground"
+                        >
+                          <ArrowRight className="size-3.5 rtl:rotate-0 ltr:rotate-180" aria-hidden="true" />
+                          <span id="text-departmentBusinessName">
+                            {business?.name || t("businessDepartment.back")}
+                          </span>
+                        </button>
+                        <span aria-hidden="true">/</span>
+                        <span>{isFa ? "واحدهای تخصصی" : "Specialty Units"}</span>
+                      </div>
+                      <h1
+                        id="text-departmentTitle"
+                        className="mt-0.5 truncate text-lg font-bold tracking-tight text-foreground sm:text-xl"
+                      >
+                        {deptTitle}
+                      </h1>
+                    </div>
+                  </div>
+                  {departmentTourSteps.length > 0 && (
+                    <div className="flex shrink-0 items-center gap-2" data-tour="department-tour-trigger">
+                      <ProductTourButton onClick={startDepartmentTour} />
+                    </div>
+                  )}
+                </div>
 
-      <main className="page-main space-y-7" id="container-businessDepartmentMain">
-        <UnitDailyReportPanel
-          businessId={businessId ?? ""}
-          unit={department as CanonicalUnit}
-          reportVersion={reportVersion}
-          onReportChange={setCurrentReport}
-          onDateChange={(d) => {
-            setDateRange({ from: d, to: d });
-            grid.resetPage();
-          }}
-        />
+                <SpecialtyUnitsQuickBar
+                  projectId={businessId ?? ""}
+                  activeSlug={department}
+                  date={dateRange.from || urlDate || undefined}
+                />
+              </div>
+            </header>
+          );
+        })()}
+
+        <div data-tour="department-unit-report">
+          <UnitDailyReportPanel
+            businessId={businessId ?? ""}
+            unit={department as CanonicalUnit}
+            reportVersion={reportVersion}
+            onReportChange={setCurrentReport}
+            onDateChange={(d) => {
+              setDateRange({ from: d, to: d });
+              grid.resetPage();
+            }}
+          />
+        </div>
 
         {error && (
           <p
@@ -587,20 +640,26 @@ export function DepartmentPage({ slug }: DepartmentPageProps) {
 
         {!reportVersion && <section
           id="container-departmentActivityLog"
-          className="space-y-3"
+          data-tour="department-activity-log"
+          className="space-y-4 rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6"
           aria-labelledby="text-departmentActivityLogTitle"
         >
           <div
             id="container-departmentActivityLogHeader"
-            className="flex flex-wrap items-center justify-between gap-2"
+            className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 pb-3"
           >
-            <h2 id="text-departmentActivityLogTitle" className="text-lg font-semibold tracking-tight">
-              {t("businessDepartment.activityLog.title")}
-            </h2>
+            <div className="flex items-center gap-2.5">
+              <h2 id="text-departmentActivityLogTitle" className="text-base font-semibold tracking-tight sm:text-lg">
+                {t("businessDepartment.activityLog.title")}
+              </h2>
+              <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
+                {count.toLocaleString(isFa ? "fa-IR" : "en-US")}
+              </span>
+            </div>
             {activityQuery.isFetching ? (
               <span
                 id="text-departmentActivityLogLoading"
-                className="text-muted-foreground text-sm"
+                className="text-muted-foreground text-xs"
               >
                 {t("common.loading")}
               </span>

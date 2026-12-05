@@ -2,14 +2,26 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import {
+  ArrowRight,
+  Calendar,
+  CheckCircle2,
+  ClipboardCheck,
+  Clock,
   CloudOff,
   Download,
   Eye,
+  FileEdit,
+  FileSpreadsheet,
   FileText,
+  Filter,
   Pencil,
   RefreshCw,
   Trash2,
 } from "lucide-react";
+import { SpecialtyUnitsQuickBar } from "@/components/department/specialty-units-quick-bar";
+import { buildDailyReportsListTour } from "@/components/daily_reports/tours/daily-reports-list.tour";
+import { ProductTourButton } from "@/components/tour/ProductTourButton";
+import { useProductTour } from "@/components/tour/useProductTour";
 import { useToast } from "@/components/ui/toast";
 import { useOnlineStatus } from "@/app/hooks/useOnlineStatus";
 import { usePermission } from "@/app/contexts/project-context";
@@ -57,15 +69,26 @@ function StatCard({
   label,
   value,
   tone,
+  icon: Icon,
+  iconBg,
 }: {
   label: string;
   value: number;
   tone: string;
+  icon: typeof FileText;
+  iconBg: string;
 }) {
   return (
-    <div className='rounded-xl border border-border bg-card p-4'>
-      <p className='text-sm text-muted-foreground'>{label}</p>
-      <p className={`mt-1 text-2xl font-bold ${tone}`}>{value}</p>
+    <div className='flex items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm'>
+      <div>
+        <p className='text-xs font-medium text-muted-foreground'>{label}</p>
+        <p className={`mt-1.5 text-2xl font-bold tracking-tight ${tone}`}>
+          {value.toLocaleString("fa-IR")}
+        </p>
+      </div>
+      <span className={`flex size-10 shrink-0 items-center justify-center rounded-xl border ${iconBg}`} aria-hidden="true">
+        <Icon className='size-5' />
+      </span>
     </div>
   );
 }
@@ -124,7 +147,14 @@ function ReportDateFilter({
 }
 
 export default function DailyReportsListPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isFa = isPersianLanguage(i18n.language);
+  const tourSteps = useMemo(() => buildDailyReportsListTour({ isFa }), [isFa]);
+  const { startTour } = useProductTour({
+    tourId: "daily-reports-list",
+    steps: tourSteps,
+    autoStart: true,
+  });
   const { projectId = "" } = useParams();
   const navigate = useNavigate();
   const toast = useToast();
@@ -286,20 +316,69 @@ export default function DailyReportsListPage() {
   const base = `/${PATHS.PROJECT}/${projectId}/${PATHS.PROJECT_DAILY_REPORTS}`;
 
   return (
-    <main className='page-main page-shell mx-auto  px-4 py-6' data-testid="daily-reports-list">
-      <Breadcrumb
-        items={[
-          {
-            label: "پروژه",
-            href: `/${PATHS.PROJECT}/${projectId}/${PATHS.PROJECT_OVERVIEW}`,
-          },
-          { label: "گزارش‌های روزانه" },
-        ]}
-      />
-      <PageHeader title={t("pages.dailyReports.title")} />
+    <main
+      className='mx-auto w-full max-w-[1400px] space-y-5 px-4 py-5 sm:px-6'
+      data-testid="daily-reports-list"
+    >
+      <header className='overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm' data-tour='dr-list-header'>
+        <div className='h-1 w-full bg-gradient-to-l from-safety-500 via-safety-600 to-brand-800' aria-hidden='true' />
+        <div className='space-y-3.5 p-4 sm:px-6 sm:py-4'>
+          <div className='flex flex-wrap items-center justify-between gap-3'>
+            <div className='flex min-w-0 flex-1 items-center gap-3.5'>
+              <span
+                className='flex size-11 shrink-0 items-center justify-center rounded-2xl border border-safety-500/25 bg-safety-500/12 text-safety-700 shadow-2xs dark:text-safety-300'
+                aria-hidden='true'
+              >
+                <ClipboardCheck className='size-5' />
+              </span>
+              <div className='min-w-0'>
+                <div className='flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground'>
+                  <button
+                    type='button'
+                    onClick={() => navigate(`/${PATHS.PROJECT}/${projectId}/${PATHS.PROJECT_OVERVIEW}`)}
+                    className='inline-flex items-center gap-1 transition-colors hover:text-foreground'
+                  >
+                    <ArrowRight className='size-3.5 rtl:rotate-0 ltr:rotate-180' aria-hidden='true' />
+                    <span>پروژه</span>
+                  </button>
+                  <span aria-hidden='true'>/</span>
+                  <span>گزارش‌گیری و کنترل کارگاه</span>
+                </div>
+                <h1 className='mt-0.5 truncate text-lg font-bold tracking-tight text-foreground sm:text-xl'>
+                  {t("pages.dailyReports.title")}
+                </h1>
+              </div>
+            </div>
 
+            <div className='flex flex-wrap items-center gap-2'>
+              <div data-tour='dr-list-export-range'>
+                <Button
+                  type='button'
+                  variant='secondary'
+                  size='sm'
+                  disabled={downloadingRange || !isOnline}
+                  onClick={() => void exportRange()}
+                  className='h-9 gap-1.5 rounded-xl border border-border/80 bg-background text-xs font-medium hover:bg-muted'
+                >
+                  <FileSpreadsheet aria-hidden='true' className='size-4 text-emerald-600 dark:text-emerald-400' />
+                  {t(`dailyReports.referenceHeader.${downloadingRange ? "downloading" : "rangeWorkbook"}`)}
+                </Button>
+              </div>
+              <div data-tour='dr-list-tour-trigger'>
+                <ProductTourButton onClick={startTour} />
+              </div>
+            </div>
+          </div>
+
+          <SpecialtyUnitsQuickBar
+            projectId={projectId}
+            activeSlug='daily-reports'
+            date={openDate || undefined}
+          />
+        </div>
+      </header>
       {pendingCount > 0 ? (
-        <div className='mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warning-300 bg-warning-50 px-4 py-3 text-sm text-warning-900 dark:bg-warning-950/30 dark:text-warning-200'>
+        <div className='flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-warning-300 bg-warning-50 px-4 py-3 text-sm text-warning-900 dark:bg-warning-950/30 dark:text-warning-200'>
           <span className='flex items-center gap-2'>
             <CloudOff className='size-4' />
             {`${pendingCount} تغییر همگام‌سازی نشده در این دستگاه وجود دارد`}
@@ -309,7 +388,7 @@ export default function DailyReportsListPage() {
             data-testid='daily-reports-sync-now'
             disabled={!isOnline || syncing}
             onClick={syncNow}
-            className='inline-flex items-center gap-1 rounded-md bg-warning-600 px-3 py-1.5 text-white hover:bg-warning-700 disabled:opacity-50'
+            className='inline-flex items-center gap-1 rounded-lg bg-warning-600 px-3 py-1.5 text-white hover:bg-warning-700 disabled:opacity-50'
           >
             <RefreshCw className={syncing ? "size-4 animate-spin" : "size-4"} />
             همگام‌سازی اکنون
@@ -318,7 +397,7 @@ export default function DailyReportsListPage() {
       ) : null}
 
       {offlineRows.length > 0 ? (
-        <div className='mb-4 rounded-xl border border-border bg-card p-4'>
+        <div className='rounded-2xl border border-border bg-card p-4 shadow-sm'>
           <p className='mb-2 text-sm font-medium text-muted-foreground'>
             گزارش‌های ذخیره‌شده آفلاین
           </p>
@@ -326,7 +405,7 @@ export default function DailyReportsListPage() {
             {offlineRows.map((r) => (
               <li
                 key={r.local_id}
-                className='flex items-center justify-between rounded-lg border border-border px-3 py-2 text-sm'
+                className='flex items-center justify-between rounded-xl border border-border px-3 py-2 text-sm'
               >
                 <span className='flex items-center gap-2'>
                   <Badge variant='warning' label='آفلاین' />
@@ -342,128 +421,145 @@ export default function DailyReportsListPage() {
         </div>
       ) : null}
 
-      <div className='mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4'>
+      <div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-4' data-tour='dr-list-stats'>
         <StatCard
           label='کل گزارش‌ها'
           value={stats.total}
           tone='text-foreground'
+          icon={FileText}
+          iconBg='border-border bg-muted/60 text-foreground'
         />
         <StatCard
           label='تأیید شده'
           value={stats.approved}
-          tone='text-success-600'
+          tone='text-emerald-600 dark:text-emerald-400'
+          icon={CheckCircle2}
+          iconBg='border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
         />
         <StatCard
           label='در انتظار'
           value={stats.pending}
-          tone='text-warning-600'
+          tone='text-amber-600 dark:text-amber-400'
+          icon={Clock}
+          iconBg='border-amber-500/20 bg-amber-500/10 text-amber-600 dark:text-amber-400'
         />
         <StatCard
           label='پیش‌نویس'
           value={stats.draft}
           tone='text-muted-foreground'
+          icon={FileEdit}
+          iconBg='border-border bg-muted/50 text-muted-foreground'
         />
       </div>
 
-      <div className='mb-4 grid gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-3'>
-        <ReportDateFilter
-          name='date_from'
-          label={t("dailyReports.referenceHeader.dateFrom")}
-          value={filters.date_from ?? ""}
-          onCommit={(day) => commitDate("date_from", day)}
-        />
-        <ReportDateFilter
-          name='date_to'
-          label={t("dailyReports.referenceHeader.dateTo")}
-          value={filters.date_to ?? ""}
-          onCommit={(day) => commitDate("date_to", day)}
-        />
-        <Select
-          name='status'
-          label={t("reportFilters.status")}
-          value={filters.status ?? "all"}
-          onChange={(e) =>
-            setFilter({
-              status: (e.target.value === "all" ? undefined : e.target.value) as
-                | ReportStatus
-                | undefined,
-            })
-          }
-          options={[
-            { value: "all", label: t("reportFilters.all") },
-            ...STATUS_FILTERS.map((status) => ({ value: status, label: t(`reportFilters.statuses.${status}`) })),
-          ]}
-        />
-        <Select
-          name="discipline"
-          label={t("reportFilters.discipline")}
-          value={filters.discipline ?? "__all__"}
-          onChange={(event) => setFilter({ discipline: event.target.value })}
-          options={[
-            { value: "__all__", label: t("reportFilters.all") },
-            ...(choices?.disciplines ?? []).map((value) => ({ value, label: value })),
-          ]}
-        />
-        <Select
-          name="contractor"
-          label={t("reportFilters.contractor")}
-          value={filters.contractor ?? "__all__"}
-          onChange={(event) => setFilter({ contractor: event.target.value })}
-          options={[
-            { value: "__all__", label: t("reportFilters.all") },
-            ...(choices?.contractors ?? []).map(({ id, name }) => ({ value: id, label: name })),
-          ]}
-        />
-        <Select
-          name="block"
-          label={t("reportFilters.block")}
-          value={filters.block ?? "__all__"}
-          onChange={(event) => setFilter({ block: event.target.value })}
-          options={[
-            { value: "__all__", label: t("reportFilters.all") },
-            ...(choices?.blocks ?? []).map((value) => ({ value, label: value })),
-          ]}
-        />
-        {optionsQuery.isError && <QueryErrorState onRetry={() => void optionsQuery.refetch()} />}
-        <Button type="button" disabled={downloadingRange || !isOnline} onClick={() => void exportRange()}>
-          <Download aria-hidden="true" className="size-4" />
-          {t(`dailyReports.referenceHeader.${downloadingRange ? "downloading" : "rangeWorkbook"}`)}
-        </Button>
-      </div>
+      {/* Unified Filter & Open-By-Date Card */}
+      <div className='space-y-4 rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5' data-tour='dr-list-filters'>
+        <div className='flex flex-wrap items-center justify-between gap-3 border-b border-border/70 pb-3'>
+          <div className='flex items-center gap-2 text-sm font-semibold'>
+            <Filter className='size-4 text-muted-foreground' aria-hidden='true' />
+            <span>فیلترها و باز کردن سریع گزارش روز</span>
+          </div>
+          <div className='flex flex-wrap items-center gap-2' data-tour='dr-list-open-date'>
+            <div className='w-48'>
+              <JalaliDatePicker
+                name='open_date'
+                className='h-9 rounded-lg bg-background text-sm'
+                placeholder={t("dailyReports.summary.openByDate", "نمایش گزارش روز")}
+                value={openDate}
+                onChange={(iso) => setOpenDate(iso || "")}
+              />
+            </div>
+            <Button
+              variant='primary'
+              size='sm'
+              className='h-9 gap-1.5'
+              data-testid='daily-report-open-by-date'
+              disabled={!openDate || openingDate}
+              onClick={async () => {
+                if (!openDate || !projectId) return;
+                setOpeningDate(true);
+                try {
+                  if (canEdit) {
+                    const report = await ensureDailyReportByDate(projectId, openDate);
+                    void navigate(`${base}/${report.report_id}/view`);
+                  } else {
+                    const report = await fetchDailyReportByDate(projectId, openDate);
+                    void navigate(`${base}/${report.report_id}/view`);
+                  }
+                } catch (e) {
+                  toast.error((e as Error).message);
+                } finally {
+                  setOpeningDate(false);
+                }
+              }}
+            >
+              <Calendar className='size-3.5' aria-hidden='true' />
+              {openingDate ? "…" : t("dailyReports.summary.open", "نمایش")}
+            </Button>
+          </div>
+        </div>
 
-      <div className='mb-4 flex flex-wrap items-end gap-3 rounded-xl border border-border bg-card p-4'>
-        <div className='min-w-[200px] flex-1'>
-          <JalaliDatePicker
-            name='open_date'
-            label={t("dailyReports.summary.openByDate", "نمایش گزارش روز")}
-            value={openDate}
-            onChange={(iso) => setOpenDate(iso || "")}
+        <div className='grid gap-3 sm:grid-cols-2 lg:grid-cols-6'>
+          <ReportDateFilter
+            name='date_from'
+            label={t("dailyReports.referenceHeader.dateFrom")}
+            value={filters.date_from ?? ""}
+            onCommit={(day) => commitDate("date_from", day)}
+          />
+          <ReportDateFilter
+            name='date_to'
+            label={t("dailyReports.referenceHeader.dateTo")}
+            value={filters.date_to ?? ""}
+            onCommit={(day) => commitDate("date_to", day)}
+          />
+          <Select
+            name='status'
+            label={t("reportFilters.status")}
+            value={filters.status ?? "all"}
+            onChange={(e) =>
+              setFilter({
+                status: (e.target.value === "all" ? undefined : e.target.value) as
+                  | ReportStatus
+                  | undefined,
+              })
+            }
+            options={[
+              { value: "all", label: t("reportFilters.all") },
+              ...STATUS_FILTERS.map((status) => ({ value: status, label: t(`reportFilters.statuses.${status}`) })),
+            ]}
+          />
+          <Select
+            name="discipline"
+            label={t("reportFilters.discipline")}
+            value={filters.discipline ?? "__all__"}
+            onChange={(event) => setFilter({ discipline: event.target.value })}
+            options={[
+              { value: "__all__", label: t("reportFilters.all") },
+              ...(choices?.disciplines ?? []).map((value) => ({ value, label: value })),
+            ]}
+          />
+          <Select
+            name="contractor"
+            label={t("reportFilters.contractor")}
+            value={filters.contractor ?? "__all__"}
+            onChange={(event) => setFilter({ contractor: event.target.value })}
+            options={[
+              { value: "__all__", label: t("reportFilters.all") },
+              ...(choices?.contractors ?? []).map(({ id, name }) => ({ value: id, label: name })),
+            ]}
+          />
+          <Select
+            name="block"
+            label={t("reportFilters.block")}
+            value={filters.block ?? "__all__"}
+            onChange={(event) => setFilter({ block: event.target.value })}
+            options={[
+              { value: "__all__", label: t("reportFilters.all") },
+              ...(choices?.blocks ?? []).map((value) => ({ value, label: value })),
+            ]}
           />
         </div>
-        <Button
-          variant='primary'
-          data-testid='daily-report-open-by-date'
-          disabled={!openDate || openingDate}
-          onClick={async () => {
-            if (!openDate || !projectId) return;
-            setOpeningDate(true);
-            try {
-              if (canEdit) {
-                const report = await ensureDailyReportByDate(projectId, openDate);
-                void navigate(`${base}/${report.report_id}/view`);
-              } else {
-                const report = await fetchDailyReportByDate(projectId, openDate);
-                void navigate(`${base}/${report.report_id}/view`);
-              }
-            } catch (e) {
-              toast.error((e as Error).message);
-            } finally {
-              setOpeningDate(false);
-            }
-          }}
-        >
-          {openingDate ? "…" : t("dailyReports.summary.open", "نمایش")}
-        </Button>
+        {optionsQuery.isError && <QueryErrorState onRetry={() => void optionsQuery.refetch()} />}
       </div>
 
       {listQuery.isLoading ? (
@@ -480,7 +576,7 @@ export default function DailyReportsListPage() {
           )}
         />
       ) : (
-        <div className='overflow-x-auto rounded-xl border border-border'>
+        <div className='overflow-x-auto rounded-2xl border border-border/80 bg-card shadow-sm' data-tour='dr-list-table'>
           <table className='w-full min-w-[760px] text-sm'>
             <thead>
               <tr className='bg-muted/50 text-muted-foreground'>
@@ -504,14 +600,14 @@ export default function DailyReportsListPage() {
                 return (
                   <tr
                     key={r.report_id}
-                    className='border-t border-border hover:bg-muted/20'
+                    className='border-t border-border/60 transition-colors hover:bg-muted/30'
                     data-testid={`daily-report-row-${r.report_id}`}
                   >
-                    <td className='px-3 py-2'>
+                    <td className='px-3.5 py-2.5 font-semibold tabular-nums text-foreground'>
                       {formatDisplayDate(r.report_date)}
                     </td>
-                    <td className='px-3 py-2'>{r.day_of_week}</td>
-                    <td className='px-3 py-2'>
+                    <td className='px-3.5 py-2.5 text-muted-foreground'>{r.day_of_week}</td>
+                    <td className='px-3.5 py-2.5'>
                       <Badge
                         variant={
                           r.site_status === "active" ? "success" : "neutral"
@@ -519,7 +615,7 @@ export default function DailyReportsListPage() {
                         label={r.site_status_label}
                       />
                     </td>
-                    <td className='px-3 py-2'>
+                    <td className='px-3.5 py-2.5'>
                       {r.weather_condition ? (
                         <span title={r.weather_condition_label ?? ""}>
                           {WEATHER_META[r.weather_condition].icon}
@@ -528,18 +624,18 @@ export default function DailyReportsListPage() {
                         "—"
                       )}
                     </td>
-                    <td className='px-3 py-2 text-center'>
+                    <td className='px-3.5 py-2.5 text-center tabular-nums font-medium'>
                       {r.activity_count}
                     </td>
-                    <td className='px-3 py-2 text-center'>{r.labor_total}</td>
-                    <td className='px-3 py-2'>{r.prepared_by_name ?? "—"}</td>
-                    <td className='px-3 py-2'>
+                    <td className='px-3.5 py-2.5 text-center tabular-nums font-medium'>{r.labor_total}</td>
+                    <td className='px-3.5 py-2.5'>{r.prepared_by_name ?? "—"}</td>
+                    <td className='px-3.5 py-2.5'>
                       <Badge
                         variant={STATUS_BADGE[r.status]}
-                        label={r.status_label}
+                        label={t(`reportFilters.statuses.${r.status}`, r.status_label)}
                       />
                     </td>
-                    <td className='px-3 py-2'>
+                    <td className='px-3.5 py-2.5'>
                       <div className='flex items-center justify-center gap-1'>
                         <Link
                           to={`${base}/${r.report_id}/view`}

@@ -393,7 +393,7 @@ export function SectionLabor({
       id="section-unitReportLabor"
       data-testid="unit-section-labor"
       aria-label={t("businessDepartment.unitReport.sections.labor.title")}
-      className="space-y-4 rounded-xl border border-border bg-card/40 p-4"
+      className="space-y-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
@@ -472,31 +472,60 @@ export function SectionLabor({
               {renderErrorChip("labor_category")}
             </div>
 
-            {/* 2. Catalog-constrained job title */}
+            {/* 2. Catalog-constrained job title (free-text fallback when project catalog is empty) */}
             <div>
-              <CreatableSelect
-                id="select-unitLaborJobTitle"
-                name="unitLaborJobTitle"
-                label={t(
-                  "businessDepartment.unitReport.sections.labor.fields.jobTitle",
-                )}
-                required
-                options={titleOptions}
-                value={formState.job_title}
-                onChange={(val) => {
-                  clearErrorsForField("job_title");
-                  setFormState((prev) => ({ ...prev, job_title: val }));
-                }}
-                placeholder={t(
-                  "businessDepartment.unitReport.sections.labor.fields.jobTitlePlaceholder",
-                )}
-                searchPlaceholder={t(
-                  "businessDepartment.unitReport.sections.labor.fields.jobTitleSearch",
-                )}
-                addLabel={t(
-                  "businessDepartment.unitReport.sections.labor.fields.jobTitleAdd",
-                )}
-              />
+              {titleOptions.length > 0 ? (
+                <CreatableSelect
+                  id="select-unitLaborJobTitle"
+                  name="unitLaborJobTitle"
+                  label={t(
+                    "businessDepartment.unitReport.sections.labor.fields.jobTitle",
+                  )}
+                  required
+                  options={titleOptions}
+                  value={formState.job_title}
+                  onChange={(val) => {
+                    clearErrorsForField("job_title");
+                    setFormState((prev) => ({ ...prev, job_title: val }));
+                  }}
+                  placeholder={t(
+                    "businessDepartment.unitReport.sections.labor.fields.jobTitlePlaceholder",
+                  )}
+                  searchPlaceholder={t(
+                    "businessDepartment.unitReport.sections.labor.fields.jobTitleSearch",
+                  )}
+                  addLabel={t(
+                    "businessDepartment.unitReport.sections.labor.fields.jobTitleAdd",
+                  )}
+                />
+              ) : (
+                <Field
+                  name="unitLaborJobTitle"
+                  label={t(
+                    "businessDepartment.unitReport.sections.labor.fields.jobTitle",
+                  )}
+                  htmlFor="input-unitLaborJobTitle"
+                >
+                  {() => (
+                    <Input
+                      id="input-unitLaborJobTitle"
+                      name="unitLaborJobTitle"
+                      required
+                      value={formState.job_title}
+                      onChange={(e) => {
+                        clearErrorsForField("job_title");
+                        setFormState((prev) => ({
+                          ...prev,
+                          job_title: e.target.value,
+                        }));
+                      }}
+                      placeholder={t(
+                        "businessDepartment.unitReport.sections.labor.fields.jobTitlePlaceholder",
+                      )}
+                    />
+                  )}
+                </Field>
+              )}
               {renderErrorChip("job_title")}
             </div>
 

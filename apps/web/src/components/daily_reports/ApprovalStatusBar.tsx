@@ -85,24 +85,81 @@ export function ApprovalStatusBar({
       (item.status === "draft" || item.status === "submitted"),
   );
 
+  const workflowSteps = [
+    {
+      key: "draft",
+      label: getStatusLabel("draft"),
+      done: status === "submitted" || status === "under_review" || status === "approved",
+      active: status === "draft" || status === "rejected",
+      isRejected: false,
+    },
+    {
+      key: "submitted",
+      label: getStatusLabel("submitted"),
+      done: status === "under_review" || status === "approved",
+      active: status === "submitted",
+      isRejected: false,
+    },
+    {
+      key: "under_review",
+      label: getStatusLabel("under_review"),
+      done: status === "approved",
+      active: status === "under_review",
+      isRejected: false,
+    },
+    {
+      key: "final",
+      label: status === "rejected" ? getStatusLabel("rejected") : getStatusLabel("approved"),
+      done: status === "approved",
+      active: status === "approved" || status === "rejected",
+      isRejected: status === "rejected",
+    },
+  ];
+
   return (
-    <div className="space-y-3 rounded-xl border border-border bg-card p-4" data-testid="approval-status-bar">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <span className="text-sm text-muted-foreground">{t("dailyReports.statusLabel")}</span>
+    <div className="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm" data-testid="approval-status-bar">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 bg-muted/20 px-5 py-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <ol className="flex flex-wrap items-center gap-2 text-xs font-medium">
+            {workflowSteps.map((step, idx) => (
+              <li key={step.key} className="flex items-center gap-2">
+                {idx > 0 ? <span className="h-px w-4 bg-border" aria-hidden="true" /> : null}
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 ${
+                    step.isRejected
+                      ? "bg-destructive/15 text-destructive"
+                      : step.done
+                        ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                        : step.active
+                          ? "bg-safety-500/15 text-safety-700 dark:text-safety-300"
+                          : "bg-muted text-muted-foreground"
+                  }`}
+                >
+                  {step.done ? (
+                    <CheckCircle2 className="size-3.5" aria-hidden="true" />
+                  ) : (
+                    <span className="inline-flex size-4 items-center justify-center rounded-full bg-current/15 text-[10px]">
+                      {idx + 1}
+                    </span>
+                  )}
+                  {step.label}
+                </span>
+              </li>
+            ))}
+          </ol>
           <Badge
             variant={STATUS_BADGE[status]}
             label={getStatusLabel(status)}
             data-testid="report-status-badge"
           />
           {locked ? (
-            <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+            <span className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-background px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
               <Lock className="size-3" />
               {t("dailyReports.lockedTag")}
             </span>
           ) : null}
           {report.version_number && report.version_number > 1 ? (
-            <span className="text-xs text-muted-foreground">
+            <span className="rounded-md border border-border/60 bg-background px-2 py-0.5 text-[11px] font-medium tabular-nums text-muted-foreground">
               {t("dailyReports.version", { number: report.version_number })}
             </span>
           ) : null}
@@ -417,38 +474,45 @@ export function ApprovalStatusBar({
         </div>
       ) : null}
 
-      <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
-        <span>{t("dailyReports.reportDateLabel", { date: report.report_date })}</span>
+      <div className="grid grid-cols-2 gap-3 px-5 py-3 text-xs text-muted-foreground sm:grid-cols-3 lg:grid-cols-5">
+        <div className="space-y-0.5">
+          <span className="block text-[11px] opacity-80">تاریخ گزارش</span>
+          <span className="font-semibold tabular-nums text-foreground">{report.report_date}</span>
+        </div>
         {report.created_at ? (
-          <span>
-            {t("dailyReports.registeredAt", {
-              date: formatLocaleDateTime(report.created_at, i18n.language),
-            })}
-          </span>
+          <div className="space-y-0.5">
+            <span className="block text-[11px] opacity-80">زمان ثبت</span>
+            <span className="font-medium tabular-nums text-foreground" dir="ltr">
+              {formatLocaleDateTime(report.created_at, i18n.language)}
+            </span>
+          </div>
         ) : null}
         {report.submitted_at ? (
-          <span>
-            {t("dailyReports.submittedAtBy", {
-              date: formatLocaleDateTime(report.submitted_at, i18n.language),
-              user: report.submitted_by_name ?? "",
-            })}
-          </span>
+          <div className="space-y-0.5">
+            <span className="block text-[11px] opacity-80">ارسال</span>
+            <span className="font-medium tabular-nums text-foreground">
+              {report.submitted_by_name ? `${report.submitted_by_name} · ` : ""}
+              <span dir="ltr">{formatLocaleDateTime(report.submitted_at, i18n.language)}</span>
+            </span>
+          </div>
         ) : null}
         {report.reviewed_at ? (
-          <span>
-            {t("dailyReports.reviewedAtBy", {
-              date: formatLocaleDateTime(report.reviewed_at, i18n.language),
-              user: report.reviewed_by_name ?? "",
-            })}
-          </span>
+          <div className="space-y-0.5">
+            <span className="block text-[11px] opacity-80">بررسی</span>
+            <span className="font-medium tabular-nums text-foreground">
+              {report.reviewed_by_name ? `${report.reviewed_by_name} · ` : ""}
+              <span dir="ltr">{formatLocaleDateTime(report.reviewed_at, i18n.language)}</span>
+            </span>
+          </div>
         ) : null}
         {report.approved_at ? (
-          <span>
-            {t("dailyReports.approvedAtBy", {
-              date: formatLocaleDateTime(report.approved_at, i18n.language),
-              user: report.approved_by_name ?? "",
-            })}
-          </span>
+          <div className="space-y-0.5">
+            <span className="block text-[11px] opacity-80">تأیید و قفل</span>
+            <span className="font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
+              {report.approved_by_name ? `${report.approved_by_name} · ` : ""}
+              <span dir="ltr">{formatLocaleDateTime(report.approved_at, i18n.language)}</span>
+            </span>
+          </div>
         ) : null}
       </div>
     </div>

@@ -92,6 +92,23 @@ export function RowSyncStatusBadge({
     },
   }[normalizedStatus];
 
+  if (normalizedStatus === "synced") {
+    return (
+      <span
+        data-testid="row-sync-status"
+        data-status={normalizedStatus}
+        role="status"
+        tabIndex={0}
+        aria-label={config.label}
+        title={config.label}
+        className={`inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-1 ${className}`}
+      >
+        {config.icon}
+        <span className="sr-only">{config.label}</span>
+      </span>
+    );
+  }
+
   return (
     <span
       data-testid="row-sync-status"

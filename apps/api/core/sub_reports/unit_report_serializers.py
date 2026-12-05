@@ -171,6 +171,7 @@ class UnitReportDetailSerializer(serializers.ModelSerializer):
         fields = [
             'id', 'lineage_id', 'version_number', 'is_current', 'project_id',
             'unit', 'sub_discipline', 'report_date', 'status', 'last_changed_at', 'sync_revision',
+            'weather_condition', 'site_status',
             'audit', 'capabilities', 'content', 'notes',
         ]
         read_only_fields = fields

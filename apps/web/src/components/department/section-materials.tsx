@@ -345,7 +345,7 @@ export function SectionMaterials({
     <div
       id="section-unitReportMaterials"
       data-testid="unit-section-materials"
-      className="space-y-4 rounded-lg border border-border/70 bg-background p-4"
+      className="space-y-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>

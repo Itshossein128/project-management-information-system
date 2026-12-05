@@ -175,6 +175,9 @@ class UnitReportViewSet(viewsets.GenericViewSet):
         nested_data = {}
         for key, ser_cls in nested_serializers.items():
             if key in request.data:
+                # String `notes` maps to header `general_notes` (matching UnitReportDetailSerializer)
+                if key == 'notes' and isinstance(request.data[key], str):
+                    continue
                 ser = ser_cls(data=request.data[key], many=True)
                 ser.is_valid(raise_exception=True)
                 nested_data[key] = ser.validated_data
@@ -183,16 +186,23 @@ class UnitReportViewSet(viewsets.GenericViewSet):
         if 'sub_discipline' in request.data:
             validate_sub_discipline_for_unit(request.data['sub_discipline'], self._unit())
 
+        validated_fields = {
+            field: request.data[field]
+            for field in (
+                'form_code', 'revision_number', 'weather_condition',
+                'site_status', 'sub_discipline', 'general_notes',
+            )
+            if field in request.data
+        }
+        if 'notes' in request.data and isinstance(request.data['notes'], str) and 'general_notes' not in validated_fields:
+            validated_fields['general_notes'] = request.data['notes']
+
         report = svc.update_unit_report(
             self._report_or_404(),
             user=request.user,
             unit=self._unit(),
             enforce_permission=True,
-            validated_fields={
-                field: request.data[field]
-                for field in ('form_code', 'revision_number', 'weather_condition', 'site_status', 'sub_discipline')
-                if field in request.data
-            },
+            validated_fields=validated_fields,
             nested_data=nested_data,
         )
         return self._detail(report)
@@ -844,9 +854,11 @@ class _NarrativeSectionViewSet(UnitReportMaterialSectionViewSet):
         payload = request.data
         rows = payload if isinstance(payload, list) else [payload]
         stamped = []
+        allowed_kinds = getattr(self, 'allowed_narrative_kinds', (self.narrative_kind,))
         for row in rows:
             item = dict(row)
-            item['kind'] = self.narrative_kind
+            if item.get('kind') not in allowed_kinds:
+                item['kind'] = self.narrative_kind
             stamped.append(item)
         try:
             saved = validate_narrative_rows(
@@ -862,6 +874,7 @@ class _NarrativeSectionViewSet(UnitReportMaterialSectionViewSet):
 
 class UnitReportIssueSectionViewSet(_NarrativeSectionViewSet):
     narrative_kind = 'issue'
+    allowed_narrative_kinds = ('issue', 'barrier')
     row_model = DisciplineSubReportIssue
     related = 'issues'
 

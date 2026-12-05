@@ -26,12 +26,14 @@ function Section({
 }) {
   return (
     <section
-      className='mb-6 rounded-xl border border-border bg-card p-4'
+      className='mb-5 overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm'
       data-testid={testId}
       id={testId}
     >
-      <h2 className='mb-3 text-base font-semibold'>{title}</h2>
-      {children}
+      <div className='border-b border-border/60 bg-muted/25 px-5 py-3'>
+        <h2 className='text-sm font-bold tracking-tight text-foreground sm:text-base'>{title}</h2>
+      </div>
+      <div className='p-5'>{children}</div>
     </section>
   );
 }
@@ -144,22 +146,22 @@ function SimpleTable({
     return <p className='text-sm text-muted-foreground'>{emptyLabel}</p>;
   }
   return (
-    <div className='overflow-x-auto'>
+    <div className='overflow-x-auto rounded-xl border border-border/60'>
       <table className='w-full min-w-[480px] text-sm'>
         <thead>
-          <tr className='text-muted-foreground'>
+          <tr className='border-b border-border/70 bg-muted/35 text-xs text-muted-foreground'>
             {headers.map((h) => (
-              <th key={h} className='px-2 py-1 text-right font-medium'>
+              <th key={h} className='px-3.5 py-2.5 text-start font-semibold'>
                 {h}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody>
+        <tbody className='divide-y divide-border/50'>
           {rows.map((row, i) => (
-            <tr key={i} className='border-t border-border'>
+            <tr key={i} className='transition-colors hover:bg-muted/25'>
               {row.map((cell, j) => (
-                <td key={j} className='px-2 py-1'>
+                <td key={j} className='px-3.5 py-2.5 tabular-nums'>
                   {cell ?? "—"}
                 </td>
               ))}

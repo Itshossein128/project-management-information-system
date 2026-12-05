@@ -964,17 +964,17 @@ export function SectionActivities({
       id="section-unitReportActivities"
       data-testid="unit-section-activities"
       data-tour="unit-activities-section"
-      className="space-y-4 rounded-lg border border-border/80 bg-background p-4"
+      className="space-y-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3
             id="text-unitSectionActivitiesTitle"
-            className="text-base font-semibold"
+            className="text-sm font-bold tracking-tight text-foreground sm:text-base"
           >
             {t("businessDepartment.unitReport.sections.activities.title")}
           </h3>
-          <p className="text-xs text-muted-foreground">
+          <p className="mt-0.5 text-xs text-muted-foreground">
             {t("businessDepartment.unitReport.sections.activities.subtitle")}
           </p>
         </div>
@@ -987,29 +987,33 @@ export function SectionActivities({
               count: rows.length,
             })}
           </span>
-          <ProductTourButton onClick={startTour} />
+          {canEdit ? <ProductTourButton onClick={startTour} /> : null}
         </div>
       </div>
 
-      <aside
-        data-tour="unit-activities-prerequisite"
-        className="rounded-xl border border-amber-300/70 bg-amber-50/80 p-3 text-sm text-amber-950 dark:border-amber-500/40 dark:bg-amber-950/30 dark:text-amber-100"
-      >
-        <p className="font-medium">
-          {t("tour.unitReportActivities.prerequisiteCalloutTitle")}
-        </p>
-        <p className="mt-1 text-xs leading-relaxed opacity-90">
-          {t("tour.unitReportActivities.prerequisiteCalloutBody")}
-        </p>
-        <Link
-          to={measurementGuideHref}
-          data-tour="unit-activities-measurement-cta"
-          className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-amber-900 underline-offset-2 hover:underline dark:text-amber-50"
+      {canEdit ? (
+        <aside
+          data-tour="unit-activities-prerequisite"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300/60 bg-amber-50/70 px-3.5 py-2.5 text-xs text-amber-950 dark:border-amber-500/35 dark:bg-amber-950/25 dark:text-amber-100"
         >
-          <HelpCircle className="size-3.5" aria-hidden="true" />
-          {t("tour.unitReportActivities.openMeasurementGuide")}
-        </Link>
-      </aside>
+          <div className="min-w-0 flex-1">
+            <span className="font-semibold">
+              {t("tour.unitReportActivities.prerequisiteCalloutTitle")}:{" "}
+            </span>
+            <span className="opacity-90">
+              {t("tour.unitReportActivities.prerequisiteCalloutBody")}
+            </span>
+          </div>
+          <Link
+            to={measurementGuideHref}
+            data-tour="unit-activities-measurement-cta"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-amber-400/50 bg-white/70 px-2.5 py-1 text-xs font-semibold text-amber-900 transition-colors hover:bg-white dark:bg-amber-950/60 dark:text-amber-50"
+          >
+            <HelpCircle className="size-3.5" aria-hidden="true" />
+            {t("tour.unitReportActivities.openMeasurementGuide")}
+          </Link>
+        </aside>
+      ) : null}
 
       {/* Single polite live region for blur-time validation error announcements */}
       <div aria-live="polite" className="sr-only">

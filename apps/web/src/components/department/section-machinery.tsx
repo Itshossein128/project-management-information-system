@@ -47,50 +47,32 @@ const DEFAULT_STOPPAGE_REASONS: EffectiveStoppageReason[] = [
   {
     reason_code: "breakdown",
     reason_label: "Breakdown",
-    reason_label_fa: "خرابی فنی",
+    reason_label_fa: "خرابی تجهیزات",
     display_order: 1,
   },
   {
-    reason_code: "fuel_shortage",
-    reason_label: "Fuel shortage",
+    reason_code: "lack_of_fuel",
+    reason_label: "Lack of fuel",
     reason_label_fa: "کمبود سوخت",
     display_order: 2,
   },
   {
-    reason_code: "operator_absent",
-    reason_label: "Operator absent",
-    reason_label_fa: "نبود اپراتور",
+    reason_code: "weather",
+    reason_label: "Weather",
+    reason_label_fa: "شرایط جوی نامساعد",
     display_order: 3,
   },
   {
-    reason_code: "weather",
-    reason_label: "Adverse weather",
-    reason_label_fa: "شرایط نامساعد جوی",
+    reason_code: "no_operator",
+    reason_label: "No operator",
+    reason_label_fa: "عدم تخصیص اپراتور",
     display_order: 4,
   },
   {
-    reason_code: "maintenance",
-    reason_label: "Scheduled maintenance",
-    reason_label_fa: "سرویس و نگهداری دوره‌ای",
+    reason_code: "site_obstruction",
+    reason_label: "Site obstruction",
+    reason_label_fa: "بازداشت کارگاه",
     display_order: 5,
-  },
-  {
-    reason_code: "material_wait",
-    reason_label: "Waiting for material / front",
-    reason_label_fa: "انتظار مصالح / جبهه کاری",
-    display_order: 6,
-  },
-  {
-    reason_code: "site_access",
-    reason_label: "Site access blocked",
-    reason_label_fa: "محدودیت دسترسی کارگاه",
-    display_order: 7,
-  },
-  {
-    reason_code: "other",
-    reason_label: "Other",
-    reason_label_fa: "سایر",
-    display_order: 8,
   },
 ];
 
@@ -448,7 +430,7 @@ export function SectionMachinery({
     <div
       id="section-unitReportMachinery"
       data-testid="unit-section-machinery"
-      className="space-y-4 rounded-lg border border-border/70 bg-background p-4"
+      className="space-y-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
@@ -999,9 +981,9 @@ export function SectionMachinery({
                   <tr
                     key={row.id}
                     data-testid={`unit-machinery-row-${row.id}`}
-                    className="border-b last:border-b-0 hover:bg-muted/20"
+                    className="border-b border-border/60 last:border-b-0 transition-colors hover:bg-muted/30"
                   >
-                    <td className="p-2 font-mono">
+                    <td className="px-3 py-2.5 tabular-nums">
                       <div className="flex items-center gap-2">
                         <RowSyncStatusBadge
                           status={(row as UnitReportMachineryRow & { sync_status?: string }).sync_status ?? "synced"}
@@ -1011,31 +993,48 @@ export function SectionMachinery({
                             {t("offline.fieldError", (row as unknown as { field_error: { field: string; code: string } }).field_error)}
                           </p>
                         ) : null}
-                        <span>{row.row_number}</span>
+                        <span className="text-xs font-medium text-muted-foreground">{row.row_number}</span>
                       </div>
                     </td>
-                    <td className="p-2 font-medium" dir="auto">
+                    <td className="px-3 py-2.5 font-semibold text-foreground" dir="auto">
                       {row.equipment_type}
                     </td>
-                    <td className="p-2 font-mono text-muted-foreground" dir="auto">
-                      {eqIdentityLabel}
+                    <td className="px-3 py-2.5 text-muted-foreground" dir="auto">
+                      {row.equipment_code ? (
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] font-medium text-foreground" dir="ltr">
+                            {row.equipment_code}
+                          </span>
+                          {row.equipment_name ? (
+                            <span className="text-xs text-muted-foreground">{row.equipment_name}</span>
+                          ) : null}
+                        </div>
+                      ) : (
+                        <span>{row.equipment_ref || "—"}</span>
+                      )}
                     </td>
-                    <td className="p-2 font-mono">{row.status_total}</td>
-                    <td className="p-2 font-mono">{row.status_active}</td>
-                    <td className="p-2 font-mono">{row.status_ready}</td>
-                    <td className="p-2 font-mono">{row.status_inactive}</td>
-                    <td className="p-2 font-mono">{row.status_under_repair}</td>
-                    <td className="p-2 font-mono">
+                    <td className="px-3 py-2.5 tabular-nums font-medium">{row.status_total}</td>
+                    <td className="px-3 py-2.5 tabular-nums font-medium text-emerald-700 dark:text-emerald-400">{row.status_active}</td>
+                    <td className="px-3 py-2.5 tabular-nums text-muted-foreground">{row.status_ready}</td>
+                    <td className="px-3 py-2.5 tabular-nums text-muted-foreground">{row.status_inactive}</td>
+                    <td className="px-3 py-2.5 tabular-nums text-muted-foreground">{row.status_under_repair}</td>
+                    <td className="px-3 py-2.5 tabular-nums font-semibold text-foreground">
                       {row.operating_hours ?? "0.00"}
                     </td>
-                    <td className="p-2 font-mono">
+                    <td className={`px-3 py-2.5 tabular-nums ${Number(row.stoppage_hours || 0) > 0 ? "font-semibold text-amber-700 dark:text-amber-400" : "text-muted-foreground"}`}>
                       {row.stoppage_hours ?? "0.00"}
                     </td>
-                    <td className="p-2 font-mono">
+                    <td className={`px-3 py-2.5 tabular-nums ${Number(row.repair_hours || 0) > 0 ? "font-semibold text-rose-700 dark:text-rose-400" : "text-muted-foreground"}`}>
                       {row.repair_hours ?? "0.00"}
                     </td>
-                    <td className="p-2" dir="auto">
-                      {reasonText}
+                    <td className="px-3 py-2.5 text-xs" dir="auto">
+                      {reasonText !== "—" ? (
+                        <span className="inline-flex rounded-md border border-amber-500/25 bg-amber-500/10 px-2 py-0.5 text-xs font-medium text-amber-800 dark:text-amber-300">
+                          {reasonText}
+                        </span>
+                      ) : (
+                        <span className="text-muted-foreground">—</span>
+                      )}
                     </td>
                     {canEdit ? (
                       <td className="p-2 text-end">
