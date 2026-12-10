@@ -10,6 +10,7 @@ import {
   useUnitReportLaborQuery,
   useUpdateUnitReportLabor,
 } from "@/app/hooks/queries";
+import { useSubmitIdempotencyKey } from "@/app/hooks/useSubmitIdempotencyKey";
 import {
   asList,
   createStakeholder,
@@ -99,21 +100,14 @@ export function SectionLabor({
     );
   }, [effectiveConfigQuery.data?.labor_titles]);
 
-  const standardShiftHours = useMemo(() => {
-    const raw =
-      effectiveConfigQuery.data?.man_hours_rule?.parameters
-        ?.standard_shift_hours;
-    const parsed = Number(raw);
-    return Number.isFinite(parsed) && parsed > 0 ? parsed : 8;
-  }, [effectiveConfigQuery.data?.man_hours_rule]);
-
   const projectContractorsQuery = useQuery({
     queryKey: ["project-contractors", businessId],
     queryFn: async () => asList(await fetchProjectContractors(businessId)),
     enabled: Boolean(businessId),
   });
 
-  const createMutation = useCreateUnitReportLabor(businessId, unit, report.id);
+  const createMutation = useCreateUnitReportLabor(businessId, unit, report.id, report.report_date);
+  const { getKeyForPayload, resetKey } = useSubmitIdempotencyKey();
   const updateMutation = useUpdateUnitReportLabor(businessId, unit, report.id);
   const deleteMutation = useDeleteUnitReportLabor(businessId, unit, report.id);
 
@@ -178,45 +172,36 @@ export function SectionLabor({
     let indirectPresent = 0;
     let indirectLeave = 0;
     let indirectOvertime = 0;
-    let indirectManHours = 0;
     let directPresent = 0;
     let directLeave = 0;
     let directOvertime = 0;
-    let directManHours = 0;
 
     for (const r of rows) {
       const present = Number(r.present_count || 0);
       const leave = Number(r.leave_count || 0);
       const overtime = Number(r.overtime_hours || 0);
-      const mh = present * standardShiftHours + overtime;
       if (r.labor_category === "indirect") {
         indirectPresent += present;
         indirectLeave += leave;
         indirectOvertime += overtime;
-        indirectManHours += mh;
       } else {
         directPresent += present;
         directLeave += leave;
         directOvertime += overtime;
-        directManHours += mh;
       }
     }
-
     return {
       indirectPresent,
       indirectLeave,
       indirectOvertime,
-      indirectManHours,
       directPresent,
       directLeave,
       directOvertime,
-      directManHours,
       overallPresent: indirectPresent + directPresent,
       overallLeave: indirectLeave + directLeave,
       overallOvertime: indirectOvertime + directOvertime,
-      overallManHours: indirectManHours + directManHours,
     };
-  }, [rows, standardShiftHours]);
+  }, [rows]);
 
   function clearErrorsForField(field: string) {
     setFieldErrors((prev) => {
@@ -323,6 +308,7 @@ export function SectionLabor({
     setEditingRowId(null);
     setFieldErrors({});
     setBannerError(null);
+    resetKey();
   }
 
   async function handleSaveRow(e: React.FormEvent) {
@@ -346,8 +332,12 @@ export function SectionLabor({
           patch: payload,
         });
       } else {
-        await createMutation.mutateAsync(payload);
+        await createMutation.mutateAsync({
+          payload,
+          idempotencyKey: getKeyForPayload(payload),
+        });
       }
+      resetKey();
       setFormOpen(false);
       setEditingRowId(null);
       setFormState(EMPTY_LABOR_FORM);
@@ -846,7 +836,10 @@ export function SectionLabor({
                 <td colSpan={3} className="px-2.5 py-1.5 text-start">
                   {t(
                     "businessDepartment.unitReport.sections.labor.totals.indirect",
-                  )}
+                  )}{" "}
+                  <span className="text-[11px] font-normal text-muted-foreground">
+                    ({t("businessDepartment.unitReport.sections.labor.totals.headcountSumLabel")})
+                  </span>
                 </td>
                 <td className="px-2.5 py-1.5 font-mono">
                   {totals.indirectPresent}
@@ -858,14 +851,17 @@ export function SectionLabor({
                   {totals.indirectOvertime.toFixed(2)}
                 </td>
                 <td colSpan={canEdit ? 3 : 2} className="px-2.5 py-1.5 font-mono">
-                  {totals.indirectManHours.toFixed(2)} h
+                  {t("dailyReports.summary.unknownPersonHours")}
                 </td>
               </tr>
               <tr>
                 <td colSpan={3} className="px-2.5 py-1.5 text-start">
                   {t(
                     "businessDepartment.unitReport.sections.labor.totals.direct",
-                  )}
+                  )}{" "}
+                  <span className="text-[11px] font-normal text-muted-foreground">
+                    ({t("businessDepartment.unitReport.sections.labor.totals.headcountSumLabel")})
+                  </span>
                 </td>
                 <td className="px-2.5 py-1.5 font-mono">
                   {totals.directPresent}
@@ -877,14 +873,17 @@ export function SectionLabor({
                   {totals.directOvertime.toFixed(2)}
                 </td>
                 <td colSpan={canEdit ? 3 : 2} className="px-2.5 py-1.5 font-mono">
-                  {totals.directManHours.toFixed(2)} h
+                  {t("dailyReports.summary.unknownPersonHours")}
                 </td>
               </tr>
               <tr className="border-t border-border font-semibold">
                 <td colSpan={3} className="px-2.5 py-1.5 text-start">
                   {t(
                     "businessDepartment.unitReport.sections.labor.totals.overall",
-                  )}
+                  )}{" "}
+                  <span className="text-[11px] font-normal text-muted-foreground">
+                    ({t("businessDepartment.unitReport.sections.labor.totals.headcountSumLabel")})
+                  </span>
                 </td>
                 <td className="px-2.5 py-1.5 font-mono">
                   {totals.overallPresent}
@@ -896,7 +895,7 @@ export function SectionLabor({
                   {totals.overallOvertime.toFixed(2)}
                 </td>
                 <td colSpan={canEdit ? 3 : 2} className="px-2.5 py-1.5 font-mono">
-                  {totals.overallManHours.toFixed(2)} h
+                  {t("dailyReports.summary.unknownPersonHours")}
                 </td>
               </tr>
             </tfoot>

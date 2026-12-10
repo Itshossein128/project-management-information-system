@@ -108,29 +108,35 @@ def _build_provenance_list(obj, derived_kind, context, *, allow_source_report=Fa
         return []
     from field_reports.models import DailyReportDerivedSource
 
-    sources = list(
-        DailyReportDerivedSource.objects.filter(
-            daily_report_id=getattr(obj, 'report_id', None),
-            derived_kind=derived_kind,
-            derived_row_id=str(obj.id),
-        ).order_by('ordinal', 'id')
-    )
+    report_id = getattr(obj, 'report_id', None)
+    cache = context.get('_provenance_cache') if isinstance(context, dict) else None
+    if cache is not None and report_id is not None and str(report_id) in cache:
+        sources = cache[str(report_id)].get((derived_kind, str(obj.id)), [])
+    else:
+        sources = list(
+            DailyReportDerivedSource.objects.filter(
+                daily_report_id=report_id,
+                derived_kind=derived_kind,
+                derived_row_id=str(obj.id),
+            ).order_by('ordinal', 'id')
+        )
 
     request = context.get('request') if context else None
     user = getattr(request, 'user', None) if request else None
     can_view = False
     if user and user.is_authenticated:
-        if user.is_superuser or user.groups.filter(name='admin').exists():
-            can_view = True
-        else:
-            from permissions.project import member_has_codename
-            proj_id = getattr(obj, 'project_id', None)
-            if not proj_id and getattr(obj, 'report', None):
-                proj_id = getattr(obj.report, 'project_id', None)
-            if not proj_id and getattr(request, 'project_id', None):
-                proj_id = request.project_id
-            if proj_id:
-                can_view = member_has_codename(user, proj_id, 'view_reports')
+        from permissions.project import has_scoped_observation, member_has_codename
+        proj_id = getattr(obj, 'project_id', None)
+        if not proj_id and getattr(obj, 'report', None):
+            proj_id = getattr(obj.report, 'project_id', None)
+        if not proj_id and getattr(request, 'project_id', None):
+            proj_id = request.project_id
+        if proj_id:
+            flags = context.setdefault('_can_view_report_source', {})
+            key = str(proj_id)
+            if key not in flags:
+                flags[key] = member_has_codename(user, proj_id, 'view_reports') or has_scoped_observation(user, proj_id)
+            can_view = flags[key]
 
     return [
         {
@@ -341,11 +347,34 @@ class DailyReportActivitySerializer(serializers.ModelSerializer):
         return attrs
 
 
+def _redact_wage_fields(instance, data, context, field_names):
+    """Strip wage/rate fields unless caller has explicit project ``view_wage``."""
+    from permissions.project import member_has_codename
+
+    request = context.get('request') if context else None
+    user = getattr(request, 'user', None)
+    if getattr(user, 'is_authenticated', False):
+        project_id = getattr(instance, 'project_id', None)
+        if project_id is None and getattr(instance, 'report_id', None):
+            project_id = instance.report.project_id
+        if project_id is not None:
+            flags = context.setdefault('_can_view_report_wages', {})
+            if project_id not in flags:
+                flags[project_id] = member_has_codename(user, project_id, 'view_wage')
+            if flags[project_id]:
+                return data
+
+    for field in field_names:
+        data.pop(field, None)
+    return data
+
+
 class DailyReportLaborSerializer(serializers.ModelSerializer):
     total_count = serializers.IntegerField(read_only=True)
     present_count = serializers.IntegerField(source='total_count', read_only=True)
     leave_count = serializers.SerializerMethodField()
     man_hours = serializers.SerializerMethodField()
+    man_hours_unknown = serializers.SerializerMethodField()
     title_code = serializers.SerializerMethodField()
     display_order = serializers.SerializerMethodField()
     source_count = serializers.SerializerMethodField()
@@ -373,6 +402,7 @@ class DailyReportLaborSerializer(serializers.ModelSerializer):
             'work_hours',
             'overtime_hours',
             'man_hours',
+            'man_hours_unknown',
             'daily_rate',
             'absence_count',
             'source_set_complete',
@@ -392,6 +422,7 @@ class DailyReportLaborSerializer(serializers.ModelSerializer):
             'leave_count',
             'total_count',
             'man_hours',
+            'man_hours_unknown',
             'source_set_complete',
             'source_count',
             'has_multiple_sources',
@@ -430,9 +461,13 @@ class DailyReportLaborSerializer(serializers.ModelSerializer):
         config = self._effective_config(obj)
         if config is None:
             return None
-        from project_templates.services import resolve_labor_title
+        from project_templates.services import get_labor_title_resolution, match_labor_title
 
-        return resolve_labor_title(config, getattr(obj, 'job_title', '') or '')
+        cache = self.context.setdefault('_labor_title_resolution', {})
+        if config.pk not in cache:
+            cache[config.pk] = get_labor_title_resolution(config, initialize=False)
+        titles, project_codes = cache[config.pk]
+        return match_labor_title(titles, project_codes, obj.job_title)
 
     def get_leave_count(self, obj) -> int:
         return int(obj.absence_count or 0)
@@ -445,42 +480,48 @@ class DailyReportLaborSerializer(serializers.ModelSerializer):
         resolved = self._resolved_title(obj)
         return resolved.display_order if resolved else 0
 
-    def get_man_hours(self, obj) -> str:
-        from decimal import Decimal
-        from field_reports.services.man_hours import compute_man_hours
+    def _worked_shifts(self, obj):
+        report = getattr(obj, 'report', None)
+        if report is None:
+            return []
+        cache = self.context.setdefault('_worked_shifts_cache', {})
+        key = str(report.id)
+        if key not in cache:
+            cache[key] = list(report.worked_shifts.all())
+        return cache[key]
 
-        if obj.work_hours is not None:
-            return f"{Decimal(str(obj.work_hours)):.2f}"
-        config = self._effective_config(obj)
-        rule_code = config.man_hours_rule_code if config else None
-        shift_hours = config.standard_shift_hours if config else Decimal('8')
-        val = compute_man_hours(
-            rule_code,
-            present_count=obj.total_count,
-            overtime_person_hours=obj.overtime_hours,
-            standard_shift_hours=shift_hours,
+    def get_man_hours(self, obj) -> str | None:
+        from field_reports.services.man_hours import compute_report_labor_man_hours
+
+        val = compute_report_labor_man_hours(
+            getattr(obj, 'report', None),
+            shift_1_count=obj.shift_1_count or 0,
+            shift_2_count=obj.shift_2_count or 0,
+            shift_3_count=obj.shift_3_count or 0,
+            total_count=getattr(obj, 'total_count', None),
+            overtime_hours=obj.overtime_hours,
+            worked_shifts=self._worked_shifts(obj),
         )
-        return f"{val:.2f}"
+        return f"{val:.2f}" if val is not None else None
+
+    def get_man_hours_unknown(self, obj) -> bool:
+        return self.get_man_hours(obj) is None
 
     def _sources(self, obj):
         from field_reports.models import DailyReportDerivedSource
 
-        cache = self.context.setdefault('_labor_sources_cache', {})
+        if not obj.report_id:
+            return []
+        cache = self.context.get('_provenance_cache', {})
+        if str(obj.report_id) in cache:
+            return cache[str(obj.report_id)].get(('labor', str(obj.id)), [])
+        row_cache = self.context.setdefault('_labor_sources_cache', {})
         key = str(obj.id)
-        if key not in cache:
-            if not getattr(obj, 'report_id', None):
-                cache[key] = []
-            else:
-                cache[key] = list(
-                    DailyReportDerivedSource.objects.filter(
-                        daily_report_id=obj.report_id,
-                        derived_kind='labor',
-                        derived_row_id=str(obj.id),
-                    )
-                    .select_related('source_report')
-                    .order_by('ordinal', 'id')
-                )
-        return cache[key]
+        if key not in row_cache:
+            row_cache[key] = list(DailyReportDerivedSource.objects.filter(
+                daily_report_id=obj.report_id, derived_kind='labor', derived_row_id=key,
+            ).order_by('ordinal', 'id'))
+        return row_cache[key]
 
     def get_source_count(self, obj) -> int:
         return len(self._sources(obj))
@@ -489,44 +530,43 @@ class DailyReportLaborSerializer(serializers.ModelSerializer):
         return len(self._sources(obj)) > 1
 
     def get_per_unit_breakdown(self, obj) -> list[dict]:
-        from decimal import Decimal
-        from field_reports.services.man_hours import compute_man_hours
-        from sub_reports.models import DisciplineSubReportLabor
+        from field_reports.services.daily_report_aggregation import _shift_counts_for_derived_attendance
+        from field_reports.services.man_hours import compute_report_labor_man_hours
 
         sources = self._sources(obj)
         if not sources:
             return []
-        config = self._effective_config(obj)
-        rule_code = config.man_hours_rule_code if config else None
-        shift_hours = config.standard_shift_hours if config else Decimal('8')
-        row_ids = [s.source_row_id for s in sources if s.source_row_id]
-        source_rows_map = {
-            str(r.id): r
-            for r in DisciplineSubReportLabor.objects.filter(id__in=row_ids).select_related('contractor_ref')
-        }
+        worked_shifts = self._worked_shifts(obj)
+        report = obj.report
         breakdown = []
-        for src in sources:
-            s_row = source_rows_map.get(str(src.source_row_id))
-            present = s_row.present_count if s_row is not None else int(src.contribution_value or 0)
-            leave = s_row.leave_count if s_row is not None else 0
-            overtime = Decimal(str(s_row.overtime_hours if s_row is not None else 0))
-            mh = compute_man_hours(
-                rule_code,
-                present_count=present,
-                overtime_person_hours=overtime,
-                standard_shift_hours=shift_hours,
-            )
+        for source in sources:
+            snapshot = source.contribution_snapshot
+            present = int(source.contribution_value) if source.contribution_value is not None else None
+            overtime = snapshot.get('overtime_hours')
+            hours = None
+            if present is not None and overtime is not None:
+                s1, s2, s3 = _shift_counts_for_derived_attendance(present, worked_shifts)
+                hours = compute_report_labor_man_hours(
+                    report,
+                    shift_1_count=s1,
+                    shift_2_count=s2,
+                    shift_3_count=s3,
+                    total_count=present,
+                    overtime_hours=overtime,
+                    worked_shifts=worked_shifts,
+                )
             breakdown.append({
-                'source_unit': src.source_unit,
-                'source_report_id': str(src.source_report_id_snapshot),
-                'source_report_version': src.source_report_version,
-                'source_row_id': src.source_row_id,
+                'source_unit': source.source_unit,
+                'source_report_id': str(source.source_report_id_snapshot),
+                'source_report_version': source.source_report_version,
+                'source_row_id': source.source_row_id,
                 'present_count': present,
-                'leave_count': leave,
-                'overtime_hours': f"{overtime:.2f}",
-                'man_hours': f"{mh:.2f}",
-                'contractor_ref': str(s_row.contractor_ref_id) if (s_row and s_row.contractor_ref_id) else None,
-                'contractor_name': s_row.contractor_ref.name if (s_row and s_row.contractor_ref) else None,
+                'leave_count': snapshot.get('leave_count'),
+                'overtime_hours': overtime,
+                'man_hours': f"{hours:.2f}" if hours is not None else None,
+                'man_hours_unknown': hours is None,
+                'contractor_ref': snapshot.get('contractor_ref'),
+                'contractor_name': snapshot.get('contractor_name'),
             })
         return breakdown
 
@@ -535,16 +575,7 @@ class DailyReportLaborSerializer(serializers.ModelSerializer):
 
     def to_representation(self, instance):
         data = super().to_representation(instance)
-        request = self.context.get('request')
-        project_id = getattr(instance, 'project_id', None)
-        if project_id is None and getattr(instance, 'report_id', None):
-            project_id = getattr(instance.report, 'project_id', None)
-        if request is not None and request.user.is_authenticated and project_id is not None:
-            from permissions.project import member_has_codename
-
-            if not member_has_codename(request.user, project_id, 'view_wage'):
-                data.pop('daily_rate', None)
-        return data
+        return _redact_wage_fields(instance, data, self.context, ('daily_rate',))
 
 
 class BaseEquipmentEntrySerializer(serializers.ModelSerializer):
@@ -570,6 +601,12 @@ class BaseEquipmentEntrySerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ['id']
 
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        return _redact_wage_fields(
+            instance, data, self.context, ('hourly_rate', 'fuel_cost'),
+        )
+
 
 class DailyReportEquipmentSerializer(BaseEquipmentEntrySerializer):
     class Meta(BaseEquipmentEntrySerializer.Meta):
@@ -582,6 +619,7 @@ class DailyReportMachineryRowSerializer(serializers.ModelSerializer):
     stoppage_reason = serializers.SerializerMethodField()
     stoppage_reason_label = serializers.SerializerMethodField()
     stoppage_reason_label_fa = serializers.SerializerMethodField()
+    has_conflict = serializers.SerializerMethodField()
     provenance = serializers.SerializerMethodField()
 
     class Meta:
@@ -604,6 +642,8 @@ class DailyReportMachineryRowSerializer(serializers.ModelSerializer):
             'stoppage_reason',
             'stoppage_reason_label',
             'stoppage_reason_label_fa',
+            'conflict_flags',
+            'has_conflict',
             'source_sub_report',
             'source_discipline',
             'is_derived',
@@ -611,13 +651,31 @@ class DailyReportMachineryRowSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = fields
 
+    def get_has_conflict(self, obj) -> bool:
+        return bool(getattr(obj, 'conflict_flags', None))
+
     def get_equipment_code(self, obj) -> str | None:
         ref = getattr(obj, 'equipment_ref', None)
-        return getattr(ref, 'equipment_code', None) if ref is not None else None
+        report = getattr(obj, 'report', None)
+        if ref is None or (report is not None and getattr(ref, 'project_id', None) not in (report.project_id, None)):
+            return None
+        return getattr(ref, 'equipment_code', None)
 
     def get_equipment_name(self, obj) -> str | None:
         ref = getattr(obj, 'equipment_ref', None)
-        return getattr(ref, 'equipment_name', None) if ref is not None else None
+        report = getattr(obj, 'report', None)
+        if ref is None or (report is not None and getattr(ref, 'project_id', None) not in (report.project_id, None)):
+            return None
+        return getattr(ref, 'equipment_name', None)
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        report = getattr(instance, 'report', None)
+        if report is not None:
+            ref = getattr(instance, 'equipment_ref', None)
+            if ref is not None and getattr(ref, 'project_id', None) not in (report.project_id, None):
+                data['equipment_ref'] = None
+        return data
 
     def _effective_config(self, obj):
         cache = self.context.setdefault('_machinery_config_cache', {})
@@ -643,9 +701,14 @@ class DailyReportMachineryRowSerializer(serializers.ModelSerializer):
         if not code:
             return None
         config = self._effective_config(obj)
-        from project_templates.services import resolve_stoppage_reason
-
-        entry = resolve_stoppage_reason(config, code) if config is not None else None
+        entry = None
+        if config is not None:
+            catalogs = self.context.setdefault('_machinery_stoppage_reasons', {})
+            if config.pk not in catalogs:
+                catalogs[config.pk] = {
+                    reason.reason_code: reason for reason in config.stoppage_reasons.all()
+                }
+            entry = catalogs[config.pk].get(code)
         if entry is not None:
             return {
                 'code': entry.reason_code,
@@ -675,10 +738,11 @@ class DailyReportMachineryRowSerializer(serializers.ModelSerializer):
 
 
 class DailyReportMaterialSerializer(serializers.ModelSerializer):
-    quantity = serializers.DecimalField(max_digits=18, decimal_places=4)
+    quantity = serializers.DecimalField(max_digits=18, decimal_places=4, required=False, allow_null=True)
     material_code = serializers.SerializerMethodField()
     material_name = serializers.SerializerMethodField()
     receipt_evidence = serializers.SerializerMethodField()
+    quantity_is_unknown = serializers.SerializerMethodField()
     provenance = serializers.SerializerMethodField()
 
     class Meta:
@@ -690,6 +754,7 @@ class DailyReportMaterialSerializer(serializers.ModelSerializer):
             'material_name',
             'material_description',
             'quantity',
+            'quantity_is_unknown',
             'unit_cost',
             'unit',
             'transaction_type',
@@ -699,7 +764,10 @@ class DailyReportMaterialSerializer(serializers.ModelSerializer):
             'receipt_resolved',
             'receipt_evidence',
             'reconciliation_status',
+            'reconciliation_reason',
             'reconciliation_document_id',
+            'reconciliation_document_quantity',
+            'reconciliation_document_unit',
             'reconciliation_checked_at',
             'activity_ref',
             'notes',
@@ -712,10 +780,14 @@ class DailyReportMaterialSerializer(serializers.ModelSerializer):
             'id',
             'material_code',
             'material_name',
+            'quantity_is_unknown',
             'receipt_resolved',
             'receipt_evidence',
             'reconciliation_status',
+            'reconciliation_reason',
             'reconciliation_document_id',
+            'reconciliation_document_quantity',
+            'reconciliation_document_unit',
             'reconciliation_checked_at',
             'source_sub_report',
             'source_discipline',
@@ -723,13 +795,110 @@ class DailyReportMaterialSerializer(serializers.ModelSerializer):
             'provenance',
         ]
 
+    def get_quantity_is_unknown(self, obj) -> bool:
+        return getattr(obj, 'quantity', None) is None
+
+    def _scoped_report_material_cache(self, report):
+        cache = self.context.setdefault('_scoped_material_cache', {})
+        key = str(report.id)
+        if key not in cache:
+            entries = list(report.material_entries.all())
+            mat_ids = {r.material_ref_id for r in entries if r.material_ref_id}
+            act_ids = {r.activity_ref_id for r in entries if r.activity_ref_id}
+            sub_ids = {r.source_sub_report_id for r in entries if r.source_sub_report_id}
+            from field_reports.services.material_reconciliation import scoped_warehouse_snapshot_document_ids
+
+            sub_ids.update(
+                report.derived_sources.filter(derived_kind='material').values_list(
+                    'source_report_id_snapshot', flat=True,
+                )
+            )
+
+            valid_mats = {}
+            if mat_ids:
+                from django.db.models import Q
+                from resources.models import Material
+
+                for m in Material.objects.filter(
+                    Q(project_id=report.project_id) | Q(project_id__isnull=True),
+                    id__in=mat_ids,
+                ):
+                    valid_mats[str(m.id)] = m
+
+            valid_acts = set()
+            if act_ids:
+                from projects.models import Activity
+
+                valid_acts = {
+                    str(pk)
+                    for pk in Activity.objects.filter(
+                        id__in=act_ids, project_id=report.project_id,
+                    ).values_list('id', flat=True)
+                }
+
+            valid_subs = set()
+            if sub_ids:
+                from sub_reports.models import DisciplineSubReport
+
+                valid_subs = {
+                    str(pk)
+                    for pk in DisciplineSubReport.all_objects.filter(
+                        id__in=sub_ids, project_id=report.project_id,
+                    ).values_list('id', flat=True)
+                }
+
+            cache[key] = {
+                'mats': valid_mats,
+                'acts': valid_acts,
+                'subs': valid_subs,
+                'docs': scoped_warehouse_snapshot_document_ids(report.project_id, entries),
+            }
+        return cache[key]
+
+    def _scoped_material_ref(self, obj):
+        if not getattr(obj, 'material_ref_id', None):
+            return None
+        report = getattr(obj, 'report', None)
+        if report is not None:
+            return self._scoped_report_material_cache(report)['mats'].get(str(obj.material_ref_id))
+        return getattr(obj, 'material_ref', None)
+
     def get_material_code(self, obj) -> str | None:
-        ref = getattr(obj, 'material_ref', None)
+        ref = self._scoped_material_ref(obj)
         return getattr(ref, 'material_code', None) if ref is not None else None
 
     def get_material_name(self, obj) -> str | None:
-        ref = getattr(obj, 'material_ref', None)
+        ref = self._scoped_material_ref(obj)
         return getattr(ref, 'material_name', None) if ref is not None else None
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        report = getattr(instance, 'report', None)
+        if report is not None:
+            scoped = self._scoped_report_material_cache(report)
+            if getattr(instance, 'material_ref_id', None) and str(instance.material_ref_id) not in scoped['mats']:
+                data['material_ref'] = None
+            if getattr(instance, 'activity_ref_id', None) and str(instance.activity_ref_id) not in scoped['acts']:
+                data['activity_ref'] = None
+            if getattr(instance, 'source_sub_report_id', None) and str(instance.source_sub_report_id) not in scoped['subs']:
+                data['source_sub_report'] = None
+                data['source_discipline'] = ''
+            from field_reports.services.material_reconciliation import stored_warehouse_evidence
+
+            evidence = stored_warehouse_evidence(instance, scoped['docs'])
+            data.update({
+                'reconciliation_status': evidence.status,
+                'reconciliation_reason': evidence.reason,
+                'reconciliation_document_id': evidence.document_id,
+                'reconciliation_document_quantity': (
+                    f'{evidence.document_qty:.4f}' if evidence.document_qty is not None else None
+                ),
+                'reconciliation_document_unit': evidence.document_unit or '',
+                'receipt_resolved': evidence.receipt_resolved,
+            })
+            if evidence.receipt_resolved is False and data['transaction_type'] == 'receipt':
+                data['receipt_evidence'] = 'unresolved_reference'
+        return data
 
     def get_receipt_evidence(self, obj) -> str | None:
         if getattr(obj, 'transaction_type', None) != 'receipt':
@@ -737,13 +906,17 @@ class DailyReportMaterialSerializer(serializers.ModelSerializer):
         return 'resolved' if getattr(obj, 'receipt_resolved', None) is True else 'unresolved_reference'
 
     def get_provenance(self, obj):
-        return _build_provenance_list(obj, 'material', self.context)
+        sources = _build_provenance_list(obj, 'material', self.context)
+        if not sources or not obj.report_id:
+            return sources
+        scoped_sources = self._scoped_report_material_cache(obj.report)['subs']
+        return [source for source in sources if source['report_id'] in scoped_sources]
 
     def validate_quantity(self, value):
-        if value is None or value == '':
+        if value is not None and value < 0:
             raise serializers.ValidationError(
-                'مقدار مصالح نمی‌تواند خالی باشد',
-                code='quantity_unset_invalid',
+                'مقدار مصالح نمی‌تواند منفی باشد (مقدار صفر یا بزرگ‌تر مجاز است)',
+                code='quantity_must_be_positive',
             )
         return value
 
@@ -800,7 +973,11 @@ class DailyReportConcreteLogSerializer(serializers.ModelSerializer):
         from permissions.project import active_member_has_codename
 
         request = self.context.get('request')
-        return active_member_has_codename(getattr(request, 'user', None), obj.report.project_id, 'view_reports')
+        project_id = obj.report.project_id
+        flags = self.context.setdefault('_can_view_report_qc', {})
+        if project_id not in flags:
+            flags[project_id] = active_member_has_codename(getattr(request, 'user', None), project_id, 'view_reports')
+        return flags[project_id]
 
     def get_qc_details(self, obj):
         if not self._may_view_qc(obj):
@@ -1084,6 +1261,8 @@ class DailyReportHeaderSerializer(serializers.ModelSerializer):
                 DailyReportWorkedShift.objects.update_or_create(
                     report=instance, shift_id=entry['shift_id'], defaults=values,
                 )
+            from field_reports.services.daily_report_aggregation import sync_derived_labor_work_hours
+            sync_derived_labor_work_hours(instance)
         return instance
 
     def validate(self, attrs):
@@ -1113,6 +1292,7 @@ class DailyReportDetailSerializer(serializers.ModelSerializer):
     inactivity_reason_label = serializers.SerializerMethodField()
     status_label = serializers.SerializerMethodField()
     is_locked = serializers.BooleanField(read_only=True)
+    pending_correction_report_id = serializers.SerializerMethodField()
     status_label_key = serializers.SerializerMethodField()
     prepared_by_name = serializers.SerializerMethodField()
     submitted_by_name = serializers.SerializerMethodField()
@@ -1171,6 +1351,7 @@ class DailyReportDetailSerializer(serializers.ModelSerializer):
             'version_number',
             'supersedes',
             'is_current',
+            'pending_correction_report_id',
             'prepared_by',
             'prepared_by_name',
             'submitted_by',
@@ -1204,6 +1385,23 @@ class DailyReportDetailSerializer(serializers.ModelSerializer):
             'hse_incidents',
             'attachment_counts',
         ]
+
+    def get_pending_correction_report_id(self, obj):
+        from field_reports.models import DailyReportCorrectionRequest, ReportStatus
+        from field_reports.services.correction_service import OPEN_CORRECTION_STATUSES
+        from permissions.project import active_member_has_codename
+
+        request = self.context.get('request')
+        if (
+            request is None or obj.status != ReportStatus.APPROVED or obj.is_current
+            or not active_member_has_codename(request.user, obj.project_id, 'edit_reports')
+        ):
+            return None
+        pending_id = DailyReportCorrectionRequest.objects.filter(
+            project_id=obj.project_id, source_report=obj, status__in=OPEN_CORRECTION_STATUSES,
+            is_deleted=False, result_report__is_current=True, result_report__is_deleted=False,
+        ).values_list('result_report_id', flat=True).first()
+        return str(pending_id) if pending_id else None
 
     def get_aggregation(self, obj):
         from field_reports.services.daily_report_aggregation import build_aggregation_meta
@@ -1255,6 +1453,22 @@ class DailyReportDetailSerializer(serializers.ModelSerializer):
     def _active(self, manager):
         return [item for item in manager.all() if not item.is_deleted]
 
+    def to_representation(self, instance):
+        # Batch-preload all DailyReportDerivedSource links for this report in a
+        # single query so child row serializers avoid N+1 provenance queries (T060).
+        from field_reports.models import DailyReportDerivedSource
+
+        cache = self.context.setdefault('_provenance_cache', {})
+        rid = str(instance.pk)
+        if rid not in cache:
+            by_row: dict[tuple[str, str], list] = {}
+            for src in DailyReportDerivedSource.objects.filter(
+                daily_report_id=instance.pk,
+            ).order_by('ordinal', 'id'):
+                by_row.setdefault((src.derived_kind, str(src.derived_row_id)), []).append(src)
+            cache[rid] = by_row
+        return super().to_representation(instance)
+
     def get_activities(self, obj):
         return DailyReportActivitySerializer(self._active(obj.activities), many=True, context=self.context).data
 
@@ -1297,15 +1511,30 @@ class DailyReportDetailSerializer(serializers.ModelSerializer):
         )
         overall_overtime = indirect_overtime + direct_overtime
 
-        indirect_mh = sum(
-            (Decimal(str(r.get('man_hours') or 0)) for r in indirect_summary),
-            Decimal('0.00'),
+        worked_shifts = list(obj.worked_shifts.all())
+        shifts_complete = bool(
+            worked_shifts
+            and all(getattr(ws, 'actual_duration_hours', None) is not None for ws in worked_shifts)
         )
-        direct_mh = sum(
-            (Decimal(str(r.get('man_hours') or 0)) for r in direct_summary),
-            Decimal('0.00'),
-        )
-        overall_mh = indirect_mh + direct_mh
+
+        def _sum_man_hours(summary_rows: list[dict]) -> Decimal | None:
+            if not summary_rows:
+                return Decimal('0.00') if shifts_complete else None
+            if any(r.get('man_hours') is None for r in summary_rows):
+                return None
+            return sum(
+                (Decimal(str(r['man_hours'])) for r in summary_rows),
+                Decimal('0.00'),
+            )
+
+        indirect_mh = _sum_man_hours(indirect_summary)
+        direct_mh = _sum_man_hours(direct_summary)
+        if not overall_summary:
+            overall_mh = Decimal('0.00') if shifts_complete else None
+        elif indirect_mh is None or direct_mh is None:
+            overall_mh = None
+        else:
+            overall_mh = indirect_mh + direct_mh
 
         all_provenance = [
             p for r in overall_summary for p in (r.get('provenance') or [])
@@ -1316,6 +1545,7 @@ class DailyReportDetailSerializer(serializers.ModelSerializer):
             'direct_summary': direct_summary,
             'overall_summary': overall_summary,
             'totals': {
+                'counting_basis': 'row_headcount_sum',
                 'indirect_total_count': indirect_total_count,
                 'direct_total_count': direct_total_count,
                 'overall_total_count': overall_total_count,
@@ -1325,9 +1555,10 @@ class DailyReportDetailSerializer(serializers.ModelSerializer):
                 'indirect_overtime_hours': f"{indirect_overtime:.2f}",
                 'direct_overtime_hours': f"{direct_overtime:.2f}",
                 'overall_overtime_hours': f"{overall_overtime:.2f}",
-                'indirect_man_hours': f"{indirect_mh:.2f}",
-                'direct_man_hours': f"{direct_mh:.2f}",
-                'overall_man_hours': f"{overall_mh:.2f}",
+                'indirect_man_hours': f"{indirect_mh:.2f}" if indirect_mh is not None else None,
+                'direct_man_hours': f"{direct_mh:.2f}" if direct_mh is not None else None,
+                'overall_man_hours': f"{overall_mh:.2f}" if overall_mh is not None else None,
+                'man_hours_unknown': overall_mh is None,
                 'source_count': len(all_provenance),
                 'has_multiple_sources': len(all_provenance) > 1,
                 'provenance': all_provenance,
@@ -1335,19 +1566,22 @@ class DailyReportDetailSerializer(serializers.ModelSerializer):
                     'present_count': indirect_total_count,
                     'leave_count': indirect_leave_count,
                     'overtime_hours': f"{indirect_overtime:.2f}",
-                    'man_hours': f"{indirect_mh:.2f}",
+                    'man_hours': f"{indirect_mh:.2f}" if indirect_mh is not None else None,
+                    'man_hours_unknown': indirect_mh is None,
                 },
                 'direct': {
                     'present_count': direct_total_count,
                     'leave_count': direct_leave_count,
                     'overtime_hours': f"{direct_overtime:.2f}",
-                    'man_hours': f"{direct_mh:.2f}",
+                    'man_hours': f"{direct_mh:.2f}" if direct_mh is not None else None,
+                    'man_hours_unknown': direct_mh is None,
                 },
                 'overall': {
                     'present_count': overall_total_count,
                     'leave_count': overall_leave_count,
                     'overtime_hours': f"{overall_overtime:.2f}",
-                    'man_hours': f"{overall_mh:.2f}",
+                    'man_hours': f"{overall_mh:.2f}" if overall_mh is not None else None,
+                    'man_hours_unknown': overall_mh is None,
                 },
             },
         }
@@ -1388,6 +1622,10 @@ class DailyReportDetailSerializer(serializers.ModelSerializer):
                     'operating_hours': Decimal('0.00'),
                     'stoppage_hours': Decimal('0.00'),
                     'repair_hours': Decimal('0.00'),
+                    'has_unknown_operating': False,
+                    'has_unknown_stoppage': False,
+                    'has_unknown_repair': False,
+                    'has_conflict': False,
                 }
             ts = type_summaries_map[eq_type]
             ts['status_total'] += r.get('status_total') or 0
@@ -1395,11 +1633,22 @@ class DailyReportDetailSerializer(serializers.ModelSerializer):
             ts['status_ready'] += r.get('status_ready') or 0
             ts['status_inactive'] += r.get('status_inactive') or 0
             ts['status_under_repair'] += r.get('status_under_repair') or 0
-            if r.get('operating_hours'):
+            if r.get('has_conflict') or (r.get('conflict_flags') or []):
+                ts['has_conflict'] = True
+
+            if r.get('operating_hours') is None:
+                ts['has_unknown_operating'] = True
+            else:
                 ts['operating_hours'] += Decimal(str(r['operating_hours']))
-            if r.get('stoppage_hours'):
+
+            if r.get('stoppage_hours') is None:
+                ts['has_unknown_stoppage'] = True
+            else:
                 ts['stoppage_hours'] += Decimal(str(r['stoppage_hours']))
-            if r.get('repair_hours'):
+
+            if r.get('repair_hours') is None:
+                ts['has_unknown_repair'] = True
+            else:
                 ts['repair_hours'] += Decimal(str(r['repair_hours']))
 
         type_summaries = [
@@ -1410,9 +1659,15 @@ class DailyReportDetailSerializer(serializers.ModelSerializer):
                 'status_ready': ts['status_ready'],
                 'status_inactive': ts['status_inactive'],
                 'status_under_repair': ts['status_under_repair'],
-                'operating_hours': f"{ts['operating_hours']:.2f}",
-                'stoppage_hours': f"{ts['stoppage_hours']:.2f}",
-                'repair_hours': f"{ts['repair_hours']:.2f}",
+                'operating_hours': None if ts['has_unknown_operating'] else f"{ts['operating_hours']:.2f}",
+                'stoppage_hours': None if ts['has_unknown_stoppage'] else f"{ts['stoppage_hours']:.2f}",
+                'repair_hours': None if ts['has_unknown_repair'] else f"{ts['repair_hours']:.2f}",
+                'hours_incomplete': (
+                    ts['has_unknown_operating']
+                    or ts['has_unknown_stoppage']
+                    or ts['has_unknown_repair']
+                ),
+                'has_conflict': ts['has_conflict'],
             }
             for eq_type, ts in sorted(type_summaries_map.items())
         ]
@@ -1424,12 +1679,19 @@ class DailyReportDetailSerializer(serializers.ModelSerializer):
         }
 
     def get_materials(self, obj):
-        return DailyReportMaterialSerializer(self._active(obj.material_entries), many=True, context=self.context).data
+        cache = self.context.setdefault('_serialized_materials', {})
+        key = str(obj.id)
+        if key not in cache:
+            prefetched = getattr(obj, '_prefetched_objects_cache', None) or {}
+            if 'material_entries' in prefetched:
+                qs = [row for row in prefetched['material_entries'] if not row.is_deleted]
+            else:
+                qs = list(obj.material_entries.filter(is_deleted=False).select_related('material_ref'))
+            cache[key] = DailyReportMaterialSerializer(qs, many=True, context=self.context).data
+        return cache[key]
 
     def get_materials_summary(self, obj):
-        rows = DailyReportMaterialSerializer(
-            self._active(obj.material_entries), many=True, context=self.context,
-        ).data
+        rows = self.get_materials(obj)
         main_table = [
             r for r in rows
             if r.get('transaction_type') == 'receipt' and r.get('receipt_resolved') is True
@@ -1439,58 +1701,12 @@ class DailyReportDetailSerializer(serializers.ModelSerializer):
             if not (r.get('transaction_type') == 'receipt' and r.get('receipt_resolved') is True)
         ]
 
-        from collections import defaultdict
-        from decimal import Decimal
-
-        groups = defaultdict(lambda: {
-            'material_ref_id': None,
-            'material_description': '',
-            'unit': '',
-            'total_received': Decimal('0'),
-            'total_consumed': Decimal('0'),
-        })
-
-        for r in rows:
-            tx_type = r.get('transaction_type')
-            # Unresolved receipts and unclassified rows remain in details;
-            # they cannot be presented as a zero or as a confirmed receipt.
-            if not (tx_type in ('issue', 'consumption') or
-                    (tx_type == 'receipt' and r.get('receipt_resolved') is True)):
-                continue
-            mat_ref = r.get('material_ref')
-            mat_desc = (r.get('material_description') or '').strip()
-            unit = (r.get('unit') or '').strip()
-            key = (str(mat_ref) if mat_ref else '', mat_desc.lower(), unit.lower())
-
-            item = groups[key]
-            if not item['material_description']:
-                item['material_description'] = mat_desc
-            if not item['unit']:
-                item['unit'] = unit
-            item['material_ref_id'] = mat_ref
-
-            qty = Decimal(str(r.get('quantity') or 0))
-            if tx_type == 'receipt' and r.get('receipt_resolved') is True:
-                item['total_received'] += qty
-            elif tx_type in ('issue', 'consumption'):
-                item['total_consumed'] += qty
-
-        grouped_summary = []
-        for item in groups.values():
-            net = item['total_received'] - item['total_consumed']
-            grouped_summary.append({
-                'material_ref_id': item['material_ref_id'],
-                'material_description': item['material_description'],
-                'unit': item['unit'],
-                'total_received': float(item['total_received']),
-                'total_consumed': float(item['total_consumed']),
-                'net_quantity': float(net),
-            })
+        from field_reports.services.material_reconciliation import group_material_quantities
 
         return {
             'main_table': main_table,
             'details': details,
-            'grouped_summary': grouped_summary,
+            'grouped_summary': group_material_quantities(rows),
         }
 
     def get_concrete_logs(self, obj):

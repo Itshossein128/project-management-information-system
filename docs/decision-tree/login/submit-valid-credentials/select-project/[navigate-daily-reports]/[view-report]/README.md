@@ -35,6 +35,8 @@ Loading, empty results and unavailable permissions are states, not evidence of a
 - [Approve daily report](%5Bapprove-report%5D/README.md)
 - [Reject daily report](%5Breject-report%5D/README.md)
 - [Request correction of locked report](%5Brequest-correction%5D/README.md)
+- When a correction is pending, opening the report by date shows the approved version. Editors can select **Open pending correction** to work on the draft. The approved version stays official until the replacement is approved.
+- [Refresh material reconciliation snapshot](%5Brefresh-material-reconciliation%5D/README.md)
 - [Inspect report versions](inspect-report-versions/README.md)
 - [Export daily report PDF](%5Bexport-report-pdf%5D/README.md)
 - [Export daily report Excel (FILE 4)](%5Bexport-report-excel%5D/README.md)

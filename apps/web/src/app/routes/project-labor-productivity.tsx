@@ -46,6 +46,7 @@ function Content() {
   if (isLoading) return <LoadingSkeleton rows={8} />;
 
   const rows = data?.rows ?? [];
+  const unknown = t("dailyReports.referenceHeader.unknown");
 
   return (
     <div className='space-y-6'>
@@ -85,8 +86,8 @@ function Content() {
       {data ? (
         <div className='grid gap-3 sm:grid-cols-3'>
           <div className='rounded-lg border border-border p-4'>
-            <p className='text-xs text-muted-foreground'>مجموع ساعات کار</p>
-            <p className='text-xl font-semibold'>{data.total_labor_hours}</p>
+            <p className='text-xs text-muted-foreground'>{t("dailyReports.resources.actualPersonHours")}</p>
+            <p className='text-xl font-semibold'>{data.total_labor_hours ?? unknown}</p>
           </div>
           {data.total_executed_qty != null ? (
             <div className='rounded-lg border border-border p-4'>
@@ -116,7 +117,7 @@ function Content() {
                     "کد",
                     "فعالیت",
                     "اجرا",
-                    "ساعات",
+                    t("dailyReports.resources.actualPersonHours"),
                     "بهره‌وری",
                     "بودجه نیرو",
                   ].map((h) => (
@@ -125,12 +126,12 @@ function Content() {
                     </th>
                   ))
                 : groupBy === "job_title"
-                  ? ["عنوان", "ساعات", "نفر-روز"].map((h) => (
+                  ? [t("dailyReports.summary.colJobTitle"), t("dailyReports.resources.actualPersonHours"), t("dailyReports.summary.headcountSumLabel")].map((h) => (
                       <th key={h} className='px-3 py-2 text-start'>
                         {h}
                       </th>
                     ))
-                  : ["رشته", "ساعات", "نفر-روز"].map((h) => (
+                  : [t("dailyReports.summary.colDiscipline"), t("dailyReports.resources.actualPersonHours"), t("dailyReports.summary.headcountSumLabel")].map((h) => (
                       <th key={h} className='px-3 py-2 text-start'>
                         {h}
                       </th>
@@ -155,7 +156,7 @@ function Content() {
                   </td>
                   <td className='px-3 py-2'>{r.activity_name}</td>
                   <td className='px-3 py-2'>{r.executed_qty ?? "—"}</td>
-                  <td className='px-3 py-2'>{r.labor_hours ?? "—"}</td>
+                  <td className='px-3 py-2'>{r.labor_hours ?? unknown}</td>
                   <td className='px-3 py-2'>{r.productivity_index ?? "—"}</td>
                   <td className='px-3 py-2'>{r.planned_budget_labor ?? "—"}</td>
                 </tr>
@@ -164,16 +165,16 @@ function Content() {
               rows.map((r) => (
                 <tr key={r.job_title} className='border-t border-border'>
                   <td className='px-3 py-2'>{r.job_title}</td>
-                  <td className='px-3 py-2'>{r.labor_hours}</td>
-                  <td className='px-3 py-2'>{r.headcount_days}</td>
+                  <td className='px-3 py-2'>{r.labor_hours ?? unknown}</td>
+                  <td className='px-3 py-2'>{r.person_shifts ?? r.headcount_days}</td>
                 </tr>
               ))
             ) : (
               rows.map((r) => (
                 <tr key={r.discipline} className='border-t border-border'>
                   <td className='px-3 py-2'>{r.discipline}</td>
-                  <td className='px-3 py-2'>{r.labor_hours}</td>
-                  <td className='px-3 py-2'>{r.headcount_days}</td>
+                  <td className='px-3 py-2'>{r.labor_hours ?? unknown}</td>
+                  <td className='px-3 py-2'>{r.person_shifts ?? r.headcount_days}</td>
                 </tr>
               ))
             )}

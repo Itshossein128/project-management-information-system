@@ -41,21 +41,28 @@ def test_by_date_get_existing_returns_200(auth_client, by_date_url, project, use
 
 
 @pytest.mark.django_db
-def test_by_date_get_missing_provisions_draft_shell_and_returns_200(auth_client, by_date_url, project):
+def test_by_date_get_and_head_missing_perform_zero_writes(auth_client, by_date_url, project):
     initial_count = DailyReport.objects.filter(project=project).count()
     response = auth_client.get(by_date_url, {'date': '2026-07-01'})
-    assert response.status_code == status.HTTP_200_OK
-    assert response.data['is_auto_summary'] is True
-    assert response.data['status'] == 'draft'
-    assert DailyReport.objects.filter(project=project, report_date='2026-07-01').count() == initial_count + 1
+    assert response.status_code == status.HTTP_404_NOT_FOUND
+    assert DailyReport.objects.filter(project=project, report_date='2026-07-01').count() == 0
+    assert DailyReport.objects.filter(project=project).count() == initial_count
+
+    head_response = auth_client.head(f"{by_date_url}?date=2026-07-01")
+    assert head_response.status_code == status.HTTP_404_NOT_FOUND
+    assert DailyReport.objects.filter(project=project).count() == initial_count
 
 
 @pytest.mark.django_db
-def test_by_date_get_with_custom_shift_provisions_shift(auth_client, by_date_url, project):
-    response = auth_client.get(by_date_url, {'date': '2026-07-02', 'shift': 'night'})
-    assert response.status_code == status.HTTP_200_OK
+def test_by_date_post_with_custom_shift_provisions_shift(auth_client, by_date_url, project):
+    response = auth_client.post(by_date_url, {'date': '2026-07-02', 'shift': 'night'}, format='json')
+    assert response.status_code == status.HTTP_201_CREATED
     assert response.data['shift'] == 'night'
     assert DailyReport.objects.filter(project=project, report_date='2026-07-02', shift='night').exists()
+
+    head_existing = auth_client.head(f"{by_date_url}?date=2026-07-02&shift=night")
+    assert head_existing.status_code == status.HTTP_200_OK
+    assert DailyReport.objects.filter(project=project, report_date='2026-07-02', shift='night').count() == 1
 
 
 @pytest.mark.django_db

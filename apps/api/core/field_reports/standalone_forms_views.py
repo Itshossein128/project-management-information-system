@@ -50,6 +50,7 @@ class LaborCampSerializer(BaseLaborCampEntrySerializer):
     destroy=extend_schema(summary='Delete labor camp report', tags=['Labor camp']),
 )
 class LaborCampReportViewSet(ProjectScopedViewSet):
+    observation_scope_required = True
     queryset = LaborCampReport.objects.all()
     serializer_class = LaborCampSerializer
     pagination_class = DefaultPageNumberPagination
@@ -145,6 +146,7 @@ class EquipmentLogSerializer(BaseEquipmentEntrySerializer):
     destroy=extend_schema(summary='Delete equipment log', tags=['Equipment']),
 )
 class EquipmentLogViewSet(ProjectScopedViewSet):
+    observation_scope_required = True
     queryset = EquipmentLog.objects.select_related('activity_ref').all()
     serializer_class = EquipmentLogSerializer
     pagination_class = DefaultPageNumberPagination
@@ -166,6 +168,7 @@ class EquipmentLogViewSet(ProjectScopedViewSet):
 
 
 class EquipmentLogSummaryView(APIView):
+    observation_scope_required = True
     view_permission = 'view_reports'
 
     def get_permissions(self):
@@ -232,6 +235,7 @@ class StandaloneManpowerSerializer(serializers.ModelSerializer):
     destroy=extend_schema(summary='Delete manpower row', tags=['Manpower']),
 )
 class StandaloneManpowerViewSet(ProjectScopedViewSet):
+    observation_scope_required = True
     queryset = DailyReportLabor.objects.filter(report__isnull=True)
     serializer_class = StandaloneManpowerSerializer
     view_permission = 'view_reports'

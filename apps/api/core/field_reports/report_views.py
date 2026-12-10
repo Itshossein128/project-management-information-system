@@ -25,6 +25,7 @@ class ReportPagination(PageNumberPagination):
 
 
 class PersonnelSummaryView(APIView):
+    observation_scope_required = True
     # Queries: before optimization=35, after=2 (single labor aggregate query + cache)
     permission_classes = [IsAuthenticated, IsProjectMember, HasProjectPermission]
     required_permission = 'view_reports'
@@ -49,7 +50,10 @@ class PersonnelSummaryView(APIView):
                 'group_by': group_by,
             }
         )
-        key = cache_key('personnel_summary', project_pk, fp)
+        from django.core.cache import cache
+
+        generation = cache.get(f'activity_log_version:{project_pk}') or 0
+        key = cache_key('personnel_summary', project_pk, generation, fp)
         return Response(
             get_cached_or_compute(
                 key,
@@ -62,6 +66,7 @@ class PersonnelSummaryView(APIView):
 
 
 class LaborProductivityView(APIView):
+    observation_scope_required = True
     permission_classes = [IsAuthenticated, IsProjectMember, HasProjectPermission]
     required_permission = 'view_reports'
 
@@ -80,6 +85,7 @@ class LaborProductivityView(APIView):
 
 
 class ActivityLogView(APIView):
+    observation_scope_required = True
     permission_classes = [IsAuthenticated, IsProjectMember, HasProjectPermission]
     required_permission = 'view_reports'
     pagination_class = ReportPagination
@@ -131,6 +137,7 @@ class ActivityLogView(APIView):
 
 
 class ActivityLogFilterOptionsView(APIView):
+    observation_scope_required = True
     permission_classes = [IsAuthenticated, IsProjectMember, HasProjectPermission]
     required_permission = 'view_reports'
 
@@ -159,6 +166,7 @@ class ActivityLogFilterOptionsView(APIView):
 
 
 class ActivityLogExcelView(APIView):
+    observation_scope_required = True
     permission_classes = [IsAuthenticated, IsProjectMember, HasProjectPermission]
     required_permission = 'view_reports'
 

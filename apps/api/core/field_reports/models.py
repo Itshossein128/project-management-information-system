@@ -217,6 +217,7 @@ class DailyReport(AuditSoftDeleteModel):
         related_name='daily_reports',
     )
     aggregation_fingerprint = models.CharField(max_length=64, blank=True, default='')
+    aggregation_input_fingerprints = models.JSONField(default=dict, blank=True)
 
     @property
     def official_numbering(self) -> dict:
@@ -459,9 +460,11 @@ class DailyReportLabor(ChildRowModel):
         ]
 
     def save(self, *args, **kwargs):
-        self.total_count = (
+        shift_sum = (
             (self.shift_1_count or 0) + (self.shift_2_count or 0) + (self.shift_3_count or 0)
         )
+        if shift_sum > 0 or not self.is_derived or self.total_count is None:
+            self.total_count = shift_sum
         if self.report_id and not self.report_date:
             self.report_date = self.report.report_date
         if self.report_id and not self.project_id:
@@ -520,7 +523,7 @@ class DailyReportMaterial(ChildRowModel):
         related_name='daily_report_materials',
     )
     material_description = models.CharField(max_length=200)
-    quantity = models.DecimalField(max_digits=18, decimal_places=4)
+    quantity = models.DecimalField(max_digits=18, decimal_places=4, null=True, blank=True)
     unit_cost = models.DecimalField(max_digits=14, decimal_places=4, null=True, blank=True)
     unit = models.CharField(max_length=40)
     transaction_type = models.CharField(max_length=10, choices=MaterialTransactionType.choices)
@@ -534,7 +537,12 @@ class DailyReportMaterial(ChildRowModel):
     reconciliation_status = models.CharField(
         max_length=20, choices=ReconciliationStatus.choices, null=True, blank=True,
     )
+    reconciliation_reason = models.CharField(max_length=40, blank=True, default='')
     reconciliation_document_id = models.CharField(max_length=64, blank=True, default='')
+    reconciliation_document_quantity = models.DecimalField(
+        max_digits=18, decimal_places=4, null=True, blank=True,
+    )
+    reconciliation_document_unit = models.CharField(max_length=40, blank=True, default='')
     reconciliation_checked_at = models.DateTimeField(null=True, blank=True)
     activity_ref = models.ForeignKey(
         'projects.Activity',
@@ -697,6 +705,7 @@ class DailyReportMachineryRow(ChildRowModel):
     stoppage_hours = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
     repair_hours = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
     stoppage_reason_code = models.CharField(max_length=60, blank=True, default='')
+    conflict_flags = models.JSONField(default=list, blank=True)
     source_sub_report = models.ForeignKey(
         'sub_reports.DisciplineSubReport',
         on_delete=models.SET_NULL,
@@ -991,6 +1000,7 @@ class DailyReportDerivedSource(UUIDModel):
     # String representation supporting both UUID and existing integer source IDs.
     source_row_id = models.CharField(max_length=64)
     contribution_value = models.DecimalField(max_digits=18, decimal_places=4, null=True, blank=True)
+    contribution_snapshot = models.JSONField(default=dict, blank=True)
     ordinal = models.PositiveIntegerField(default=0)
 
     class Meta(UUIDModel.Meta):

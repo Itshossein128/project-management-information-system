@@ -4,6 +4,7 @@ import pytest
 from rest_framework import status
 
 from field_reports.models import (
+    DailyReportWorkedShift,
     ActivityRowShift,
     DailyReport,
     DailyReportActivity,
@@ -38,6 +39,7 @@ class TestLaborProductivity:
             created_by=user,
             updated_by=user,
         )
+        DailyReportWorkedShift.objects.create(report=report, shift_id=1, actual_duration_hours=8)
         DailyReportActivity.objects.create(
             report=report,
             activity_ref=activity,
@@ -73,6 +75,7 @@ class TestLaborProductivity:
             created_by=user,
             updated_by=user,
         )
+        DailyReportWorkedShift.objects.create(report=report, shift_id=1, actual_duration_hours=10)
         DailyReportActivity.objects.create(
             report=report,
             activity_ref=activity,
@@ -114,6 +117,7 @@ class TestLaborProductivity:
             created_by=user,
             updated_by=user,
         )
+        DailyReportWorkedShift.objects.create(report=report, shift_id=1, actual_duration_hours=8)
         DailyReportLabor.objects.create(
             report=report,
             labor_category=LaborCategory.INDIRECT,

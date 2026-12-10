@@ -12,6 +12,8 @@ import type {
 } from "@/app/lib/api-types";
 import {
   type CanonicalUnit,
+  type IdempotentPayload,
+  unwrapIdempotentPayload,
   type UnitReport,
   type UnitReportHistory,
   type UnitReportActivityRow,
@@ -50,6 +52,10 @@ import {
   deleteUnitReportMaterial,
 } from "@/app/lib/api/unit-reports";
 import {
+  fetchMaterialReconciliation,
+  refreshMaterialReconciliation,
+} from "@/app/lib/api/daily-reports";
+import {
   findLocalSnapshot,
   generateUUID,
   getLocalSnapshot as getUnscopedLocalSnapshot,
@@ -65,6 +71,20 @@ async function getLocalSnapshot(reportId: string) {
   if (!actorId) return undefined;
   const snapshot = await getUnscopedLocalSnapshot(reportId);
   return snapshot?.actor_id === actorId ? snapshot : undefined;
+}
+
+function cachedUnitResourceRows(
+  qc: ReturnType<typeof useQueryClient>,
+  projectId: string | number,
+  unit: CanonicalUnit,
+  reportId: string,
+) {
+  return {
+    activities: qc.getQueryData<UnitReportActivityRow[]>(queryKeys.unitReportActivities(projectId, unit, reportId)) ?? [],
+    labor: qc.getQueryData<UnitReportLaborRow[]>(queryKeys.unitReportLabor(projectId, unit, reportId)) ?? [],
+    machinery: qc.getQueryData<UnitReportMachineryRow[]>(queryKeys.unitReportMachinery(projectId, unit, reportId)) ?? [],
+    materials: qc.getQueryData<UnitReportMaterialRow[]>(queryKeys.unitReportMaterials(projectId, unit, reportId)) ?? [],
+  };
 }
 
 export interface HrUserRow {
@@ -785,11 +805,13 @@ export function useCreateUnitReportActivity(
   businessId: number | string,
   unit: CanonicalUnit,
   reportId: string | undefined,
+  reportDate?: string,
 ) {
   const qc = useQueryClient();
   return useMutation({
     networkMode: "always",
-    mutationFn: async (payload: UnitReportActivityPayload) => {
+    mutationFn: async (input: IdempotentPayload<UnitReportActivityPayload>) => {
+      const { payload, idempotencyKey } = unwrapIdempotentPayload(input);
       if (!reportId) throw new Error("Missing reportId");
       const isOffline = typeof navigator !== "undefined" && !navigator.onLine;
       if (isOffline) {
@@ -798,11 +820,13 @@ export function useCreateUnitReportActivity(
           actorId,
           projectId: String(businessId),
           unit,
-          reportDate: "",
+          reportDate: reportDate ?? "",
           localReportId: reportId,
           operationKind: "create",
           targetType: "activities",
-          payload: payload as unknown as Record<string, unknown>,
+          clientId: idempotencyKey,
+          payload,
+          baseRows: cachedUnitResourceRows(qc, businessId, unit, reportId),
         });
         return [{
           ...payload,
@@ -812,7 +836,13 @@ export function useCreateUnitReportActivity(
           status: "pending",
         }] as unknown as UnitReportActivityRow[];
       }
-      return createUnitReportActivity(String(businessId), unit, reportId, payload);
+      return createUnitReportActivity(
+        String(businessId),
+        unit,
+        reportId,
+        payload,
+        { idempotencyKey },
+      );
     },
     onSuccess: () => {
       if (reportId) {
@@ -996,11 +1026,13 @@ export function useCreateUnitReportLabor(
   businessId: number | string,
   unit: CanonicalUnit,
   reportId: string | undefined,
+  reportDate?: string,
 ) {
   const qc = useQueryClient();
   return useMutation({
     networkMode: "always",
-    mutationFn: async (payload: UnitReportLaborPayload) => {
+    mutationFn: async (input: IdempotentPayload<UnitReportLaborPayload>) => {
+      const { payload, idempotencyKey } = unwrapIdempotentPayload(input);
       if (!reportId) throw new Error("Missing reportId");
       const isOffline = typeof navigator !== "undefined" && !navigator.onLine;
       if (isOffline) {
@@ -1009,11 +1041,13 @@ export function useCreateUnitReportLabor(
           actorId,
           projectId: String(businessId),
           unit,
-          reportDate: "",
+          reportDate: reportDate ?? "",
           localReportId: reportId,
           operationKind: "create",
           targetType: "labor",
-          payload: payload as unknown as Record<string, unknown>,
+          clientId: idempotencyKey,
+          payload,
+          baseRows: cachedUnitResourceRows(qc, businessId, unit, reportId),
         });
         return [{
           ...payload,
@@ -1023,7 +1057,13 @@ export function useCreateUnitReportLabor(
           status: "pending",
         }] as unknown as UnitReportLaborRow[];
       }
-      return createUnitReportLabor(String(businessId), unit, reportId, payload);
+      return createUnitReportLabor(
+        String(businessId),
+        unit,
+        reportId,
+        payload,
+        { idempotencyKey },
+      );
     },
     onSuccess: () => {
       if (reportId) {
@@ -1187,20 +1227,36 @@ export function useCreateUnitReportMachinery(
   businessId: number | string,
   unit: CanonicalUnit,
   reportId: string | undefined,
+  reportDate?: string,
 ) {
   const qc = useQueryClient();
   return useMutation({
     networkMode: "always",
-    mutationFn: async (payload: UnitReportMachineryPayload) => {
+    mutationFn: async (input: IdempotentPayload<UnitReportMachineryPayload>) => {
+      const { payload, idempotencyKey } = unwrapIdempotentPayload(input);
       if (!reportId) throw new Error("Missing reportId");
       if (!navigator.onLine) {
-        const local = await getLocalSnapshot(reportId);
-        if (!local) throw new Error("offline_report_unavailable");
-        const { operation } = await queueUnitReportOperation({ actorId: requireStoredActorId(), projectId: String(businessId), unit,
-          reportDate: local.report_date, localReportId: reportId, operationKind: "create", targetType: "machinery", payload: payload as unknown as Record<string, unknown> });
+        const { operation } = await queueUnitReportOperation({
+          actorId: requireStoredActorId(),
+          projectId: String(businessId),
+          unit,
+          reportDate: reportDate ?? "",
+          localReportId: reportId,
+          operationKind: "create",
+          targetType: "machinery",
+          clientId: idempotencyKey,
+          payload,
+          baseRows: cachedUnitResourceRows(qc, businessId, unit, reportId),
+        });
         return [{ ...payload, id: operation.client_id, client_id: operation.client_id, _offline: true }] as unknown as UnitReportMachineryRow[];
       }
-      return createUnitReportMachinery(String(businessId), unit, reportId, payload);
+      return createUnitReportMachinery(
+        String(businessId),
+        unit,
+        reportId,
+        payload,
+        { idempotencyKey },
+      );
     },
     onSuccess: () => {
       if (reportId) {
@@ -1340,11 +1396,13 @@ export function useCreateUnitReportMaterial(
   businessId: number | string,
   unit: CanonicalUnit,
   reportId: string | undefined,
+  reportDate?: string,
 ) {
   const qc = useQueryClient();
   return useMutation({
     networkMode: "always",
-    mutationFn: async (payload: UnitReportMaterialPayload) => {
+    mutationFn: async (input: IdempotentPayload<UnitReportMaterialPayload>) => {
+      const { payload, idempotencyKey } = unwrapIdempotentPayload(input);
       if (!reportId) throw new Error("Missing reportId");
       const isOffline = typeof navigator !== "undefined" && !navigator.onLine;
       if (isOffline) {
@@ -1353,11 +1411,13 @@ export function useCreateUnitReportMaterial(
           actorId,
           projectId: String(businessId),
           unit,
-          reportDate: "",
+          reportDate: reportDate ?? "",
           localReportId: reportId,
           operationKind: "create",
           targetType: "materials",
-          payload: payload as unknown as Record<string, unknown>,
+          clientId: idempotencyKey,
+          payload,
+          baseRows: cachedUnitResourceRows(qc, businessId, unit, reportId),
         });
         return [{
           ...payload,
@@ -1367,7 +1427,13 @@ export function useCreateUnitReportMaterial(
           status: "pending",
         }] as unknown as UnitReportMaterialRow[];
       }
-      return createUnitReportMaterial(String(businessId), unit, reportId, payload);
+      return createUnitReportMaterial(
+        String(businessId),
+        unit,
+        reportId,
+        payload,
+        { idempotencyKey },
+      );
     },
     onSuccess: () => {
       if (reportId) {
@@ -1483,3 +1549,38 @@ export function useDeleteUnitReportMaterial(
   });
 }
 
+export function useDailyReportMaterialsReconciliation(
+  projectId: string | undefined,
+  reportId: string | undefined,
+) {
+  return useQuery({
+    queryKey: ["daily-report-materials-reconciliation", projectId, reportId],
+    queryFn: () => fetchMaterialReconciliation(projectId!, reportId!),
+    enabled: Boolean(projectId && reportId),
+  });
+}
+
+export function useRefreshMaterialsReconciliation(
+  projectId: string | undefined,
+  reportId: string | undefined,
+) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      if (!projectId || !reportId) {
+        throw new Error("Missing projectId or reportId");
+      }
+      return refreshMaterialReconciliation(projectId, reportId);
+    },
+    onSuccess: () => {
+      if (projectId && reportId) {
+        void qc.invalidateQueries({
+          queryKey: ["daily-report-materials-reconciliation", projectId, reportId],
+        });
+        void qc.invalidateQueries({
+          queryKey: ["daily-report", projectId, reportId],
+        });
+      }
+    },
+  });
+}

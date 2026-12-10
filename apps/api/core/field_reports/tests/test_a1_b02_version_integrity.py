@@ -24,7 +24,8 @@ from field_reports.services import correction_service
 from field_reports.services.activity_log import activity_log_queryset
 from field_reports.services.lifecycle_errors import LIFECYCLE_MESSAGES
 from field_reports.services.daily_report_aggregation import (
-    build_aggregation_meta, ensure_daily_report_summary, rebuild_daily_report_summary,
+    build_aggregation_meta, compute_aggregation_fingerprints, contributing_sub_reports,
+    ensure_daily_report_summary, rebuild_daily_report_summary,
 )
 from field_reports.tests.daily_report_summary_helpers import add_activity, make_sub_report
 from master_data.models import ProjectMember, ProjectMemberRole, Role, RolePermission
@@ -81,7 +82,7 @@ def approved_summary(project, user):
         project=project, report_date=DAY, status=ReportStatus.APPROVED,
         is_current=True, is_auto_summary=True, management_opinion='Reviewed',
         weather_condition='cloudy', weather_override=True, site_status_override=True,
-        aggregation_fingerprint='a' * 64, aggregated_at=timezone.now(),
+        aggregated_at=timezone.now(),
         reporting_configuration=config, prepared_by=user, created_by=user, updated_by=user,
     )
     activity = DailyReportActivity.objects.create(
@@ -98,6 +99,10 @@ def approved_summary(project, user):
             source_row_id=str(unit_row.pk), contribution_value=Decimal('2.5'), ordinal=ordinal,
         )
     DailyReportWorkedShift.objects.create(report=source, shift_id=1, actual_duration_hours=Decimal('7.50'))
+    source.aggregation_fingerprint, source.aggregation_input_fingerprints = compute_aggregation_fingerprints(
+        config.pk, list(contributing_sub_reports(project.pk, DAY)),
+    )
+    source.save(update_fields=['aggregation_fingerprint', 'aggregation_input_fingerprints'])
     return source
 
 
@@ -135,7 +140,8 @@ def test_correction_preserves_summary_metadata_provenance_and_worked_shifts(appr
     assert target.is_auto_summary is True
     assert target.management_opinion == 'Reviewed'
     assert target.weather_override and target.site_status_override
-    assert target.aggregation_fingerprint == 'a' * 64
+    assert target.aggregation_fingerprint == approved_summary.aggregation_fingerprint
+    assert target.aggregation_input_fingerprints == approved_summary.aggregation_input_fingerprints
     copied_shift = target.worked_shifts.get()
     original_shift = source.worked_shifts.get()
     assert copied_shift.actual_duration_hours == Decimal('7.50')
@@ -410,7 +416,8 @@ def test_activity_log_json_and_excel_across_approval_and_cancellation(approved_s
 
     assert_official_rows([(5, 4)])
     correction, draft = open_revision(preparer, approved_summary)
-    assert_official_rows([])
+    # T048: approved predecessor remains the official report while correction draft is open
+    assert_official_rows([(5, 4)])
     preview = preparer.get(log_url, {'approved_only': 'false'})
     assert [row['report_id'] for row in preview.data['results']] == [str(draft.pk)]
     assert preparer.post(

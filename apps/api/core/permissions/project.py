@@ -31,6 +31,28 @@ def has_organizational_observation(user) -> bool:
     return user.groups.filter(name='admin').exists()
 
 
+def has_scoped_observation(user, project_id) -> bool:
+    """Read-only observation bounded to the project's owning organization unit.
+
+    Requires organizational observation AND a persisted organization unit that
+    is the project's active owning unit. Never grants writes or sensitive fields.
+    """
+    if not has_organizational_observation(user) or not project_id:
+        return False
+    if not getattr(user, 'org_unit_id', None):
+        return False
+    return Project.objects.filter(
+        pk=project_id, owning_unit_id=user.org_unit_id,
+        owning_unit__status=OrgUnitStatus.ACTIVE,
+    ).exists()
+
+
+def _observation_allows(user, project_id, view) -> bool:
+    if getattr(view, 'observation_scope_required', False):
+        return has_scoped_observation(user, project_id)
+    return has_organizational_observation(user)
+
+
 def assert_same_project(request_project_id, related_project_id, *, field: str = 'project') -> None:
     """Reject related object ids whose project differs from the request project.
 
@@ -118,7 +140,7 @@ class IsProjectMember(BasePermission):
             return True
         if not request.user or not request.user.is_authenticated:
             return False
-        if request.method in SAFE_METHODS and has_organizational_observation(request.user):
+        if request.method in SAFE_METHODS and _observation_allows(request.user, project_id, view):
             return True
         if _get_active_member(request.user, project_id) is not None:
             return True
@@ -135,7 +157,7 @@ class IsProjectMember(BasePermission):
             project_id = obj.project_id
         if project_id is None:
             return True
-        if request.method in SAFE_METHODS and has_organizational_observation(request.user):
+        if request.method in SAFE_METHODS and _observation_allows(request.user, str(project_id), view):
             return True
         if _get_active_member(request.user, str(project_id)) is not None:
             return True
@@ -210,7 +232,7 @@ class HasProjectPermission(BasePermission):
         # sensitive codenames (wage, contacts, approve_*).
         if (
             request.method in SAFE_METHODS
-            and has_organizational_observation(request.user)
+            and _observation_allows(request.user, project_id, view)
             and str(permission).startswith('view_')
             and permission
             not in (

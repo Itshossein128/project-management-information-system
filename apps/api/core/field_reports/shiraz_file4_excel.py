@@ -295,6 +295,50 @@ class ShirazFile4ExcelBuilder:
         self.ws.cell(row, 7, f"=SUM({','.join(subtotals)})")
         for cell in self.ws[row][:7]:
             self._style_labor_cell(cell, STYLE_TOTAL_FONT, STYLE_TOTAL_FILL)
+
+        from decimal import Decimal
+        from field_reports.services.man_hours import compute_report_labor_man_hours
+
+        worked_shifts = list(self.report.worked_shifts.all())
+        man_hours_total = Decimal('0.00')
+        man_hours_unknown = False
+        if entries:
+            for entry in entries:
+                val = compute_report_labor_man_hours(
+                    self.report,
+                    shift_1_count=entry.shift_1_count,
+                    shift_2_count=entry.shift_2_count,
+                    shift_3_count=entry.shift_3_count,
+                    total_count=entry.total_count,
+                    overtime_hours=entry.overtime_hours,
+                    worked_shifts=worked_shifts,
+                )
+                if val is None:
+                    man_hours_unknown = True
+                    break
+                man_hours_total += val
+        elif not worked_shifts or any(ws.actual_duration_hours is None for ws in worked_shifts):
+            man_hours_unknown = True
+
+        row += 1
+        self.ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=6)
+        self.ws.cell(
+            row,
+            1,
+            self._label(
+                'Actual person-hours (recorded worked shifts)',
+                'نفر-ساعت واقعی (بر اساس ساعات ثبت‌شده شیفت)',
+            ),
+        )
+        self.ws.cell(
+            row,
+            7,
+            self._label('Unknown (actual shift duration unrecorded)', 'نامشخص (مدت واقعی شیفت ثبت نشده)')
+            if man_hours_unknown
+            else float(man_hours_total),
+        )
+        for cell in self.ws[row][:7]:
+            self._style_labor_cell(cell, STYLE_TOTAL_FONT, STYLE_TOTAL_FILL)
         return row + 1
 
     def _write_labor_block(self, start_row, start_col, title, slots):
@@ -351,6 +395,30 @@ class ShirazFile4ExcelBuilder:
         cell.alignment = ALIGN_CENTER
         cell.border = THIN_BORDER
 
+    def _tx_type_label(self, tx_type: str | None) -> str:
+        mapping = {
+            'receipt': ('Receipt', 'رسید'),
+            'issue': ('Issue', 'مصرف / خروج'),
+            'consumption': ('Consumption', 'مصرف / خروج'),
+            'return': ('Return', 'برگشت به انبار'),
+            'waste': ('Waste', 'پرت / ضایعات'),
+            'unknown': ('Unknown', 'نامشخص'),
+        }
+        en, fa = mapping.get(tx_type or '', ('Unknown', 'نامشخص'))
+        return self._label(en, fa)
+
+    def _reconciliation_status_label(self, status_val: str | None) -> str:
+        if not status_val:
+            return '—'
+        mapping = {
+            'match': ('Match', 'مطابق'),
+            'mismatch': ('Mismatch', 'مغایرت'),
+            'insufficient_data': ('Insufficient data', 'داده ناکافی'),
+        }
+        if status_val in mapping:
+            return self._label(*mapping[status_val])
+        return str(status_val)
+
     def _write_materials(self, start_row: int) -> int:
         ws = self.ws
         row = start_row
@@ -374,8 +442,18 @@ class ShirazFile4ExcelBuilder:
             cell.border = THIN_BORDER
         row += 1
 
+        from field_reports.services.material_reconciliation import (
+            scoped_warehouse_snapshot_document_ids,
+            stored_warehouse_evidence,
+        )
+
         all_items = list(self.report.material_entries.filter(is_deleted=False).order_by('id'))
-        items = [item for item in all_items if item.transaction_type == 'receipt' and (not self.report.is_auto_summary or item.receipt_resolved is True)]
+        scoped_ids = scoped_warehouse_snapshot_document_ids(self.report.project_id, all_items)
+        evidence = {item.pk: stored_warehouse_evidence(item, scoped_ids) for item in all_items}
+        items = [
+            item for item in all_items if item.transaction_type == 'receipt'
+            and (not self.report.is_auto_summary or evidence[item.pk].receipt_resolved is True)
+        ]
         if not items:
             ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=7)
             cell = ws.cell(row=row, column=1, value=self._label('No material receipts recorded for this day.', 'موردی برای مصالح وارده در این روز ثبت نشده است.'))
@@ -384,17 +462,18 @@ class ShirazFile4ExcelBuilder:
             cell.border = THIN_BORDER
             row += 1
         else:
+            unknown_qty_label = self._label('Unknown', 'نامشخص')
             for idx, item in enumerate(items, start=1):
                 ws.cell(row=row, column=1, value=idx).alignment = ALIGN_CENTER
                 ws.cell(row=row, column=2, value=item.material_description).alignment = ALIGN_RIGHT
-                ws.cell(row=row, column=3, value=item.get_transaction_type_display()).alignment = ALIGN_CENTER
-                ws.cell(row=row, column=4, value=float(item.quantity) if item.quantity is not None else 0).alignment = ALIGN_CENTER
+                ws.cell(row=row, column=3, value=self._tx_type_label(item.transaction_type)).alignment = ALIGN_CENTER
+                ws.cell(row=row, column=4, value=float(item.quantity) if item.quantity is not None else unknown_qty_label).alignment = ALIGN_CENTER
                 ws.cell(row=row, column=5, value=item.unit).alignment = ALIGN_CENTER
                 ws.cell(row=row, column=6, value=item.consumption_location or '—').alignment = ALIGN_RIGHT
                 supplier_val = getattr(item, 'supplier', None) or getattr(item, 'supplier_name', None) or '—'
                 ws.cell(row=row, column=7, value=supplier_val).alignment = ALIGN_RIGHT
                 ws.cell(row=row, column=8, value=item.warehouse_document_reference or '—').alignment = ALIGN_RIGHT
-                ws.cell(row=row, column=9, value=item.get_reconciliation_status_display() or '—').alignment = ALIGN_CENTER
+                ws.cell(row=row, column=9, value=self._reconciliation_status_label(evidence[item.pk].status)).alignment = ALIGN_CENTER
 
                 for c_i in range(1, 10):
                     literalize_cell(ws.cell(row=row, column=c_i)).font = STYLE_DATA_FONT
@@ -403,14 +482,16 @@ class ShirazFile4ExcelBuilder:
 
         other_items = [item for item in all_items if item not in items]
         if other_items:
+            unknown_qty_label = self._label('Unknown', 'نامشخص')
             ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=7)
             cell = ws.cell(row=row, column=1, value=self._label('Other material movements and unverified receipts', 'سایر گردش‌ها و رسیدهای تأییدنشده (خارج از مصالح وارده)'))
             cell.font, cell.fill, cell.alignment = STYLE_SUBHEADER_FONT, STYLE_SUBHEADER_FILL, ALIGN_RIGHT
             row += 1
             for idx, item in enumerate(other_items, 1):
-                values = [idx, item.material_description, item.get_transaction_type_display(), item.quantity,
+                qty_val = float(item.quantity) if item.quantity is not None else unknown_qty_label
+                values = [idx, item.material_description, self._tx_type_label(item.transaction_type), qty_val,
                           item.unit, item.consumption_location or '—', item.supplier or '—',
-                          item.warehouse_document_reference or '—', item.get_reconciliation_status_display() or '—']
+                          item.warehouse_document_reference or '—', self._reconciliation_status_label(evidence[item.pk].status)]
                 for col, value in enumerate(values, 1):
                     cell = literalize_cell(ws.cell(row=row, column=col, value=value))
                     cell.font, cell.border, cell.alignment = STYLE_DATA_FONT, THIN_BORDER, ALIGN_CENTER
@@ -531,8 +612,20 @@ class ShirazFile4ExcelBuilder:
                 cell = ws.cell(row=row, column=col, value=title)
                 cell.font, cell.fill, cell.alignment, cell.border = STYLE_SUBHEADER_FONT, STYLE_SUBHEADER_FILL, ALIGN_CENTER, THIN_BORDER
             row += 1
+            unknown_hours_label = self._label('Unknown', 'نامشخص')
             for idx, item in enumerate(derived, 1):
-                values = [idx, item.equipment_type, item.status_total, item.status_active, item.status_ready, item.status_inactive, item.status_under_repair, item.operating_hours, item.stoppage_hours, item.repair_hours]
+                values = [
+                    idx,
+                    item.equipment_type,
+                    item.status_total,
+                    item.status_active,
+                    item.status_ready,
+                    item.status_inactive,
+                    item.status_under_repair,
+                    float(item.operating_hours) if item.operating_hours is not None else unknown_hours_label,
+                    float(item.stoppage_hours) if item.stoppage_hours is not None else unknown_hours_label,
+                    float(item.repair_hours) if item.repair_hours is not None else unknown_hours_label,
+                ]
                 for col, value in enumerate(values, 1):
                     cell = literalize_cell(ws.cell(row=row, column=col, value=value))
                     cell.font, cell.border, cell.alignment = STYLE_DATA_FONT, THIN_BORDER, ALIGN_CENTER
@@ -578,8 +671,11 @@ class ShirazFile4ExcelBuilder:
                 ws.cell(row=row, column=3, value=self._label(item.shift.replace('_', ' ').capitalize(), item.get_shift_display())).alignment = ALIGN_CENTER
                 ws.cell(row=row, column=4, value=item.get_status_display()).alignment = ALIGN_CENTER
                 ws.cell(row=row, column=5, value=item.get_ownership_type_display()).alignment = ALIGN_CENTER
-                ws.cell(row=row, column=6, value=item.productive_hours).alignment = ALIGN_CENTER
-                repair_h = float(getattr(item, 'repair_hours', 0) or getattr(item, 'idle_repair_hours', 0) or 0)
+                ws.cell(row=row, column=6, value=float(item.productive_hours) if item.productive_hours is not None else None).alignment = ALIGN_CENTER
+                raw_repair = getattr(item, 'repair_hours', None)
+                if raw_repair is None:
+                    raw_repair = getattr(item, 'idle_repair_hours', None)
+                repair_h = float(raw_repair) if raw_repair is not None else None
                 ws.cell(row=row, column=7, value=repair_h).alignment = ALIGN_CENTER
 
                 for c_i in range(1, 8):
@@ -637,7 +733,11 @@ class ShirazFile4ExcelBuilder:
             row += 1
         else:
             for idx, item in enumerate(items, start=1):
-                qty_display = float(item.quantity) if item.quantity is not None and item.quantity_measured else '*'
+                qty_display = (
+                    float(item.quantity)
+                    if item.quantity is not None and item.quantity_measured
+                    else self._label('Unknown / unmeasured', 'نامشخص / اندازه‌گیری‌نشده')
+                )
                 ws.cell(row=row, column=1, value=idx).alignment = ALIGN_CENTER
                 ws.cell(row=row, column=2, value=item.activity_description).alignment = ALIGN_RIGHT
                 ws.cell(row=row, column=3, value=self._label(item.shift.replace('_', ' ').capitalize(), item.get_shift_display())).alignment = ALIGN_CENTER

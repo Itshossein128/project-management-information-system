@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from django.db import transaction
+from django.db.models import Exists, OuterRef, Q
 from django.utils import timezone
 from rest_framework.exceptions import ErrorDetail, ValidationError
 
@@ -58,7 +59,9 @@ CHILD_CLONE_SPECS = (
         'material_ref_id', 'material_description', 'quantity', 'unit_cost', 'unit',
         'transaction_type', 'consumption_location', 'supplier',
         'warehouse_document_reference', 'receipt_resolved', 'reconciliation_status',
-        'reconciliation_document_id', 'reconciliation_checked_at',
+        'reconciliation_reason', 'reconciliation_document_id',
+        'reconciliation_document_quantity', 'reconciliation_document_unit',
+        'reconciliation_checked_at',
         'activity_ref_id', 'notes', 'source_sub_report_id', 'source_discipline', 'is_derived',
     }),
     (DailyReportConcreteLog, 'concrete_logs', {
@@ -80,7 +83,7 @@ CHILD_CLONE_SPECS = (
     (DailyReportMachineryRow, 'machinery_rows', {
         'equipment_type', 'equipment_ref_id', 'status_total', 'status_active',
         'status_ready', 'status_inactive', 'status_under_repair', 'operating_hours',
-        'stoppage_hours', 'repair_hours', 'stoppage_reason_code',
+        'stoppage_hours', 'repair_hours', 'stoppage_reason_code', 'conflict_flags',
         'source_sub_report_id', 'source_discipline', 'is_derived',
     }),
     (DailyReportGeneralActivity, 'general_activities', {
@@ -114,6 +117,7 @@ def _clone_children(source: DailyReport, target: DailyReport) -> None:
             source_row_kind=item.source_row_kind,
             source_row_id=item.source_row_id,
             contribution_value=item.contribution_value,
+            contribution_snapshot=item.contribution_snapshot,
             ordinal=item.ordinal,
         )
         for item in source.derived_sources.all()
@@ -130,6 +134,8 @@ def _clone_children(source: DailyReport, target: DailyReport) -> None:
 
 @transaction.atomic
 def open_correction(*, source_report: DailyReport, user, reason: str, request=None) -> DailyReportCorrectionRequest:
+    from projects.models import Project
+
     reason = (reason or '').strip()
     if len(reason) < 10:
         raise ValidationError({
@@ -140,6 +146,7 @@ def open_correction(*, source_report: DailyReport, user, reason: str, request=No
     # Lock the authoritative source row before checking for another open request
     # or replacing the current version.  The view instance may be stale when two
     # users click the correction action at nearly the same time.
+    Project.objects.select_for_update().get(pk=source_report.project_id)
     source_report = DailyReport.objects.select_for_update().get(
         pk=source_report.pk,
         project_id=source_report.project_id,
@@ -185,6 +192,7 @@ def open_correction(*, source_report: DailyReport, user, reason: str, request=No
         site_status_override=source_report.site_status_override,
         reporting_configuration=source_report.reporting_configuration,
         aggregation_fingerprint=source_report.aggregation_fingerprint,
+        aggregation_input_fingerprints=source_report.aggregation_input_fingerprints,
         aggregated_at=source_report.aggregated_at,
         prepared_by=user,
         status=ReportStatus.DRAFT,
@@ -219,6 +227,9 @@ def open_correction(*, source_report: DailyReport, user, reason: str, request=No
 
 @transaction.atomic
 def cancel_correction(*, correction: DailyReportCorrectionRequest, user, request=None) -> DailyReportCorrectionRequest:
+    from projects.models import Project
+
+    Project.objects.select_for_update().get(pk=correction.project_id)
     correction = DailyReportCorrectionRequest.objects.select_for_update().get(
         pk=correction.pk,
         is_deleted=False,
@@ -261,6 +272,13 @@ def cancel_correction(*, correction: DailyReportCorrectionRequest, user, request
     source.updated_by = user
     source.save(update_fields=['is_current', 'updated_by', 'updated_at'])
 
+    if result is not None:
+        from sub_reports.models import DisciplineSubReport
+        DisciplineSubReport.objects.filter(
+            project_id=source.project_id,
+            linked_daily_report_id=result.id,
+        ).update(linked_daily_report=source)
+
     project_id = source.project_id
     transaction.on_commit(lambda: invalidate_activity_log_cache(project_id))
 
@@ -272,6 +290,19 @@ def cancel_correction(*, correction: DailyReportCorrectionRequest, user, request
         update_fields=['status', 'decided_by', 'decided_at', 'updated_by', 'updated_at'],
     )
     return correction
+
+
+def publish_correction_source_links(report: DailyReport) -> None:
+    from sub_reports.models import DisciplineSubReport
+
+    contributors = report.derived_sources.filter(
+        derived_kind='unit_report', source_report_id__isnull=False,
+    ).values('source_report_id')
+    sources = DisciplineSubReport.objects.filter(project_id=report.project_id)
+    sources.filter(pk__in=contributors).update(linked_daily_report=report)
+    sources.filter(linked_daily_report_id=report.supersedes_id).exclude(
+        pk__in=contributors,
+    ).update(linked_daily_report=None)
 
 
 def mark_correction_approved_for_report(report: DailyReport, user) -> None:
@@ -301,3 +332,47 @@ def list_versions(report: DailyReport):
     ).select_related('created_by', 'updated_by').prefetch_related(
         'correction_requests_as_result',
     ).order_by('version_number')
+
+
+def official_approved_reports(project_id):
+    """Select the published report per lineage, including a pending correction's predecessor."""
+    pending = DailyReportCorrectionRequest.objects.filter(
+        project_id=project_id,
+        source_report_id=OuterRef('pk'),
+        status__in=OPEN_CORRECTION_STATUSES,
+        is_deleted=False,
+        result_report__project_id=project_id,
+        result_report__is_current=True,
+        result_report__is_deleted=False,
+    ).exclude(result_report__status=ReportStatus.APPROVED)
+    return DailyReport.objects.filter(
+        Q(is_current=True) | Exists(pending),
+        project_id=project_id, status=ReportStatus.APPROVED, is_deleted=False,
+    )
+
+
+def official_version(report: DailyReport) -> DailyReport:
+    """Return the last approved version while a correction successor is unapproved.
+
+    The correction draft (drafting, rejected, submitted, or under review) never
+    replaces the approved report as the official one; approval publishes it.
+    """
+    if (
+        report.status != ReportStatus.APPROVED
+        and report.supersedes_id
+        and DailyReportCorrectionRequest.objects.filter(
+            result_report_id=report.pk, status__in=OPEN_CORRECTION_STATUSES, is_deleted=False,
+        ).exists()
+    ):
+        source = DailyReport.objects.filter(
+            pk=report.supersedes_id, status=ReportStatus.APPROVED, is_deleted=False,
+        ).first()
+        if source is not None:
+            return source
+    return report
+
+
+def is_open_correction_result(report: DailyReport) -> bool:
+    return bool(report.supersedes_id) and DailyReportCorrectionRequest.objects.filter(
+        result_report_id=report.pk, status__in=OPEN_CORRECTION_STATUSES, is_deleted=False,
+    ).exists()

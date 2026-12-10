@@ -1,11 +1,11 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const WEB_PORT = 5173;
-const API_URL = "http://127.0.0.1:8000/api";
+const useExistingA803Stack = process.env.A803_E2E_EXISTING_STACK === "1";
 
 export default defineConfig({
   testDir: "./tests",
-  globalSetup: "./global-setup.ts",
+  globalSetup: useExistingA803Stack ? undefined : "./global-setup.ts",
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
@@ -28,7 +28,7 @@ export default defineConfig({
       },
     },
   ],
-  webServer: [
+  webServer: useExistingA803Stack ? undefined : [
     {
       command: "pnpm --filter api dev",
       url: "http://127.0.0.1:8000/api/schema/",

@@ -10,17 +10,17 @@ export interface EquipmentRegistryItem {
   equipment_type: string;
   ownership_type: string;
   plate_number: string;
-  default_hourly_rate: number | null;
+  default_hourly_rate?: number | null;
   is_active: boolean;
 }
 
 export interface EquipmentUtilizationRow {
   equipment_name: string;
   equipment_code: string;
-  productive_hours: number;
-  idle_hours: number;
+  productive_hours: number | null;
+  idle_hours: number | null;
   utilization_rate: number | null;
-  total_cost: number;
+  total_cost?: number | null;
   log_count: number;
   active_count: number;
   standby_count: number;
@@ -30,9 +30,9 @@ export interface EquipmentUtilizationRow {
 export interface EquipmentUtilizationSummary {
   equipment_count: number;
   avg_utilization_rate: number | null;
-  total_productive_hours: number;
-  total_idle_hours: number;
-  total_cost: number;
+  total_productive_hours: number | null;
+  total_idle_hours: number | null;
+  total_cost?: number | null;
   active_logs: number;
   standby_logs: number;
   broken_logs: number;

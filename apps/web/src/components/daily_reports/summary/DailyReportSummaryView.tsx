@@ -1,11 +1,19 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
+import { Button } from "@/components/ui/button";
+import { useToast } from "@/components/ui/toast";
+import {
+  useDailyReportMaterialsReconciliation,
+  useRefreshMaterialsReconciliation,
+} from "@/app/hooks/queries";
 import type {
   DailyReportContractHeader,
   DailyReportDetail,
   DerivedSourceItem,
+  MaterialReconciliationItem,
   MaterialReconciliationStatus,
+  MaterialRow,
 } from "@/app/lib/api/daily-reports";
 import { formatDisplayDate } from "@/app/lib/jalali-utils";
 import { PATHS } from "@/app/routeVars";
@@ -75,7 +83,7 @@ function ProvenanceCell({
       </button>
 
       {open && (
-        <div className='absolute left-0 z-20 mt-1 min-w-[200px] max-w-[280px] rounded-md border border-border bg-popover p-2 shadow-md text-popover-foreground'>
+        <div className='absolute start-0 z-20 mt-1 min-w-[200px] max-w-[280px] rounded-md border border-border bg-popover p-2 shadow-md text-popover-foreground'>
           <div className='mb-1 text-[11px] font-semibold text-muted-foreground'>
             {t("dailyReports.summary.sourceListTitle", "واحدهای مبدأ:")}
           </div>
@@ -180,6 +188,7 @@ export function DailyReportSummaryView({
   projectName,
   contractNumber,
   employer,
+  canEdit = false,
 }: {
   report: DailyReportDetail;
   workedShifts?: DailyReportContractHeader["worked_shifts"];
@@ -187,8 +196,10 @@ export function DailyReportSummaryView({
   projectName?: string;
   contractNumber?: string;
   employer?: string;
+  canEdit?: boolean;
 }) {
   const { t, i18n } = useTranslation();
+  const toast = useToast();
   const params = useParams();
   const resolvedProjectId =
     projectId ?? params.projectId ?? params.businessId ?? params.id;
@@ -207,33 +218,100 @@ export function DailyReportSummaryView({
     rows: DailyReportDetail["labor"],
     { shiftId, duration }: (typeof recordedShifts)[number],
   ) => duration * rows.reduce((count, row) => count + row[`shift_${shiftId}_count`], 0);
-  const formatActualHours = (rows: DailyReportDetail["labor"]) => hasCompleteHours
-    ? recordedShifts.reduce(
-        (hours, shift) => hours + personHoursForShift(rows, shift),
-        0,
-      ).toFixed(2)
-    : t("dailyReports.referenceHeader.unknown");
+  const hasUnassignedAttendance = (rows: DailyReportDetail["labor"]) =>
+    rows.some((row) =>
+      row.total_count > row.shift_1_count + row.shift_2_count + row.shift_3_count,
+    );
+  const formatActualHours = (rows: DailyReportDetail["labor"]) => {
+    const workedShiftIds = new Set(recordedShifts.map((shift) => shift.shiftId));
+    const hasMissingShift = rows.some((row) =>
+      ([1, 2, 3] as const).some((id) => row[`shift_${id}_count`] > 0 && !workedShiftIds.has(id)),
+    );
+    if (!hasCompleteHours || hasUnassignedAttendance(rows) || hasMissingShift) {
+      return t("dailyReports.referenceHeader.unknown");
+    }
+    const overtime = rows.reduce((hours, row) => hours + Number(row.overtime_hours ?? 0), 0);
+    return recordedShifts.reduce(
+      (hours, shift) => hours + personHoursForShift(rows, shift),
+      overtime,
+    ).toFixed(2);
+  };
   const machineryRows = report.machinery?.rows ?? report.machinery_rows ?? [];
-  const mainMaterials =
-    report.materials_summary?.main_table ??
-    report.materials.filter(
-      (r) => r.transaction_type === "receipt" && r.receipt_resolved === true,
-    );
-  const detailMaterials =
-    report.materials_summary?.details ??
-    report.materials.filter(
-      (r) => !(r.transaction_type === "receipt" && r.receipt_resolved === true),
-    );
   const [showMaterialDetails, setShowMaterialDetails] = useState(false);
+  const reconciliationQuery = useDailyReportMaterialsReconciliation(
+    resolvedProjectId,
+    report.report_id,
+  );
+  const refreshReconciliation = useRefreshMaterialsReconciliation(
+    resolvedProjectId,
+    report.report_id,
+  );
+  const isEditableReport = Boolean(
+    report.is_current &&
+      (report.status === "draft" || report.status === "rejected"),
+  );
+  const canRefreshReconciliation = Boolean(canEdit && isEditableReport);
+  const reconciliationByEntryId = useMemo(() => {
+    const map = new Map<string, MaterialReconciliationItem>();
+    for (const item of reconciliationQuery.data?.items ?? []) {
+      map.set(item.material_entry_id, item);
+    }
+    return map;
+  }, [reconciliationQuery.data?.items]);
+  const isEffectiveVerifiedReceipt = (r: MaterialRow) => {
+    if (r.transaction_type !== "receipt") return false;
+    if (!isEditableReport || !reconciliationQuery.data) {
+      return r.receipt_resolved === true;
+    }
+    const live = reconciliationByEntryId.get(r.id);
+    if (!live) return r.receipt_resolved === true;
+    return live.receipt_resolved !== undefined
+      ? live.receipt_resolved === true
+      : live.status === "match";
+  };
+  const mainMaterials =
+    !isEditableReport || !reconciliationQuery.data
+      ? (report.materials_summary?.main_table ??
+        report.materials.filter(
+          (r) => r.transaction_type === "receipt" && r.receipt_resolved === true,
+        ))
+      : report.materials.filter(isEffectiveVerifiedReceipt);
+  const detailMaterials =
+    !isEditableReport || !reconciliationQuery.data
+      ? (report.materials_summary?.details ??
+        report.materials.filter(
+          (r) =>
+            !(r.transaction_type === "receipt" && r.receipt_resolved === true),
+        ))
+      : report.materials.filter((r) => !isEffectiveVerifiedReceipt(r));
+  const groupedMaterials = (
+    (isEditableReport ? reconciliationQuery.data?.grouped_summary : undefined)
+      ?? report.materials_summary?.grouped_summary ?? []
+  );
   const generalActivities = report.general_activities ?? [];
   const issues = report.issues ?? report.incidents.filter((row) => row.incident_type === "issue" || row.incident_type === "barrier");
   const visits = report.visits ?? [];
   const hseIncidents = report.hse_incidents ?? report.incidents.filter((row) => row.incident_type === "safety");
 
-  function renderReconciliationPill(
-    status: MaterialReconciliationStatus | undefined,
-    rowId: string,
-  ) {
+  function renderReconciliationPill(row: MaterialRow) {
+    const live = reconciliationByEntryId.get(row.id);
+    const useLive = isEditableReport && live != null;
+    const status = useLive ? live.status : row.reconciliation_status;
+    const reason = useLive ? live.discrepancy_reason : row.reconciliation_reason;
+    const reportedQty = row.quantity ?? live?.recorded_qty ?? null;
+    const documentQty = useLive ? live.document_qty : row.reconciliation_document_quantity;
+    const reportedUnit = row.unit || live?.reported_unit || "";
+    const documentUnit = useLive ? live.document_unit : row.reconciliation_document_unit;
+    const globalBalance =
+      live?.cross_check?.global_balance ?? live?.available_balance ?? null;
+
+    const statusLabelFor = (s: string | null | undefined) =>
+      s === "match"
+        ? t("dailyReports.summary.reconciliationMatch", "مطابق با سند انبار")
+        : s === "mismatch"
+          ? t("dailyReports.summary.reconciliationMismatch", "مغایر با سند انبار")
+          : t("dailyReports.summary.reconciliationInsufficientData", "اطلاعات ناکافی");
+
     const normalized: MaterialReconciliationStatus =
       status === "match" ||
       status === "mismatch" ||
@@ -241,36 +319,76 @@ export function DailyReportSummaryView({
         ? status
         : "insufficient_data";
 
-    const label =
-      normalized === "match"
-        ? t("dailyReports.summary.reconciliationMatch", "مطابق با سند انبار")
-        : normalized === "mismatch"
-          ? t(
-              "dailyReports.summary.reconciliationMismatch",
-              "مغایر با سند انبار",
-            )
-          : t(
-              "dailyReports.summary.reconciliationInsufficientData",
-              "اطلاعات ناکافی (فاقد سند منطبق)",
-            );
+    const label = statusLabelFor(normalized);
 
     const badgeClass =
       normalized === "match"
-        ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+        ? "border-success-500/30 bg-success-500/10 text-success-700 dark:text-success-300"
         : normalized === "mismatch"
           ? "border-destructive/40 bg-destructive/10 text-destructive"
-          : "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300";
+          : "border-warning-500/30 bg-warning-500/10 text-warning-700 dark:text-warning-300";
+
+    const subtext =
+      normalized === "mismatch" && documentQty != null
+        ? t("dailyReports.summary.reconciliationMismatchComparison", {
+            reported:
+              reportedQty ?? t("dailyReports.summary.unsetQuantity", "ثبت‌نشده"),
+            document: documentQty,
+          })
+        : normalized === "insufficient_data" && reason === "incompatible_unit"
+          ? t("dailyReports.summary.reconciliationIncompatibleUnit", {
+              reportedUnit: reportedUnit || "—",
+              documentUnit: documentUnit || "—",
+            })
+          : normalized === "insufficient_data" && reason
+            ? t(`dailyReports.summary.discrepancyReasons.${reason}`, reason)
+            : null;
+
+    const showLiveDrift = Boolean(!isEditableReport && live?.drift_detected);
 
     return (
-      <span
-        key={`reconcile-${rowId}`}
-        data-testid={`summary-material-reconciliation-${rowId}`}
-        data-reconciliation-status={normalized}
-        aria-label={label}
-        className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-medium ${badgeClass}`}
-      >
-        {label}
-      </span>
+      <div key={`reconcile-${row.id}`} className='space-y-1'>
+        <span
+          data-testid={`summary-material-reconciliation-${row.id}`}
+          data-reconciliation-status={normalized}
+          aria-label={subtext ? `${label}: ${subtext}` : label}
+          className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-medium ${badgeClass}`}
+        >
+          {label}
+        </span>
+        {subtext ? (
+          <div
+            className='text-[11px] text-muted-foreground'
+            data-testid={`summary-material-reconciliation-reason-${row.id}`}
+          >
+            {subtext}
+          </div>
+        ) : null}
+        {showLiveDrift && live ? (
+          <div
+            data-testid={`summary-material-live-drift-${row.id}`}
+            role='status'
+            className='rounded border border-warning-500/40 bg-warning-500/10 px-1.5 py-0.5 text-[11px] font-medium text-warning-800 dark:text-warning-300'
+          >
+            {t("dailyReports.summary.liveDriftNotice", {
+              status: statusLabelFor(live.status),
+            })}
+            {live.document_qty != null
+              ? ` (${live.document_qty}${live.document_unit ? ` ${live.document_unit}` : ""})`
+              : ""}
+          </div>
+        ) : null}
+        {globalBalance != null ? (
+          <div
+            className='text-[11px] text-muted-foreground'
+            data-testid={`summary-material-advisory-balance-${row.id}`}
+          >
+            {t("dailyReports.summary.advisoryGlobalStock", {
+              balance: globalBalance,
+            })}
+          </div>
+        ) : null}
+      </div>
     );
   }
 
@@ -285,6 +403,7 @@ export function DailyReportSummaryView({
         aggregation={report.aggregation}
         projectId={resolvedProjectId}
         reportDate={report.report_date}
+        reportStatus={report.status}
       />
 
       <Section
@@ -339,7 +458,7 @@ export function DailyReportSummaryView({
               report.weather_override ? (
                 <span
                   data-testid='weather-manager-override-badge'
-                  className='inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-900/50 dark:text-amber-200'
+                  className='inline-flex items-center rounded-full bg-warning-100 px-2 py-0.5 text-xs font-medium text-warning-800 dark:bg-warning-900/50 dark:text-warning-200'
                 >
                   {t("dailyReports.summary.managerOverrideBadge", "بازنویسی توسط مدیر")}
                 </span>
@@ -404,7 +523,9 @@ export function DailyReportSummaryView({
             r.present_count ?? r.shift_1_count,
             r.leave_count ?? r.absence_count ?? 0,
             r.overtime_hours ?? 0,
-            formatActualHours([r]),
+            r.man_hours_unknown
+              ? t("dailyReports.summary.unknownPersonHours")
+              : (r.man_hours ?? formatActualHours([r])),
             r.has_multiple_sources
               ? t("dailyReports.summary.multiUnit", "چند واحدی ({{count}})", {
                   count: r.source_count ?? r.provenance?.length ?? 2,
@@ -423,6 +544,9 @@ export function DailyReportSummaryView({
             className='mt-2 flex flex-wrap gap-4 border-t border-border/60 pt-2 text-xs text-muted-foreground'
             data-testid='summary-indirect-labor-totals'
           >
+            <span className='font-medium text-foreground'>
+              {t("dailyReports.summary.headcountSumLabel")}:
+            </span>
             <span>
               {t("dailyReports.summary.colPresent", "حاضر")}:{" "}
               <strong className='font-mono text-foreground'>
@@ -444,7 +568,10 @@ export function DailyReportSummaryView({
             <span>
               {actualHoursLabel}:{" "}
               <strong className='font-mono text-foreground'>
-                {formatActualHours(indirect)}
+                {report.labor_summary.totals.indirect?.man_hours_unknown
+                  ? t("dailyReports.summary.unknownPersonHours")
+                  : (report.labor_summary.totals.indirect?.man_hours ??
+                    formatActualHours(indirect))}
               </strong>
             </span>
           </div>
@@ -472,7 +599,9 @@ export function DailyReportSummaryView({
             r.present_count ?? r.shift_1_count,
             r.leave_count ?? r.absence_count ?? 0,
             r.overtime_hours ?? 0,
-            formatActualHours([r]),
+            r.man_hours_unknown
+              ? t("dailyReports.summary.unknownPersonHours")
+              : (r.man_hours ?? formatActualHours([r])),
             r.has_multiple_sources
               ? t("dailyReports.summary.multiUnit", "چند واحدی ({{count}})", {
                   count: r.source_count ?? r.provenance?.length ?? 2,
@@ -493,7 +622,8 @@ export function DailyReportSummaryView({
           >
             <div>
               <span className='font-medium text-foreground'>
-                {t("dailyReports.summary.directTotal", "جمع مستقیم")}:{" "}
+                {t("dailyReports.summary.directTotal", "جمع مستقیم")} (
+                {t("dailyReports.summary.headcountSumLabel")}):{" "}
               </span>
               {t("dailyReports.summary.colPresent", "حاضر")}{" "}
               <strong className='font-mono text-foreground'>
@@ -505,12 +635,16 @@ export function DailyReportSummaryView({
               </strong>{" "}
               · {actualHoursLabel}{" "}
               <strong className='font-mono text-foreground'>
-                {formatActualHours(direct)}
+                {report.labor_summary.totals.direct?.man_hours_unknown
+                  ? t("dailyReports.summary.unknownPersonHours")
+                  : (report.labor_summary.totals.direct?.man_hours ??
+                    formatActualHours(direct))}
               </strong>
             </div>
             <div>
               <span className='font-medium text-foreground'>
-                {t("dailyReports.summary.overallLaborTotal", "جمع کل نیروی انسانی")}:{" "}
+                {t("dailyReports.summary.overallLaborTotal", "جمع کل نیروی انسانی")} (
+                {t("dailyReports.summary.headcountSumLabel")}):{" "}
               </span>
               {t("dailyReports.summary.colPresent", "حاضر")}{" "}
               <strong className='font-mono text-foreground'>
@@ -522,17 +656,25 @@ export function DailyReportSummaryView({
               </strong>{" "}
               · {actualHoursLabel}{" "}
               <strong className='font-mono text-foreground'>
-                {formatActualHours(report.labor)}
+                {report.labor_summary.totals.overall?.man_hours_unknown
+                  ? t("dailyReports.summary.unknownPersonHours")
+                  : (report.labor_summary.totals.overall?.man_hours ??
+                    formatActualHours(report.labor))}
               </strong>
             </div>
-            {!hasCompleteHours && recordedShifts.map((shift) => (
-              <span key={shift.shiftId}>
-                {t("dailyReports.summary.knownShiftPersonHours", {
-                  shift: new Intl.NumberFormat(i18n.resolvedLanguage).format(shift.shiftId),
-                  hours: personHoursForShift(report.labor, shift).toFixed(2),
-                })}
-              </span>
-            ))}
+            {!hasCompleteHours && recordedShifts.map((shift) => {
+              const shiftLabel = new Intl.NumberFormat(i18n.resolvedLanguage).format(shift.shiftId);
+              return (
+                <span key={shift.shiftId} data-testid={`summary-shift-person-hours-${shift.shiftId}`}>
+                  {hasUnassignedAttendance(report.labor)
+                    ? t("dailyReports.summary.unknownShiftPersonHours", { shift: shiftLabel })
+                    : t("dailyReports.summary.knownShiftPersonHours", {
+                      shift: shiftLabel,
+                      hours: personHoursForShift(report.labor, shift).toFixed(2),
+                    })}
+                </span>
+              );
+            })}
           </div>
         ) : null}
       </Section>
@@ -574,17 +716,54 @@ export function DailyReportSummaryView({
               ? `${r.equipment_code}${r.equipment_name ? ` — ${r.equipment_name}` : ""}`
               : r.equipment_ref || "—";
 
+            const flags = r.conflict_flags ?? [];
+            const hasConflict = Boolean(r.has_conflict || flags.length > 0);
+            const conflictSummary = flags
+              .map((flag) =>
+                t(
+                  `dailyReports.summary.machineryConflicts.${flag}`,
+                  flag,
+                ),
+              )
+              .join(" • ");
+
             return [
-              r.equipment_type,
+              <div key={`mach-type-${r.id}`} className='space-y-1'>
+                <div>{r.equipment_type}</div>
+                {hasConflict ? (
+                  <span
+                    data-testid={`summary-machinery-conflict-${r.id}`}
+                    className='inline-flex items-center rounded-md border border-warning-500/40 bg-warning-500/15 px-1.5 py-0.5 text-[11px] font-medium text-warning-800 dark:text-warning-300'
+                    title={conflictSummary}
+                  >
+                    {conflictSummary || t("dailyReports.summary.machineryIncomplete")}
+                  </span>
+                ) : null}
+              </div>,
               eqLabel,
               r.status_total,
               r.status_active,
               r.status_ready,
               r.status_inactive,
               r.status_under_repair,
-              r.operating_hours ?? "0.00",
-              r.stoppage_hours ?? "0.00",
-              r.repair_hours ?? "0.00",
+              <span
+                key={`mach-op-${r.id}`}
+                data-testid={`summary-machinery-hours-${r.id}-operating`}
+              >
+                <UnsetQuantityBadge quantity={r.operating_hours} />
+              </span>,
+              <span
+                key={`mach-stop-${r.id}`}
+                data-testid={`summary-machinery-hours-${r.id}-stoppage`}
+              >
+                <UnsetQuantityBadge quantity={r.stoppage_hours} />
+              </span>,
+              <span
+                key={`mach-rep-${r.id}`}
+                data-testid={`summary-machinery-hours-${r.id}-repair`}
+              >
+                <UnsetQuantityBadge quantity={r.repair_hours} />
+              </span>,
               reasonLabel || "—",
               <ProvenanceCell
                 key={`prov-${r.id}`}
@@ -595,47 +774,119 @@ export function DailyReportSummaryView({
             ];
           })}
         />
+        {report.machinery?.type_summaries?.length ? (
+          <div
+            data-testid='summary-machinery-type-summaries'
+            className='mt-3 flex flex-wrap gap-2 border-t border-border/60 pt-3 text-xs'
+          >
+            {report.machinery.type_summaries.map((ts) => (
+              <div
+                key={ts.equipment_type}
+                data-testid={`summary-machinery-type-${ts.equipment_type}`}
+                className='flex flex-wrap items-center gap-2 rounded-lg border border-border/70 bg-muted/20 px-2.5 py-1.5'
+              >
+                <span className='font-semibold text-foreground'>
+                  {ts.equipment_type}
+                </span>
+                <span className='font-mono text-muted-foreground'>
+                  {ts.status_total}
+                </span>
+                <span className='text-muted-foreground'>
+                  {t("dailyReports.summary.colOperatingHours")}:{" "}
+                  <UnsetQuantityBadge quantity={ts.operating_hours} />
+                </span>
+                {ts.hours_incomplete || ts.has_conflict ? (
+                  <span
+                    data-testid={`summary-machinery-type-flag-${ts.equipment_type}`}
+                    className='inline-flex items-center rounded border border-warning-500/40 bg-warning-500/15 px-1.5 py-0.5 text-[11px] font-medium text-warning-800 dark:text-warning-300'
+                  >
+                    {t("dailyReports.summary.machineryIncomplete")}
+                  </span>
+                ) : null}
+              </div>
+            ))}
+          </div>
+        ) : null}
       </Section>
 
       <Section
         title={t("dailyReports.summary.materials", "مصالح وارده (دارای سند انبار)")}
         testId='summary-materials'
       >
-        <SimpleTable
-          headers={[
-            t("dailyReports.summary.colDescription", "شرح"),
-            t("dailyReports.summary.colQuantity", "مقدار"),
-            t("dailyReports.summary.colUnit", "واحد"),
-            t("dailyReports.summary.colSupplier", "تأمین‌کننده"),
-            t("dailyReports.summary.colWarehouseDocument", "شماره سند انبار"),
-            t("dailyReports.summary.colReconciliationStatus", "وضعیت تطبیق"),
-            t("dailyReports.summary.colSources", "منابع"),
-          ]}
-          rows={mainMaterials.map((r) => [
-            r.material_code
-              ? `${r.material_code} — ${r.material_description}`
-              : r.material_description,
-            r.quantity,
-            r.unit,
-            r.supplier || "—",
-            r.warehouse_document_reference || "—",
-            renderReconciliationPill(r.reconciliation_status, r.id),
-            <ProvenanceCell
-              key={`prov-${r.id}`}
-              provenance={r.provenance}
-              projectId={resolvedProjectId}
-              reportDate={report.report_date}
-            />,
-          ])}
-        />
+        {canRefreshReconciliation ? (
+          <div className='mb-3 flex justify-end'>
+            <Button
+              type='button'
+              size='sm'
+              variant='outline'
+              data-testid='summary-materials-reconcile-refresh'
+              disabled={refreshReconciliation.isPending}
+              onClick={async () => {
+                try {
+                  await refreshReconciliation.mutateAsync();
+                  toast.success(
+                    t(
+                      "dailyReports.summary.reconcileRefreshed",
+                      "تطبیق مصالح به‌روزرسانی شد.",
+                    ),
+                  );
+                } catch {
+                  toast.error(
+                    t(
+                      "dailyReports.summary.reconcileRefreshFailed",
+                      "به‌روزرسانی تطبیق مصالح انجام نشد.",
+                    ),
+                  );
+                }
+              }}
+            >
+              {t("dailyReports.summary.reconcileRefresh", "به‌روزرسانی تطبیق مصالح")}
+            </Button>
+          </div>
+        ) : null}
+        <div data-testid='summary-materials-verified'>
+          <SimpleTable
+            headers={[
+              t("dailyReports.summary.colDescription", "شرح"),
+              t("dailyReports.summary.colQuantity", "مقدار"),
+              t("dailyReports.summary.colUnit", "واحد"),
+              t("dailyReports.summary.colSupplier", "تأمین‌کننده"),
+              t("dailyReports.summary.colWarehouseDocument", "شماره سند انبار"),
+              t("dailyReports.summary.colReconciliationStatus", "وضعیت تطبیق"),
+              t("dailyReports.summary.colSources", "منابع"),
+            ]}
+            rows={mainMaterials.map((r) => [
+              r.material_code
+                ? `${r.material_code} — ${r.material_description}`
+                : r.material_description,
+              <UnsetQuantityBadge
+                key={`mat-qty-${r.id}`}
+                quantity={r.quantity}
+                quantityMeasured={undefined}
+              />,
+              r.unit,
+              r.supplier || "—",
+              r.warehouse_document_reference || "—",
+              renderReconciliationPill(r),
+              <ProvenanceCell
+                key={`prov-${r.id}`}
+                provenance={r.provenance}
+                projectId={resolvedProjectId}
+                reportDate={report.report_date}
+              />,
+            ])}
+          />
+        </div>
 
         <div className='mt-3 border-t border-border/60 pt-3'>
-          <button
+          <Button
             type='button'
+            size='sm'
+            variant='outline'
             data-testid='summary-materials-details-toggle'
             aria-expanded={showMaterialDetails}
             onClick={() => setShowMaterialDetails((prev) => !prev)}
-            className='inline-flex items-center gap-1.5 rounded-md border border-border bg-muted/30 px-2.5 py-1 text-xs font-medium text-foreground hover:bg-muted/60'
+            className='text-xs'
           >
             <span>
               {showMaterialDetails
@@ -649,13 +900,82 @@ export function DailyReportSummaryView({
                     { count: detailMaterials.length },
                   )}
             </span>
-          </button>
+          </Button>
 
           {showMaterialDetails ? (
             <div
-              className='mt-3 space-y-2 rounded-lg border border-border/60 bg-muted/15 p-3'
+              className='mt-3 space-y-3 rounded-lg border border-border/60 bg-muted/15 p-3'
               data-testid='summary-materials-details-panel'
             >
+              {groupedMaterials.length > 0 ? (
+                <div
+                  className='space-y-1.5 rounded-md border border-border/60 bg-background/80 p-2.5'
+                  data-testid='summary-materials-grouped-summary'
+                >
+                  <div className='text-xs font-semibold text-foreground'>
+                    {t(
+                      "dailyReports.summary.groupedMaterialsTitle",
+                      "جمع مصالح به تفکیک کالا",
+                    )}
+                  </div>
+                  <div className='flex flex-wrap gap-2 text-xs'>
+                    {groupedMaterials.map((g, idx) => (
+                      <div
+                        key={`${g.material_ref_id ?? g.material_description}-${g.unit}-${idx}`}
+                        className='inline-flex flex-wrap items-center gap-1.5 rounded border border-border/70 bg-muted/30 px-2 py-1'
+                      >
+                        <span className='font-medium'>{g.material_description}</span>
+                        <span className='text-muted-foreground'>({g.unit || "—"}):</span>
+                        <span>
+                          {t("dailyReports.summary.groupedReceived", "وارده")}{" "}
+                          <span className='font-mono'>
+                            <UnsetQuantityBadge quantity={g.total_received} />
+                            {g.total_received != null && g.incomplete_kinds?.includes("received") ? " *" : null}
+                          </span>
+                        </span>
+                        <span>
+                          · {t("dailyReports.summary.groupedConsumed", "مصرفی")}{" "}
+                          <span className='font-mono'>
+                            <UnsetQuantityBadge quantity={g.total_consumed} />
+                            {g.total_consumed != null && g.incomplete_kinds?.includes("consumed") ? " *" : null}
+                          </span>
+                        </span>
+                        <span>
+                          · {t("dailyReports.summary.groupedReturned", "برگشتی")}{" "}
+                          <span className='font-mono'>
+                            <UnsetQuantityBadge quantity={g.total_returned} />
+                            {g.total_returned != null && g.incomplete_kinds?.includes("returned") ? " *" : null}
+                          </span>
+                        </span>
+                        <span>
+                          · {t("dailyReports.summary.groupedWaste", "ضایعات")}{" "}
+                          <span className='font-mono'>
+                            <UnsetQuantityBadge quantity={g.total_waste} />
+                            {g.total_waste != null && g.incomplete_kinds?.includes("waste") ? " *" : null}
+                          </span>
+                        </span>
+                        <span>
+                          · {t("dailyReports.summary.groupedNet", "خالص")}{" "}
+                          <span className='font-mono'>
+                            <UnsetQuantityBadge quantity={g.net_quantity} />
+                          </span>
+                        </span>
+                        {(g.unknown_quantity_count ?? 0) > 0 ? (
+                          <span
+                            data-testid={`summary-materials-grouped-unknown-${idx}`}
+                            className='inline-flex items-center rounded border border-warning-500/40 bg-warning-500/10 px-1.5 py-0.5 text-[11px] font-medium text-warning-700 dark:text-warning-300'
+                          >
+                            {t("dailyReports.summary.groupedUnknownCount", {
+                              count: g.unknown_quantity_count,
+                            })}
+                          </span>
+                        ) : null}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+
               <SimpleTable
                 headers={[
                   t("dailyReports.summary.colTransactionType", "نوع تراکنش"),
@@ -680,11 +1000,15 @@ export function DailyReportSummaryView({
                   r.material_code
                     ? `${r.material_code} — ${r.material_description}`
                     : r.material_description,
-                  r.quantity,
+                  <UnsetQuantityBadge
+                    key={`mat-detail-qty-${r.id}`}
+                    quantity={r.quantity}
+                    quantityMeasured={undefined}
+                  />,
                   r.unit,
                   r.consumption_location || "—",
                   r.warehouse_document_reference || "—",
-                  renderReconciliationPill(r.reconciliation_status, r.id),
+                  renderReconciliationPill(r),
                   <ProvenanceCell
                     key={`prov-detail-${r.id}`}
                     provenance={r.provenance}

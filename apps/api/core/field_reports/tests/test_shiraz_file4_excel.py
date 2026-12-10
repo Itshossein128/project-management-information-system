@@ -284,7 +284,7 @@ class TestShirazFile4Excel:
         raw, _ = ShirazFile4ExcelBuilder(sample_report_with_data).build()
         ws = openpyxl.load_workbook(io.BytesIO(raw)).active
         row = next(row for row in ws.iter_rows() if len(row) > 1 and row[1].value == activity.activity_description)
-        assert row[8].value == '*'
+        assert row[8].value == 'نامشخص / اندازه‌گیری‌نشده'
         assert row[10].value == 'ضلع شرقی'
         assert row[11].value == 'توضیح ردیف'
 
@@ -367,12 +367,21 @@ class TestShirazFile4Excel:
         assert report.activities.filter(activity_description='پیش از تغییر').exists()
 
     def test_auto_summary_distinguishes_resolved_receipts_from_other_materials(self, sample_report_with_data):
+        from resources.models import InventoryTransaction, Material, TransactionType
+
         report = sample_report_with_data
         report.is_auto_summary = True
         report.save(update_fields=['is_auto_summary'])
         resolved = report.material_entries.get()
+        material = Material.objects.create(project=report.project, material_code='FILE4-RECEIPT')
+        document = InventoryTransaction.objects.create(
+            project=report.project, material=material, tx_type=TransactionType.IN,
+            tx_date=report.report_date, document_ref='FILE4-RECEIPT', quantity=resolved.quantity,
+            created_by=report.created_by,
+        )
         resolved.receipt_resolved = True
-        resolved.save(update_fields=['receipt_resolved'])
+        resolved.reconciliation_document_id = str(document.pk)
+        resolved.save(update_fields=['receipt_resolved', 'reconciliation_document_id'])
         DailyReportMaterial.objects.create(report=report, material_description='مصرف نمونه', transaction_type='issue', quantity=3, unit='تن')
         DailyReportMaterial.objects.create(report=report, material_description='رسید نامشخص', transaction_type='receipt', quantity=2, unit='تن', receipt_resolved=False)
         raw, _ = ShirazFile4ExcelBuilder(report).build()

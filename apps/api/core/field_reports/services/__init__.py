@@ -3,6 +3,7 @@ import logging
 
 from django.db import transaction
 from django.utils import timezone
+from rest_framework.exceptions import ValidationError
 
 from common.jalali import parse_jalali_or_gregorian
 from field_reports.models import DailyReport, ReportStatus
@@ -73,15 +74,53 @@ def review_report(report: DailyReport, user, notes: str = '') -> DailyReport:
 
 
 @transaction.atomic
-def approve_report(report: DailyReport, user) -> DailyReport:
+def approve_report(report: DailyReport, user, *, request=None) -> DailyReport:
     from field_reports.services.activity_log import invalidate_activity_log_cache
-    from field_reports.services.correction_service import mark_correction_approved_for_report
+    from field_reports.services.correction_service import (
+        is_open_correction_result,
+        mark_correction_approved_for_report,
+        publish_correction_source_links,
+    )
+    from field_reports.services.daily_report_aggregation import (
+        compute_aggregation_fingerprints,
+        contributing_sub_reports,
+    )
+    from field_reports.services.lifecycle_errors import lifecycle_error_detail
+    from field_reports.services.material_reconciliation import reconcile_report_materials
     from field_reports.services.weather_forecast import capture_report_weather
 
     # Saving triggers alert publication after commit. Refresh the activity log
     # first so broker latency cannot keep the committed version out of the log.
     project_id = report.project_id
     transaction.on_commit(lambda: invalidate_activity_log_cache(project_id))
+    if report.is_auto_summary or report.supersedes_id:
+        from projects.models import Project
+
+        Project.objects.select_for_update().get(pk=project_id)
+        report = DailyReport.objects.select_for_update().get(pk=report.pk, project_id=project_id)
+
+    is_correction = is_open_correction_result(report)
+    if is_correction and report.is_auto_summary:
+        saved_units = (report.aggregation_input_fingerprints or {}).get('units')
+        current_units = None
+        if saved_units:
+            eligible_reports = list(
+                contributing_sub_reports(project_id, report.report_date).select_for_update()
+            )
+            _, current_inputs = compute_aggregation_fingerprints(
+                report.reporting_configuration_id, eligible_reports, preloaded_warehouse_txs=(),
+            )
+            current_units = current_inputs['units']
+        if not saved_units or saved_units != current_units:
+            raise ValidationError({
+                'detail': lifecycle_error_detail('correction_sources_stale', request=request),
+                'code': 'correction_sources_stale',
+            })
+
+    if report.is_auto_summary or is_correction:
+        reconcile_report_materials(report, persist=True, force_persist=True)
+    if is_correction:
+        publish_correction_source_links(report)
     report.export_weather_snapshot = capture_report_weather(report, cache_only=True)
     report.status = ReportStatus.APPROVED
     report.approved_by = user
@@ -161,10 +200,10 @@ CHILD_RELATED_NAMES = {
 }
 
 
-def _report_conflict_snapshot(report: DailyReport) -> dict:
+def _report_conflict_snapshot(report: DailyReport, *, request=None) -> dict:
     from field_reports.serializers import DailyReportDetailSerializer
 
-    return DailyReportDetailSerializer(report).data
+    return DailyReportDetailSerializer(report, context={'request': request}).data
 
 
 def _diff_conflict_fields(snapshot: dict, payload: dict) -> list[str]:
@@ -191,11 +230,11 @@ def _diff_conflict_fields(snapshot: dict, payload: dict) -> list[str]:
     return fields
 
 
-def _conflict_result(local_id, report: DailyReport, payload: dict, reason: str) -> dict:
+def _conflict_result(local_id, report: DailyReport, payload: dict, reason: str, *, request=None) -> dict:
     from field_reports.services.sync_conflict_service import log_sync_conflict
 
     log_sync_conflict(report.project_id, local_id, report.id, reason)
-    snapshot = _report_conflict_snapshot(report)
+    snapshot = _report_conflict_snapshot(report, request=request)
     return {
         'local_id': local_id,
         'status': 'conflict',
@@ -288,8 +327,9 @@ def _replace_children(report, payload) -> list[dict]:
     return []
 
 
-def sync_batch(project_id, user, reports: list) -> dict:
+def sync_batch(project_id, user, reports: list, request=None) -> dict:
     from field_reports.serializers import DailyReportHeaderSerializer
+    from field_reports.services.lifecycle_errors import get_lifecycle_msg
     from field_reports.services.sync_conflict_service import resolve_sync_conflict
 
     results = []
@@ -350,7 +390,7 @@ def sync_batch(project_id, user, reports: list) -> dict:
             ).first()
         elif not existing.is_current:
             results.append(_conflict_result(
-                local_id, existing, item, 'نسخه گزارش جاری نیست',
+                local_id, existing, item, 'نسخه گزارش جاری نیست', request=request,
             ))
             counts['conflicts'] += 1
             continue
@@ -358,7 +398,7 @@ def sync_batch(project_id, user, reports: list) -> dict:
         if existing and existing.status == ReportStatus.APPROVED:
             results.append(_conflict_result(
                 local_id, existing, item,
-                'گزارش تأیید شده برای این تاریخ وجود دارد',
+                'گزارش تأیید شده برای این تاریخ وجود دارد', request=request,
             ))
             counts['conflicts'] += 1
             continue
@@ -366,7 +406,7 @@ def sync_batch(project_id, user, reports: list) -> dict:
         if existing and existing.status not in MERGEABLE_STATUSES:
             results.append(_conflict_result(
                 local_id, existing, item,
-                'گزارش در وضعیت غیرقابل ادغام است',
+                'گزارش در وضعیت غیرقابل ادغام است', request=request,
             ))
             counts['conflicts'] += 1
             continue
@@ -376,7 +416,7 @@ def sync_batch(project_id, user, reports: list) -> dict:
                 'local_id': local_id,
                 'status': 'error',
                 'server_id': str(existing.id) if existing else None,
-                'conflict_reason': 'ردیف‌های تجمیعی قابل تغییر مستقیم نیستند',
+                'conflict_reason': get_lifecycle_msg('derived_readonly', request=request),
                 'server_payload': None,
                 'conflict_fields': [],
                 'child_errors': [
@@ -419,13 +459,15 @@ def sync_batch(project_id, user, reports: list) -> dict:
             if existing is not None and (not existing.is_current or existing.status not in MERGEABLE_STATUSES):
                 reason = ('نسخه گزارش جاری نیست' if not existing.is_current else
                           'گزارش در وضعیت غیرقابل ادغام است')
-                results.append(_conflict_result(local_id, existing, item, reason))
+                results.append(_conflict_result(local_id, existing, item, reason, request=request))
                 counts['conflicts'] += 1
                 continue
             if existing is not None and report_has_derived_rows(existing) and _derived_sections_in_payload(item):
                 results.append({
-                    'local_id': local_id, 'status': 'error', 'server_id': str(existing.id),
-                    'conflict_reason': 'ردیف‌های تجمیعی قابل تغییر مستقیم نیستند',
+                    'local_id': local_id,
+                    'status': 'error',
+                    'server_id': str(existing.id),
+                    'conflict_reason': get_lifecycle_msg('derived_readonly', request=request),
                     'server_payload': None, 'conflict_fields': [],
                     'child_errors': [{'section': section, 'code': 'derived_readonly'}
                                      for section in _derived_sections_in_payload(item)],
@@ -529,7 +571,7 @@ def sync_batch(project_id, user, reports: list) -> dict:
                 report = DailyReport.objects.select_for_update().get(pk=report.pk)
                 if not report.is_current or report.status not in MERGEABLE_STATUSES:
                     results.append(_conflict_result(
-                        local_id, report, item, 'گزارش در وضعیت غیرقابل ادغام است',
+                        local_id, report, item, 'گزارش در وضعیت غیرقابل ادغام است', request=request,
                     ))
                     counts['conflicts'] += 1
                     continue

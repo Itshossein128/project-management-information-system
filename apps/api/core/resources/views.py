@@ -1,6 +1,7 @@
 """Material balance and inventory API."""
 
 from django.db.models import Prefetch
+from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema, extend_schema_view
@@ -21,7 +22,12 @@ from resources.serializers import (
     MaterialSerializer,
     PurchaseOrderSerializer,
 )
-from resources.services.balance_service import compute_material_balance, material_balance_list, running_balance
+from resources.services.balance_service import (
+    compute_material_balance,
+    material_balance_list,
+    project_scoped_inventory_transactions,
+    running_balance,
+)
 from resources.services.consumption_service import material_consumption_report
 from resources.services.procurement_service import (
     approve_material_request,
@@ -33,10 +39,18 @@ from resources.services.request_service import compute_material_request_defaults
 
 
 class MaterialViewSet(ProjectScopedViewSet):
+    observation_scope_required = True
     queryset = Material.objects.select_related('unit')
     serializer_class = MaterialSerializer
     view_permission = 'view_reports'
     edit_permission = 'edit_reports'
+
+    def perform_create(self, serializer, **kwargs):
+        pid = self.get_project_id()
+        serializer.save(project_id=pid, **kwargs)
+
+    def perform_update(self, serializer):
+        serializer.save()
 
 
 
@@ -48,6 +62,7 @@ class MaterialViewSet(ProjectScopedViewSet):
     destroy=extend_schema(summary='Delete material request', tags=['Procurement']),
 )
 class MaterialRequestViewSet(ProjectScopedViewSet):
+    observation_scope_required = True
     queryset = MaterialRequest.objects.select_related('material', 'activity').prefetch_related(
         Prefetch('purchase_order', queryset=PurchaseOrder.objects.select_related('supplier')),
     )
@@ -140,12 +155,17 @@ class MaterialRequestCancelView(APIView):
 
 
 class InventoryTransactionViewSet(ProjectScopedViewSet):
+    observation_scope_required = True
     queryset = InventoryTransaction.objects.select_related('material', 'supplier')
     serializer_class = InventoryTransactionSerializer
     view_permission = 'view_reports'
     edit_permission = 'edit_reports'
 
     AUTO_MSG = 'این تراکنش از گزارش روزانه ایجاد شده و قابل ویرایش مستقیم نیست'
+
+    def get_queryset(self):
+        project_id = self.get_project_id()
+        return project_scoped_inventory_transactions(project_id, super().get_queryset())
 
 
     def update(self, request, *args, **kwargs):
@@ -160,6 +180,7 @@ class InventoryTransactionViewSet(ProjectScopedViewSet):
 
 
 class MaterialBalanceListView(APIView):
+    observation_scope_required = True
     permission_classes = [IsAuthenticated, IsProjectMember, HasProjectPermission]
     required_permission = 'view_reports'
 
@@ -176,6 +197,7 @@ class MaterialBalanceListView(APIView):
 
 
 class MaterialBalanceDetailView(APIView):
+    observation_scope_required = True
     permission_classes = [IsAuthenticated, IsProjectMember, HasProjectPermission]
     required_permission = 'view_reports'
 
@@ -184,17 +206,21 @@ class MaterialBalanceDetailView(APIView):
         material = get_object_or_404(Material, pk=mid, project_id=project_pk)
         balance = compute_material_balance(material)
         requests = MaterialRequestSerializer(
-            MaterialRequest.objects.filter(material=material, is_deleted=False),
+            MaterialRequest.objects.filter(project_id=project_pk, material=material, is_deleted=False),
             many=True,
         ).data
         transactions = InventoryTransactionSerializer(
-            InventoryTransaction.objects.filter(material=material, is_deleted=False).order_by('-tx_date')[:100],
+            project_scoped_inventory_transactions(
+                project_pk,
+                InventoryTransaction.objects.filter(material=material, is_deleted=False),
+            ).order_by('-tx_date')[:100],
             many=True,
         ).data
         return Response({**balance, 'requests': requests, 'transactions': transactions})
 
 
 class MaterialConsumptionView(APIView):
+    observation_scope_required = True
     permission_classes = [IsAuthenticated, IsProjectMember, HasProjectPermission]
     required_permission = 'view_reports'
 
@@ -213,6 +239,7 @@ class MaterialConsumptionView(APIView):
 
 
 class InventoryRunningBalanceView(APIView):
+    observation_scope_required = True
     permission_classes = [IsAuthenticated, IsProjectMember, HasProjectPermission]
     required_permission = 'view_reports'
 

@@ -109,7 +109,6 @@ def compute_capabilities(report, user) -> dict:
     """Server-authoritative capability projection for the requester."""
     is_preparer_or_submitter = (
         user is not None
-        and not getattr(user, 'is_superuser', False)
         and (
             report.created_by_id == getattr(user, 'id', None)
             or report.submitted_by_id == getattr(user, 'id', None)

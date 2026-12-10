@@ -153,6 +153,59 @@ export interface UnitReportHistory {
 const base = (projectId: string, unit: CanonicalUnit) =>
   `/v1/projects/${projectId}/units/${unit}/daily-reports`;
 
+export interface UnitSectionCreateOptions {
+  idempotencyKey?: string;
+}
+
+export type IdempotentPayload<T> =
+  | T
+  | { payload: T; idempotencyKey?: string };
+
+export function unwrapIdempotentPayload<T>(
+  input: IdempotentPayload<T>,
+): { payload: T; idempotencyKey?: string } {
+  if (
+    input !== null &&
+    typeof input === "object" &&
+    "payload" in input &&
+    !Array.isArray(input)
+  ) {
+    const wrapped = input as { payload: T; idempotencyKey?: string };
+    return { payload: wrapped.payload, idempotencyKey: wrapped.idempotencyKey };
+  }
+  return { payload: input as T };
+}
+
+export function generateIdempotencyKey(): string {
+  if (typeof globalThis.crypto?.randomUUID === "function") {
+    return globalThis.crypto.randomUUID();
+  }
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    const v = c === "x" ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
+}
+
+function idempotencyHeaders(
+  options?: UnitSectionCreateOptions,
+): Record<string, string> | undefined {
+  return options?.idempotencyKey
+    ? { "Idempotency-Key": options.idempotencyKey }
+    : undefined;
+}
+
+function withClientRowId<T extends object>(
+  payload: T | T[],
+  options?: UnitSectionCreateOptions,
+): unknown {
+  if (!options?.idempotencyKey || Array.isArray(payload)) {
+    return payload;
+  }
+  const existing = (payload as Record<string, unknown>).client_row_id;
+  return existing ? payload : { ...payload, client_row_id: options.idempotencyKey };
+}
+
 export function fetchCurrentUnitReport(
   projectId: string,
   unit: CanonicalUnit,
@@ -388,12 +441,14 @@ export function createUnitReportActivity(
   unit: CanonicalUnit,
   reportId: string,
   payload: UnitReportActivityPayload | UnitReportActivityPayload[],
+  options?: UnitSectionCreateOptions,
 ): Promise<UnitReportActivityRow[]> {
   return apiJson<UnitReportActivityRow[]>(
     `${base(projectId, unit)}/${reportId}/activities/`,
     {
       method: "POST",
-      body: JSON.stringify(payload),
+      headers: idempotencyHeaders(options),
+      body: JSON.stringify(withClientRowId(payload, options)),
     },
   );
 }
@@ -513,12 +568,14 @@ export function createUnitReportLabor(
   unit: CanonicalUnit,
   reportId: string,
   payload: UnitReportLaborPayload | UnitReportLaborPayload[],
+  options?: UnitSectionCreateOptions,
 ): Promise<UnitReportLaborRow[]> {
   return apiJson<UnitReportLaborRow[]>(
     `${base(projectId, unit)}/${reportId}/labor/`,
     {
       method: "POST",
-      body: JSON.stringify(payload),
+      headers: idempotencyHeaders(options),
+      body: JSON.stringify(withClientRowId(payload, options)),
     },
   );
 }
@@ -614,12 +671,14 @@ export function createUnitReportMachinery(
   unit: CanonicalUnit,
   reportId: string,
   payload: UnitReportMachineryPayload | UnitReportMachineryPayload[],
+  options?: UnitSectionCreateOptions,
 ): Promise<UnitReportMachineryRow[]> {
   return apiJson<UnitReportMachineryRow[]>(
     `${base(projectId, unit)}/${reportId}/machinery/`,
     {
       method: "POST",
-      body: JSON.stringify(payload),
+      headers: idempotencyHeaders(options),
+      body: JSON.stringify(withClientRowId(payload, options)),
     },
   );
 }
@@ -658,7 +717,11 @@ export function deleteUnitReportMachinery(
 // Feature 033 §4 — Materials Section CRUD & Validation Contract (T038)
 // ---------------------------------------------------------------------------
 
-export type UnitMaterialTransactionType = "receipt" | "consumption";
+export type UnitMaterialTransactionType =
+  | "receipt"
+  | "consumption"
+  | "return"
+  | "waste";
 export type UnitMaterialReceiptEvidence =
   | "resolved"
   | "unresolved_reference"
@@ -671,7 +734,7 @@ export interface UnitReportMaterialRow {
   material_code?: string | null;
   material_name?: string | null;
   material_description: string;
-  quantity: string;
+  quantity: string | null;
   unit: string;
   supplier: string;
   warehouse_document_reference: string;
@@ -684,7 +747,7 @@ export interface UnitReportMaterialPayload {
   transaction_type: UnitMaterialTransactionType;
   material_ref?: string | null;
   material_description: string;
-  quantity: string | number;
+  quantity?: string | number | null;
   unit: string;
   supplier?: string;
   warehouse_document_reference?: string;
@@ -706,12 +769,14 @@ export function createUnitReportMaterial(
   unit: CanonicalUnit,
   reportId: string,
   payload: UnitReportMaterialPayload | UnitReportMaterialPayload[],
+  options?: UnitSectionCreateOptions,
 ): Promise<UnitReportMaterialRow[]> {
   return apiJson<UnitReportMaterialRow[]>(
     `${base(projectId, unit)}/${reportId}/materials/`,
     {
       method: "POST",
-      body: JSON.stringify(payload),
+      headers: idempotencyHeaders(options),
+      body: JSON.stringify(withClientRowId(payload, options)),
     },
   );
 }

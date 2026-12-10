@@ -13,20 +13,20 @@
 
 ## Authorization & Permissions
 
-- **Required Permissions**: `view_reports`
+- **Required Permissions**: `view_reports` for lookups, or bounded read-only observation inside the authorized organization. Creation and rebuild require active project membership with `edit_reports`.
 - **Required Roles / Groups**: Project roles and member overrides
 - **Protection notation**: Parent `[navigate-daily-reports]` is permission-gated; this child is not separately bracketed.
 
 ## Desired Result
 
-- **API Call**: `GET/POST /api/v1/projects/:projectId/daily-reports/by-date/?date=`
-- **State Change**: Ensures auto-summary shell for that date, rebuilds from specialty contributions when needed.
-- **Navigation**: Summary view for the ensured report id
+- **API Call**: `GET` and `HEAD /api/v1/projects/:projectId/daily-reports/by-date/?date=` look up the official report. `POST /api/v1/projects/:projectId/daily-reports/by-date/` with `report_date` ensures the report for an authorized editor.
+- **State Change**: The lookup performs zero writes. An authorized ensure can create a summary and rebuild editable contributions.
+- **Navigation**: The date-open control opens the returned report. It uses POST for editors and GET for readers.
 - **UI Feedback**: Excel-like sectional summary; incompleteness banner when partial
 
 ## Outcomes & Guards
 
-Ensuring the daily report by date validates project membership and date parameter. If a summary already exists, it is loaded; if not, an empty or rebuilt summary is created.
+A lookup for a missing date returns HTTP 404. An authorized POST is the creation path. While a correction is pending, the date-open control returns the last approved version. The working correction has its own link for authorized editors.
 
 ## Subsequent Decisions
 

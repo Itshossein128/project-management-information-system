@@ -2,9 +2,33 @@
 
 from __future__ import annotations
 
-from django.db.models import Q, Sum
+from django.db.models import F, Q, Sum
 
 from resources.models import InventoryTransaction, Material, MaterialRequest, TransactionType
+
+
+def project_scoped_inventory_transactions(project_id, queryset=None):
+    """Filter InventoryTransaction queryset so all linked relations belong to project_id or catalog (None)."""
+    qs = queryset if queryset is not None else InventoryTransaction.objects.all()
+    return qs.filter(
+        Q(material__project_id=project_id) | Q(material__project_id__isnull=True),
+        Q(daily_report__project_id=project_id) | Q(daily_report__isnull=True),
+        Q(supplier__project_id=project_id) | Q(supplier__project_id__isnull=True),
+        Q(activity__project_id=project_id) | Q(activity__isnull=True),
+        project_id=project_id,
+    )
+
+
+def project_scoped_inventory_transactions_multi(project_ids, queryset=None):
+    """Filter InventoryTransaction queryset across project_ids using each row's own project_id."""
+    qs = queryset if queryset is not None else InventoryTransaction.objects.all()
+    return qs.filter(
+        Q(material__project_id=F('project_id')) | Q(material__project_id__isnull=True),
+        Q(daily_report__project_id=F('project_id')) | Q(daily_report__isnull=True),
+        Q(supplier__project_id=F('project_id')) | Q(supplier__project_id__isnull=True),
+        Q(activity__project_id=F('project_id')) | Q(activity__isnull=True),
+        project_id__in=project_ids,
+    )
 
 
 def material_balance_list(project_id, *, discipline=None, location=None, block_type=None, low_stock=False):
@@ -34,7 +58,10 @@ def compute_material_balance(material: Material) -> dict:
     Calculates the current balance, totals (received, issued, adjusted, requested),
     and low stock status for a specific material based on inventory transactions.
     """
-    txs = InventoryTransaction.objects.filter(material=material, is_deleted=False)
+    txs = project_scoped_inventory_transactions(
+        material.project_id,
+        InventoryTransaction.objects.filter(material=material, is_deleted=False),
+    )
     received = (
         txs.filter(tx_type=TransactionType.IN).aggregate(total=Sum('quantity'))['total'] or 0
     )
@@ -52,7 +79,7 @@ def compute_material_balance(material: Material) -> dict:
     min_level = float(material.min_stock_level) if material.min_stock_level else None
     is_low = min_level is not None and balance <= min_level
     total_requested = (
-        MaterialRequest.objects.filter(material=material, is_deleted=False).aggregate(
+        MaterialRequest.objects.filter(project_id=material.project_id, material=material, is_deleted=False).aggregate(
             total=Sum('requested_qty')
         )['total']
         or 0
@@ -62,7 +89,7 @@ def compute_material_balance(material: Material) -> dict:
         'material_id': str(material.id),
         'material_code': material.material_code,
         'material_name': material.material_name,
-        'unit': material.unit.symbol if material.unit_id else '',
+        'unit': getattr(material.unit, 'unit_symbol', '') if material.unit_id else '',
         'discipline': material.discipline,
         'location': material.location,
         'block_type': material.block_type,
@@ -87,7 +114,7 @@ def running_balance(material_id, *, project_id=None):
     """
     qs = InventoryTransaction.objects.filter(material_id=material_id, is_deleted=False)
     if project_id is not None:
-        qs = qs.filter(project_id=project_id)
+        qs = project_scoped_inventory_transactions(project_id, qs)
     txs = qs.order_by('tx_date', 'created_at')
     running = 0.0
     rows = []

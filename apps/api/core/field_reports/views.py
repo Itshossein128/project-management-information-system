@@ -16,6 +16,7 @@ from field_reports.services.weather_log import check_weather_log_conflict
     destroy=extend_schema(summary='Soft-delete weather log', tags=['Weather']),
 )
 class WeatherLogViewSet(ProjectScopedViewSet):
+    observation_scope_required = True
     queryset = WeatherLog.objects.select_related('project').all()
     serializer_class = WeatherLogSerializer
     pagination_class = DefaultPageNumberPagination

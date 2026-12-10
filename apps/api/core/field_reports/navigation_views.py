@@ -9,6 +9,7 @@ from permissions.project import HasProjectPermission, IsProjectMember
 
 
 class DailyReportNavigationView(APIView):
+    observation_scope_required = True
     permission_classes = [IsAuthenticated, IsProjectMember, HasProjectPermission]
     required_permission = 'view_reports'
 

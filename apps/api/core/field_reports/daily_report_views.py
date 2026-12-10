@@ -4,7 +4,7 @@ from io import BytesIO
 from django.conf import settings
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
-from django.db.models import Exists, OuterRef
+from django.db.models import Exists, OuterRef, Prefetch
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from django.http import HttpResponse
@@ -12,7 +12,7 @@ from django.shortcuts import get_object_or_404
 from django.utils.translation import gettext_lazy as _
 from rest_framework import generics, status, viewsets
 from rest_framework.decorators import action
-from rest_framework.exceptions import ErrorDetail, NotFound, ValidationError
+from rest_framework.exceptions import ErrorDetail, NotFound, PermissionDenied, ValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
@@ -20,7 +20,7 @@ from common.mixins import WorkflowViewSetMixin
 from common.jalali import gregorian_to_jalali, parse_date_optional
 from config.exceptions import CodedValidationError, ConflictError
 from config.pagination import DefaultPageNumberPagination
-from permissions.project import CanReadReportExport, HasProjectPermission, IsProjectMember
+from permissions.project import CanReadReportExport, HasProjectPermission, IsProjectMember, active_member_has_codename
 from projects.models import Project, Stakeholder
 from field_reports.models import (
     DailyReport,
@@ -31,6 +31,7 @@ from field_reports.models import (
     DailyReportIncident,
     DailyReportLabor,
     DailyReportLaborCamp,
+    DailyReportMachineryRow,
     DailyReportMaterial,
     ReportShift,
     ReportStatus,
@@ -54,6 +55,7 @@ from field_reports.serializers import (
 )
 from field_reports import services
 from field_reports.services import correction_service, data_contract
+from field_reports.services.correction_service import OPEN_CORRECTION_STATUSES
 from field_reports.services.activity_log import scoped_filter_id
 from field_reports.services.form_profiles import resolve_labor_rows_for_profile
 from field_reports.services.lifecycle_errors import lifecycle_error_detail, get_lifecycle_msg
@@ -123,6 +125,7 @@ def _validate_report_ready_for_submit(report: DailyReport, request=None) -> list
     destroy=extend_schema(summary='Soft-delete daily report', tags=['Daily Reports']),
 )
 class DailyReportViewSet(WorkflowViewSetMixin, viewsets.ModelViewSet):
+    observation_scope_required = True
     lookup_url_kwarg = 'pk'
     pagination_class = DefaultPageNumberPagination
     http_method_names = ['get', 'post', 'patch', 'delete', 'head', 'options']
@@ -137,15 +140,19 @@ class DailyReportViewSet(WorkflowViewSetMixin, viewsets.ModelViewSet):
     @property
     def required_permission(self):
         if self.action == 'by_date':
-            if self.request.method.upper() == 'GET':
+            if self.request.method in ('GET', 'HEAD'):
+                return self.view_permission
+            return self.edit_permission
+        if self.action == 'materials_reconciliation':
+            if self.request.method in ('GET', 'HEAD'):
                 return self.view_permission
             return self.edit_permission
         if self.action in (
-            'list', 'retrieve', 'pdf', 'excel', 'excel_range', 'versions', 'materials_reconciliation',
+            'list', 'retrieve', 'pdf', 'excel', 'excel_range', 'versions',
             'materials_details', 'provenance', 'contract', 'contract_summary',
         ):
             return self.view_permission
-        if self.action == 'correction_requests' and self.request.method.upper() == 'GET':
+        if self.action == 'correction_requests' and self.request.method in ('GET', 'HEAD'):
             return self.view_permission
         if self.action in ('review', 'approve', 'reject'):
             return self.approve_permission
@@ -155,10 +162,11 @@ class DailyReportViewSet(WorkflowViewSetMixin, viewsets.ModelViewSet):
         if self.action in ('pdf', 'excel', 'excel_range'):
             return [IsAuthenticated(), CanReadReportExport()]
         if self.action in (
-            'list', 'retrieve', 'versions', 'materials_reconciliation',
-            'materials_details', 'provenance', 'contract', 'contract_summary', 'by_date',
+            'list', 'retrieve', 'versions',
+            'materials_details', 'provenance', 'contract', 'contract_summary',
         ) or (
-            self.action == 'correction_requests' and self.request.method.upper() == 'GET'
+            self.action in ('by_date', 'correction_requests', 'materials_reconciliation')
+            and self.request.method in ('GET', 'HEAD')
         ):
             return [IsAuthenticated(), IsProjectMember(), HasProjectPermission()]
         return [IsAuthenticated(), HasProjectPermission()]
@@ -171,7 +179,13 @@ class DailyReportViewSet(WorkflowViewSetMixin, viewsets.ModelViewSet):
             qs = qs.only('id', 'project_id', 'lineage_id')
         else:
             qs = qs.select_related('project', 'prepared_by', 'submitted_by', 'reviewed_by', 'approved_by')
-            qs = qs.prefetch_related('activities', 'labor_entries', 'equipment_entries', 'machinery_rows', 'incidents')
+            qs = qs.prefetch_related(
+                Prefetch('activities', queryset=DailyReportActivity.objects.select_related(
+                    'activity_ref', 'contractor_ref', 'responsible_user',
+                )),
+                'labor_entries', 'equipment_entries', 'incidents',
+                Prefetch('machinery_rows', queryset=DailyReportMachineryRow.objects.select_related('equipment_ref')),
+            )
         if self.action in ('excel', 'pdf'):
             return qs
         params = self.request.query_params
@@ -286,23 +300,25 @@ class DailyReportViewSet(WorkflowViewSetMixin, viewsets.ModelViewSet):
 
     def create(self, request, *args, **kwargs):
         if services._derived_sections_in_payload(request.data):
-            raise ValidationError({'detail': DERIVED_READONLY_MSG, 'code': 'derived_readonly'})
+            raise ValidationError({'detail': lifecycle_error_detail('derived_readonly', request=request), 'code': 'derived_readonly'})
         raise ValidationError({'detail': AUTO_SUMMARY_CREATE_MSG, 'code': 'auto_summary_only'})
 
     @action(detail=False, methods=['get', 'post'], url_path='by-date')
     def by_date(self, request, *args, **kwargs):
         if request.method.upper() == 'POST' and services._derived_sections_in_payload(request.data):
-            raise ValidationError({'detail': DERIVED_READONLY_MSG, 'code': 'derived_readonly'})
+            raise ValidationError({'detail': lifecycle_error_detail('derived_readonly', request=request), 'code': 'derived_readonly'})
         raw = request.query_params.get('date') or request.data.get('report_date') or request.data.get('date')
         report_date = parse_date_optional(raw)
         if report_date is None:
-            raise ValidationError({'date': 'تاریخ الزامی است', 'code': 'date_required'})
+            raise ValidationError({'date': lifecycle_error_detail('date_required', request=request), 'detail': lifecycle_error_detail('date_required', request=request), 'code': 'date_required'})
 
         raw_shift = request.query_params.get('shift') or request.data.get('shift')
         project_id = self.get_project_id()
         contract_report = DailyReport.objects.filter(
             project_id=project_id, report_date=report_date, is_current=True,
         ).exclude(contract_version='').first()
+        if contract_report is not None:
+            contract_report = correction_service.official_version(contract_report)
         if contract_report is not None:
             worked_shifts = contract_report.canonical_worked_shift_ids
             if raw_shift is not None:
@@ -329,7 +345,7 @@ class DailyReportViewSet(WorkflowViewSetMixin, viewsets.ModelViewSet):
             }
             shift = shift_map.get(str(raw_shift).lower(), raw_shift)
 
-        if request.method.upper() == 'GET':
+        if request.method in ('GET', 'HEAD'):
             report = (
                 DailyReport.objects.filter(
                     project_id=project_id,
@@ -342,9 +358,8 @@ class DailyReportViewSet(WorkflowViewSetMixin, viewsets.ModelViewSet):
                 .first()
             )
             if report is None:
-                report = ensure_daily_report_summary(
-                    project_id, report_date, user=request.user, shift=shift,
-                )
+                raise NotFound(_('No daily report exists for this date.'))
+            report = correction_service.official_version(report)
             return Response(DailyReportDetailSerializer(report, context={'request': request}).data)
 
         created_before = DailyReport.objects.filter(
@@ -357,6 +372,7 @@ class DailyReportViewSet(WorkflowViewSetMixin, viewsets.ModelViewSet):
         report = ensure_daily_report_summary(
             project_id, report_date, user=request.user, shift=shift,
         )
+        report = correction_service.official_version(report)
         status_code = status.HTTP_200_OK if created_before else status.HTTP_201_CREATED
         return Response(DailyReportDetailSerializer(report, context={'request': request}).data, status=status_code)
 
@@ -457,8 +473,14 @@ class DailyReportViewSet(WorkflowViewSetMixin, viewsets.ModelViewSet):
             serializer.save(updated_by=request.user)
         instance.refresh_from_db()
         return Response(DailyReportDetailSerializer(instance, context={'request': request}).data)
+    @transaction.atomic
     def destroy(self, request, *args, **kwargs):
-        instance = self.get_object()
+        instance = self._lock_current_workflow_version(request, self.edit_permission)
+        if correction_service.is_open_correction_result(instance):
+            raise ValidationError({
+                'detail': lifecycle_error_detail('use_cancel_correction', request=request),
+                'code': 'use_cancel_correction',
+            })
         if instance.status != ReportStatus.DRAFT:
             raise ValidationError('فقط گزارش‌های پیش‌نویس قابل حذف هستند')
         instance.soft_delete(user=request.user)
@@ -466,7 +488,33 @@ class DailyReportViewSet(WorkflowViewSetMixin, viewsets.ModelViewSet):
 
     # -- Workflow -----------------------------------------------------------
 
+    def _lock_report_for_write(self, request, permission, *, include_deleted=False):
+        from master_data.models import ProjectMember
+
+        project_id = self.get_project_id()
+        if Project.objects.select_for_update().filter(pk=project_id).first() is None:
+            raise NotFound()
+        list(ProjectMember.objects.select_for_update().filter(project_id=project_id, user=request.user))
+        if not active_member_has_codename(request.user, project_id, permission):
+            raise PermissionDenied()
+        manager = DailyReport.all_objects if include_deleted else DailyReport.objects
+        instance = manager.select_for_update().filter(pk=self.kwargs['pk'], project_id=project_id).first()
+        if instance is None:
+            raise NotFound()
+        return instance
+
+    def _lock_current_workflow_version(self, request, permission):
+        instance = self._lock_report_for_write(request, permission)
+        if not instance.is_current:
+            raise ValidationError({
+                'detail': lifecycle_error_detail('report_not_current', request=request),
+                'code': 'report_not_current',
+            })
+        return instance
+
+    @transaction.atomic
     def _submit(self, instance, request):
+        instance = self._lock_current_workflow_version(request, self.edit_permission)
         if instance.status not in EDITABLE_STATUSES:
             raise ValidationError({'detail': [lifecycle_error_detail(
                 'report_not_in_submittable_state',
@@ -485,8 +533,9 @@ class DailyReportViewSet(WorkflowViewSetMixin, viewsets.ModelViewSet):
 
     @extend_schema(summary='Mark under review', tags=['Daily Reports'])
     @action(detail=True, methods=['post'])
+    @transaction.atomic
     def review(self, request, *args, **kwargs):
-        instance = self.get_object()
+        instance = self._lock_current_workflow_version(request, self.approve_permission)
         if instance.status != ReportStatus.SUBMITTED:
             raise ValidationError('فقط گزارش‌های ارسال شده قابل بررسی هستند')
         if instance.site_status == SiteStatus.INACTIVE and not instance.inactivity_reason:
@@ -496,10 +545,27 @@ class DailyReportViewSet(WorkflowViewSetMixin, viewsets.ModelViewSet):
         services.review_report(instance, request.user, request.data.get('notes', ''))
         return Response(DailyReportDetailSerializer(instance, context={'request': request}).data)
 
+    @staticmethod
+    def _approver_is_contributor(instance, user) -> bool:
+        """Preparer, creator, submitter, or correction requester cannot approve.
+
+        Applies to superusers as well; there is no break-glass exception.
+        """
+        uid = getattr(user, 'id', None)
+        if uid is None:
+            return False
+        if uid in {instance.submitted_by_id, instance.prepared_by_id, instance.created_by_id}:
+            return True
+        return DailyReportCorrectionRequest.objects.filter(
+            result_report_id=instance.pk, requested_by_id=uid, is_deleted=False,
+        ).exists()
+
+    @transaction.atomic
     def _approve(self, instance, request):
+        instance = self._lock_current_workflow_version(request, self.approve_permission)
         if instance.status not in (ReportStatus.SUBMITTED, ReportStatus.UNDER_REVIEW):
             raise ValidationError('فقط گزارش‌های ارسال شده یا در حال بررسی قابل تأیید هستند')
-        if instance.submitted_by_id and instance.submitted_by_id == request.user.id:
+        if self._approver_is_contributor(instance, request.user):
             raise ValidationError({
                 'detail': lifecycle_error_detail('sod_self_approval_forbidden', request=request),
                 'code': 'sod_self_approval_forbidden',
@@ -508,10 +574,12 @@ class DailyReportViewSet(WorkflowViewSetMixin, viewsets.ModelViewSet):
             raise ValidationError(
                 {'inactivity_reason': [ErrorDetail('در صورت تعطیلی کارگاه، انتخاب علت الزامی است.', code='inactivity_reason_required')]},
             )
-        services.approve_report(instance, request.user)
+        instance = services.approve_report(instance, request.user, request=request)
         return Response(DailyReportDetailSerializer(instance, context={'request': request}).data)
 
+    @transaction.atomic
     def _reject(self, instance, request):
+        instance = self._lock_current_workflow_version(request, self.approve_permission)
         if instance.status not in (ReportStatus.SUBMITTED, ReportStatus.UNDER_REVIEW):
             raise ValidationError('فقط گزارش‌های ارسال شده یا در حال بررسی قابل رد هستند')
         reason = (request.data.get('reason') or '').strip()
@@ -555,6 +623,7 @@ class DailyReportViewSet(WorkflowViewSetMixin, viewsets.ModelViewSet):
             project_id=self.get_project_id(),
             user=request.user,
             reports=reports,
+            request=request,
         )
         return Response(summary, status=status.HTTP_200_OK)
 
@@ -616,9 +685,8 @@ class DailyReportViewSet(WorkflowViewSetMixin, viewsets.ModelViewSet):
             )
 
         reports = list(
-            DailyReport.objects.filter(
-                project_id=self.get_project_id(), report_date__range=(first, last), is_current=True,
-                status=ReportStatus.APPROVED, is_deleted=False,
+            correction_service.official_approved_reports(self.get_project_id()).filter(
+                report_date__range=(first, last),
             ).select_related('project', 'prepared_by').prefetch_related('worked_shifts').order_by('report_date', 'pk')
         )
         if not reports:
@@ -660,13 +728,9 @@ class DailyReportViewSet(WorkflowViewSetMixin, viewsets.ModelViewSet):
 
     @extend_schema(summary='Rebuild an editable daily report summary', tags=['Daily Reports'])
     @action(detail=True, methods=['post'], url_path='rebuild')
+    @transaction.atomic
     def rebuild(self, request, *args, **kwargs):
-        instance = DailyReport.all_objects.filter(
-            pk=self.kwargs['pk'], project_id=self.get_project_id(),
-        ).first()
-        if instance is None:
-            raise NotFound()
-        self.check_object_permissions(request, instance)
+        instance = self._lock_report_for_write(request, self.edit_permission, include_deleted=True)
         report = rebuild_daily_report_summary(
             project_id=instance.project_id,
             report_date=instance.report_date,
@@ -679,9 +743,10 @@ class DailyReportViewSet(WorkflowViewSetMixin, viewsets.ModelViewSet):
 
     @extend_schema(summary='List or open correction requests', tags=['Daily Reports'])
     @action(detail=True, methods=['get', 'post'], url_path='correction-requests')
+    @transaction.atomic
     def correction_requests(self, request, *args, **kwargs):
-        instance = self.get_object()
-        if request.method.lower() == 'get':
+        if request.method in ('GET', 'HEAD'):
+            instance = self.get_object()
             lineage_id = instance.lineage_id or instance.id
             qs = DailyReportCorrectionRequest.objects.filter(
                 project_id=instance.project_id,
@@ -689,6 +754,7 @@ class DailyReportViewSet(WorkflowViewSetMixin, viewsets.ModelViewSet):
                 is_deleted=False,
             ).order_by('-requested_at')
             return Response(DailyReportCorrectionRequestSerializer(qs, many=True).data)
+        instance = self._lock_report_for_write(request, self.edit_permission)
         correction = correction_service.open_correction(
             source_report=instance,
             user=request.user,
@@ -755,11 +821,28 @@ class DailyReportViewSet(WorkflowViewSetMixin, viewsets.ModelViewSet):
                 })
         return Response({'derived_kind': derived_kind, 'derived_row': str(derived_row), 'rows': rows})
 
-    @extend_schema(summary='Material reconciliation hints', tags=['Daily Reports'])
-    @action(detail=True, methods=['get'], url_path='materials-reconciliation')
+    @extend_schema(summary='Material reconciliation hints or authorized draft refresh', tags=['Daily Reports'])
+    @action(detail=True, methods=['get', 'post'], url_path='materials-reconciliation')
     def materials_reconciliation(self, request, *args, **kwargs):
-        instance = self.get_object()
-        return Response(reconcile_report_materials(instance))
+        if request.method in ('GET', 'HEAD'):
+            instance = self.get_object()
+            return Response(reconcile_report_materials(instance, persist=False))
+
+        def _reject(code):
+            raise ValidationError({'detail': lifecycle_error_detail(code, request=request), 'code': code})
+
+        with transaction.atomic():
+            instance = self._lock_report_for_write(request, self.edit_permission, include_deleted=True)
+            if instance.is_deleted:
+                _reject('rebuild_target_deleted')
+            if not instance.is_current:
+                _reject('historical_rebuild_rejected')
+            if instance.status == ReportStatus.APPROVED:
+                _reject('report_locked')
+            if instance.status in (ReportStatus.SUBMITTED, ReportStatus.UNDER_REVIEW):
+                _reject('report_not_editable')
+
+            return Response(reconcile_report_materials(instance, persist=True))
 
     @extend_schema(summary='Materials summary and details', tags=['Daily Reports'])
     @action(detail=True, methods=['get'], url_path='materials-details')
@@ -777,7 +860,16 @@ class DailyReportCorrectionCancelView(generics.GenericAPIView):
         return self.kwargs['project_pk']
 
     @extend_schema(summary='Cancel open correction request', tags=['Daily Reports'])
+    @transaction.atomic
     def post(self, request, *args, **kwargs):
+        from master_data.models import ProjectMember
+
+        project_id = self.get_project_id()
+        if Project.objects.select_for_update().filter(pk=project_id).first() is None:
+            raise NotFound()
+        list(ProjectMember.objects.select_for_update().filter(project_id=project_id, user=request.user))
+        if not active_member_has_codename(request.user, project_id, self.required_permission):
+            raise PermissionDenied()
         correction = DailyReportCorrectionRequest.objects.filter(
             id=self.kwargs['correction_id'],
             project_id=self.get_project_id(),
@@ -799,6 +891,7 @@ class DailyReportCorrectionCancelView(generics.GenericAPIView):
 
 
 class DailyReportChildViewSet(viewsets.ModelViewSet):
+    observation_scope_required = True
     lookup_url_kwarg = 'pk'
     http_method_names = ['get', 'post', 'patch', 'delete', 'head', 'options']
 
@@ -922,6 +1015,7 @@ class DailyReportIncidentViewSet(DailyReportChildViewSet):
 
 @extend_schema_view(get=extend_schema(summary='List fixed labor job titles', tags=['Daily Reports']))
 class LaborJobTitleListView(generics.ListAPIView):
+    observation_scope_required = True
     permission_classes = [IsAuthenticated, IsProjectMember, HasProjectPermission]
     serializer_class = LaborJobTitleSerializer
     queryset = LaborJobTitle.objects.all()

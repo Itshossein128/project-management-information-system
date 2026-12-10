@@ -7,7 +7,11 @@ from decimal import Decimal
 import pytest
 
 from common.reporting_units import SpecialtyUnit
-from field_reports.models import DailyReportDerivedSource, LaborCategory
+from field_reports.models import (
+    DailyReportDerivedSource,
+    DailyReportWorkedShift,
+    LaborCategory,
+)
 from field_reports.serializers import DailyReportDetailSerializer, DailyReportLaborSerializer
 from field_reports.services.daily_report_aggregation import (
     compute_aggregation_fingerprint,
@@ -142,16 +146,35 @@ class TestLaborAggregationAndTotals:
         summary = rebuild_daily_report_summary(
             configured_project.id, SUMMARY_DATE, user=user,
         )
+        # Strict FR-013: without recorded actual worked-shift durations, work_hours & man_hours stay unknown (None)
         labor_row = summary.labor_entries.get(
             is_derived=True, labor_category=LaborCategory.DIRECT, job_title='آرماتوربند',
         )
         assert labor_row.total_count == 7
-        assert labor_row.shift_1_count == 7
+        assert labor_row.shift_1_count == 0
         assert labor_row.absence_count == 1
         assert labor_row.overtime_hours == Decimal('4.00')
+        assert labor_row.work_hours is None
+        assert labor_row.source_set_complete is True
+
+        serialized_no_shifts = DailyReportLaborSerializer(labor_row).data
+        assert serialized_no_shifts['man_hours'] is None
+        assert serialized_no_shifts['man_hours_unknown'] is True
+
+        # Once actual worked shift duration (8.00h) is recorded, rebuild computes actual person-hours
+        DailyReportWorkedShift.objects.create(
+            report=summary, shift_id=1, actual_duration_hours=Decimal('8.00'),
+        )
+        summary.aggregation_fingerprint = ''
+        summary.save(update_fields=['aggregation_fingerprint'])
+        summary = rebuild_daily_report_summary(
+            configured_project.id, SUMMARY_DATE, user=user, report=summary,
+        )
+        labor_row = summary.labor_entries.get(
+            is_derived=True, labor_category=LaborCategory.DIRECT, job_title='آرماتوربند',
+        )
         # Man-hours = 7 * 8.0 + 4.00 = 60.00
         assert labor_row.work_hours == Decimal('60.00')
-        assert labor_row.source_set_complete is True
 
         sources = list(
             DailyReportDerivedSource.objects.filter(
@@ -172,6 +195,7 @@ class TestLaborAggregationAndTotals:
         assert serialized['source_count'] == 2
         assert serialized['has_multiple_sources'] is True
         assert serialized['man_hours'] == '60.00'
+        assert serialized['man_hours_unknown'] is False
         assert serialized['title_code'] == 'rebar_worker'
         assert serialized['display_order'] == 1
         assert len(serialized['per_unit_breakdown']) == 2
@@ -227,6 +251,14 @@ class TestLaborAggregationAndTotals:
         summary_1 = rebuild_daily_report_summary(
             configured_project.id, SUMMARY_DATE, user=user,
         )
+        DailyReportWorkedShift.objects.create(
+            report=summary_1, shift_id=1, actual_duration_hours=Decimal('8.00'),
+        )
+        summary_1.aggregation_fingerprint = ''
+        summary_1.save(update_fields=['aggregation_fingerprint'])
+        summary_1 = rebuild_daily_report_summary(
+            configured_project.id, SUMMARY_DATE, user=user, report=summary_1,
+        )
         data_1 = DailyReportDetailSerializer(summary_1).data
 
         summary_2 = rebuild_daily_report_summary(
@@ -241,12 +273,14 @@ class TestLaborAggregationAndTotals:
         assert len(ls['overall_summary']) == 3
 
         totals = ls['totals']
+        assert totals['counting_basis'] == 'row_headcount_sum'
         assert totals['indirect_total_count'] == 2
         assert totals['direct_total_count'] == 8
         assert totals['overall_total_count'] == 10
         assert Decimal(str(totals['indirect_man_hours'])) == Decimal('19.00')
         assert Decimal(str(totals['direct_man_hours'])) == Decimal('66.00')
         assert Decimal(str(totals['overall_man_hours'])) == Decimal('85.00')
+        assert totals['man_hours_unknown'] is False
         assert totals['source_count'] == 3
         assert totals['has_multiple_sources'] is True
 

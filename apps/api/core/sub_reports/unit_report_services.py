@@ -201,6 +201,7 @@ def _lock_project_for_rebuild(report):
 
 def lock_editable_report(report, user, *, unit=None, enforce_permission=False):
     """Lock and revalidate the precise report version in the caller's transaction."""
+    _lock_project_for_rebuild(report)
     locked = lock_current_version(report)
     if locked.id != report.id:
         raise UnitReportError('این نسخه جاری نیست', 'unit_report_not_current')
@@ -309,8 +310,9 @@ def approve_unit_report(report, *, user, unit=None, sod_checker=None, enforce_pe
             'فقط گزارش‌های ارائه‌شده قابل تأیید هستند', 'invalid_unit_report_transition',
         )
     # T028: Enforce Segregation of Duties (SoD) in the service path.
-    # Preparer or submitter cannot approve the same report; superuser break-glass allows.
-    if not getattr(user, 'is_superuser', False) and (
+    # Preparer or submitter cannot approve the same report. Superuser status is
+    # NOT a break-glass exception (Constitution I, FR-021).
+    if (
         locked.created_by_id == getattr(user, 'id', None)
         or locked.submitted_by_id == getattr(user, 'id', None)
     ):

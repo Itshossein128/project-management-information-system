@@ -1999,7 +1999,7 @@
     {
       "path": "login/submit-valid-credentials/select-project/[navigate-daily-reports]/[edit-report]/[edit-report-sections]/open-materials/[refresh-material-reconciliation]",
       "protected": true,
-      "kind": "local"
+      "kind": "mutation"
     },
     {
       "path": "login/submit-valid-credentials/select-project/[navigate-daily-reports]/[edit-report]/[edit-report-sections]/open-materials/retry-row-sync",
@@ -2063,6 +2063,11 @@
     },
     {
       "path": "login/submit-valid-credentials/select-project/[navigate-daily-reports]/[view-report]/[reject-report]",
+      "protected": true,
+      "kind": "mutation"
+    },
+    {
+      "path": "login/submit-valid-credentials/select-project/[navigate-daily-reports]/[view-report]/[refresh-material-reconciliation]",
       "protected": true,
       "kind": "mutation"
     },

@@ -1,5 +1,6 @@
 """Resources serializers."""
 
+from django.db.models import Q
 from rest_framework import serializers
 
 from common.serializers import JalaliDateField
@@ -124,3 +125,16 @@ class InventoryTransactionSerializer(serializers.ModelSerializer):
             'notes',
         ]
         read_only_fields = ['id', 'daily_report']
+
+    def get_fields(self):
+        fields = super().get_fields()
+        view = self.context.get('view')
+        if view is not None:
+            project_id = view.get_project_id()
+            for name in ('material', 'activity', 'supplier'):
+                field = fields[name]
+                scope = Q(project_id=project_id)
+                if name == 'supplier':
+                    scope |= Q(project_id__isnull=True)
+                field.queryset = field.queryset.filter(scope)
+        return fields

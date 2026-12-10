@@ -465,7 +465,12 @@ def resolve_labor_title(configuration: ProjectReportingConfiguration, job_title:
     """
     if configuration is None or not (job_title or '').strip():
         return None
-    needle = job_title.strip().lower()
+    titles, project_codes = get_labor_title_resolution(configuration)
+    return match_labor_title(titles, project_codes, job_title)
+
+
+def get_labor_title_resolution(configuration, *, initialize=True):
+    """Load catalog rows once. Read-only callers never initialize configuration."""
 
     from project_templates.models import (
         LaborTitleCatalogTitle,
@@ -477,7 +482,7 @@ def resolve_labor_title(configuration: ProjectReportingConfiguration, job_title:
             configuration=configuration,
         ).order_by('display_order', 'title_code')
     )
-    if not titles:
+    if not titles and initialize:
         from project_templates.labor_catalog_seeds import (
             seed_default_catalogs_for_owner,
             seed_default_catalogs_for_template,
@@ -514,7 +519,7 @@ def resolve_labor_title(configuration: ProjectReportingConfiguration, job_title:
                 ).order_by('display_order', 'title_code')
             )
     if not titles:
-        return None
+        return [], set()
 
     # Determine which title_codes in this snapshot came from project_specific=True
     project_specific_codes: set[str] = set()
@@ -527,6 +532,13 @@ def resolve_labor_title(configuration: ProjectReportingConfiguration, job_title:
             ).values_list('title_code', flat=True)
         )
 
+    return titles, project_specific_codes
+
+
+def match_labor_title(titles, project_specific_codes, job_title):
+    needle = (job_title or '').strip().lower()
+    if not needle:
+        return None
     # 1) legacy alias first: keeps historical rows' original evidence meaningful
     for title in titles:
         if title.legacy_alias:

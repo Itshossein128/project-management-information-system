@@ -25,7 +25,7 @@ Project-level blank «گزارش جدید» / `/daily-reports/new` is retired. A
 
 ## Desired Result
 
-- **API Call**: None for blank create. Use `GET/POST .../daily-reports/by-date/?date=` to ensure summary, or specialty `POST .../sub-reports/`.
+- **API Call**: None for blank create. Use an explicit `POST .../daily-reports/by-date/` with `report_date` to create or rebuild an editable summary. This requires active project membership with `edit_reports`. Use `GET` or `HEAD .../daily-reports/by-date/?date=` for read-only lookup. A missing date returns HTTP 404. Specialty reports use `POST .../sub-reports/`.
 - **State Change**: Redirect to daily reports list.
 - **Navigation**: `/projects/:projectId/daily-reports`
 - **UI Feedback**: No blank create form.

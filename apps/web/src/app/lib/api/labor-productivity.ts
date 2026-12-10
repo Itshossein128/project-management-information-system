@@ -8,18 +8,20 @@ export interface LaborProductivityRow {
   activity_code?: string;
   activity_name?: string;
   executed_qty?: number;
-  labor_hours?: number;
+  labor_hours?: number | null;
   productivity_index?: number | null;
   planned_budget_labor?: number | null;
   actual_man_days?: number;
   job_title?: string;
   headcount_days?: number;
+  person_shifts?: number;
   discipline?: string;
 }
 
 export interface LaborProductivityReport {
   group_by: string;
-  total_labor_hours: number;
+  total_labor_hours: number | null;
+  counting_basis: "row_headcount_sum";
   total_executed_qty?: number;
   project_productivity_index?: number | null;
   rows: LaborProductivityRow[];

@@ -476,10 +476,10 @@ class TestSegregationOfDuties:
         report.refresh_from_db()
         assert report.status == SubReportStatus.SUBMITTED
 
-    def test_superuser_break_glass_can_approve_as_preparer_and_submitter(
+    def test_superuser_cannot_self_approve_even_with_break_glass_reason(
         self, admin_superuser, project,
     ):
-        """Superuser break-glass allows approving even if superuser created and submitted it."""
+        """T046 strict SoD: superusers have no break-glass bypass for self-approval."""
         make_member(project, admin_superuser, permissions=['view_reports', 'approve_reports'])
         report = DisciplineSubReport.objects.create(
             project=project,
@@ -498,14 +498,12 @@ class TestSegregationOfDuties:
         base = BASE.format(project_id=project.id, unit='buildings')
 
         res = client.post(f'{base}{report.id}/approve/', {'break_glass_reason': 'Emergency approval documented'}, format='json')
-        assert res.status_code == status.HTTP_200_OK
-        assert res.data['status'] == SubReportStatus.APPROVED
-        assert res.data['audit']['approved_by']['id'] == str(admin_superuser.id)
+        assert res.status_code == status.HTTP_400_BAD_REQUEST
+        assert res.data['error']['code'] == 'sod_self_approve'
 
         report.refresh_from_db()
-        assert report.status == SubReportStatus.APPROVED
-        assert report.approved_by_id == admin_superuser.id
-        assert report.approved_at is not None
+        assert report.status == SubReportStatus.SUBMITTED
+        assert report.approved_by_id is None
 
     def test_independent_approver_can_approve(self, editor_user, approver_user, project):
         """Independent approver (not creator, not submitter) successfully approves."""

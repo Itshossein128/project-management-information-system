@@ -169,7 +169,14 @@ def test_pdf_distinguishes_resolved_receipts_from_unresolved_and_consumption(pro
     import field_reports.pdf as pdf
     from field_reports.models import DailyReportMaterial
 
+    from resources.models import InventoryTransaction, Material, TransactionType
+
     report = DailyReport.objects.create(project=project, report_date=date(2026, 3, 24), created_by=user, is_auto_summary=True)
+    material = Material.objects.create(project=project, material_code='PDF-RECEIPT')
+    document = InventoryTransaction.objects.create(
+        project=project, material=material, tx_type=TransactionType.IN,
+        quantity=Decimal('5'), tx_date=report.report_date, document_ref='PDF-RECEIPT', created_by=user,
+    )
     for description, kind, resolved in [
         ('Resolved receipt', 'receipt', True),
         ('Unresolved receipt', 'receipt', False),
@@ -178,10 +185,12 @@ def test_pdf_distinguishes_resolved_receipts_from_unresolved_and_consumption(pro
         DailyReportMaterial.objects.create(
             report=report, material_description=description, transaction_type=kind,
             quantity=Decimal('5'), unit='kg', receipt_resolved=resolved,
+            reconciliation_document_id=str(document.pk) if resolved else '',
         )
     DailyReportMaterial.objects.create(
         report=report, material_description='Mismatch receipt', transaction_type='receipt',
-        quantity=Decimal('7'), unit='kg', receipt_resolved=True, reconciliation_status='mismatch',
+        quantity=Decimal('7'), unit='kg', receipt_resolved=False, reconciliation_status='mismatch',
+        reconciliation_document_id=str(document.pk),
     )
     captured = []
     original = pdf._fa

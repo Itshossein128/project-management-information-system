@@ -50,10 +50,14 @@ class TestMaterialReconciliationDocuments:
             created_by=user,
             updated_by=user,
         )
+        from master_data.models import Unit
+
+        unit_kg, _ = Unit.objects.get_or_create(unit_symbol='kg', defaults={'unit_name': 'Kilogram'})
         doc_material = Material.objects.create(
             project=project,
             material_code='MAT-DOC-01',
             material_name='Doc Material',
+            unit=unit_kg,
         )
         doc = InventoryTransaction.objects.create(
             project=project,
@@ -108,10 +112,14 @@ class TestMaterialReconciliationDocuments:
             created_by=user,
             updated_by=user,
         )
+        from master_data.models import Unit
+
+        unit_kg, _ = Unit.objects.get_or_create(unit_symbol='kg', defaults={'unit_name': 'Kilogram'})
         doc_material = Material.objects.create(
             project=project,
             material_code='MAT-DOC-02',
             material_name='Doc Material',
+            unit=unit_kg,
         )
         # Create warehouse document with quantity 30, while report row records 25
         doc = InventoryTransaction.objects.create(

@@ -175,14 +175,35 @@ class TestMaterialReceiptContract:
         )
 
     def test_quantity_must_be_positive(self, db, unit_report, section_material_payload):
-        """Quantity on material rows must be strictly positive (> 0)."""
-        for invalid_qty in ('0', '0.0000', '-5.0000'):
-            payload = dict(section_material_payload)
-            payload['quantity'] = invalid_qty
-            with pytest.raises(SectionContractError) as exc_info:
-                validate_material_rows(unit_report, [payload])
-            assert 'quantity_must_be_positive' in exc_info.value.codes
-            assert 'quantity_must_be_positive' in exc_info.value.field_errors('quantity')
+        """Negative material quantity is rejected; explicit zero (0) and unset (None) are accepted (A.8.03)."""
+        bad_payload = dict(section_material_payload, quantity='-5.0000')
+        with pytest.raises(SectionContractError) as exc_info:
+            validate_material_rows(unit_report, [bad_payload])
+        assert 'quantity_must_be_positive' in exc_info.value.codes
+        assert 'quantity_must_be_positive' in exc_info.value.field_errors('quantity')
+
+        for valid_qty in ('0', '0.0000', None):
+            payload = dict(section_material_payload, quantity=valid_qty)
+            rows = validate_material_rows(unit_report, [payload])
+            assert len(rows) == 1
+            if valid_qty is None:
+                assert rows[0].quantity is None
+            else:
+                assert rows[0].quantity == Decimal('0.0000')
+
+    def test_return_and_waste_transaction_types_accepted(self, db, unit_report, section_material_payload):
+        """Return and waste transaction types are valid without requiring receipt doc ref or consumption location."""
+        for tx_kind in ('return', 'waste'):
+            payload = dict(
+                section_material_payload,
+                transaction_type=tx_kind,
+                warehouse_document_reference='',
+                consumption_location='',
+                quantity='0.0000' if tx_kind == 'waste' else '2.5000',
+            )
+            rows = validate_material_rows(unit_report, [payload])
+            assert len(rows) == 1
+            assert rows[0].transaction_type == tx_kind
 
     def test_supplier_preserved_independently(
         self, db, unit_report, section_material_payload, material
@@ -207,6 +228,13 @@ class TestMaterialReceiptContract:
         self, db, unit_report, section_material_payload, material, user
     ):
         """Warehouse document reference is stored verbatim and receipt_evidence is computed read-only."""
+        from master_data.models import Unit
+
+        if material.unit_id is None:
+            unit_kg, _ = Unit.objects.get_or_create(unit_symbol='kg', defaults={'unit_name': 'Kilogram'})
+            material.unit = unit_kg
+            material.save(update_fields=['unit'])
+
         payload = dict(section_material_payload)
         payload['material_ref'] = str(material.id)
         payload['warehouse_document_reference'] = 'WD-2024-001'

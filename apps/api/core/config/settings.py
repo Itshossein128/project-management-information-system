@@ -219,6 +219,8 @@ SIMPLE_JWT = {
     'USER_AUTHENTICATION_RULE': 'authentication.services.account_can_authenticate',
 }
 
+from corsheaders.defaults import default_headers
+
 CORS_ALLOWED_ORIGINS = [
     origin.strip()
     for origin in os.environ.get(
@@ -227,7 +229,12 @@ CORS_ALLOWED_ORIGINS = [
     ).split(',')
     if origin.strip()
 ]
-CORS_EXPOSE_HEADERS = ['Content-Disposition']
+CORS_ALLOW_HEADERS = [
+    *default_headers,
+    'idempotency-key',
+    'x-operation-id',
+]
+CORS_EXPOSE_HEADERS = ['Content-Disposition', 'X-Idempotent-Replay']
 
 EMAIL_BACKEND = os.environ.get('EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend')
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'noreply@velora.local')

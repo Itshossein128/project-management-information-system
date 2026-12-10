@@ -9,6 +9,7 @@ import {
   useUnitReportMachineryQuery,
   useUpdateUnitReportMachinery,
 } from "@/app/hooks/queries";
+import { useSubmitIdempotencyKey } from "@/app/hooks/useSubmitIdempotencyKey";
 import {
   extractSectionErrors,
   type CanonicalUnit,
@@ -19,6 +20,7 @@ import {
   type UnitReportMachineryRow,
 } from "@/app/lib/api/unit-reports";
 import { Button, Field, Input, Select } from "@/components/form";
+import { UnsetQuantityBadge } from "@/components/daily_reports/UnsetQuantityBadge";
 import { RowSyncStatusBadge } from "./row-sync-status-badge";
 import type { SelectOption } from "@/components/form/Select";
 
@@ -85,9 +87,9 @@ const EMPTY_MACHINERY_FORM: MachineryFormState = {
   status_ready: "0",
   status_inactive: "0",
   status_under_repair: "0",
-  operating_hours: "8.00",
-  stoppage_hours: "0.00",
-  repair_hours: "0.00",
+  operating_hours: "",
+  stoppage_hours: "",
+  repair_hours: "",
   stoppage_reason_code: "",
 };
 
@@ -105,6 +107,33 @@ function parseHoursField(raw: string): number {
   const num = Number(trimmed);
   if (!Number.isFinite(num)) return 0;
   return num;
+}
+
+function sumKnownHours(
+  rows: UnitReportMachineryRow[],
+  pick: (r: UnitReportMachineryRow) => string | number | null | undefined,
+): { sum: number | null; incomplete: boolean } {
+  let sum = 0;
+  let knownCount = 0;
+  let incomplete = false;
+  for (const r of rows) {
+    const raw = pick(r);
+    if (raw == null || raw === "") {
+      incomplete = true;
+      continue;
+    }
+    const num = Number(raw);
+    if (Number.isFinite(num)) {
+      sum += num;
+      knownCount += 1;
+    } else {
+      incomplete = true;
+    }
+  }
+  return {
+    sum: knownCount > 0 ? sum : null,
+    incomplete,
+  };
 }
 
 export function SectionMachinery({
@@ -180,7 +209,9 @@ export function SectionMachinery({
     businessId,
     unit,
     report.id,
+    report.report_date,
   );
+  const { getKeyForPayload, resetKey } = useSubmitIdempotencyKey();
   const updateMutation = useUpdateUnitReportMachinery(
     businessId,
     unit,
@@ -211,9 +242,6 @@ export function SectionMachinery({
     let statusReady = 0;
     let statusInactive = 0;
     let statusUnderRepair = 0;
-    let operatingHours = 0;
-    let stoppageHours = 0;
-    let repairHours = 0;
 
     for (const r of rows) {
       statusTotal += Number(r.status_total || 0);
@@ -221,10 +249,11 @@ export function SectionMachinery({
       statusReady += Number(r.status_ready || 0);
       statusInactive += Number(r.status_inactive || 0);
       statusUnderRepair += Number(r.status_under_repair || 0);
-      operatingHours += Number(r.operating_hours || 0);
-      stoppageHours += Number(r.stoppage_hours || 0);
-      repairHours += Number(r.repair_hours || 0);
     }
+
+    const op = sumKnownHours(rows, (r) => r.operating_hours);
+    const stop = sumKnownHours(rows, (r) => r.stoppage_hours);
+    const rep = sumKnownHours(rows, (r) => r.repair_hours);
 
     return {
       statusTotal,
@@ -232,9 +261,12 @@ export function SectionMachinery({
       statusReady,
       statusInactive,
       statusUnderRepair,
-      operatingHours,
-      stoppageHours,
-      repairHours,
+      operatingHours: op.sum,
+      operatingIncomplete: op.incomplete,
+      stoppageHours: stop.sum,
+      stoppageIncomplete: stop.incomplete,
+      repairHours: rep.sum,
+      repairIncomplete: rep.incomplete,
     };
   }, [rows]);
 
@@ -301,11 +333,11 @@ export function SectionMachinery({
       status_inactive: String(row.status_inactive ?? 0),
       status_under_repair: String(row.status_under_repair ?? 0),
       operating_hours:
-        row.operating_hours != null ? String(row.operating_hours) : "0.00",
+        row.operating_hours != null ? String(row.operating_hours) : "",
       stoppage_hours:
-        row.stoppage_hours != null ? String(row.stoppage_hours) : "0.00",
+        row.stoppage_hours != null ? String(row.stoppage_hours) : "",
       repair_hours:
-        row.repair_hours != null ? String(row.repair_hours) : "0.00",
+        row.repair_hours != null ? String(row.repair_hours) : "",
       stoppage_reason_code: row.stoppage_reason_code ?? "",
     });
     setFieldErrors({});
@@ -318,6 +350,7 @@ export function SectionMachinery({
     setEditingRowId(null);
     setFieldErrors({});
     setBannerError(null);
+    resetKey();
   }
 
   async function handleSaveRow(e: React.FormEvent) {
@@ -367,9 +400,9 @@ export function SectionMachinery({
       status_ready: parseIntField(formState.status_ready),
       status_inactive: parseIntField(formState.status_inactive),
       status_under_repair: parseIntField(formState.status_under_repair),
-      operating_hours: formState.operating_hours.trim() || "0.00",
-      stoppage_hours: formState.stoppage_hours.trim() || "0.00",
-      repair_hours: formState.repair_hours.trim() || "0.00",
+      operating_hours: formState.operating_hours.trim() || null,
+      stoppage_hours: formState.stoppage_hours.trim() || null,
+      repair_hours: formState.repair_hours.trim() || null,
       stoppage_reason_code: reasonCode,
     };
 
@@ -380,8 +413,12 @@ export function SectionMachinery({
           patch: payload,
         });
       } else {
-        await createMutation.mutateAsync(payload);
+        await createMutation.mutateAsync({
+          payload,
+          idempotencyKey: getKeyForPayload(payload),
+        });
       }
+      resetKey();
       setFormOpen(false);
       setEditingRowId(null);
       setFormState(EMPTY_MACHINERY_FORM);
@@ -1019,13 +1056,13 @@ export function SectionMachinery({
                     <td className="px-3 py-2.5 tabular-nums text-muted-foreground">{row.status_inactive}</td>
                     <td className="px-3 py-2.5 tabular-nums text-muted-foreground">{row.status_under_repair}</td>
                     <td className="px-3 py-2.5 tabular-nums font-semibold text-foreground">
-                      {row.operating_hours ?? "0.00"}
+                      <UnsetQuantityBadge quantity={row.operating_hours} />
                     </td>
                     <td className={`px-3 py-2.5 tabular-nums ${Number(row.stoppage_hours || 0) > 0 ? "font-semibold text-amber-700 dark:text-amber-400" : "text-muted-foreground"}`}>
-                      {row.stoppage_hours ?? "0.00"}
+                      <UnsetQuantityBadge quantity={row.stoppage_hours} />
                     </td>
                     <td className={`px-3 py-2.5 tabular-nums ${Number(row.repair_hours || 0) > 0 ? "font-semibold text-rose-700 dark:text-rose-400" : "text-muted-foreground"}`}>
-                      {row.repair_hours ?? "0.00"}
+                      <UnsetQuantityBadge quantity={row.repair_hours} />
                     </td>
                     <td className="px-3 py-2.5 text-xs" dir="auto">
                       {reasonText !== "—" ? (
@@ -1085,13 +1122,34 @@ export function SectionMachinery({
                 <td className="p-2 font-mono">{totals.statusInactive}</td>
                 <td className="p-2 font-mono">{totals.statusUnderRepair}</td>
                 <td className="p-2 font-mono">
-                  {totals.operatingHours.toFixed(2)}
+                  <UnsetQuantityBadge
+                    quantity={
+                      totals.operatingHours != null
+                        ? totals.operatingHours.toFixed(2)
+                        : null
+                    }
+                  />
+                  {totals.operatingHours != null && totals.operatingIncomplete ? " *" : null}
                 </td>
                 <td className="p-2 font-mono">
-                  {totals.stoppageHours.toFixed(2)}
+                  <UnsetQuantityBadge
+                    quantity={
+                      totals.stoppageHours != null
+                        ? totals.stoppageHours.toFixed(2)
+                        : null
+                    }
+                  />
+                  {totals.stoppageHours != null && totals.stoppageIncomplete ? " *" : null}
                 </td>
                 <td className="p-2 font-mono">
-                  {totals.repairHours.toFixed(2)}
+                  <UnsetQuantityBadge
+                    quantity={
+                      totals.repairHours != null
+                        ? totals.repairHours.toFixed(2)
+                        : null
+                    }
+                  />
+                  {totals.repairHours != null && totals.repairIncomplete ? " *" : null}
                 </td>
                 <td className="p-2">—</td>
                 {canEdit ? <td className="p-2" /> : null}

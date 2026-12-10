@@ -119,6 +119,11 @@ class TestReceiptsOnlySummary:
             material_name='Unresolved Beams',
         )
 
+        document = InventoryTransaction.objects.create(
+            project=project, material=resolved_material, tx_type=TransactionType.IN,
+            tx_date=REPORT_DATE, quantity=Decimal('10.0000'), document_ref='WD-2024-001',
+            created_by=user,
+        )
         resolved_row = DailyReportMaterial.objects.create(
             report=report,
             material_ref=resolved_material,
@@ -129,6 +134,10 @@ class TestReceiptsOnlySummary:
             warehouse_document_reference='WD-2024-001',
             supplier='Supplier A',
             receipt_resolved=True,
+            reconciliation_status=ReconciliationStatus.MATCH,
+            reconciliation_document_id=str(document.pk),
+            reconciliation_document_quantity=document.quantity,
+            reconciliation_document_unit='kg',
         )
         unresolved_row = DailyReportMaterial.objects.create(
             report=report,
@@ -239,10 +248,14 @@ class TestReceiptsOnlySummary:
             project_name='Rebuild Materials Project',
             employer='Employer Co',
         )
+        from master_data.models import Unit
+
+        unit_ton, _ = Unit.objects.get_or_create(unit_symbol='ton', defaults={'unit_name': 'Ton'})
         steel = Material.objects.create(
             project=project,
             material_code='MAT-STEEL-10',
             material_name='Rebar 18',
+            unit=unit_ton,
         )
         # Create project warehouse document for WD-2024-100
         doc = InventoryTransaction.objects.create(

@@ -73,12 +73,33 @@ def activity_log_selection(project_id, params):
                 raise invalid_filter(parameter) from error
 
     approved_only = params.get('approved_only', 'true').lower() != 'false'
-    qs = DailyReportActivity.objects.filter(
-        report__project_id=project_id, report__is_current=True, report__is_deleted=False, is_deleted=False,
-        **filters,
-    ).select_related('report', 'activity_ref', 'contractor_ref')
     if approved_only:
-        qs = qs.filter(report__status=ReportStatus.APPROVED)
+        from django.db.models import Exists, OuterRef
+        from field_reports.models import DailyReportCorrectionRequest
+        from field_reports.services.correction_service import OPEN_CORRECTION_STATUSES
+
+        open_replacement = DailyReportCorrectionRequest.objects.filter(
+            project_id=project_id,
+            source_report_id=OuterRef('report_id'),
+            status__in=OPEN_CORRECTION_STATUSES,
+            is_deleted=False,
+            result_report__project_id=project_id,
+            result_report__is_current=True,
+            result_report__is_deleted=False,
+        ).exclude(result_report__status=ReportStatus.APPROVED)
+        qs = DailyReportActivity.objects.filter(
+            Q(report__is_current=True) | Exists(open_replacement),
+            report__project_id=project_id,
+            report__status=ReportStatus.APPROVED,
+            report__is_deleted=False,
+            is_deleted=False,
+            **filters,
+        ).select_related('report', 'activity_ref', 'contractor_ref')
+    else:
+        qs = DailyReportActivity.objects.filter(
+            report__project_id=project_id, report__is_current=True, report__is_deleted=False, is_deleted=False,
+            **filters,
+        ).select_related('report', 'activity_ref', 'contractor_ref')
     fingerprint = {**filters, 'approved_only': approved_only}
 
     for field, raw in (

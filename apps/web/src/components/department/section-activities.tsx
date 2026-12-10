@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { PATHS } from "@/app/routeVars";
+import { jalaliToIso } from "@/app/lib/jalali-utils";
 import { ProductTourButton } from "@/components/tour/ProductTourButton";
 import { useProductTour } from "@/components/tour/useProductTour";
 
@@ -25,6 +26,8 @@ import {
   useUnitReportActivitiesQuery,
   useUpdateUnitReportActivity,
 } from "@/app/hooks/queries";
+import { useSubmitIdempotencyKey } from "@/app/hooks/useSubmitIdempotencyKey";
+import { UnsetQuantityBadge } from "@/components/daily_reports/UnsetQuantityBadge";
 import {
   createActivity,
   fetchActivities,
@@ -241,11 +244,11 @@ function validateActivityField(
       const raw = state.quantity.trim();
       if (!raw) return null;
       const num = Number(raw);
-      if (!Number.isFinite(num) || num <= 0) {
+      if (!Number.isFinite(num) || num < 0) {
         return {
           field: "quantity",
           code: "quantity_must_be_positive",
-          message: "مقدار فعالیت اجرایی باید بزرگتر از صفر باشد.",
+          message: "مقدار فعالیت اجرایی نمی‌تواند منفی باشد (صفر یا بیشتر مجاز است).",
         };
       }
       return null;
@@ -352,11 +355,16 @@ export function SectionActivities({
   );
   const rows = activitiesSectionQuery.data ?? [];
 
+  const normalizedReportDate = report.report_date?.includes("/")
+    ? jalaliToIso(report.report_date)
+    : report.report_date;
   const createMutation = useCreateUnitReportActivity(
     businessId,
     unit,
     report.id,
+    normalizedReportDate,
   );
+  const { getKeyForPayload, resetKey } = useSubmitIdempotencyKey();
   const updateMutation = useUpdateUnitReportActivity(
     businessId,
     unit,
@@ -659,6 +667,7 @@ export function SectionActivities({
     setBannerError(null);
     setLiveAnnouncement("");
     interactedFieldsRef.current.clear();
+    resetKey();
   };
 
   const startEditRow = (row: UnitReportActivityRow) => {
@@ -774,7 +783,10 @@ export function SectionActivities({
           patch: payload,
         });
       } else {
-        await createMutation.mutateAsync(payload);
+        await createMutation.mutateAsync({
+          payload,
+          idempotencyKey: getKeyForPayload(payload),
+        });
       }
       resetForm();
     } catch (err) {
@@ -2280,7 +2292,10 @@ export function SectionActivities({
                         </span>
                       </td>
                       <td className="border-b border-border/70 px-3.5 py-3 font-mono font-semibold tabular-nums text-foreground whitespace-nowrap">
-                        {row.quantity ?? "—"}
+                        <UnsetQuantityBadge
+                          quantity={row.quantity}
+                          quantityMeasured={undefined}
+                        />
                       </td>
                       <td
                         className="border-b border-border/70 px-3.5 py-3 whitespace-nowrap"

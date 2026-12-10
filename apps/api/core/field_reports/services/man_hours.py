@@ -46,21 +46,64 @@ def compute_man_hours(
     present_count,
     overtime_person_hours,
     standard_shift_hours,
-) -> Decimal:
+) -> Decimal | None:
     """Compute man-hours using the registered rule identified by ``rule_code``.
 
-    Unknown or unconfigured rule codes fall back to the default registered rule
-    rather than failing aggregation (the registry is code-reviewed and closed;
-    per contract §3 the configuration only references registered codes).
+    Returns ``None`` whenever ``standard_shift_hours`` is ``None`` (never falls
+    back to a hardcoded 8h assumption).
     """
+    if standard_shift_hours is None:
+        return None
     rule = MAN_HOURS_RULE_REGISTRY.get(rule_code or '')
     if rule is None:
         rule = MAN_HOURS_RULE_REGISTRY[DEFAULT_MAN_HOURS_RULE_CODE]
     return rule(  # type: ignore[misc]
         present_count=present_count,
         overtime_person_hours=overtime_person_hours,
-        standard_shift_hours=standard_shift_hours or Decimal('8'),
+        standard_shift_hours=standard_shift_hours,
     )
+
+
+def compute_report_labor_man_hours(
+    report,
+    *,
+    shift_1_count: int = 0,
+    shift_2_count: int = 0,
+    shift_3_count: int = 0,
+    total_count: int | None = None,
+    overtime_hours=None,
+    worked_shifts: list | None = None,
+) -> Decimal | None:
+    """Derive official person-hours strictly from recorded DailyReportWorkedShift durations.
+
+    Returns ``None`` if worked shifts are absent, if any worked shift lacks
+    ``actual_duration_hours``, if a non-zero shift count lacks a matching worked shift,
+    or if positive ``total_count`` lacks shift attribution.
+    """
+    if report is None:
+        return None
+    if worked_shifts is None:
+        worked_shifts = list(report.worked_shifts.all())
+    if not worked_shifts or any(getattr(ws, 'actual_duration_hours', None) is None for ws in worked_shifts):
+        return None
+
+    explicit_shift_sum = (shift_1_count or 0) + (shift_2_count or 0) + (shift_3_count or 0)
+    if (total_count or 0) > 0 and explicit_shift_sum == 0:
+        return None
+
+    durations = {
+        int(ws.shift_id): Decimal(str(ws.actual_duration_hours))
+        for ws in worked_shifts
+    }
+    total = Decimal('0.00')
+    for shift_id, count in ((1, shift_1_count or 0), (2, shift_2_count or 0), (3, shift_3_count or 0)):
+        if count > 0:
+            duration = durations.get(shift_id)
+            if duration is None:
+                return None
+            total += Decimal(str(count)) * duration
+    total += Decimal(str(overtime_hours or 0))
+    return total.quantize(_MAN_HOURS_QUANTUM, rounding=ROUND_HALF_UP)
 
 
 def compute_actual_person_hours(headcount, actual_duration_hours) -> Decimal | None:

@@ -75,6 +75,7 @@ export interface DerivedSourceItem {
 
 export interface AggregationMeta {
   is_auto_summary: boolean;
+  snapshot_source_comparison?: "matching_fingerprint" | "changed" | "unknown";
   aggregated_at: string | null;
   aggregated_at_jalali?: string | null;
   is_partial: boolean;
@@ -124,9 +125,9 @@ export interface LaborUnitBreakdownItem {
   report_id: string;
   report_version: number;
   source_row_id: string;
-  present_count: number;
+  present_count: number | null;
   leave_count?: number;
-  overtime_hours?: string;
+  overtime_hours?: string | null;
 }
 
 export interface LaborRow {
@@ -147,6 +148,7 @@ export interface LaborRow {
   work_hours?: number | null;
   overtime_hours?: number | null;
   man_hours?: string | null;
+  man_hours_unknown?: boolean;
   absence_count?: number | null;
   source_discipline?: string;
   is_derived?: boolean;
@@ -161,7 +163,8 @@ export interface LaborCategoryTotals {
   present_count: number;
   leave_count: number;
   overtime_hours: string;
-  man_hours: string;
+  man_hours: string | null;
+  man_hours_unknown?: boolean;
 }
 
 export interface LaborSummaryPayload {
@@ -169,6 +172,11 @@ export interface LaborSummaryPayload {
   direct_summary: LaborRow[];
   overall_summary: LaborRow[];
   totals: {
+    counting_basis?: "row_headcount_sum" | string;
+    indirect_man_hours?: string | null;
+    direct_man_hours?: string | null;
+    overall_man_hours?: string | null;
+    man_hours_unknown?: boolean;
     indirect: LaborCategoryTotals;
     direct: LaborCategoryTotals;
     overall: LaborCategoryTotals;
@@ -193,6 +201,11 @@ export interface EquipmentRow {
   notes: string;
 }
 
+export type MachineryConflictFlag =
+  | "conflicting_status"
+  | "hours_exceed_day_limit"
+  | "mixed_known_unknown_hours";
+
 export interface MachinerySummaryRow {
   id: string;
   equipment_type: string;
@@ -208,6 +221,8 @@ export interface MachinerySummaryRow {
   stoppage_hours: string | null;
   repair_hours: string | null;
   stoppage_reason_code: string;
+  conflict_flags?: MachineryConflictFlag[];
+  has_conflict?: boolean;
   stoppage_reason?: {
     code: string;
     label: string;
@@ -220,8 +235,23 @@ export interface MachinerySummaryRow {
   provenance?: DerivedSourceItem[];
 }
 
+export interface MachineryTypeSummary {
+  equipment_type: string;
+  status_total: number;
+  status_active: number;
+  status_ready: number;
+  status_inactive: number;
+  status_under_repair: number;
+  operating_hours: string | null;
+  stoppage_hours: string | null;
+  repair_hours: string | null;
+  hours_incomplete?: boolean;
+  has_conflict?: boolean;
+}
+
 export interface MachinerySummaryPayload {
   rows: MachinerySummaryRow[];
+  type_summaries?: MachineryTypeSummary[];
   vocabulary_revision_marker: string;
 }
 
@@ -231,23 +261,34 @@ export type MaterialReconciliationStatus =
   | "insufficient_data"
   | "";
 
+export type DailyReportMaterialTransactionType =
+  | "receipt"
+  | "issue"
+  | "waste"
+  | "return"
+  | "unknown";
+
 export interface MaterialRow {
   id: string;
   material_ref: string | null;
   material_code?: string | null;
   material_name?: string | null;
   material_description: string;
-  quantity: string;
+  quantity: string | null;
+  quantity_is_unknown?: boolean;
   unit_cost: string | null;
   unit: string;
-  transaction_type: "receipt" | "issue" | "waste" | "return" | "unknown";
+  transaction_type: DailyReportMaterialTransactionType;
   consumption_location?: string;
   supplier?: string;
   warehouse_document_reference?: string;
   receipt_resolved?: boolean;
   receipt_evidence?: "resolved" | "unresolved_reference" | null;
   reconciliation_status?: MaterialReconciliationStatus;
+  reconciliation_reason?: string;
   reconciliation_document_id?: string;
+  reconciliation_document_quantity?: string | null;
+  reconciliation_document_unit?: string;
   reconciliation_checked_at?: string | null;
   activity_ref: string | null;
   notes: string;
@@ -256,9 +297,24 @@ export interface MaterialRow {
   provenance?: DerivedSourceItem[];
 }
 
+export interface MaterialsGroupedSummaryItem {
+  material_ref_id: string | null;
+  material_description: string;
+  unit: string;
+  total_received: number | null;
+  total_consumed: number | null;
+  total_returned?: number | null;
+  total_waste?: number | null;
+  net_quantity: number | null;
+  unknown_quantity_count?: number;
+  quantities_incomplete?: boolean;
+  incomplete_kinds?: string[];
+}
+
 export interface MaterialsSummaryPayload {
   main_table: MaterialRow[];
   details: MaterialRow[];
+  grouped_summary?: MaterialsGroupedSummaryItem[];
 }
 
 export interface ConcreteRow {
@@ -350,6 +406,7 @@ export interface AttachmentCount {
 }
 
 export interface DailyReportDetail {
+  pending_correction_report_id?: string | null;
   report_id: string;
   report_date: string;
   day_of_week: string;
@@ -726,15 +783,64 @@ export function fetchReportVersions(projectId: string, reportId: string) {
   return apiJson<DailyReportVersion[]>(`${base(projectId)}/${reportId}/versions/`);
 }
 
+export interface MaterialReconciliationItem {
+  material_entry_id: string;
+  material_id?: string | null;
+  material_ref?: string | null;
+  material_description?: string;
+  transaction_type?: DailyReportMaterialTransactionType | "consumption";
+  warehouse_document_reference?: string | null;
+  recorded_qty?: string | null;
+  consumed_qty: string | null;
+  quantity_is_unknown?: boolean;
+  document_qty?: string | null;
+  reported_unit?: string;
+  unit?: string;
+  document_unit?: string | null;
+  unit_compatible?: boolean;
+  receipt_resolved?: boolean;
+  status: "match" | "mismatch" | "insufficient_data";
+  discrepancy_reason?: string | null;
+  snapshot_status?: MaterialReconciliationStatus | null;
+  snapshot_reason?: string | null;
+  snapshot_document_id?: string | null;
+  snapshot_document_qty?: string | null;
+  snapshot_document_unit?: string | null;
+  drift_detected?: boolean;
+  available_balance?: string | null;
+  evidence?: {
+    resolved_document_id: string | null;
+    basis: "specific_document";
+  };
+  cross_check?: {
+    global_balance: string | null;
+    advisory_only: true;
+  };
+}
+
+export interface MaterialReconciliationResponse {
+  report_id?: string;
+  report_status?: ReportStatus;
+  persisted?: boolean;
+  has_drift?: boolean;
+  grouped_summary?: MaterialsGroupedSummaryItem[];
+  items: MaterialReconciliationItem[];
+  cross_check?: {
+    basis: string;
+  };
+}
+
 export function fetchMaterialReconciliation(projectId: string, reportId: string) {
-  return apiJson<{
-    items: Array<{
-      material_entry_id: string;
-      status: "match" | "mismatch" | "insufficient_data";
-      consumed_qty: string;
-      available_balance: string | null;
-    }>;
-  }>(`${base(projectId)}/${reportId}/materials/reconciliation/`);
+  return apiJson<MaterialReconciliationResponse>(
+    `${base(projectId)}/${reportId}/materials-reconciliation/`,
+  );
+}
+
+export function refreshMaterialReconciliation(projectId: string, reportId: string) {
+  return apiJson<MaterialReconciliationResponse>(
+    `${base(projectId)}/${reportId}/materials-reconciliation/`,
+    { method: "POST" },
+  );
 }
 
 export const WEATHER_META: Record<WeatherCondition, { label: string; icon: string }> = {

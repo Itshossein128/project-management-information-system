@@ -49,10 +49,27 @@ LIFECYCLE_MESSAGES = {
     'report_not_current': {'fa': 'نسخه گزارش جاری نیست', 'en': 'Report is not the current version.'},
     'historical_rebuild_rejected': {'fa': 'بازسازی نسخه تاریخی مجاز نیست', 'en': 'Historical report versions cannot be rebuilt.'},
     'rebuild_target_deleted': {'fa': 'گزارش حذف شده قابل بازسازی نیست', 'en': 'Deleted reports cannot be rebuilt.'},
+    'correction_sources_stale': {
+        'fa': 'منابع واحدهای تخصصی پس از تهیه یا ارسال نسخه اصلاحی تغییر کرده‌اند؛ ابتدا نسخه اصلاحی را بازسازی و دوباره بررسی کنید.',
+        'en': 'Eligible unit sources changed after this correction was prepared or submitted; rebuild and review the correction before approving.',
+    },
     'report_not_editable': {'fa': 'گزارش در وضعیت قابل ویرایش نیست', 'en': 'Report is not in an editable state.'},
     'report_locked': {'fa': 'گزارش قفل شده است', 'en': 'Report is locked.'},
     'derived_collection_read_only': {'fa': 'ردیف‌های مشتق‌شده فقط‌خواندنی هستند', 'en': 'Derived rows are read-only.'},
     'derived_readonly': {'fa': 'ردیف‌های مشتق‌شده فقط‌خواندنی هستند', 'en': 'Derived rows are read-only.'},
+    'use_cancel_correction': {
+        'fa': 'پیش‌نویس اصلاح را فقط از مسیر لغو درخواست اصلاح می‌توان حذف کرد',
+        'en': 'A correction draft can only be removed by cancelling the correction request.',
+    },
+    'invalid_idempotency_key': {
+        'fa': 'سرآیند Idempotency-Key یا X-Operation-Id باید یک UUID معتبر باشد',
+        'en': 'The Idempotency-Key / X-Operation-Id header must be a valid UUID.',
+    },
+    'operation_id_reused': {
+        'fa': 'این شناسه عملیات پیشتر با محتوای دیگری استفاده شده است',
+        'en': 'This operation identifier was already used with a different payload.',
+    },
+    'date_required': {'fa': 'تاریخ الزامی است', 'en': 'A date is required.'},
     'sod_self_approval_forbidden': {'fa': 'ثبت‌کننده گزارش نمی‌تواند آن را تأیید کند', 'en': 'The submitter cannot approve their own report.'},
 }
 

@@ -81,7 +81,7 @@ def test_b03_range_selection_across_corrections_is_read_only(auth_client, projec
     before = list(DailyReport.all_objects.order_by('pk').values())
     source_filename = f'{endpoint(project).removesuffix("excel/")}{source.pk}/excel/'
     assert auth_client.get(source_filename).status_code == 200
-    assert sheet_names(requested(auth_client, project, end=later, is_current='false', status='draft')) == ['1406-03-05']
+    assert sheet_names(requested(auth_client, project, end=later, is_current='false', status='draft')) == ['1406-03-01', '1406-03-05']
     assert list(DailyReport.all_objects.order_by('pk').values()) == before
 
     cancel_correction(correction=correction, user=user)

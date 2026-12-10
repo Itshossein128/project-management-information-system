@@ -56,7 +56,9 @@ report_rebuild = DailyReportViewSet.as_view({'post': 'rebuild'})
 report_contract = DailyReportViewSet.as_view({'get': 'contract'})
 report_contract_summary = DailyReportViewSet.as_view({'get': 'contract_summary'})
 report_corrections = DailyReportViewSet.as_view({'get': 'correction_requests', 'post': 'correction_requests'})
-report_materials_reconciliation = DailyReportViewSet.as_view({'get': 'materials_reconciliation'})
+report_materials_reconciliation = DailyReportViewSet.as_view(
+    {'get': 'materials_reconciliation', 'post': 'materials_reconciliation'},
+)
 report_provenance = DailyReportViewSet.as_view({'get': 'provenance'})
 report_materials_details = DailyReportViewSet.as_view({'get': 'materials_details'})
 
@@ -152,6 +154,11 @@ urlpatterns = [
         f'{DR}/<uuid:pk>/materials/reconciliation/',
         report_materials_reconciliation,
         name='daily-report-materials-reconciliation',
+    ),
+    path(
+        f'{DR}/<uuid:pk>/materials-reconciliation/',
+        report_materials_reconciliation,
+        name='daily-report-materials-reconciliation-hyphen',
     ),
     path(
         f'{DR}/<uuid:pk>/materials/details/',

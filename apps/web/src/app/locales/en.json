@@ -472,7 +472,7 @@
           },
           "errors": {
             "activity_ref_required": "Selecting a WBS activity is required.",
-            "quantity_must_be_positive": "Executed activity quantity must be strictly greater than zero.",
+            "quantity_must_be_positive": "Executed activity quantity cannot be negative (0 or greater is allowed).",
             "invalid_shift": "Selected shift is invalid (only shifts 1 to 3 are allowed).",
             "activity_not_in_project_scope": "Selected activity does not belong to this project's WBS scope.",
             "contractor_not_in_project_scope": "Selected contractor does not belong to this project's scope.",
@@ -525,7 +525,8 @@
           "totals": {
             "indirect": "Indirect total",
             "direct": "Direct total",
-            "overall": "Overall total"
+            "overall": "Overall total",
+            "headcountSumLabel": "Recorded headcount sum (person-shifts)"
           },
           "errors": {
             "headcount_must_be_non_negative": "Headcount and overtime hours must be non-negative.",
@@ -542,6 +543,8 @@
           "editRow": "Edit machinery row",
           "empty": "No machinery rows recorded for this report yet.",
           "totalsLabel": "Total machinery",
+          "unsetHours": "Unset",
+          "totalsIncomplete": "Unknown / Unset",
           "fields": {
             "rowNumber": "Row #",
             "equipmentType": "Equipment type",
@@ -576,10 +579,13 @@
           "editRow": "Edit material row",
           "empty": "No material rows recorded for this report yet.",
           "mechanicalTemplates": "Frequent mechanical items:",
-          "totalsSummary": "Summary: {{receipts}} receipt(s) · {{consumptions}} consumption row(s)",
+          "totalsSummary": "Summary: {{receipts}} receipt(s) · {{consumptions}} consumption · {{returns}} return · {{wastes}} waste",
+          "unsetQuantity": "Unset",
           "transactionTypes": {
             "receipt": "Receipt (incoming)",
-            "consumption": "Consumption (issued)"
+            "consumption": "Consumption (issued)",
+            "return": "Return",
+            "waste": "Waste"
           },
           "evidence": {
             "resolved": "Resolved warehouse document",
@@ -606,7 +612,7 @@
             "transaction_type_required": "Selecting a transaction type (receipt or consumption) is required.",
             "receipt_requires_document_reference": "A warehouse document reference is required for material receipt rows.",
             "consumption_location_required_for_consumption": "A consumption location is required for material consumption rows.",
-            "quantity_must_be_positive": "Material quantity must be strictly greater than zero.",
+            "quantity_must_be_positive": "Material quantity cannot be negative (0 or greater is allowed).",
             "reference_not_in_project_scope": "Selected material does not belong to this project."
           }
         },
@@ -773,7 +779,7 @@
     "temp_max_must_be_gte_temp_min": "Maximum temperature must be greater than or equal to minimum temperature.",
     "inactivity_reason_required": "An inactivity reason is required when the site is inactive.",
     "auto_summary_only": "Daily reports are created from specialty reports.",
-    "quantity_must_be_positive": "Executed activity quantity must be strictly greater than zero.",
+    "quantity_must_be_positive": "Quantity cannot be negative (0 or greater is allowed).",
     "invalid_shift": "Selected shift is invalid (only shifts 1 to 3 are allowed).",
     "activity_not_in_project_scope": "Selected activity does not belong to this project's WBS scope.",
     "contractor_not_in_project_scope": "Selected contractor does not belong to this project's scope.",
@@ -1884,6 +1890,12 @@
       "title": "Activity bank"
     },
     "dailyReports": {
+    "openPendingCorrection": "Open pending correction",
+    "resources": {
+      "actualPersonHours": "Actual person-hours",
+      "productiveHours": "Productive hours",
+      "idleHours": "Idle hours"
+    },
       "title": "Daily reports"
     },
     "syncConflicts": {
@@ -3096,6 +3108,7 @@
       "workHours": "Work hours / shifts",
       "actualPersonHours": "Actual person-hours",
       "knownShiftPersonHours": "Known person-hours, Shift {{shift}}: {{hours}}",
+      "unknownShiftPersonHours": "Person-hours, Shift {{shift}}: Unknown (attendance by shift unrecorded)",
       "machinery": "Machinery and equipment status",
       "hse": "HSE incidents",
       "shiftFull": "Full (day)",
@@ -3107,13 +3120,52 @@
       "colReconciliationStatus": "Reconciliation status",
       "colTransactionType": "Transaction type",
       "colConsumptionLocation": "Consumption location",
-      "reconciliationMatch": "Matches warehouse document",
+      "reconciliationMatch": "Matched with warehouse document",
       "reconciliationMismatch": "Mismatches warehouse document",
-      "reconciliationInsufficientData": "Insufficient data (unresolved document)",
+      "reconciliationMismatchComparison": "Reported: {{reported}} | Document: {{document}}",
+      "reconciliationIncompatibleUnit": "Incompatible unit (Reported: {{reportedUnit}} | Document: {{documentUnit}})",
+      "reconciliationInsufficientData": "Insufficient data",
+      "discrepancyReasons": {
+        "incompatible_unit": "Incompatible unit",
+        "unit_missing": "Unit missing on report or warehouse document",
+        "quantity_unset": "Quantity unset",
+        "document_not_found": "Warehouse document not found",
+        "document_ambiguous": "More than one warehouse line matches this reference",
+        "document_reference_missing": "Document reference missing",
+        "document_quantity_missing": "Document quantity missing",
+        "quantity_mismatch": "Quantity mismatch"
+      },
+      "liveDriftNotice": "Live warehouse drift: {{status}}",
+      "groupedNet": "Net",
+      "advisoryGlobalStock": "Global warehouse balance (advisory only): {{balance}}",
+      "reconcileRefresh": "Refresh reconciliation",
+      "reconcileRefreshed": "Material reconciliation refreshed.",
+      "reconcileRefreshFailed": "Could not refresh material reconciliation.",
       "showMaterialDetails": "Show material consumption & other transactions ({{count}})",
       "hideMaterialDetails": "Hide material consumption & unresolved receipts",
       "txReceipt": "Receipt (unresolved document)",
       "txConsumption": "Consumption",
+      "txReturn": "Return",
+      "txWaste": "Waste",
+      "txUnknown": "Unknown",
+      "groupedMaterialsTitle": "Material totals by item",
+      "groupedReceived": "Received",
+      "groupedConsumed": "Consumed",
+      "groupedReturned": "Returned",
+      "groupedWaste": "Waste",
+      "groupedUnknownCount": "{{count}} unset",
+      "unsetQuantity": "Unset",
+      "unknownPersonHours": "Unknown (actual shift duration unrecorded)",
+      "headcountSumLabel": "Recorded headcount sum (person-shifts)",
+      "machineryIncomplete": "Incomplete / Conflict",
+      "machineryConflicts": {
+        "conflicting_status": "Conflicting equipment status across units",
+        "hours_exceed_day_limit": "Combined reported hours exceed 24h",
+        "mixed_known_unknown_hours": "Mixed recorded and unknown hours across units"
+      },
+      "sourceDriftTitle": "Upstream sources changed since last aggregation",
+      "sourceDriftEditable": "Upstream sources (unit report or warehouse document) have changed since the last aggregation. Refresh or rebuild this draft to update derived totals.",
+      "sourceDriftLocked": "Upstream sources (unit report or warehouse document) have changed since the last aggregation. This approved snapshot remains locked; open an authorized correction cycle to reflect updated sources.",
       "attachments": "Activity photos",
       "attachmentsForSection": "{{section}} photos",
       "noActivityPhotos": "No activity photos recorded.",

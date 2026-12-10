@@ -3,7 +3,7 @@ import { Badge } from "@/components/ui/badge";
 
 export function isUnsetQuantity(
   quantity: string | number | null | undefined,
-  quantityMeasured: boolean | null | undefined,
+  quantityMeasured?: boolean | null | undefined,
 ) {
   return quantity == null || quantityMeasured === false;
 }
@@ -13,7 +13,7 @@ export function UnsetQuantityBadge({
   quantityMeasured,
 }: {
   quantity: string | number | null | undefined;
-  quantityMeasured: boolean | null | undefined;
+  quantityMeasured?: boolean | null | undefined;
 }) {
   const { t } = useTranslation();
   if (!isUnsetQuantity(quantity, quantityMeasured)) return <>{quantity}</>;

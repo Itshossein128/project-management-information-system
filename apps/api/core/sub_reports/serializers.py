@@ -159,9 +159,9 @@ class UnitReportActivitySectionSerializer(serializers.ModelSerializer):
         return resolved
 
     def validate_quantity(self, value):
-        if value is not None and value <= 0:
+        if value is not None and value < 0:
             raise serializers.ValidationError(
-                _('مقدار باید بزرگ‌تر از صفر باشد'),
+                _('مقدار فعالیت اجرایی نمی‌تواند منفی باشد (مقدار صفر یا بزرگ‌تر مجاز است)'),
                 code='quantity_must_be_positive',
             )
         return value
@@ -509,7 +509,9 @@ class UnitReportMaterialSectionSerializer(serializers.ModelSerializer):
     )
     material_code = serializers.CharField(source='material_ref.material_code', read_only=True)
     material_name = serializers.CharField(source='material_ref.material_name', read_only=True)
-    quantity = serializers.DecimalField(max_digits=18, decimal_places=4, required=True)
+    quantity = serializers.DecimalField(
+        max_digits=18, decimal_places=4, required=False, allow_null=True,
+    )
     unit = serializers.CharField(max_length=40, required=True, allow_blank=False)
     consumption_location = serializers.CharField(
         max_length=160, required=False, allow_blank=True, default='',
@@ -555,19 +557,13 @@ class UnitReportMaterialSectionSerializer(serializers.ModelSerializer):
         tx_type = getattr(obj, 'transaction_type', None)
         if tx_type != 'receipt':
             return False
-        doc_ref = (getattr(obj, 'warehouse_document_reference', '') or '').strip()
-        if not doc_ref:
-            return False
         report = self.context.get('report') or getattr(obj, 'sub_report', None)
         project_id = getattr(report, 'project_id', None) or self.context.get('project_id')
         if not project_id:
             return False
-        from sub_reports.services.section_validation import resolve_warehouse_document
+        from field_reports.services.material_reconciliation import evaluate_material_row
 
-        doc = resolve_warehouse_document(
-            project_id, doc_ref, getattr(obj, 'material_ref_id', None)
-        )
-        return doc is not None
+        return evaluate_material_row(project_id, obj).receipt_resolved
 
     def get_receipt_evidence(self, obj) -> str | None:
         tx_type = getattr(obj, 'transaction_type', None)
@@ -580,7 +576,7 @@ class UnitReportMaterialSectionSerializer(serializers.ModelSerializer):
 
     def validate_transaction_type(self, value):
         val = (value or '').strip()
-        if val not in ('receipt', 'consumption'):
+        if val not in ('receipt', 'consumption', 'return', 'waste'):
             raise serializers.ValidationError(
                 _('انتخاب نوع تراکنش مصالح الزامی است'),
                 code='transaction_type_required',
@@ -588,9 +584,9 @@ class UnitReportMaterialSectionSerializer(serializers.ModelSerializer):
         return val
 
     def validate_quantity(self, value):
-        if value is None or value <= 0:
+        if value is not None and value < 0:
             raise serializers.ValidationError(
-                _('مقدار مصالح باید بزرگ‌تر از صفر باشد'),
+                _('مقدار مصالح نمی‌تواند منفی باشد (مقدار صفر یا بزرگ‌تر مجاز است)'),
                 code='quantity_must_be_positive',
             )
         return value
@@ -601,7 +597,7 @@ class UnitReportMaterialSectionSerializer(serializers.ModelSerializer):
             getattr(self.instance, 'transaction_type', None) if self.instance else None,
         )
         tx_type = (tx_type or '').strip()
-        if tx_type not in ('receipt', 'consumption'):
+        if tx_type not in ('receipt', 'consumption', 'return', 'waste'):
             raise serializers.ValidationError({
                 'transaction_type': serializers.ErrorDetail(
                     _('انتخاب نوع تراکنش مصالح الزامی است'),

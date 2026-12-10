@@ -232,33 +232,62 @@ def generate_daily_report_pdf(report, *, language='fa') -> Tuple[bytes, str]:
                 ])) or '—',
                 r.headcount if r.headcount is not None else '—',
                 ' / '.join(filter(None, [r.parcel, r.zone, r.block, r.floor, r.location_detail])) or '—',
-                r.quantity if r.quantity_measured and r.quantity is not None else '—', r.unit or '—',
+                r.quantity if r.quantity_measured and r.quantity is not None else labels('Unknown / unmeasured', 'نامشخص / اندازه‌گیری‌نشده'),
+                r.unit or '—',
             ]
             for r in report.activities.filter(is_deleted=False).order_by('id').select_related('contractor_ref', 'activity_ref')
         ],
         head_style, normal, font, [115, 44, 100, 43, 107, 55, 45],
     )
 
-    labor_rows = [
-        [row.labor_category.capitalize() if english else row.get_labor_category_display(),
-         row.custom_title or row.job_title,
-         row.shift_1_count, row.shift_2_count, row.shift_3_count,
-         row.absence_count if row.absence_count is not None else '—', row.total_count]
-        for row in report.labor_entries.filter(is_deleted=False).order_by('id')
-    ]
+    from decimal import Decimal as _Decimal
+    from field_reports.services.man_hours import compute_report_labor_man_hours
+
+    worked_shifts = list(report.worked_shifts.all())
+    unknown_hours_label = labels('Unknown', 'نامشخص')
+    labor_entries = list(report.labor_entries.filter(is_deleted=False).order_by('id'))
+    labor_rows = []
+    total_actual_hours = _Decimal('0.00')
+    any_hours_unknown = False
+    for row in labor_entries:
+        mh = compute_report_labor_man_hours(
+            report,
+            shift_1_count=row.shift_1_count,
+            shift_2_count=row.shift_2_count,
+            shift_3_count=row.shift_3_count,
+            total_count=row.total_count,
+            overtime_hours=row.overtime_hours,
+            worked_shifts=worked_shifts,
+        )
+        if mh is None:
+            any_hours_unknown = True
+            mh_cell = unknown_hours_label
+        else:
+            total_actual_hours += mh
+            mh_cell = float(mh)
+        labor_rows.append([
+            row.labor_category.capitalize() if english else row.get_labor_category_display(),
+            row.custom_title or row.job_title,
+            row.shift_1_count, row.shift_2_count, row.shift_3_count,
+            row.absence_count if row.absence_count is not None else '—',
+            row.total_count,
+            mh_cell,
+        ])
     if labor_rows:
         labor_rows.append([
             '', labels('Total person-shifts', 'جمع کل نفر-شیفت'),
             *(sum(row[index] for row in labor_rows) for index in (2, 3, 4)),
             '—', sum(row[6] for row in labor_rows),
+            unknown_hours_label if any_hours_unknown else float(total_actual_hours),
         ])
     story += _section(
         labels('Labor', 'نیروی انسانی'),
         labels(['Category', 'Position', 'Shift 1', 'Shift 2', 'Shift 3',
-                'Leave' if report.is_auto_summary else 'Leave / Absence', 'Total'],
-               ['دسته', 'عنوان شغلی', 'شیفت ۱', 'شیفت ۲', 'شیفت ۳', 'مرخصی' if report.is_auto_summary else 'مرخصی / غیبت', 'جمع']),
+                'Leave' if report.is_auto_summary else 'Leave / Absence', 'Person-shifts', 'Actual person-hours'],
+               ['دسته', 'عنوان شغلی', 'شیفت ۱', 'شیفت ۲', 'شیفت ۳',
+                'مرخصی' if report.is_auto_summary else 'مرخصی / غیبت', 'جمع نفر-شیفت', 'نفر-ساعت واقعی']),
         labor_rows,
-        head_style, normal, font, [60, 120, 40, 40, 40, 53, 40],
+        head_style, normal, font, [52, 108, 35, 35, 35, 48, 42, 58],
     )
 
     story += _section(
@@ -277,24 +306,35 @@ def generate_daily_report_pdf(report, *, language='fa') -> Tuple[bytes, str]:
 
     story += _section(
         labels('Machinery summary', 'وضعیت ماشین‌آلات تجمیعی'),
-        labels(['Machine', 'Total', 'Active', 'Ready', 'Inactive', 'Under repair', 'Work h'],
-               ['نوع دستگاه', 'کل', 'فعال', 'آماده', 'غیرفعال', 'در تعمیر', 'کارکرد']),
+        labels(['Machine', 'Total', 'Active', 'Ready', 'Inactive', 'Under repair', 'Work h', 'Stop h', 'Repair h'],
+               ['نوع دستگاه', 'کل', 'فعال', 'آماده', 'غیرفعال', 'در تعمیر', 'کارکرد', 'توقف', 'تعمیر']),
         [
             [r.equipment_type, r.status_total, r.status_active, r.status_ready,
              r.status_inactive, r.status_under_repair,
-             r.operating_hours if r.operating_hours is not None else '—']
+             r.operating_hours if r.operating_hours is not None else unknown_hours_label,
+             r.stoppage_hours if r.stoppage_hours is not None else unknown_hours_label,
+             r.repair_hours if r.repair_hours is not None else unknown_hours_label]
             for r in report.machinery_rows.filter(is_deleted=False).order_by('id')
         ],
-        head_style, normal, font, [150, 45, 50, 50, 60, 60, 65],
+        head_style, normal, font, [115, 36, 40, 40, 45, 48, 52, 52, 52],
     )
 
+    from field_reports.services.material_reconciliation import (
+        scoped_warehouse_snapshot_document_ids,
+        stored_warehouse_evidence,
+    )
+
+    material_rows = list(report.material_entries.filter(is_deleted=False).order_by('id'))
+    scoped_ids = scoped_warehouse_snapshot_document_ids(report.project_id, material_rows)
     receipts, other_materials = [], []
-    for row in report.material_entries.filter(is_deleted=False).order_by('id'):
+    for row in material_rows:
+        evidence = stored_warehouse_evidence(row, scoped_ids)
         collection = receipts if row.transaction_type == 'receipt' and (
-            not report.is_auto_summary or row.receipt_resolved is True
+            not report.is_auto_summary or evidence.receipt_resolved is True
         ) else other_materials
         collection.append([
-            row.material_description, _material_status_label(row, english=english), row.quantity, row.unit,
+            row.material_description, _material_status_label(row.transaction_type, evidence, english=english),
+            row.quantity if row.quantity is not None else unknown_hours_label, row.unit,
             row.consumption_location or '—', row.warehouse_document_reference or '—',
         ])
     material_headers = labels(
@@ -531,29 +571,26 @@ def _is_fa(value) -> bool:
     return False
 
 
-def _material_status_label(row, *, english=False) -> str:
-    """Document resolution does not itself mean the reported quantity matches."""
+def _material_status_label(transaction_type, evidence, *, english=False) -> str:
+    matched_document = evidence.document_id is not None
     if english:
-        status = {'receipt': 'Receipt', 'issue': 'Issue', 'waste': 'Waste', 'return': 'Return'}.get(
-            row.transaction_type, 'Unknown transaction',
+        label = {
+            'receipt': 'Receipt with warehouse document' if matched_document else 'Unresolved receipt',
+            'issue': 'Issue', 'consumption': 'Consumption', 'waste': 'Waste', 'return': 'Return',
+        }.get(transaction_type, 'Unknown transaction')
+        status = {'match': 'Match', 'mismatch': 'Mismatch', 'insufficient_data': 'Insufficient data'}.get(
+            evidence.status,
         )
-        if row.transaction_type == 'receipt':
-            status = 'Receipt with warehouse document' if row.receipt_resolved is True else 'Unresolved receipt'
-        if row.reconciliation_status:
-            status = f'{status} ({row.get_reconciliation_status_display()})'
-        return status
-    if row.transaction_type == 'receipt':
-        if row.receipt_resolved is not True:
-            return 'رسید بدون سند قابل تطبیق'
-        label = 'رسید؛ سند انبار یافت شد'
-        if row.reconciliation_status == 'match':
-            return f'{label}؛ مقدار مطابق'
-        if row.reconciliation_status == 'mismatch':
-            return f'{label}؛ مقدار مغایر'
-        return label
-    if row.transaction_type == 'issue':
-        return 'مصرف / خروج'
-    return row.get_transaction_type_display() or 'نوع نامشخص'
+        return f'{label} ({status})' if status else label
+    label = {
+        'receipt': 'رسید؛ سند انبار یافت شد' if matched_document else 'رسید بدون سند قابل تطبیق',
+        'issue': 'مصرف / خروج', 'consumption': 'مصرف / خروج',
+        'return': 'برگشت به انبار', 'waste': 'پرت / ضایعات',
+    }.get(transaction_type, 'نوع نامشخص')
+    status = {'match': 'مقدار مطابق', 'mismatch': 'مقدار مغایر', 'insufficient_data': 'داده ناکافی'}.get(
+        evidence.status,
+    )
+    return f'{label}؛ {status}' if status else label
 
 
 def _wrap_logical_lines(value, style, max_width):

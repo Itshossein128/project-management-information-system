@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { Plus, Save } from "lucide-react";
 import { useToast } from "@/components/ui/toast";
@@ -85,6 +86,7 @@ function CategoryPanel({
   readOnly?: boolean;
   onChanged: () => void;
 }) {
+  const { t } = useTranslation();
   const toast = useToast();
   const { data: titles = [] } = useQuery({
     queryKey: ["job-titles", projectId, category],
@@ -204,7 +206,9 @@ function CategoryPanel({
               <th className="px-2 py-2 text-center font-medium">ساعات کار</th>
               <th className="px-2 py-2 text-center font-medium">اضافه‌کار</th>
               <th className="px-2 py-2 text-center font-medium">غیبت</th>
-              <th className="px-2 py-2 text-center font-medium">جمع</th>
+              <th className="px-2 py-2 text-center font-medium">
+                {t("dailyReports.summary.headcountSumLabel", "جمع نفرات ثبت‌شده (نفر-شیفت)")}
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -263,7 +267,9 @@ function CategoryPanel({
           </tbody>
           <tfoot>
             <tr className="border-t border-border bg-muted/30 font-semibold">
-              <td className="px-2 py-2 text-right">جمع کل</td>
+              <td className="px-2 py-2 text-right">
+                {t("dailyReports.summary.headcountSumLabel", "جمع نفرات ثبت‌شده (نفر-شیفت)")}
+              </td>
               <td colSpan={6} />
               <td className="px-2 py-2 text-center">{total}</td>
             </tr>

@@ -244,7 +244,8 @@ export const deliveryPlan: { baselineStart: string; finish: string; updatedAt: s
         {
           "id": "A.8.03",
           "title": "رفع اختلاف منابع و اطلاعات تکراری",
-          "status": "remaining",
+          "status": "implemented",
+          "note": "پذیرش فاز ۱۲ و اصلاحات بازبینی با آزمون‌های بک‌اند، رفت‌وبرگشت مهاجرت، بررسی نوع‌ها و سناریوهای مرورگر فارسی و انگلیسی تأیید شد.",
           "start": "2026-12-01",
           "finish": "2026-12-02"
         },

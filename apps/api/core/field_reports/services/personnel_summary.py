@@ -8,7 +8,8 @@ import jdatetime
 from django.db import models
 
 from common.jalali import gregorian_to_jalali
-from field_reports.models import DailyReportLabor, LaborJobTitle, ReportStatus
+from field_reports.models import DailyReportLabor, LaborJobTitle
+from field_reports.services.correction_service import official_approved_reports
 
 
 def _date_range(date_from, date_to, group_by):
@@ -47,11 +48,7 @@ def personnel_summary(project_id, date_from, date_to, category='all', group_by='
     data: dict[str, dict[str, float]] = {t: {d: 0 for d in dates} for t in job_titles}
 
     rows = DailyReportLabor.objects.filter(is_deleted=False).filter(
-        models.Q(
-            report__project_id=project_id,
-            report__status=ReportStatus.APPROVED,
-            report__is_deleted=False,
-        )
+        models.Q(report_id__in=official_approved_reports(project_id).values('pk'))
         | models.Q(project_id=project_id, report__isnull=True)
     )
     if category in ('indirect', 'direct'):

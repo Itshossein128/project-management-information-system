@@ -54,6 +54,8 @@ class MaterialTransactionKind(models.TextChoices):
 
     RECEIPT = 'receipt', 'Receipt'
     CONSUMPTION = 'consumption', 'Consumption'
+    RETURN = 'return', 'Return'
+    WASTE = 'waste', 'Waste'
 
 
 DEFAULT_EXPECTED_DISCIPLINES = (
@@ -328,7 +330,7 @@ class DisciplineSubReportMaterial(SyncRevisionMixin, UUIDModel):
         DisciplineSubReport, on_delete=models.CASCADE, related_name='material_entries',
     )
     material_description = models.CharField(max_length=200)
-    quantity = models.DecimalField(max_digits=18, decimal_places=4)
+    quantity = models.DecimalField(max_digits=18, decimal_places=4, null=True, blank=True)
     unit = models.CharField(max_length=40)
     notes = models.TextField(blank=True, default='')
     # Feature 033 (data-model §2.4): transaction typing, project-scoped material

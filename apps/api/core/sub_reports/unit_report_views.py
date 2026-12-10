@@ -75,6 +75,7 @@ from sub_reports.unit_report_serializers import (
 
 class UnitReportViewSet(viewsets.GenericViewSet):
     """Read/open/mutate the current unit report for project/date/unit."""
+    observation_scope_required = True
 
     permission_classes = [IsAuthenticated, IsProjectMember, HasProjectPermission]
 
@@ -309,8 +310,6 @@ class UnitReportViewSet(viewsets.GenericViewSet):
 
 def _sod_violation(report, approver):
     """Existing stable SoD contract: preparer/submitter may not approve."""
-    if getattr(approver, 'is_superuser', False):
-        return None
     if report.created_by_id == approver.id:
         return _('sod_self_approve')
     if report.submitted_by_id == approver.id:
@@ -327,6 +326,7 @@ class UnitReportActivitySectionViewSet(viewsets.GenericViewSet):
     Contract violations render as a fielded 422 envelope carrying stable
     codes + localized messages (contracts/unit-report-sections-api.md §1).
     """
+    observation_scope_required = True
 
     permission_classes = [IsAuthenticated, IsProjectMember, HasProjectPermission]
 
@@ -391,14 +391,27 @@ class UnitReportActivitySectionViewSet(viewsets.GenericViewSet):
         responses={201: UnitReportActivitySectionSerializer(many=True)},
     )
     def create(self, request, *args, **kwargs):
+        from sub_reports.services.offline_sync import apply_online_idempotency
+
         report = self._editable_report()
-        payload = request.data
-        rows = payload if isinstance(payload, list) else [payload]
-        try:
-            saved = validate_activity_rows(report, rows, context={'request': request})
-        except SectionContractError as exc:
-            return self._violation(exc)
-        return self._rows(saved, status.HTTP_201_CREATED)
+
+        def _mutate():
+            payload = request.data
+            rows = payload if isinstance(payload, list) else [payload]
+            try:
+                saved = validate_activity_rows(report, rows, context={'request': request})
+            except SectionContractError as exc:
+                return self._violation(exc)
+            return self._rows(saved, status.HTTP_201_CREATED)
+
+        return apply_online_idempotency(
+            request=request,
+            report=report,
+            section_kind='activities',
+            raw_payload=request.data,
+            mutate=_mutate,
+            render_replay=lambda row: self._rows([row]).data,
+        )
 
     @extend_schema(
         request=UnitReportActivitySectionSerializer,
@@ -431,6 +444,7 @@ class UnitReportLaborSectionViewSet(viewsets.GenericViewSet):
     Reads require ``view_reports``; mutations require ``edit_reports`` and
     the 032 edit rule (current draft/rejected version, same project scope).
     """
+    observation_scope_required = True
 
     permission_classes = [IsAuthenticated, IsProjectMember, HasProjectPermission]
 
@@ -504,16 +518,29 @@ class UnitReportLaborSectionViewSet(viewsets.GenericViewSet):
         responses={201: UnitReportLaborSectionSerializer(many=True)},
     )
     def create(self, request, *args, **kwargs):
+        from sub_reports.services.offline_sync import apply_online_idempotency
+
         report = self._editable_report()
-        payload = request.data
-        rows = payload if isinstance(payload, list) else [payload]
-        try:
-            saved = validate_labor_rows(
-                report, rows, context={'request': request, 'report': report},
-            )
-        except SectionContractError as exc:
-            return self._violation(exc)
-        return self._rows(report, saved, status.HTTP_201_CREATED)
+
+        def _mutate():
+            payload = request.data
+            rows = payload if isinstance(payload, list) else [payload]
+            try:
+                saved = validate_labor_rows(
+                    report, rows, context={'request': request, 'report': report},
+                )
+            except SectionContractError as exc:
+                return self._violation(exc)
+            return self._rows(report, saved, status.HTTP_201_CREATED)
+
+        return apply_online_idempotency(
+            request=request,
+            report=report,
+            section_kind='labor',
+            raw_payload=request.data,
+            mutate=_mutate,
+            render_replay=lambda row: self._rows(report, [row]).data,
+        )
 
     @extend_schema(
         request=UnitReportLaborSectionSerializer,
@@ -550,6 +577,7 @@ class UnitReportMachinerySectionViewSet(viewsets.GenericViewSet):
     Reads require ``view_reports``; mutations require ``edit_reports`` and
     the 032 edit rule (current draft/rejected version, same project scope).
     """
+    observation_scope_required = True
 
     permission_classes = [IsAuthenticated, IsProjectMember, HasProjectPermission]
 
@@ -622,16 +650,29 @@ class UnitReportMachinerySectionViewSet(viewsets.GenericViewSet):
         responses={201: UnitReportMachinerySectionSerializer(many=True)},
     )
     def create(self, request, *args, **kwargs):
+        from sub_reports.services.offline_sync import apply_online_idempotency
+
         report = self._editable_report()
-        payload = request.data
-        rows = payload if isinstance(payload, list) else [payload]
-        try:
-            saved = validate_machinery_rows(
-                report, rows, context={'request': request, 'report': report},
-            )
-        except SectionContractError as exc:
-            return self._violation(exc)
-        return self._rows(report, saved, status.HTTP_201_CREATED)
+
+        def _mutate():
+            payload = request.data
+            rows = payload if isinstance(payload, list) else [payload]
+            try:
+                saved = validate_machinery_rows(
+                    report, rows, context={'request': request, 'report': report},
+                )
+            except SectionContractError as exc:
+                return self._violation(exc)
+            return self._rows(report, saved, status.HTTP_201_CREATED)
+
+        return apply_online_idempotency(
+            request=request,
+            report=report,
+            section_kind='machinery',
+            raw_payload=request.data,
+            mutate=_mutate,
+            render_replay=lambda row: self._rows(report, [row]).data,
+        )
 
     @extend_schema(
         request=UnitReportMachinerySectionSerializer,
@@ -668,6 +709,7 @@ class UnitReportMaterialSectionViewSet(viewsets.GenericViewSet):
     Reads require ``view_reports``; mutations require ``edit_reports`` and
     the 032 edit rule (current draft/rejected version, same project scope).
     """
+    observation_scope_required = True
 
     permission_classes = [IsAuthenticated, IsProjectMember, HasProjectPermission]
 
@@ -737,16 +779,29 @@ class UnitReportMaterialSectionViewSet(viewsets.GenericViewSet):
         responses={201: UnitReportMaterialSectionSerializer(many=True)},
     )
     def create(self, request, *args, **kwargs):
+        from sub_reports.services.offline_sync import apply_online_idempotency
+
         report = self._editable_report()
-        payload = request.data
-        rows = payload if isinstance(payload, list) else [payload]
-        try:
-            saved = validate_material_rows(
-                report, rows, context={'request': request, 'report': report},
-            )
-        except SectionContractError as exc:
-            return self._violation(exc)
-        return self._rows(report, saved, status.HTTP_201_CREATED)
+
+        def _mutate():
+            payload = request.data
+            rows = payload if isinstance(payload, list) else [payload]
+            try:
+                saved = validate_material_rows(
+                    report, rows, context={'request': request, 'report': report},
+                )
+            except SectionContractError as exc:
+                return self._violation(exc)
+            return self._rows(report, saved, status.HTTP_201_CREATED)
+
+        return apply_online_idempotency(
+            request=request,
+            report=report,
+            section_kind='materials',
+            raw_payload=request.data,
+            mutate=_mutate,
+            render_replay=lambda row: self._rows(report, [row]).data,
+        )
 
     @extend_schema(
         request=UnitReportMaterialSectionSerializer,
@@ -991,7 +1046,7 @@ class SyncOperationsV2View(APIView):
         except Project.DoesNotExist:
             raise Http404('project not found')
         try:
-            payload = dispatch_operations(project=project, actor=request.user, body=request.data)
+            payload = dispatch_operations(project=project, actor=request.user, body=request.data, request=request)
         except PermissionDenied:
             return Response({'detail': 'Current project edit permission is required'}, status=status.HTTP_403_FORBIDDEN)
         return Response(payload, status=status.HTTP_200_OK)
@@ -999,6 +1054,7 @@ class SyncOperationsV2View(APIView):
 
 class ContractorLaborLedgerView(APIView):
     """Returns labor ledger entries credited to a contractor for a project (feature 038, US6)."""
+    observation_scope_required = True
     permission_classes = [IsAuthenticated, IsProjectMember, HasProjectPermission]
     required_permission = 'view_reports'
 

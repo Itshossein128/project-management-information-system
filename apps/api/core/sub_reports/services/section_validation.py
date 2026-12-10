@@ -54,7 +54,9 @@ ERROR_MESSAGES = {
     CONTRACTOR_SCOPE_ERROR: _('این پیمانکار در محدوده پروژه نیست'),
     CONTRACTOR_REQUIRED_ERROR: _('انتخاب پیمانکار الزامی است'),
     ACTIVITY_SCOPE_ERROR: _('فعالیت از محدوده پروژه خارج است یا غیرفعال است'),
-    QUANTITY_POSITIVE_ERROR: _('مقدار مدیراً باید بزرگ‌تر از صفر باشد'),
+    QUANTITY_POSITIVE_ERROR: _(
+        'مقدار نمی‌تواند منفی باشد (مقدار صفر یا بزرگ‌تر مجاز است) / Quantity cannot be negative (0 or greater is allowed).'
+    ),
     HEADCOUNT_NON_NEGATIVE_ERROR: _('تعداد نفرات نمی‌تواند منفی باشد'),
     UNKNOWN_JOB_TITLE_ERROR: _('عنوان شغلی در کاتالوگ فعال پروژه وجود ندارد'),
     INVALID_LABOR_CATEGORY_ERROR: _('دسته‌بندی نیروی انسانی با عنوان شغلی مطابقت ندارد'),
@@ -266,7 +268,7 @@ def _contract_errors(report, validated, index=0):
 
     if 'quantity' in validated:
         quantity = validated['quantity']
-        if quantity is not None and quantity <= 0:
+        if quantity is not None and quantity < 0:
             return [err('quantity', QUANTITY_POSITIVE_ERROR)]
 
     if 'activity_ref' in validated:
@@ -802,23 +804,47 @@ def update_machinery_row(report, row, payload, context=None):
 # ---------------------------------------------------------------------------
 
 
-def resolve_warehouse_document(project_id, document_ref: str | None, material_ref_id=None):
-    """Resolve a project-scoped warehouse document record (InventoryTransaction) by document_ref (R5)."""
+def find_warehouse_document_candidates(
+    project_id,
+    document_ref: str | None,
+    material_ref_id=None,
+    *,
+    expected_tx_types=None,
+    preloaded_docs: dict[str, list] | None = None,
+):
+    """Return up to two eligible transactions so callers can detect ambiguity.
+
+    When ``material_ref_id`` is provided, only transactions for that exact material
+    qualify (never fall back to a different material). When ``expected_tx_types``
+    is provided, only matching movement types qualify.
+    """
     doc_ref = (document_ref or '').strip()
     if not doc_ref or not project_id:
-        return None
-    from resources.models import InventoryTransaction
+        return []
 
-    base_qs = InventoryTransaction.objects.filter(
-        project_id=project_id,
-        document_ref=doc_ref,
-        is_deleted=False,
-    )
+    allowed_types = set(expected_tx_types) if expected_tx_types else None
+
+    if preloaded_docs is not None:
+        candidates = preloaded_docs.get(doc_ref, [])
+        if material_ref_id:
+            target_mat = str(material_ref_id)
+            candidates = [c for c in candidates if str(getattr(c, 'material_id', '')) == target_mat]
+        if allowed_types is not None:
+            candidates = [c for c in candidates if getattr(c, 'tx_type', None) in allowed_types]
+        return candidates[:2]
+
+    from resources.models import InventoryTransaction
+    from resources.services.balance_service import project_scoped_inventory_transactions
+
+    base_qs = project_scoped_inventory_transactions(
+        project_id,
+        InventoryTransaction.objects.filter(document_ref=doc_ref, is_deleted=False),
+    ).select_related('material', 'material__unit')
     if material_ref_id:
-        matched = base_qs.filter(material_id=material_ref_id).order_by('-tx_date', '-created_at').first()
-        if matched is not None:
-            return matched
-    return base_qs.order_by('-tx_date', '-created_at').first()
+        base_qs = base_qs.filter(material_id=material_ref_id)
+    if allowed_types is not None:
+        base_qs = base_qs.filter(tx_type__in=allowed_types)
+    return list(base_qs.order_by('pk')[:2])
 
 
 @transaction.atomic

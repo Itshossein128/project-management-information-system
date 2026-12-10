@@ -287,6 +287,15 @@ export default function DailyReportViewPage() {
             </div>
 
             <div className='flex flex-wrap items-center gap-2'>
+              {canEdit && report.pending_correction_report_id ? (
+                <Link
+                  to={`${base}/${report.pending_correction_report_id}/view`}
+                  data-testid="daily-report-open-pending-correction"
+                  className='inline-flex h-9 items-center rounded-xl border border-border px-3.5 text-xs font-medium hover:bg-muted/40'
+                >
+                  {t("dailyReports.openPendingCorrection")}
+                </Link>
+              ) : null}
               {canEditVersion && !report.is_auto_summary &&
               (report.status === "draft" || report.status === "rejected") ? (
                 <Link
@@ -384,6 +393,7 @@ export default function DailyReportViewPage() {
                 projectName={projectQuery.data?.project_name}
                 contractNumber={projectQuery.data?.contract_number}
                 employer={projectQuery.data?.employer}
+                canEdit={canEditVersion}
               />
             </div>
             {canEditVersion ? (

@@ -389,6 +389,17 @@ export async function queueUnitReportOperation(
       ? undefined
       : params.clientId ?? generateUUID();
 
+  const stableCreateId = operationKind === "create" ? params.clientId : undefined;
+  if (stableCreateId) {
+    const existing = existingOps.find((op) =>
+      op.operation_id === stableCreateId &&
+      op.operation_kind === "create" &&
+      op.target_type === targetType &&
+      ["pending", "syncing", "synced"].includes(op.status),
+    );
+    if (existing) return { operation: existing, snapshot };
+  }
+
   const pendingOrSyncing = existingOps.filter((o) => o.status === "pending" || o.status === "syncing");
   // Real predecessors only: pending report creation and ordered changes to the same target.
   // Independent row ops must not fan-in to an unrelated failed sibling (A.8.02 US2).
@@ -457,7 +468,7 @@ export async function queueUnitReportOperation(
   snapshot.updated_at = now;
 
   const operation: OfflineOperation = {
-    operation_id: generateUUID(),
+    operation_id: stableCreateId ?? generateUUID(),
     local_report_id: localReportId,
     base_report_id: operationKind === "create_report" ? null : snapshot.server_report_id ?? null,
     client_id: clientId,

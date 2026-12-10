@@ -8,6 +8,7 @@ import {
   useUnitReportMaterialsQuery,
   useUpdateUnitReportMaterial,
 } from "@/app/hooks/queries";
+import { useSubmitIdempotencyKey } from "@/app/hooks/useSubmitIdempotencyKey";
 import {
   extractSectionErrors,
   type CanonicalUnit,
@@ -18,6 +19,7 @@ import {
   type UnitReportMaterialRow,
 } from "@/app/lib/api/unit-reports";
 import { Button, Field, Input, Select } from "@/components/form";
+import { UnsetQuantityBadge } from "@/components/daily_reports/UnsetQuantityBadge";
 import { RowSyncStatusBadge } from "./row-sync-status-badge";
 import { UnitRowRetryButton } from "./unit-row-retry-button";
 import type { SelectOption } from "@/components/form/Select";
@@ -43,7 +45,7 @@ const EMPTY_MATERIAL_FORM: MaterialFormState = {
   transaction_type: "receipt",
   material_ref: "",
   material_description: "",
-  quantity: "1.0000",
+  quantity: "",
   unit: "",
   supplier: "",
   warehouse_document_reference: "",
@@ -58,11 +60,11 @@ const MECHANICAL_MATERIAL_TEMPLATES = [
   { description: "لوله گالوانیزه", unit: "شاخه" },
 ] as const;
 
-function parseQuantityField(raw: string): number {
+function parseQuantityField(raw: string): number | null {
   const trimmed = raw.trim();
-  if (!trimmed) return 0;
+  if (!trimmed) return null;
   const num = Number(trimmed);
-  if (!Number.isFinite(num)) return 0;
+  if (!Number.isFinite(num)) return null;
   return num;
 }
 
@@ -88,7 +90,9 @@ export function SectionMaterials({
     businessId,
     unit,
     report.id,
+    report.report_date,
   );
+  const { getKeyForPayload, resetKey } = useSubmitIdempotencyKey();
   const updateMutation = useUpdateUnitReportMaterial(
     businessId,
     unit,
@@ -127,6 +131,18 @@ export function SectionMaterials({
           "businessDepartment.unitReport.sections.materials.transactionTypes.consumption",
         ),
       },
+      {
+        value: "return",
+        label: t(
+          "businessDepartment.unitReport.sections.materials.transactionTypes.return",
+        ),
+      },
+      {
+        value: "waste",
+        label: t(
+          "businessDepartment.unitReport.sections.materials.transactionTypes.waste",
+        ),
+      },
     ],
     [t],
   );
@@ -134,11 +150,15 @@ export function SectionMaterials({
   const counts = useMemo(() => {
     let receipts = 0;
     let consumptions = 0;
+    let returns = 0;
+    let wastes = 0;
     for (const r of rows) {
       if (r.transaction_type === "receipt") receipts += 1;
+      else if (r.transaction_type === "return") returns += 1;
+      else if (r.transaction_type === "waste") wastes += 1;
       else consumptions += 1;
     }
-    return { receipts, consumptions };
+    return { receipts, consumptions, returns, wastes };
   }, [rows]);
 
   function clearErrorsForField(field: string) {
@@ -199,7 +219,7 @@ export function SectionMaterials({
       transaction_type: row.transaction_type ?? "receipt",
       material_ref: row.material_ref ?? "",
       material_description: row.material_description ?? "",
-      quantity: row.quantity != null ? String(row.quantity) : "1.0000",
+      quantity: row.quantity != null ? String(row.quantity) : "",
       unit: row.unit ?? "",
       supplier: row.supplier ?? "",
       warehouse_document_reference: row.warehouse_document_reference ?? "",
@@ -215,6 +235,7 @@ export function SectionMaterials({
     setEditingRowId(null);
     setFieldErrors({});
     setBannerError(null);
+    resetKey();
   }
 
   async function handleSaveRow(e: React.FormEvent) {
@@ -239,7 +260,7 @@ export function SectionMaterials({
         },
       ];
     }
-    if (qty <= 0) {
+    if (qty !== null && qty < 0) {
       localErrors.quantity = [
         {
           field: "quantity",
@@ -277,15 +298,16 @@ export function SectionMaterials({
       setFieldErrors(localErrors);
     }
 
+    const rawQuantity = formState.quantity.trim();
     const payload: UnitReportMaterialPayload = {
       transaction_type: txType,
       material_ref: formState.material_ref.trim() || null,
       material_description: formState.material_description.trim(),
-      quantity: formState.quantity.trim() || "0",
+      quantity: rawQuantity !== "" ? rawQuantity : null,
       unit: formState.unit.trim(),
       supplier: formState.supplier.trim(),
       warehouse_document_reference: docRef,
-      consumption_location: txType === "consumption" ? location : "",
+      consumption_location: txType === "receipt" ? "" : location,
     };
 
     try {
@@ -295,8 +317,12 @@ export function SectionMaterials({
           patch: payload,
         });
       } else {
-        await createMutation.mutateAsync(payload);
+        await createMutation.mutateAsync({
+          payload,
+          idempotencyKey: getKeyForPayload(payload),
+        });
       }
+      resetKey();
       setFormOpen(false);
       setEditingRowId(null);
       setFormState(EMPTY_MATERIAL_FORM);
@@ -532,7 +558,7 @@ export function SectionMaterials({
             <div>
               <Field
                 name="unitMaterialQuantity"
-                label={`${t("businessDepartment.unitReport.sections.materials.fields.quantity")} *`}
+                label={t("businessDepartment.unitReport.sections.materials.fields.quantity")}
                 htmlFor="input-unitMaterialQuantity"
               >
                 {() => (
@@ -540,7 +566,7 @@ export function SectionMaterials({
                     id="input-unitMaterialQuantity"
                     name="quantity"
                     type="number"
-                    min={0.0001}
+                    min={0}
                     step="any"
                     value={formState.quantity}
                     onChange={(e) => {
@@ -650,11 +676,15 @@ export function SectionMaterials({
               {renderErrorChip("warehouse_document_reference")}
             </div>
 
-            {formState.transaction_type === "consumption" ? (
+            {formState.transaction_type !== "receipt" ? (
               <div className="sm:col-span-2">
                 <Field
                   name="unitMaterialConsumptionLocation"
-                  label={`${t("businessDepartment.unitReport.sections.materials.fields.consumptionLocation")} *`}
+                  label={
+                    formState.transaction_type === "consumption"
+                      ? `${t("businessDepartment.unitReport.sections.materials.fields.consumptionLocation")} *`
+                      : t("businessDepartment.unitReport.sections.materials.fields.consumptionLocation")
+                  }
                   htmlFor="input-unitMaterialConsumptionLocation"
                 >
                   {() => (
@@ -827,7 +857,12 @@ export function SectionMaterials({
                     <td className="p-2 font-medium" dir="auto">
                       {matLabel}
                     </td>
-                    <td className="p-2 font-mono">{row.quantity}</td>
+                    <td className="p-2 font-mono">
+                      <UnsetQuantityBadge
+                        quantity={row.quantity}
+                        quantityMeasured={undefined}
+                      />
+                    </td>
                     <td className="p-2" dir="auto">
                       {row.unit}
                     </td>
@@ -881,7 +916,7 @@ export function SectionMaterials({
                                 material_ref: row.material_ref ?? null,
                                 material_description: row.material_description,
                                 quantity:
-                                  row.quantity != null ? String(row.quantity) : "0",
+                                  row.quantity != null ? String(row.quantity) : null,
                                 unit: row.unit ?? "",
                                 supplier: row.supplier ?? "",
                                 warehouse_document_reference:
@@ -931,6 +966,8 @@ export function SectionMaterials({
                     {
                       receipts: counts.receipts,
                       consumptions: counts.consumptions,
+                      returns: counts.returns,
+                      wastes: counts.wastes,
                     },
                   )}
                 </td>

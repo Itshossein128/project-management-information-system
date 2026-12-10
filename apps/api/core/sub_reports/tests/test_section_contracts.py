@@ -147,14 +147,23 @@ class TestActivitySectionContract:
         assert row.contractor_ref_id
         assert row.activity_ref_id
 
-    @pytest.mark.parametrize('quantity', ['0', '-12.5'])
     def test_quantity_must_be_positive(
-        self, db, unit_report, section_activity_payload, quantity,
+        self, db, unit_report, section_activity_payload,
     ):
-        section_activity_payload['quantity'] = quantity
+        """Ratified C02: reject negative (< 0); accept explicit 0/0.00 and unset None."""
+        bad = dict(section_activity_payload, quantity='-12.5')
         with pytest.raises(SectionContractError) as excinfo:
-            _save_rows(unit_report, [section_activity_payload])
+            _save_rows(unit_report, [bad])
         assert excinfo.value.field_errors('quantity') == ['quantity_must_be_positive']
+
+        for valid_qty in ('0', '0.00', None):
+            payload = dict(section_activity_payload, quantity=valid_qty)
+            rows = _save_rows(unit_report, [payload])
+            assert len(rows) == 1
+            if valid_qty is None:
+                assert rows[0].quantity is None
+            else:
+                assert rows[0].quantity == 0
 
     def test_invalid_shift_not_silently_remapped(
         self, db, unit_report, section_activity_payload,

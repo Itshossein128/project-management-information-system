@@ -30,6 +30,8 @@ function Content() {
   const { projectId } = useProject();
   const { has } = usePermission(projectId);
   const canEdit = has("edit_reports");
+  const canViewCost = has("view_wage");
+  const unknown = t("dailyReports.referenceHeader.unknown");
   const toast = useToast();
   const qc = useQueryClient();
   const [dateFrom, setDateFrom] = useState("");
@@ -119,8 +121,8 @@ function Content() {
                 ? `${summary.avg_utilization_rate}%`
                 : "—",
             ],
-            ["ساعات مفید", summary.total_productive_hours],
-            ["ساعات بیکاری", summary.total_idle_hours],
+            [t("dailyReports.resources.productiveHours"), summary.total_productive_hours ?? unknown],
+            [t("dailyReports.resources.idleHours"), summary.total_idle_hours ?? unknown],
           ].map(([label, value]) => (
             <div
               key={String(label)}
@@ -140,10 +142,10 @@ function Content() {
               {[
                 "دستگاه",
                 "کد",
-                "ساعات مفید",
-                "بیکاری",
+                t("dailyReports.resources.productiveHours"),
+                t("dailyReports.resources.idleHours"),
                 "بهره‌وری",
-                "هزینه",
+                ...(canViewCost ? ["هزینه"] : []),
                 "لاگ",
               ].map((h) => (
                 <th key={h} className='px-3 py-2 text-start'>
@@ -156,7 +158,7 @@ function Content() {
             {rows.length === 0 ? (
               <tr>
                 <td
-                  colSpan={7}
+                  colSpan={canViewCost ? 7 : 6}
                   className='px-3 py-8 text-center text-muted-foreground'
                 >
                   داده‌ای یافت نشد
@@ -172,16 +174,18 @@ function Content() {
                   <td className='px-3 py-2 font-mono text-xs'>
                     {r.equipment_code || "—"}
                   </td>
-                  <td className='px-3 py-2'>{r.productive_hours}</td>
-                  <td className='px-3 py-2'>{r.idle_hours}</td>
+                  <td className='px-3 py-2'>{r.productive_hours ?? unknown}</td>
+                  <td className='px-3 py-2'>{r.idle_hours ?? unknown}</td>
                   <td className='px-3 py-2'>
                     {r.utilization_rate != null
                       ? `${r.utilization_rate}%`
-                      : "—"}
+                      : unknown}
                   </td>
-                  <td className='px-3 py-2'>
-                    {r.total_cost.toLocaleString("fa-IR")}
-                  </td>
+                  {canViewCost ? (
+                    <td className='px-3 py-2'>
+                      {r.total_cost?.toLocaleString("fa-IR") ?? unknown}
+                    </td>
+                  ) : null}
                   <td className='px-3 py-2'>{r.log_count}</td>
                 </tr>
               ))

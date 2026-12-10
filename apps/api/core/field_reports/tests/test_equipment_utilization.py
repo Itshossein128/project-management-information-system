@@ -65,6 +65,36 @@ class TestEquipmentUtilization:
         rows = equipment_utilization_list(project.id)
         assert rows[0]['productive_hours'] == 7.0
 
+    def test_incomplete_standalone_timing_propagates_unknown_through_rollups(self, project, user):
+        from datetime import date, time
+
+        for day, recorded in (
+            (1, {'productive_hours': 0, 'idle_hours': 0}),
+            (2, {'productive_hours': 0}),
+            (3, {'work_start': time(8), 'repair_hours': 0}),
+        ):
+            EquipmentLog.objects.create(
+                project=project, equipment_name='Loader', log_date=date(2024, 8, day),
+                created_by=user, **recorded,
+            )
+
+        zero = equipment_utilization_list(project.id, date_to=date(2024, 8, 1))[0]
+        assert zero['productive_hours'] == zero['idle_hours'] == 0
+        partial = equipment_utilization_list(
+            project.id, date_from=date(2024, 8, 2), date_to=date(2024, 8, 2),
+        )[0]
+        assert partial['productive_hours'] == 0
+        assert partial['idle_hours'] is None
+        assert partial['utilization_rate'] is None
+        mixed = equipment_utilization_list(project.id)[0]
+        assert mixed['productive_hours'] is None
+        assert mixed['idle_hours'] is None
+        assert mixed['utilization_rate'] is None
+        summary = equipment_utilization_summary(project.id)
+        assert summary['total_productive_hours'] is None
+        assert summary['total_idle_hours'] is None
+        assert summary['avg_utilization_rate'] is None
+
     def test_summary_endpoint(self, auth_client, project, user, registry_equipment):
         EquipmentLog.objects.create(
             project=project,
