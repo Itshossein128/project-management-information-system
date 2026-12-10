@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { realActors,realSession,createStatusSourceProject,assertResponse,grantOrdinaryProjectAuthority,grantHistoryOnlyProjectAuthority } from "../helpers/project-status-undo";
-import { visit } from "../helpers/navigation";
+import { selectHeaderLanguage, visit } from "../helpers/navigation";
 for(const language of ['fa','en'] as const) for(const operation of ['resume','undo_completion'] as const) {
  test(`${language} convergence real view-only member reads history without either mutation ${operation}`,async({page,request},info)=>{
   const p=await createStatusSourceProject(request,'active',false,operation);const administrator=realActors().administrator;
@@ -110,7 +110,7 @@ for(const language of ['fa','en'] as const) for(const [operation,origin] of [['r
    const next=operation==='resume'?'suspend':'complete';await assertResponse(await request.post(p.base+next+'/',{headers,data:{}}));
    const current=await assertResponse(await request.get(p.base,{headers}));laterSource=operation==='resume'?current.suspension_event_id:current.completion_event_id;
   }
-  await page.unroute(url);await page.reload();await page.locator(`#button-language-${language}`).click();await page.getByRole('button',{name:language==='fa'?'بررسی نتیجه':'Check result',exact:true}).click();
+  await page.unroute(url);await page.reload();await selectHeaderLanguage(page, language);await page.getByRole('button',{name:language==='fa'?'بررسی نتیجه':'Check result',exact:true}).click();
   if(loss==='before')await page.getByRole('button',{name:language==='fa'?'ارسال دوبارهٔ همین درخواست':'Retry same request',exact:true}).click();
   await expect(page.getByTestId(`status-undo-unresolved-${operation}`)).not.toBeVisible();
   const result=await assertResponse(await request.get(`${p.base}status-undo-attempts/${operation}/${sent!.request_id}/`,{headers}));expect(result.outcome).toBe('completed');expect(result.receipt.reason).toBe('Original frozen lost delivery');

@@ -1,4 +1,5 @@
 import { cva, type VariantProps } from "class-variance-authority";
+import { Loader2 } from "lucide-react";
 import { Slot } from "radix-ui";
 import * as React from "react";
 
@@ -11,6 +12,10 @@ const buttonVariants = cva(
       variant: {
         default:
           "bg-gradient-to-b from-brand-500 to-brand-600 text-primary-foreground shadow-sm hover:-translate-y-0.5 hover:shadow-[var(--shadow-glow-sm)] hover:brightness-[1.06] active:translate-y-0 active:brightness-100",
+        safety:
+          "bg-highlight text-highlight-foreground shadow-sm hover:-translate-y-0.5 hover:brightness-105 active:translate-y-0 focus-visible:ring-highlight/30",
+        success:
+          "bg-success-600 text-white shadow-sm hover:bg-success-700 hover:-translate-y-0.5 active:translate-y-0 focus-visible:ring-success-500/30",
         destructive:
           "bg-destructive text-destructive-foreground shadow-sm hover:-translate-y-0.5 hover:brightness-105 active:translate-y-0 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60",
         outline:
@@ -44,10 +49,14 @@ function Button({
   variant = "default",
   size = "default",
   asChild = false,
+  loading = false,
+  disabled,
+  children,
   ...props
 }: React.ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
     asChild?: boolean;
+    loading?: boolean;
   }) {
   const Comp = asChild ? Slot.Root : "button";
 
@@ -56,9 +65,20 @@ function Button({
       data-slot='button'
       data-variant={variant}
       data-size={size}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       className={cn(buttonVariants({ variant, size, className }))}
       {...props}
-    />
+    >
+      {asChild ? (
+        children
+      ) : (
+        <>
+          {loading ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
+          {children}
+        </>
+      )}
+    </Comp>
   );
 }
 

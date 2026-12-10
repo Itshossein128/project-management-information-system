@@ -379,26 +379,26 @@ function sectionKey(section: string): string {
 const SEVERITY_META: Record<string, { labelFa: string; className: string }> = {
   minor: {
     labelFa: "جزئی",
-    className: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30",
+    className: "bg-warning-500/15 text-warning-700 dark:text-warning-300 border-warning-500/30",
   },
   moderate: {
     labelFa: "متوسط",
-    className: "bg-orange-500/15 text-orange-700 dark:text-orange-300 border-orange-500/30",
+    className: "bg-safety-500/15 text-safety-700 dark:text-safety-300 border-safety-500/30",
   },
   major: {
     labelFa: "شدید",
-    className: "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30",
+    className: "bg-danger-500/15 text-danger-700 dark:text-danger-300 border-danger-500/30",
   },
 };
 
 const ISSUE_KIND_META: Record<string, { labelFa: string; className: string }> = {
   barrier: {
     labelFa: "مانع اجرایی",
-    className: "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30",
+    className: "bg-danger-500/15 text-danger-700 dark:text-danger-300 border-danger-500/30",
   },
   issue: {
     labelFa: "مشکل",
-    className: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30",
+    className: "bg-warning-500/15 text-warning-700 dark:text-warning-300 border-warning-500/30",
   },
 };
 
@@ -446,7 +446,7 @@ function RowSummary({ row, overdueLabel }: { row: UnitSectionRow; overdueLabel: 
           </span>
         ) : null}
         {extra.sampling_state === "sampling_declared" ? (
-          <span className="inline-flex items-center rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
+          <span className="inline-flex items-center rounded-md border border-success-500/30 bg-success-500/10 px-2 py-0.5 text-[11px] font-medium text-success-700 dark:text-success-300">
             نمونه‌گیری شده
           </span>
         ) : null}

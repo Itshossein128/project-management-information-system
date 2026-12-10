@@ -23,7 +23,12 @@ test.describe("A.8.02 US2 — offline row retry", () => {
     page,
     context,
   }) => {
-    await markToursSeen(page, "unit-report-activities", "unit-report-measurement-error");
+    await markToursSeen(
+      page,
+      "department-mechanical",
+      "unit-report-activities",
+      "unit-report-measurement-error",
+    );
     const login = await loginAsA802User(page, "registrar");
     const accessToken = login.access;
     const ctx = scenarioContext("us2");
@@ -215,11 +220,39 @@ test.describe("A.8.02 US2 — offline row retry", () => {
     expect(serverAfter.materials.map((m) => m.label)).toContain("A802-US2-BAD-MAT");
     assertNoSecrets({ afterFix, fixPosted, serverAfter, ctx });
 
+    // Post-reload persistence check (SC-003): retried corrected row & earlier successes persist cleanly
+    await page.reload();
+    await expect(page.getByTestId("unit-report-sections-tabs")).toBeVisible({
+      timeout: 60_000,
+    });
+    await expect(page.getByTestId("unit-report-general-notes")).toHaveValue("A802-US2-NOTES-FINAL");
+    await page.getByTestId("unit-section-tab-materials").click();
+    const persistedFixedMat = page
+      .locator('[data-testid^="unit-material-row-"]')
+      .filter({ hasText: "A802-US2-BAD-MAT" });
+    await expect(persistedFixedMat).toHaveCount(1);
+    await expect(persistedFixedMat.getByTestId("unit-row-retry-btn")).toHaveCount(0);
+    await expect(
+      page.locator('[data-testid^="unit-material-row-"]').filter({ hasText: "A802-US2-M1" }),
+    ).toHaveCount(1);
+    await page.getByTestId("unit-section-tab-labor").click();
+    await expect(
+      page.locator('[data-testid^="unit-labor-row-"]').filter({ hasText: "A802-US2-L1" }),
+    ).toHaveCount(1);
+    await expect(
+      page.locator('[data-testid^="unit-labor-row-"]').filter({ hasText: "A802-US2-L5" }),
+    ).toHaveCount(1);
+
     traffic.dispose();
   });
 });
 
 async function setCreatableValue(page: Page, name: string, value: string) {
+  const plainInput = page.locator(`#input-${name}`);
+  if ((await plainInput.count()) > 0 && (await plainInput.isVisible())) {
+    await plainInput.fill(value);
+    return;
+  }
   await page.locator(`#select-${name}`).click();
   await page.locator(`#input-${name}Search`).fill(value);
   await expect(page.locator(`#button-${name}AddCustom`)).toBeEnabled({ timeout: 5_000 });

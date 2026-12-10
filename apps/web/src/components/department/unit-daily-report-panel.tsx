@@ -279,6 +279,7 @@ export function UnitDailyReportPanel({
         localReportId: report.id,
         operationKind: "header_update",
         targetType: "header",
+        baseTargetRevision: report.sync_revision ?? null,
         payload: { notes: headerNotes },
       });
       if (navigator.onLine) {
@@ -481,15 +482,17 @@ export function UnitDailyReportPanel({
         {!reportVersion && (
           <div className="flex flex-wrap items-center gap-2" data-tour="unit-date-navigator">
             <div className="inline-flex items-center overflow-hidden rounded-xl border border-border bg-background shadow-2xs">
-              <button
+              <Button
                 type="button"
-                className="inline-flex h-9 w-9 items-center justify-center border-e border-border/70 text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+                variant="ghost"
+                size="icon"
+                className="rounded-none border-e border-border/70 text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                 title={isFa ? "روز قبل" : "Previous day"}
                 aria-label={isFa ? "روز قبل" : "Previous day"}
                 onClick={() => handleShiftDate(-1)}
               >
                 <ChevronRight className="size-4 rtl:rotate-0 ltr:rotate-180" aria-hidden="true" />
-              </button>
+              </Button>
               <div className="w-36 sm:w-40 [&>div]:gap-0 [&_input]:h-9 [&_input]:border-0 [&_input]:bg-transparent [&_input]:text-center [&_input]:text-sm [&_input]:font-medium [&_input]:shadow-none [&_input]:focus-visible:ring-0">
                 <JalaliDatePicker
                   id="input-unitReportDate"
@@ -498,15 +501,17 @@ export function UnitDailyReportPanel({
                   onChange={handleDateChange}
                 />
               </div>
-              <button
+              <Button
                 type="button"
-                className="inline-flex h-9 w-9 items-center justify-center border-s border-border/70 text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+                variant="ghost"
+                size="icon"
+                className="rounded-none border-s border-border/70 text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                 title={isFa ? "روز بعد" : "Next day"}
                 aria-label={isFa ? "روز بعد" : "Next day"}
                 onClick={() => handleShiftDate(1)}
               >
                 <ChevronLeft className="size-4 rtl:rotate-0 ltr:rotate-180" aria-hidden="true" />
-              </button>
+              </Button>
             </div>
             {activeDate !== todayIso ? (
               <Button
@@ -655,7 +660,7 @@ export function UnitDailyReportPanel({
                         step.isRejected
                           ? "bg-destructive/15 text-destructive"
                           : step.done
-                            ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                            ? "bg-success-500/15 text-success-700 dark:text-success-300"
                             : step.active
                               ? "bg-safety-500/15 text-safety-700 dark:text-safety-300"
                               : "bg-muted text-muted-foreground"
@@ -739,7 +744,7 @@ export function UnitDailyReportPanel({
               </div>
               {report.status === "approved" ? (
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="size-3.5 shrink-0 text-emerald-600" aria-hidden="true" />
+                  <CheckCircle2 className="size-3.5 shrink-0 text-success-600 dark:text-success-400" aria-hidden="true" />
                   <div className="min-w-0">
                     <dt className="text-[11px] text-muted-foreground">
                       {t("businessDepartment.unitReport.approver")}
@@ -952,7 +957,7 @@ export function UnitDailyReportPanel({
                 disabled={downloadingExcel}
                 onClick={() => void handleExportExcel()}
               >
-                <FileSpreadsheet className="size-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                <FileSpreadsheet className="size-3.5 text-success-600 dark:text-success-400" aria-hidden="true" />
                 {t(`dailyReports.referenceHeader.${unit === "buildings" ? "file5" : unit === "electrical" ? "file6" : "unitExcel"}`)}
               </Button>
               <Button
@@ -964,7 +969,7 @@ export function UnitDailyReportPanel({
                 disabled={downloadingPdf}
                 onClick={() => void handleExportPdf(report.id)}
               >
-                <Download aria-hidden="true" className="size-3.5 text-rose-600 dark:text-rose-400" />
+                <Download aria-hidden="true" className="size-3.5 text-danger-600 dark:text-danger-400" />
                 {t(`dailyReports.referenceHeader.${downloadingPdf ? "downloading" : "unitPdf"}`)}
               </Button>
             </div>
@@ -1426,15 +1431,17 @@ function LocalDraftList({
       <ul className="flex flex-wrap gap-2">
         {drafts.map((draft) => (
           <li key={draft.local_report_id}>
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               data-testid={`local-draft-${draft.report_date}`}
-              className="rounded-md border px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+              className="h-auto px-2 py-1 text-sm font-normal"
               aria-current={draft.report_date === activeDate ? "date" : undefined}
               onClick={() => onOpen(draft.report_date)}
             >
               {draft.report_date}
-            </button>
+            </Button>
           </li>
         ))}
       </ul>

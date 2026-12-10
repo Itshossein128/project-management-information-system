@@ -129,7 +129,7 @@ export function ApprovalStatusBar({
                     step.isRejected
                       ? "bg-destructive/15 text-destructive"
                       : step.done
-                        ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                        ? "bg-success-500/15 text-success-700 dark:text-success-300"
                         : step.active
                           ? "bg-safety-500/15 text-safety-700 dark:text-safety-300"
                           : "bg-muted text-muted-foreground"
@@ -166,84 +166,92 @@ export function ApprovalStatusBar({
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {canEdit && !locked && report.is_current !== false && (status === "draft" || status === "rejected") ? (
-            <button
+            <Button
               type="button"
+              size="sm"
+              variant="default"
               disabled={busy}
               onClick={onSubmit}
               data-testid="report-submit-btn"
-              className="inline-flex items-center gap-1 rounded-md bg-primary px-4 py-1.5 text-sm text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
             >
               <Send className="size-4" />
               {t("dailyReports.submitForApproval")}
-            </button>
+            </Button>
           ) : null}
           {canApprove && status === "submitted" ? (
-            <button
+            <Button
               type="button"
+              size="sm"
+              variant="outline"
               disabled={busy}
               onClick={onReview}
               data-testid="report-review-btn"
-              className="inline-flex items-center gap-1 rounded-md border border-border px-4 py-1.5 text-sm hover:bg-muted/40 disabled:opacity-50"
             >
               <Clock className="size-4" />
               {t("dailyReports.startReview")}
-            </button>
+            </Button>
           ) : null}
           {canApprove && (status === "submitted" || status === "under_review") ? (
             <>
-              <button
+              <Button
                 type="button"
+                size="sm"
+                variant="success"
                 disabled={busy}
                 onClick={onApprove}
                 data-testid="report-approve-btn"
-                className="inline-flex items-center gap-1 rounded-md bg-success-600 px-4 py-1.5 text-sm text-white hover:bg-success-700 disabled:opacity-50"
               >
                 <CheckCircle2 className="size-4" />
                 {t("dailyReports.lockApprove")}
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                size="sm"
+                variant="destructive"
                 disabled={busy}
                 onClick={() => setRejecting((v) => !v)}
                 data-testid="report-reject-btn"
-                className="inline-flex items-center gap-1 rounded-md bg-danger-600 px-4 py-1.5 text-sm text-white hover:bg-danger-700 disabled:opacity-50"
               >
                 <XCircle className="size-4" />
                 {t("dailyReports.reject")}
-              </button>
+              </Button>
             </>
           ) : null}
           {locked && canEdit && report.is_current !== false ? (
-            <button
+            <Button
               type="button"
+              size="sm"
+              variant="outline"
               disabled={busy || correctionBusy}
               onClick={() => setCorrecting((v) => !v)}
               data-testid="report-correction-btn"
-              className="inline-flex items-center gap-1 rounded-md border border-border px-4 py-1.5 text-sm hover:bg-muted/40 disabled:opacity-50"
             >
               {t("dailyReports.requestCorrection")}
-            </button>
+            </Button>
           ) : null}
           {canEdit && report.status === "draft" && report.is_current !== false && openCorrection ? (
-            <button
+            <Button
               type="button"
+              size="sm"
+              variant="outline"
               disabled={cancellingCorrection}
               onClick={() => setConfirmingCancellation(true)}
               data-testid="report-correction-cancel-btn"
-              className="inline-flex items-center gap-1 rounded-md border border-danger-300 px-4 py-1.5 text-sm text-danger-700 hover:bg-danger-50 disabled:opacity-50"
+              className="border-danger-300 text-danger-700 hover:border-danger-400 hover:bg-danger-50 hover:text-danger-800 dark:border-danger-700 dark:text-danger-300 dark:hover:bg-danger-950/40"
             >
               {t("dailyReports.cancelCorrection")}
-            </button>
+            </Button>
           ) : null}
-          <button
+          <Button
             type="button"
+            size="sm"
+            variant="outline"
             onClick={() => setShowVersions((v) => !v)}
             data-testid="report-versions-btn"
-            className="inline-flex items-center gap-1 rounded-md border border-border px-3 py-1.5 text-sm hover:bg-muted/40"
           >
             <History className="size-4" />
             {t("dailyReports.versions")}
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -257,22 +265,24 @@ export function ApprovalStatusBar({
             onChange={(e) => setReason(e.target.value)}
           />
           <div className="flex justify-end gap-2">
-            <button
+            <Button
               type="button"
+              size="sm"
+              variant="outline"
               onClick={() => setRejecting(false)}
-              className="rounded-md border border-border px-3 py-1 text-sm"
             >
               {t("dailyReports.cancel")}
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
+              size="sm"
+              variant="destructive"
               disabled={reason.trim().length < 10 || busy}
               onClick={() => onReject(reason.trim())}
               data-testid="report-reject-confirm-btn"
-              className="rounded-md bg-danger-600 px-3 py-1 text-sm text-white disabled:opacity-50"
             >
               {t("dailyReports.submitReject")}
-            </button>
+            </Button>
           </div>
         </div>
       ) : null}
@@ -287,18 +297,20 @@ export function ApprovalStatusBar({
             onChange={(e) => setCorrectionReason(e.target.value)}
           />
           <div className="flex justify-end gap-2">
-            <button
+            <Button
               type="button"
+              size="sm"
+              variant="outline"
               onClick={() => setCorrecting(false)}
-              className="rounded-md border border-border px-3 py-1 text-sm"
             >
               {t("dailyReports.cancel")}
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
+              size="sm"
+              variant="default"
               disabled={correctionReason.trim().length < 10 || correctionBusy}
               data-testid="report-correction-confirm-btn"
-              className="rounded-md bg-primary px-3 py-1 text-sm text-primary-foreground disabled:opacity-50"
               onClick={async () => {
                 setCorrectionBusy(true);
                 try {
@@ -319,7 +331,7 @@ export function ApprovalStatusBar({
               }}
             >
               {t("dailyReports.submitCorrectionRequest")}
-            </button>
+            </Button>
           </div>
         </div>
       ) : null}
@@ -451,9 +463,10 @@ export function ApprovalStatusBar({
                         {t("dailyReports.currentVersionBadge")}
                       </span>
                     ) : (
-                      <button
+                      <Button
                         type="button"
-                        className="rounded border border-border px-2 py-0.5 text-xs hover:bg-muted/40"
+                        size="sm"
+                        variant="outline"
                         data-testid={`report-version-open-${v.version_number}`}
                         onClick={() =>
                           navigate(
@@ -464,7 +477,7 @@ export function ApprovalStatusBar({
                         }
                       >
                         {t("dailyReports.viewVersion")}
-                      </button>
+                      </Button>
                     )}
                   </li>
                 );
@@ -508,7 +521,7 @@ export function ApprovalStatusBar({
         {report.approved_at ? (
           <div className="space-y-0.5">
             <span className="block text-[11px] opacity-80">تأیید و قفل</span>
-            <span className="font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
+            <span className="font-semibold tabular-nums text-success-700 dark:text-success-400">
               {report.approved_by_name ? `${report.approved_by_name} · ` : ""}
               <span dir="ltr">{formatLocaleDateTime(report.approved_at, i18n.language)}</span>
             </span>

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { cn } from "src/app/lib/utils";
 import { LoadingSkeleton } from "src/components/layout/page-header";
 
@@ -20,10 +21,13 @@ export function DataTable<T>({
   columns,
   data,
   loading,
-  emptyMessage = "داده‌ای یافت نشد",
+  emptyMessage,
   onRowClick,
   rowKey,
 }: DataTableProps<T>) {
+  const { t } = useTranslation();
+  const resolvedEmptyMessage = emptyMessage ?? t("common.empty", "داده‌ای یافت نشد");
+
   if (loading) {
     return <LoadingSkeleton rows={6} />;
   }
@@ -31,7 +35,7 @@ export function DataTable<T>({
   if (data.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-border py-16 text-center text-muted-foreground">
-        <p>{emptyMessage}</p>
+        <p>{resolvedEmptyMessage}</p>
       </div>
     );
   }
@@ -72,7 +76,7 @@ export function DataTable<T>({
                     key={col.key}
                     className="flex items-start justify-between gap-3"
                   >
-                    <dt className="shrink-0 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                    <dt className="shrink-0 text-xs font-medium ltr:uppercase ltr:tracking-wide text-muted-foreground">
                       {col.label}
                     </dt>
                     <dd className="min-w-0 break-words text-end font-medium">
@@ -101,7 +105,7 @@ export function DataTable<T>({
               {columns.map((col) => (
                 <th
                   key={col.key}
-                  className="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+                  className="px-4 py-3 text-start text-xs font-semibold ltr:uppercase ltr:tracking-wide text-muted-foreground"
                 >
                   {col.label}
                 </th>

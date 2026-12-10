@@ -120,8 +120,16 @@ class ProjectViewSet(viewsets.ModelViewSet):
             return 'view_project'
         if self.action == 'approve':
             return 'approve_project'
+        if self.action == 'partial_update':
+            from collections.abc import Mapping
+            from projects.progress_weights import PROGRESS_WEIGHT_FIELDS
+            request = getattr(self, 'request', None)
+            data = getattr(request, 'data', None) if request is not None else None
+            if isinstance(data, Mapping) and data and set(data.keys()).issubset(PROGRESS_WEIGHT_FIELDS):
+                return 'edit_activities'
+            return 'edit_project'
         if self.action in (
-            'update', 'partial_update', 'destroy',
+            'update', 'destroy',
             'submit', 'reject', 'suspend', 'resume', 'complete', 'archive',
         ):
             return 'edit_project'

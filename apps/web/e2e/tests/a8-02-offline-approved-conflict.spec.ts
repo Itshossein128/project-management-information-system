@@ -27,7 +27,12 @@ test.describe("A.8.02 US3 — approved-report conflict", () => {
     context,
     request,
   }) => {
-    await markToursSeen(page, "unit-report-activities", "unit-report-measurement-error");
+    await markToursSeen(
+      page,
+      "department-mechanical",
+      "unit-report-activities",
+      "unit-report-measurement-error",
+    );
     const registrar = await loginAsA802User(page, "registrar");
     const ctx = scenarioContext("us3");
     const traffic = attachV2TrafficObserver(page);
@@ -279,6 +284,30 @@ test.describe("A.8.02 US3 — approved-report conflict", () => {
     expect((await draft.json()).notes).toBe(localNotes);
     expect((await approved.json()).notes).not.toBe(localNotes);
 
+    // Post-reload persistence check (SC-004): resolved conflict stays cleared, v2 correction draft & v1 approved both persist
+    await page.reload();
+    await expect(page.getByTestId("v2-conflict-card")).toHaveCount(0);
+
+    await page.goto(unitReportPath("us3"));
+    await expect(page.getByTestId("unit-report-general-notes")).toBeVisible({
+      timeout: 60_000,
+    });
+    await page.reload();
+    await expect(page.getByTestId("unit-report-general-notes")).toHaveValue(localNotes, {
+      timeout: 60_000,
+    });
+
+    const draftAfterReload = await request.get(`${sourcePath}${destination.id}/`, { headers });
+    const approvedAfterReload = await request.get(`${sourcePath}${scenarios.us3.reportId}/`, {
+      headers,
+    });
+    expect(draftAfterReload.ok() && approvedAfterReload.ok()).toBeTruthy();
+    const draftJsonAfterReload = await draftAfterReload.json();
+    const approvedJsonAfterReload = await approvedAfterReload.json();
+    expect(draftJsonAfterReload.status).toBe("draft");
+    expect(draftJsonAfterReload.notes).toBe(localNotes);
+    expect(approvedJsonAfterReload.status).toBe("approved");
+    expect(approvedJsonAfterReload.notes).not.toBe(localNotes);
 
     assertNoSecrets({
       stillApproved,

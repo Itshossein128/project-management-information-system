@@ -16,6 +16,7 @@ node_modules/
 # React Router / Vite (web)
 **/.react-router/
 **/build/
+**/storybook-static/
 
 # Playwright
 **/test-results/

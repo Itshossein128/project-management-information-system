@@ -25,7 +25,12 @@ test.describe("A.8.02 US1 — offline reconnect auto-sync", () => {
     page,
     context,
   }) => {
-    await markToursSeen(page, "unit-report-activities", "unit-report-measurement-error");
+    await markToursSeen(
+      page,
+      "department-mechanical",
+      "unit-report-activities",
+      "unit-report-measurement-error",
+    );
     const login = await loginAsA802User(page, "registrar");
     const accessToken = login.access;
     const ctx = scenarioContext("us1");
@@ -204,6 +209,42 @@ test.describe("A.8.02 US1 — offline reconnect auto-sync", () => {
     await expect(page.getByTestId("unit-report-sections-tabs")).toBeVisible();
     await expect(page.locator("text=/Something went wrong|Application Error/i")).toHaveCount(0);
 
+    // Post-reload persistence check (SC-002 / FR-002): synced notes & rows remain without duplication
+    await page.reload();
+    await expect(page.getByTestId("unit-report-sections-tabs")).toBeVisible({
+      timeout: 60_000,
+    });
+    await expect(page.getByTestId("unit-report-general-notes")).toHaveValue("A802-US1-NOTES");
+    await page.getByTestId("unit-section-tab-activities").click();
+    await expect(
+      page.getByTestId("unit-activity-row").filter({ hasText: "A802-US1-ACTIVITY" }),
+    ).toHaveCount(1);
+    await expect(
+      page.getByTestId("unit-activity-row").filter({ hasText: A8_02_FIXTURE.control.activityLabel }),
+    ).toHaveCount(1);
+    await page.getByTestId("unit-section-tab-labor").click();
+    await expect(
+      page.locator('[data-testid^="unit-labor-row-"]').filter({ hasText: "A802-US1-LABOR-A" }),
+    ).toHaveCount(1);
+    await expect(
+      page.locator('[data-testid^="unit-labor-row-"]').filter({ hasText: "A802-US1-LABOR-B" }),
+    ).toHaveCount(0);
+    await expect(
+      page.locator('[data-testid^="unit-labor-row-"]').filter({ hasText: A8_02_FIXTURE.control.laborLabel }),
+    ).toHaveCount(1);
+    await page.getByTestId("unit-section-tab-materials").click();
+    await expect(
+      page.locator('[data-testid^="unit-material-row-"]').filter({ hasText: "A802-US1-MAT-A" }),
+    ).toHaveCount(1);
+    await expect(
+      page.locator('[data-testid^="unit-material-row-"]').filter({ hasText: "A802-US1-MAT-B" }),
+    ).toHaveCount(0);
+    await expect(
+      page
+        .locator('[data-testid^="unit-material-row-"]')
+        .filter({ hasText: A8_02_FIXTURE.control.materialLabel }),
+    ).toHaveCount(1);
+
     traffic.dispose();
   });
 });
@@ -214,6 +255,11 @@ async function countPendingOps(page: Page): Promise<number> {
 }
 
 async function setCreatableValue(page: Page, name: string, value: string) {
+  const plainInput = page.locator(`#input-${name}`);
+  if ((await plainInput.count()) > 0 && (await plainInput.isVisible())) {
+    await plainInput.fill(value);
+    return;
+  }
   await page.locator(`#select-${name}`).click();
   await page.locator(`#input-${name}Search`).fill(value);
   const addBtn = page.locator(`#button-${name}AddCustom`);

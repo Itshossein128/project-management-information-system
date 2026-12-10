@@ -861,6 +861,7 @@ export function useUpdateUnitReportActivity(
   businessId: number | string,
   unit: CanonicalUnit,
   reportId: string | undefined,
+  reportDate?: string,
 ) {
   const qc = useQueryClient();
   return useMutation({
@@ -880,7 +881,7 @@ export function useUpdateUnitReportActivity(
           actorId,
           projectId: String(businessId),
           unit,
-          reportDate: "",
+          reportDate: reportDate ?? "",
           localReportId: reportId,
           clientId: rowId,
           targetServerId: rowId,
@@ -920,6 +921,7 @@ export function useDeleteUnitReportActivity(
   businessId: number | string,
   unit: CanonicalUnit,
   reportId: string | undefined,
+  reportDate?: string,
 ) {
   const qc = useQueryClient();
   return useMutation({
@@ -933,7 +935,7 @@ export function useDeleteUnitReportActivity(
           actorId,
           projectId: String(businessId),
           unit,
-          reportDate: "",
+          reportDate: reportDate ?? "",
           localReportId: reportId,
           clientId: rowId,
           targetServerId: rowId,

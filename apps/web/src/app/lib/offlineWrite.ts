@@ -406,11 +406,18 @@ export async function queueUnitReportOperation(
   const predecessorIds = pendingOrSyncing
     .filter((o) => {
       if (o.operation_kind === "create_report") return true;
+      if (targetType === "header" && operationKind === "header_update" && o.operation_kind === "header_update") {
+        return true;
+      }
       if (clientId && o.client_id && o.client_id === clientId) return true;
       if (targetServerId && o.target_server_id && o.target_server_id === targetServerId) return true;
       return false;
     })
     .map((o) => o.operation_id);
+  const hasPendingHeaderPredecessor =
+    targetType === "header" &&
+    operationKind === "header_update" &&
+    pendingOrSyncing.some((o) => o.operation_kind === "create_report" || o.operation_kind === "header_update");
   if (!snapshot.server_report_id && localCreation?.status === "synced") {
     predecessorIds.push(localCreation.operation_id);
   }
@@ -478,7 +485,7 @@ export async function queueUnitReportOperation(
     operation_kind: operationKind,
     target_type: targetType,
     target_server_id: targetServerId,
-    base_target_revision: baseTargetRevision,
+    base_target_revision: hasPendingHeaderPredecessor ? null : baseTargetRevision,
     payload: structuredClone(payload),
     predecessor_ids: predecessorIds,
     created_at: now,

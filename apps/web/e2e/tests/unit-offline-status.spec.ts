@@ -4,6 +4,7 @@
 import { expect, test } from "@playwright/test";
 import { E2E_USERS, loginAs } from "../helpers/auth";
 import { createProjectViaApi } from "../helpers/project";
+import { markToursSeen } from "../helpers/tour";
 
 const STATUSES = ["pending", "sending", "synced", "failed", "conflict"] as const;
 
@@ -13,6 +14,12 @@ test.describe("US2 — accessible sync status (T027)", () => {
   test("pending row shows a named yellow cloud and distinct keyboard-focusable statuses", async ({
     page,
   }) => {
+    await markToursSeen(
+      page,
+      "department-electrical",
+      "unit-report-activities",
+      "unit-report-measurement-error",
+    );
     await loginAs(page, E2E_USERS.admin);
     const projectBase = await createProjectViaApi(page);
     const date = "2026-10-27";

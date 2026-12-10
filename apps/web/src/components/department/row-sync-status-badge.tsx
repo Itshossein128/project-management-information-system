@@ -35,60 +35,60 @@ export function RowSyncStatusBadge({
       icon: (
         <Cloud
           data-testid="icon-cloud-pending"
-          className="h-3.5 w-3.5 text-amber-500 fill-amber-100 dark:fill-amber-950"
+          className="h-3.5 w-3.5 text-warning-500 fill-warning-100 dark:fill-warning-950"
           aria-hidden="true"
         />
       ),
       badgeClass:
-        "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30",
+        "bg-warning-500/10 text-warning-700 dark:text-warning-400 border-warning-500/30",
     },
     sending: {
       label: t("offline.statusSending", "در حال ارسال…"),
       icon: (
         <RefreshCw
           data-testid="icon-refresh-sending"
-          className="h-3.5 w-3.5 animate-spin text-blue-500"
+          className="h-3.5 w-3.5 animate-spin text-info-500"
           aria-hidden="true"
         />
       ),
       badgeClass:
-        "bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/30",
+        "bg-info-500/10 text-info-700 dark:text-info-400 border-info-500/30",
     },
     synced: {
       label: t("offline.statusSynced", "همگام‌سازی‌شده"),
       icon: (
         <CheckCircle2
           data-testid="icon-check-synced"
-          className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400"
+          className="h-3.5 w-3.5 text-success-600 dark:text-success-400"
           aria-hidden="true"
         />
       ),
       badgeClass:
-        "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30",
+        "bg-success-500/10 text-success-700 dark:text-success-400 border-success-500/30",
     },
     failed: {
       label: t("offline.statusFailed", "خطا در همگام‌سازی"),
       icon: (
         <AlertCircle
           data-testid="icon-alert-failed"
-          className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400"
+          className="h-3.5 w-3.5 text-danger-600 dark:text-danger-400"
           aria-hidden="true"
         />
       ),
       badgeClass:
-        "bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/30",
+        "bg-danger-500/10 text-danger-700 dark:text-danger-400 border-danger-500/30",
     },
     conflict: {
       label: t("offline.statusConflict", "تعارض همگام‌سازی"),
       icon: (
         <AlertTriangle
           data-testid="icon-triangle-conflict"
-          className="h-3.5 w-3.5 text-orange-600 dark:text-orange-400"
+          className="h-3.5 w-3.5 text-safety-600 dark:text-safety-400"
           aria-hidden="true"
         />
       ),
       badgeClass:
-        "bg-orange-500/10 text-orange-700 dark:text-orange-400 border-orange-500/30",
+        "bg-safety-500/10 text-safety-700 dark:text-safety-400 border-safety-500/30",
     },
   }[normalizedStatus];
 
@@ -101,7 +101,7 @@ export function RowSyncStatusBadge({
         tabIndex={0}
         aria-label={config.label}
         title={config.label}
-        className={`inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-1 ${className}`}
+        className={`inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-success-500/12 text-success-600 dark:text-success-400 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-1 ${className}`}
       >
         {config.icon}
         <span className="sr-only">{config.label}</span>

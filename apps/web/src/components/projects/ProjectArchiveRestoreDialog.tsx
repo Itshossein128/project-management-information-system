@@ -84,7 +84,7 @@ function RestoreDialogSession({project}:{project:ProjectDetail}) {
   <Button type="button" variant="outline" onClick={()=>pending&&void send({request_id:pending.request_id,confirmation_token:pending.confirmation_token,reason:pending.reason})} disabled={busy}>{t("projectRestore.retrySame")}</Button>
  </div>;
  return <section className="mb-4 space-y-3" data-testid="project-archive-restore">
-  {pending?<div className="space-y-3 rounded-md border border-amber-500/50 bg-muted p-4" data-testid="restore-unresolved"><p role="alert">{t(`projectRestore.${busy?"pending":error||"unknown"}`)}</p>{pendingControls}</div>:!open&&error?<p role="alert">{t(`projectRestore.${error}`)}</p>:null}
+  {pending?<div className="space-y-3 rounded-md border border-warning-500/50 bg-muted p-4" data-testid="restore-unresolved"><p role="alert">{t(`projectRestore.${busy?"pending":error||"unknown"}`)}</p>{pendingControls}</div>:!open&&error?<p role="alert">{t(`projectRestore.${error}`)}</p>:null}
   <Dialog open={open} onOpenChange={value=>{setOpen(value);if(!value&&!pending){removeRestoreDraft(user?.id,project.project_id);setReason("");setError("");}}}>
    {canStart?<DialogTrigger asChild><Button variant="outline">{t("projectRestore.action")}</Button></DialogTrigger>:null}
    <DialogContent className="max-h-[90dvh] overflow-y-auto">

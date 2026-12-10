@@ -115,6 +115,8 @@ export const semantic = {
   mutedForeground: "var(--muted-foreground)",
   accent: "var(--accent)",
   accentForeground: "var(--accent-foreground)",
+  highlight: "var(--highlight)",
+  highlightForeground: "var(--highlight-foreground)",
   destructive: "var(--destructive)",
   destructiveForeground: "var(--destructive-foreground)",
   success: "var(--success)",

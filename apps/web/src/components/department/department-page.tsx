@@ -553,21 +553,23 @@ export function DepartmentPage({ slug }: DepartmentPageProps) {
                     </span>
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-                        <button
+                        <Button
                           id="button-backFromDepartmentToBusiness"
                           type="button"
+                          variant="ghost"
+                          size="xs"
                           onClick={() =>
                             navigate(
                               `/${PATHS.BUSINESS}/${businessId ?? ""}`.replace(/\/+$/, ""),
                             )
                           }
-                          className="inline-flex items-center gap-1 transition-colors hover:text-foreground"
+                          className="h-auto gap-1 px-0 py-0 text-xs font-normal text-muted-foreground hover:bg-transparent hover:text-foreground dark:hover:bg-transparent"
                         >
                           <ArrowRight className="size-3.5 rtl:rotate-0 ltr:rotate-180" aria-hidden="true" />
                           <span id="text-departmentBusinessName">
                             {business?.name || t("businessDepartment.back")}
                           </span>
-                        </button>
+                        </Button>
                         <span aria-hidden="true">/</span>
                         <span>{isFa ? "واحدهای تخصصی" : "Specialty Units"}</span>
                       </div>
@@ -631,7 +633,7 @@ export function DepartmentPage({ slug }: DepartmentPageProps) {
             className={
               actionMessage.includes("خطا") || actionMessage.includes("نامعتبر")
                 ? "mb-4 text-destructive bg-destructive/10 border border-destructive/20 p-3 rounded-md text-sm font-medium"
-                : "mb-4 text-emerald-700 bg-emerald-50 border border-emerald-200 p-3 rounded-md text-sm font-medium"
+                : "mb-4 text-success-700 bg-success-50 border border-success-200 dark:text-success-300 dark:bg-success-950/40 dark:border-success-500/40 p-3 rounded-md text-sm font-medium"
             }
           >
             {actionMessage}

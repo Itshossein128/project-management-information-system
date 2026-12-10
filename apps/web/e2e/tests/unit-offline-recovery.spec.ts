@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { E2E_USERS, loginAs } from "../helpers/auth";
 import { createProjectViaApi } from "../helpers/project";
+import { markToursSeen } from "../helpers/tour";
 
 test.describe("US2 — local draft recovery (T025)", () => {
   test.setTimeout(180_000);
@@ -17,6 +18,12 @@ test.describe("US2 — local draft recovery (T025)", () => {
       baseURL: "http://127.0.0.1:5173",
     });
     const page = context.pages()[0] ?? (await context.newPage());
+    await markToursSeen(
+      page,
+      "department-electrical",
+      "unit-report-activities",
+      "unit-report-measurement-error",
+    );
     await loginAs(page, E2E_USERS.admin);
     const projectBase = await createProjectViaApi(page);
     const date = "2026-10-27";

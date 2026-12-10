@@ -168,6 +168,12 @@ class ProjectDetailSerializer(serializers.ModelSerializer):
     can_undo_completion = serializers.SerializerMethodField()
     can_view_status_undo_history = serializers.SerializerMethodField()
     status_undo_remediation = serializers.SerializerMethodField()
+    can_edit_progress_weights = serializers.SerializerMethodField()
+
+    def get_can_edit_progress_weights(self, obj):
+        from projects.progress_weights import can_edit_progress_weights
+        request = self.context.get('request')
+        return bool(request and can_edit_progress_weights(obj, request.user))
 
     def _undo_has(self, obj, permission):
         from permissions.project import member_has_codename
@@ -234,6 +240,7 @@ class ProjectDetailSerializer(serializers.ModelSerializer):
             'measurement_unit',
             'progress_time_weight_override',
             'progress_cost_weight_override',
+            'can_edit_progress_weights',
             'created_at',
             'updated_at',
         ]
@@ -350,6 +357,8 @@ class ProjectUpdateSerializer(ProjectLifecycleWriteGuard, serializers.ModelSeria
             'cut_off_date',
             'owning_unit',
             'measurement_unit',
+            'progress_time_weight_override',
+            'progress_cost_weight_override',
         ]
 
     def validate_project_code(self, value):
@@ -362,7 +371,52 @@ class ProjectUpdateSerializer(ProjectLifecycleWriteGuard, serializers.ModelSeria
         return _validate_project_contract_type(value, previous=previous)
 
     def validate(self, attrs):
+        from rest_framework.exceptions import PermissionDenied
+        from projects.progress_weights import (
+            PROGRESS_WEIGHT_FIELDS,
+            can_edit_progress_weights,
+            localized_message,
+            validate_progress_weight_pair,
+        )
+
         instance: Project = self.instance
+        request = self.context.get('request')
+        weight_keys_present = PROGRESS_WEIGHT_FIELDS & set(attrs.keys())
+        if weight_keys_present:
+            if instance is not None:
+                incoming_time = attrs.get(
+                    'progress_time_weight_override',
+                    instance.progress_time_weight_override,
+                )
+                incoming_cost = attrs.get(
+                    'progress_cost_weight_override',
+                    instance.progress_cost_weight_override,
+                )
+                is_changing = (
+                    incoming_time != instance.progress_time_weight_override
+                    or incoming_cost != instance.progress_cost_weight_override
+                )
+                if is_changing and not can_edit_progress_weights(
+                    instance,
+                    request.user if request else None,
+                ):
+                    raise PermissionDenied()
+            if weight_keys_present != PROGRESS_WEIGHT_FIELDS:
+                raise serializers.ValidationError(
+                    localized_message(
+                        request,
+                        fa='هر دو ضریب زمان و هزینه باید با هم ثبت یا با هم خالی شوند.',
+                        en='Both time and cost weight overrides must be provided together.',
+                    )
+                )
+            time_val, cost_val = validate_progress_weight_pair(
+                attrs['progress_time_weight_override'],
+                attrs['progress_cost_weight_override'],
+                request=request,
+            )
+            attrs['progress_time_weight_override'] = time_val
+            attrs['progress_cost_weight_override'] = cost_val
+
         if instance and instance.status in PROTECTED_WHEN_STATUSES:
             blocked = [k for k in attrs if k in PROTECTED_PROJECT_FIELDS]
             if blocked:
@@ -380,8 +434,11 @@ class ProjectUpdateSerializer(ProjectLifecycleWriteGuard, serializers.ModelSeria
     def update(self, instance, validated_data):
         from django.db import transaction
         from projects.lifecycle_service import lock_project, save_project, assert_project_patch_allowed
+        from projects.progress_weights import PROGRESS_WEIGHT_FIELDS, record_progress_weights_audit
         with transaction.atomic():
             fresh = lock_project(instance)
+            before_time = fresh.progress_time_weight_override
+            before_cost = fresh.progress_cost_weight_override
             request = self.context.get('request')
             assert_project_patch_allowed(fresh, request.user if request else None, validated_data)
             self.instance = fresh
@@ -391,6 +448,18 @@ class ProjectUpdateSerializer(ProjectLifecycleWriteGuard, serializers.ModelSeria
                 setattr(fresh, key, value)
             if changed:
                 save_project(fresh, changed)
+                if PROGRESS_WEIGHT_FIELDS & set(changed):
+                    record_progress_weights_audit(
+                        fresh,
+                        request.user if request else None,
+                        before_time=before_time,
+                        before_cost=before_cost,
+                        after_time=fresh.progress_time_weight_override,
+                        after_cost=fresh.progress_cost_weight_override,
+                        path=request.path if request else f'/api/v1/projects/{fresh.pk}/',
+                        http_method=request.method if request else 'PATCH',
+                        request=request,
+                    )
             return fresh
 
 

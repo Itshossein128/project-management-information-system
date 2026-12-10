@@ -20,3 +20,30 @@ sub_reports/tests/test_sync_operations_api.py::test_independent_operations_commi
 
 The v2 API, idempotency, correction transfer, validation, and derived-readonly tests passed 10/10 on `52da5249` with the A.8.02 working changes. In a separate database `test_sync_concurrent_replay.py` and `test_offline_sync_migrations.py` passed 4/4. Both pytest runs exited 0.
 
+# Phase 7 convergence verification — 2026-12-07
+
+Checkout `40a463f3` (`develop`) + working tree · Python 3.12.3 · Django 4.2.11 · pytest 9.1.1 · PostgreSQL 16 (`:5433`) + Redis (`:6379`) · `V2_OFFLINE_SYNC_ENABLED=true`, `CELERY_TASK_ALWAYS_EAGER=true`, `AUDIT_LOG_ASYNC=false`.
+
+Command:
+
+```bash
+cd apps/api/core && set -a && source ../../../.env && set +a && \
+  export CELERY_TASK_ALWAYS_EAGER=true AUDIT_LOG_ASYNC=false V2_OFFLINE_SYNC_ENABLED=true && \
+  ../.venv/bin/python -m pytest \
+    sub_reports/tests/test_sync_operations_api.py \
+    sub_reports/tests/test_sync_operation_idempotency.py \
+    sub_reports/tests/test_sync_concurrent_replay.py \
+    sub_reports/tests/test_offline_target_isolation.py \
+    sub_reports/tests/test_offline_correction_transfer.py \
+    field_reports/tests/test_daily_report_derived_readonly.py \
+    -v --tb=short
+```
+
+Result: **16 passed, 2 warnings in 100.17s (exit 0)**.
+- `test_sync_operations_api.py`: 2 passed
+- `test_sync_operation_idempotency.py`: 3 passed
+- `test_offline_target_isolation.py`: 3 passed
+- `test_offline_correction_transfer.py`: 4 passed
+- `test_daily_report_derived_readonly.py`: 3 passed
+- `test_sync_concurrent_replay.py`: 1 passed
+

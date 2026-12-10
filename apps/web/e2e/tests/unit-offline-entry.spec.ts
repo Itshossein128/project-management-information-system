@@ -13,11 +13,19 @@
 import { expect, test } from "@playwright/test";
 import { E2E_USERS, loginAs } from "../helpers/auth";
 import { createProjectViaApi } from "../helpers/project";
+import { markToursSeen } from "../helpers/tour";
 
 test.describe("US1 — Offline Entry in Current Unit Page (T018)", () => {
   test.setTimeout(120_000);
 
   test.beforeEach(async ({ page }) => {
+    await markToursSeen(
+      page,
+      "department-electrical",
+      "department-machinery",
+      "unit-report-activities",
+      "unit-report-measurement-error",
+    );
     await loginAs(page, E2E_USERS.admin);
   });
 

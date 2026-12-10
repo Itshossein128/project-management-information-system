@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { selectHeaderLanguage } from '../helpers/navigation';
 import fs from 'node:fs';
 import path from 'node:path';
 const fixture = JSON.parse(fs.readFileSync(process.env.A7P5_BROWSER_FIXTURES!, 'utf8'));
@@ -18,7 +19,7 @@ for (const item of fixture.cases) {
       sessionStorage.setItem(`schedule-import-attempt:${auth.user.id}:${item.project}`, JSON.stringify({user_id:auth.user.id,project_id:item.project,task_id:item.predecessor,file_name:'plan.xml',recognized_kind:'xml',replace:false}));
     }, { auth: fixture.auth, item });
     await page.goto(`/projects/${item.project}/wbs`);
-    await page.locator(`#button-language-${item.lang}`).click();
+    await selectHeaderLanguage(page, item.lang);
     await page.getByTestId('msp-import-btn').focus(); await page.keyboard.press('Enter');
     const dialog = page.getByRole('dialog');
     await expect(dialog.getByTestId('msp-import-fatal-error')).toBeVisible();

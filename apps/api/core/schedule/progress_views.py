@@ -1,6 +1,8 @@
 """Progress dashboard API views."""
 
-from datetime import date
+from datetime import date, datetime
+from decimal import Decimal
+from zoneinfo import ZoneInfo
 
 from django.core.cache import cache
 from django.db import transaction
@@ -9,20 +11,26 @@ from django.utils import timezone
 from drf_spectacular.utils import extend_schema
 from rest_framework import serializers, status
 from rest_framework.exceptions import PermissionDenied
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import SAFE_METHODS, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from common.cache_helpers import cache_key, get_cached_or_compute
 from common.jalali import parse_jalali_or_gregorian
-from permissions.project import HasProjectPermission, IsProjectMember
-from master_data.models import ProjectMemberRole
+from permissions.project import HasProjectPermission, IsProjectMember, active_member_has_codename
 from projects.lifecycle_service import assert_not_archived_mutable, lock_project, save_project
 from projects.models import Activity, Project
+from projects.progress_weights import (
+    can_edit_progress_weights,
+    localized_message,
+    record_progress_weights_audit,
+    validate_progress_weight_pair,
+)
 from schedule.services.evm_service import compute_evm
 from schedule.services.evm_slice_service import build_evm_by_cbs, build_evm_by_phase
 from schedule.services.measurement_service import ProgressValidationError, record_manual_progress
 from schedule.services.progress_service import (
+    _is_verified_org_observer,
     get_activity_progress_breakdown,
     get_progress_history,
     get_progress_snapshot,
@@ -51,31 +59,77 @@ class ProgressBaseView(APIView):
         return self.view_permission
 
     def get_project(self):
-        return get_object_or_404(Project, pk=self.kwargs['project_pk'])
+        return get_object_or_404(Project.objects.select_related('owning_unit'), pk=self.kwargs['project_pk'])
+
+    def _assert_read_scope(self, request, project):
+        """Enforce active membership or verified same-organization observation (Constitution I)."""
+        if active_member_has_codename(request.user, project.id, self.required_permission):
+            return
+        if request.method in SAFE_METHODS and _is_verified_org_observer(request.user, project):
+            return
+        raise PermissionDenied()
 
 
 def _can_edit_progress_weights(project, user):
-    return ProjectMemberRole.objects.filter(
-        member__project=project,
-        member__user=user,
-        member__status='active',
-        role__role_name__in=('project_manager', 'project_controls'),
-    ).exists()
+    return can_edit_progress_weights(project, user)
 
 
 class ProgressWeightsSerializer(serializers.Serializer):
     time_pct = serializers.DecimalField(max_digits=5, decimal_places=2, min_value=0, max_value=100, allow_null=True)
+    cost_pct = serializers.DecimalField(
+        max_digits=5, decimal_places=2, min_value=0, max_value=100, allow_null=True, required=False,
+    )
+
+    def validate(self, attrs):
+        request = self.context.get('request')
+        time_pct = attrs['time_pct']
+        if 'cost_pct' in attrs:
+            cost_pct = attrs['cost_pct']
+        else:
+            cost_pct = None if time_pct is None else (Decimal('100') - time_pct)
+        time_val, cost_val = validate_progress_weight_pair(time_pct, cost_pct, request=request)
+        attrs['time_pct'] = time_val
+        attrs['cost_pct'] = cost_val
+        return attrs
 
 
 class ProjectProgressSnapshotView(ProgressBaseView):
+    @property
+    def required_permission(self):
+        if getattr(self, 'request', None) is not None and self.request.method == 'PATCH':
+            return self.edit_permission
+        return super().required_permission
+
     @extend_schema(summary='Project progress snapshot', tags=['Progress'])
     def get(self, request, project_pk):
         project = self.get_project()
-        as_of = _parse_date(request.query_params.get('as_of'), timezone.localdate())
+        self._assert_read_scope(request, project)
+        reconciliation_requested = request.query_params.get('reconciliation', '').lower() in ('true', '1')
+        default_date = (
+            datetime.now(ZoneInfo('Asia/Tehran')).date()
+            if reconciliation_requested
+            else timezone.localdate()
+        )
+        try:
+            as_of = _parse_date(request.query_params.get('as_of'), default_date)
+        except (ValueError, TypeError):
+            return Response(
+                {
+                    'error': {
+                        'code': 'invalid_report_date',
+                        'message': localized_message(
+                            request,
+                            fa='تاریخ گزارش نامعتبر است. از قالب معتبر میلادی (YYYY-MM-DD) یا هجری شمسی (YYYY/MM/DD) استفاده کنید.',
+                            en='Invalid report date. Use a valid Gregorian (YYYY-MM-DD) or Solar Hijri (YYYY/MM/DD) date.',
+                        ),
+                    }
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         data = get_progress_snapshot(project.id, as_of)
-        if request.query_params.get('reconciliation', '').lower() in ('true', '1'):
+        if reconciliation_requested:
             from schedule.services.progress_service import calculate_reconciled_progress
-            data['reconciliation'] = calculate_reconciled_progress(project.id, as_of)
+            data['reconciliation'] = calculate_reconciled_progress(project.id, as_of, user=request.user)
             data['can_edit_progress_weights'] = _can_edit_progress_weights(project, request.user)
         return Response(data)
 
@@ -86,12 +140,24 @@ class ProjectProgressSnapshotView(ProgressBaseView):
             if not _can_edit_progress_weights(project, request.user):
                 raise PermissionDenied()
             assert_not_archived_mutable(project, request.user)
-            serializer = ProgressWeightsSerializer(data=request.data)
+            serializer = ProgressWeightsSerializer(data=request.data, context={'request': request})
             serializer.is_valid(raise_exception=True)
-            time_pct = serializer.validated_data['time_pct']
-            project.progress_time_weight_override = time_pct
-            project.progress_cost_weight_override = None if time_pct is None else 100 - time_pct
+            before_time = project.progress_time_weight_override
+            before_cost = project.progress_cost_weight_override
+            project.progress_time_weight_override = serializer.validated_data['time_pct']
+            project.progress_cost_weight_override = serializer.validated_data['cost_pct']
             save_project(project, ('progress_time_weight_override', 'progress_cost_weight_override'))
+            record_progress_weights_audit(
+                project,
+                request.user,
+                before_time=before_time,
+                before_cost=before_cost,
+                after_time=project.progress_time_weight_override,
+                after_cost=project.progress_cost_weight_override,
+                path=request.path,
+                http_method=request.method,
+                request=request,
+            )
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 

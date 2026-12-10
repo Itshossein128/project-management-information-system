@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { session, visit } from "../helpers/navigation";
+import { selectHeaderLanguage, session, signOutFromHeader, visit } from "../helpers/navigation";
 const id="11111111-1111-4111-8111-111111111111";
 const base=`/api/v1/projects/${id}`;
 const path=`/projects/${id}/overview`;
@@ -90,7 +90,7 @@ for(const language of ['fa','en'] as const) for(const operation of ['resume','un
   await page.route(`**${base}/status-undo-attempts/${operation}/*/`,r=>r.fulfill({json:{outcome:'not_recorded',receipt:null,current_project:{status:operation==='resume'?'suspended':'completed'}}}));
   await visit(page,path,language);await page.getByRole('button',{name:labels[language][operation],exact:true}).click();await page.getByRole('dialog').getByLabel(labels[language].reason,{exact:true}).fill('Frozen reason across reload');await page.getByRole('dialog').getByRole('button',{name:labels[language].confirm,exact:true}).click();
   await expect(page.getByRole('alert').filter({hasText:language==='fa'?'نتیجهٔ درخواست مشخص نیست':'The result is unknown'})).toBeVisible();
-  await page.reload();await page.locator(`#button-language-${language}`).click();
+  await page.reload();await selectHeaderLanguage(page, language);
   await page.getByRole('button',{name:language==='fa'?'بررسی نتیجه':'Check result',exact:true}).click();
   await expect(page.getByTestId(`status-undo-unresolved-${operation}`)).toBeVisible();
   await page.getByRole('button',{name:language==='fa'?'ارسال دوبارهٔ همین درخواست':'Retry same request',exact:true}).click();
@@ -119,7 +119,7 @@ for(const language of ['fa','en'] as const) test(`${language} US3 sent dismissal
  await visit(page,path,language);await page.getByRole('button',{name:labels[language].resume,exact:true}).click();await page.getByRole('dialog').getByLabel(labels[language].reason,{exact:true}).fill('Private pending reason');await page.getByRole('dialog').getByRole('button',{name:labels[language].confirm,exact:true}).click();
  await expect.poll(()=>page.evaluate(()=>Object.keys(sessionStorage).filter(k=>k.startsWith('velora:status-undo-pending:')).length)).toBe(1);
  await page.keyboard.press('Escape');await expect(page.getByTestId('status-undo-unresolved-resume')).toBeVisible();
- await page.locator('#button-appHeaderSignOut').click();await expect(page).toHaveURL(/\/login/);
+ await signOutFromHeader(page);await expect(page).toHaveURL(/\/login/);
  await expect.poll(()=>page.evaluate(()=>Object.keys(sessionStorage).filter(k=>k.startsWith('velora:status-undo-')).length)).toBe(0);await deliver!();await expect(page.getByText('Private pending reason',{exact:true})).toHaveCount(0);
 });
 for(const language of ['fa','en'] as const) test(`${language} US3 lost authority clears the private attempt and stops retries`,async({page})=>{
@@ -205,7 +205,7 @@ for(const language of ['fa','en'] as const) for(const late of [false,true]) {
   await page.evaluate(()=>{(window as unknown as {convergenceDocument:string}).convergenceDocument='same-spa-document';});
   if(late){await page.getByTestId('status-undo-history-next').click();await expect.poll(()=>Boolean(deliver)).toBe(true);}
   try {
-   await page.locator('#button-appHeaderSignOut').click();await expect(page).toHaveURL(/\/login/);
+   await signOutFromHeader(page);await expect(page).toHaveURL(/\/login/);
    await page.getByTestId('login-phone-input').fill('+10000000002');await page.getByTestId('login-password-input').fill('mock-only-password');await page.getByTestId('login-submit-btn').click();
    await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('auth_user')??'null')?.id)).toBe(userB.id);
    if(isMobile){await page.locator('#button-openMobileNav').click();await page.getByRole('dialog').locator('#button-sidebarNav-workspace-projects').click();}

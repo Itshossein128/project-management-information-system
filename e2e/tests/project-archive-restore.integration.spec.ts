@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { realActors, realSession, createArchivedProject, assertResponse, grantOrdinaryProjectAuthority } from "../helpers/project-archive-restore";
-import { visit } from "../helpers/navigation";
+import { selectHeaderLanguage, visit } from "../helpers/navigation";
 for (const language of ["fa","en"] as const) {
  for (const origin of ["active","suspended","completed"] as const) {
   test(`${language} real nonmember admin restores ${origin} exactly`,async({page,request})=>{
@@ -81,7 +81,7 @@ for(const language of ["fa","en"] as const) {
   await page.getByRole("dialog").getByRole("button",{name:language==="fa"?"تأیید بازگردانی":"Confirm restoration",exact:true}).click();
   await expect.poll(()=>forwarded).toBe(true);
   await expect(page.getByRole("alert").filter({hasText:language==="fa"?"نتیجهٔ درخواست مشخص نیست":"The result is unknown"})).toBeVisible();
-  await page.reload();await page.locator(`#button-language-${language}`).click();await page.getByRole("button",{name:language==="fa"?"بررسی نتیجه":"Check result",exact:true}).click();
+  await page.reload();await selectHeaderLanguage(page, language);await page.getByRole("button",{name:language==="fa"?"بررسی نتیجه":"Check result",exact:true}).click();
   await expect(page.getByTestId("restore-unresolved")).not.toBeVisible();
   const result=await assertResponse(await request.get(`${p.base}restore-attempts/${sent!.request_id}/`,{headers}));
   expect(result.outcome).toBe("completed");expect(result.receipt.reason).toBe("Committed response lost once");

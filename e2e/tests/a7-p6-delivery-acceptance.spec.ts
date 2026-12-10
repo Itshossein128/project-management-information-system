@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { expect, test } from '@playwright/test';
+import { selectHeaderLanguage } from '../helpers/navigation';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -191,7 +192,7 @@ for (const item of [
       { auth: fixture.admin_auth, lang: item.lang },
     );
     await page.goto(`/projects/${fixture.project_main}/overview`);
-    await page.locator(`#button-language-${item.lang}`).click();
+    await selectHeaderLanguage(page, item.lang);
     await expect.poll(async () => page.evaluate(() => document.documentElement.dir)).toBe(item.lang === 'fa' ? 'rtl' : 'ltr');
     const lifecycleBar = page.getByTestId('project-lifecycle-bar');
     await expect(lifecycleBar).toBeVisible({ timeout: 30_000 });
@@ -245,7 +246,7 @@ for (const item of fixture.cases) {
     );
 
     await page.goto(`/projects/${item.project}/wbs`);
-    await page.locator(`#button-language-${item.lang}`).click();
+    await selectHeaderLanguage(page, item.lang);
 
     await expect
       .poll(async () => page.evaluate(() => document.documentElement.dir))

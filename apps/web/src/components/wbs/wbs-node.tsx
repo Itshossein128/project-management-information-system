@@ -29,8 +29,8 @@ const revealClasses =
 const NO_RESPONSIBLE = "__none__";
 const STATUS_STYLES: Record<string, string> = {
   draft: "bg-muted text-muted-foreground",
-  completed: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300",
-  on_hold: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300",
+  completed: "bg-success-100 text-success-800 dark:bg-success-950 dark:text-success-300",
+  on_hold: "bg-warning-100 text-warning-800 dark:bg-warning-950 dark:text-warning-300",
 };
 const STATUS_KEYS: Record<string, string> = {
   draft: "wbs.statusDraft",
@@ -441,21 +441,23 @@ export function WBSNodeRow({
         )}
 
         {canEdit && !editing ? (
-          <button
+          <Button
             type="button"
-            className={`inline-flex size-7 items-center justify-center rounded-md hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${revealClasses}`}
+            variant="ghost"
+            size="icon-sm"
+            className={`size-7 ${revealClasses}`}
             onClick={() => setEditing(true)}
             aria-label={t("wbs.edit")}
           >
             <Pencil className="size-3.5 text-muted-foreground" />
-          </button>
+          </Button>
         ) : null}
 
         {!editing ? (
         <div className="ms-auto flex shrink-0 items-center gap-3">
           {weightWarning && (
             <span
-              className="text-amber-600"
+              className="text-warning-600"
               title={t("wbs.weightWarning")}
               role="img"
               aria-label={t("wbs.weightWarning")}

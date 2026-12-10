@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Lock } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { cn } from "@/app/lib/utils";
 
 export interface EmptyStateProps {
@@ -39,19 +40,20 @@ export function EmptyState({
 
 /** Consistent "you don't have permission" state. */
 export function AccessDenied({
-  description = "برای مشاهده این بخش به مجوز مربوطه نیاز است.",
-  title = "دسترسی ندارید",
+  description,
+  title,
   className,
 }: {
   description?: string;
   title?: string;
   className?: string;
 }) {
+  const { t } = useTranslation();
   return (
     <EmptyState
       icon={<Lock />}
-      title={title}
-      description={description}
+      title={title ?? t("common.accessDenied", "دسترسی ندارید")}
+      description={description ?? t("common.accessDeniedDescription", "برای مشاهده این بخش به مجوز مربوطه نیاز است.")}
       className={className}
     />
   );
@@ -59,7 +61,7 @@ export function AccessDenied({
 
 /** Consistent "not found" state (e.g. missing project/record). */
 export function NotFoundState({
-  title = "یافت نشد",
+  title,
   description,
   className,
 }: {
@@ -67,5 +69,12 @@ export function NotFoundState({
   description?: string;
   className?: string;
 }) {
-  return <EmptyState title={title} description={description} className={className} />;
+  const { t } = useTranslation();
+  return (
+    <EmptyState
+      title={title ?? t("common.notFound", "یافت نشد")}
+      description={description}
+      className={className}
+    />
+  );
 }

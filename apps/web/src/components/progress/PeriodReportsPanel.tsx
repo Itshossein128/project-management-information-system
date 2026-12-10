@@ -174,7 +174,7 @@ export function PeriodReportsPanel({ projectId }: { projectId: string }) {
                 ({formatDisplayDate(r.period_start)} تا {formatDisplayDate(r.period_end)})
               </span>
               {r.status === "approved" && (
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+                <CheckCircle2 className="h-3.5 w-3.5 text-success-500" />
               )}
             </Button>
           ))
@@ -198,7 +198,7 @@ export function PeriodReportsPanel({ projectId }: { projectId: string }) {
                 <span>بازه: {formatDisplayDate(detail.period_start)} تا {formatDisplayDate(detail.period_end)}</span>
                 {detail.serial_number && (
                   <span className="flex items-center gap-1 font-mono font-medium text-foreground">
-                    <Award className="h-3.5 w-3.5 text-amber-500" />
+                    <Award className="h-3.5 w-3.5 text-warning-500" />
                     شماره سریال رسمی: {detail.serial_number}
                   </span>
                 )}
@@ -226,11 +226,11 @@ export function PeriodReportsPanel({ projectId }: { projectId: string }) {
           {/* Header Warnings */}
           {detail.warnings && detail.warnings.length > 0 && (
             <div
-              className="space-y-1.5 rounded-lg border border-amber-300 bg-amber-50 p-3 text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
+              className="space-y-1.5 rounded-lg border border-warning-300 bg-warning-50 p-3 text-warning-900 dark:border-warning-800 dark:bg-warning-950/40 dark:text-warning-200"
               data-testid="report-warnings-banner"
             >
               <div className="flex items-center gap-2 font-medium text-sm">
-                <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                <AlertTriangle className="h-4 w-4 text-warning-600 dark:text-warning-400" />
                 اخطارهای هدر گزارش (عدم انطباق یا گزارش‌های روزانه تأییدنشده):
               </div>
               <ul className="list-inside list-disc space-y-0.5 text-xs">
@@ -261,7 +261,7 @@ export function PeriodReportsPanel({ projectId }: { projectId: string }) {
                         <span>{f.section}</span>
                         {f.is_overridden && (
                           <span
-                            className="font-bold text-amber-600"
+                            className="font-bold text-warning-600"
                             title="این مقدار بازنویسی شده است (دارای پی‌نوشت)"
                           >
                             *
@@ -350,7 +350,7 @@ export function PeriodReportsPanel({ projectId }: { projectId: string }) {
 
       {/* Override Dialog / Form */}
       {overrideFigure && (
-        <div className="space-y-3 rounded-lg border border-amber-300 bg-amber-50/50 p-4 dark:border-amber-800 dark:bg-amber-950/20">
+        <div className="space-y-3 rounded-lg border border-warning-300 bg-warning-50/50 p-4 dark:border-warning-800 dark:bg-warning-950/20">
           <div className="flex items-center justify-between">
             <h3 className="font-semibold text-sm">
               بازنویسی کنترل‌شده شاخص: {overrideFigure.section}
@@ -455,7 +455,7 @@ export function PeriodReportsPanel({ projectId }: { projectId: string }) {
                         {renderNestedValue(item.contributed_quantity)}
                       </td>
                       <td className="p-2 text-muted-foreground">{item.created_by_name || "سیستمی"}</td>
-                      <td className="p-2 text-emerald-600 font-medium">
+                      <td className="p-2 text-success-600 font-medium">
                         {item.approved_by_name || "ناظر کارگاه"}
                       </td>
                     </tr>
@@ -494,10 +494,10 @@ function renderStructuredFigureValue(figure: PeriodReportFigure) {
           <span className="rounded bg-primary/10 px-2 py-0.5 text-primary">
             ساعات کارکرد عادی: {String(val.total_regular_hours ?? 0)} ساعت
           </span>
-          <span className="rounded bg-amber-500/10 px-2 py-0.5 text-amber-700 dark:text-amber-400">
+          <span className="rounded bg-warning-500/10 px-2 py-0.5 text-warning-700 dark:text-warning-400">
             اضافه‌کار: {String(val.total_overtime_hours ?? 0)} ساعت
           </span>
-          <span className="rounded bg-blue-500/10 px-2 py-0.5 text-blue-700 dark:text-blue-400">
+          <span className="rounded bg-info-500/10 px-2 py-0.5 text-info-700 dark:text-info-400">
             کارکرد ماشین‌آلات: {String(val.total_machinery_operating_hours ?? 0)} ساعت
           </span>
         </div>
@@ -540,8 +540,8 @@ function renderStructuredFigureValue(figure: PeriodReportFigure) {
         {items.map((m, idx) => (
           <div key={idx} className="rounded border bg-card px-2.5 py-1 text-[11px] shadow-sm">
             <span className="font-semibold">{String(m.material_name)}: </span>
-            <span className="text-emerald-600">وارده: {String(m.delivered_quantity)} {String(m.unit)}</span> |{" "}
-            <span className="text-amber-600">مصرفی: {String(m.consumed_quantity)} {String(m.unit)}</span>
+            <span className="text-success-600">وارده: {String(m.delivered_quantity)} {String(m.unit)}</span> |{" "}
+            <span className="text-warning-600">مصرفی: {String(m.consumed_quantity)} {String(m.unit)}</span>
           </div>
         ))}
       </div>
@@ -554,7 +554,7 @@ function renderStructuredFigureValue(figure: PeriodReportFigure) {
     if (activities.length === 0) return <span className="text-xs text-muted-foreground">فعالیتی تکمیل نشده</span>;
     return (
       <div className="space-y-1 text-xs">
-        <span className="font-semibold text-emerald-600">تعداد تکمیل‌شده: {activities.length}</span>
+        <span className="font-semibold text-success-600">تعداد تکمیل‌شده: {activities.length}</span>
         <div className="flex flex-wrap gap-1.5">
           {activities.map((a, idx) => (
             <span key={idx} className="rounded border bg-card px-2 py-0.5 text-[11px]">
@@ -572,13 +572,13 @@ function renderStructuredFigureValue(figure: PeriodReportFigure) {
     return (
       <div className="space-y-1.5 text-xs">
         <div className="flex flex-wrap gap-2 font-medium">
-          <span className="rounded bg-rose-500/10 px-2 py-0.5 text-rose-700 dark:text-rose-400">
+          <span className="rounded bg-danger-500/10 px-2 py-0.5 text-danger-700 dark:text-danger-400">
             حوادث اتلاف وقت: {String(val.lost_time_injuries ?? 0)}
           </span>
-          <span className="rounded bg-amber-500/10 px-2 py-0.5 text-amber-700 dark:text-amber-400">
+          <span className="rounded bg-warning-500/10 px-2 py-0.5 text-warning-700 dark:text-warning-400">
             شبه‌حوادث: {String(val.near_misses ?? 0)}
           </span>
-          <span className="rounded bg-blue-500/10 px-2 py-0.5 text-blue-700 dark:text-blue-400">
+          <span className="rounded bg-info-500/10 px-2 py-0.5 text-info-700 dark:text-info-400">
             زیست‌محیطی: {String(val.environmental_events ?? 0)}
           </span>
         </div>
@@ -602,10 +602,10 @@ function renderStructuredFigureValue(figure: PeriodReportFigure) {
         <span className="rounded bg-primary/10 px-2 py-0.5 text-primary">
           کل بازرسی‌ها: {String(val.total_inspections ?? 0)}
         </span>
-        <span className="rounded bg-emerald-500/10 px-2 py-0.5 text-emerald-700 dark:text-emerald-400">
+        <span className="rounded bg-success-500/10 px-2 py-0.5 text-success-700 dark:text-success-400">
           تأییدشده: {String(val.passed ?? 0)}
         </span>
-        <span className="rounded bg-rose-500/10 px-2 py-0.5 text-rose-700 dark:text-rose-400">
+        <span className="rounded bg-danger-500/10 px-2 py-0.5 text-danger-700 dark:text-danger-400">
           مردود/عدم انطباق: {String(val.failed ?? val.non_conformance_reports ?? 0)}
         </span>
       </div>
@@ -621,7 +621,7 @@ function renderStructuredFigureValue(figure: PeriodReportFigure) {
         <span className="font-medium text-primary">
           SPI: {val.spi !== null && val.spi !== undefined ? Number(val.spi).toFixed(2) : "ثبت‌نشده"}
         </span> |{" "}
-        <span className="font-medium text-emerald-600">
+        <span className="font-medium text-success-600">
           CPI: {val.cpi !== null && val.cpi !== undefined ? Number(val.cpi).toFixed(2) : "ثبت‌نشده"}
         </span>
       </div>

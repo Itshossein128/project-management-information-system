@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { session, visit } from "../helpers/navigation";
+import { selectHeaderLanguage, session, signOutFromHeader, visit } from "../helpers/navigation";
 const id = "11111111-1111-4111-8111-111111111111";
 const base = `/api/v1/projects/${id}`;
 const routePath = `/projects/${id}/overview`;
@@ -68,7 +68,7 @@ for(const language of ["fa","en"] as const) {
   const dialog=page.getByRole("dialog");await dialog.getByLabel(labels[language].reason,{exact:true}).fill("Preserve this exact reason");
   await dialog.getByRole("button",{name:labels[language].confirm,exact:true}).click();
   await expect(page.getByRole("alert").filter({hasText:language==="fa"?"نتیجهٔ درخواست مشخص نیست":"The result is unknown"})).toBeVisible();
-  await page.reload();await page.locator(`#button-language-${language}`).click();
+  await page.reload();await selectHeaderLanguage(page, language);
   await page.getByRole("button",{name:language==="fa"?"بررسی نتیجه":"Check result",exact:true}).click();
   await expect(page.getByTestId("restore-unresolved")).not.toBeVisible();
   expect(submitted?.reason).toBe("Preserve this exact reason");
@@ -114,7 +114,7 @@ test("dismissal does not cancel a sent operation, and logout clears its retained
  await sendRecoveryMock(page);await expect(page.getByRole("alert").filter({hasText:"The result is unknown"})).toBeVisible();
  await page.keyboard.press("Escape");await expect(page.getByTestId("restore-unresolved")).toBeVisible();
  expect(await page.evaluate(()=>Object.keys(sessionStorage).filter(k=>k.startsWith("velora:archive-restore:")).length)).toBe(1);
- await page.locator("#button-appHeaderSignOut").click();
+ await signOutFromHeader(page);
  await expect(page).toHaveURL(/\/login/);
  await expect.poll(()=>page.evaluate(()=>Object.keys(sessionStorage).filter(k=>k.startsWith("velora:archive-restore:")).length)).toBe(0);
 });
@@ -137,7 +137,7 @@ test("a late restoration response after logout does not disclose the old project
   await new Promise<void>(resolve=>{deliver=async()=>{await route.fulfill({json:mockRestoreSuccess(payload)});resolve();};});
  });
  await sendRecoveryMock(page);await expect.poll(()=>Boolean(deliver)).toBe(true);
- await page.keyboard.press("Escape");await page.locator("#button-appHeaderSignOut").click();
+ await page.keyboard.press("Escape");await signOutFromHeader(page);
  await expect(page).toHaveURL(/\/login/);
  await expect.poll(()=>page.evaluate(()=>localStorage.getItem("auth_user"))).toBeNull();
  await deliver!();await page.waitForLoadState("networkidle");
@@ -241,12 +241,12 @@ for(const language of ["fa","en"] as const) {
   await visit(page,`/projects/${otherId}/overview`,language); // Warm B's real project query.
   await expect(page.getByRole("button",{name:labels[language].action,exact:true})).toBeVisible();
   await page.evaluate(({otherId})=>sessionStorage.setItem(`velora:archive-restore:navigation-user:${otherId}`,JSON.stringify({user_id:"navigation-user",project_id:otherId,request_id:otherId,confirmation_token:"signed-B",reason:"Private B reason"})),{otherId});
-  await cachedNavigate(page,routePath);await page.locator(`#button-language-${language}`).click();
+  await cachedNavigate(page,routePath);await selectHeaderLanguage(page, language);
   await page.getByRole("button",{name:labels[language].action,exact:true}).click();
   await page.getByRole("dialog").getByLabel(labels[language].reason,{exact:true}).fill("Independent A reason");
   await page.getByRole("dialog").getByRole("button",{name:labels[language].confirm,exact:true}).click();
   await expect.poll(()=>Boolean(deliver)).toBe(true);await page.keyboard.press("Escape");
-  await cachedNavigate(page,`/projects/${otherId}/overview`);await page.locator(`#button-language-${language}`).click();
+  await cachedNavigate(page,`/projects/${otherId}/overview`);await selectHeaderLanguage(page, language);
   await expect(page.getByTestId("restore-unresolved")).toBeVisible();
   await deliver!();await page.waitForLoadState("networkidle");
   await expect(page.getByTestId("restore-unresolved")).toBeVisible();
@@ -272,7 +272,7 @@ for(const language of ["fa","en"] as const) {
   await page.getByRole("dialog").getByLabel(labels[language].reason,{exact:true}).fill("Old account secret reason");
   await page.getByRole("dialog").getByRole("button",{name:labels[language].confirm,exact:true}).click();
   await expect.poll(()=>Boolean(deliver)).toBe(true);await page.keyboard.press("Escape");
-  await page.locator("#button-appHeaderSignOut").click();await expect(page).toHaveURL(/\/login/);
+  await signOutFromHeader(page);await expect(page).toHaveURL(/\/login/);
   await page.getByTestId("login-phone-input").fill("+10000000009");await page.getByTestId("login-password-input").fill("test-password");await page.getByTestId("login-submit-btn").click();
   await expect(page).not.toHaveURL(/\/login/);
   await page.evaluate(id=>sessionStorage.setItem(`velora:archive-restore:second-account:${id}`,JSON.stringify({user_id:"second-account",project_id:id,request_id:id,confirmation_token:"second-account-token",reason:"Second account private reason"})),id);
@@ -330,7 +330,7 @@ for(const language of ["fa","en"] as const)for(const remediation of ["manager","
   await expect(page).toHaveURL(/\/settings#/);
   await expect(page.getByTestId(remediation==="manager"?"restore-manager-search":"cr-reason")).toBeVisible();
   expect(bodies).toHaveLength(0);expect(await page.evaluate(()=>Object.keys(sessionStorage).filter(k=>k.startsWith("velora:archive-restore:")).length)).toBe(0);
-  ready=true;await cachedNavigate(page,routePath);await page.locator(`#button-language-${language}`).click();
+  ready=true;await cachedNavigate(page,routePath);await selectHeaderLanguage(page, language);
   expect(bodies).toHaveLength(0);await page.getByRole("button",{name:labels[language].action,exact:true}).click();
   const dialog=page.getByRole("dialog");await expect(dialog.getByLabel(labels[language].reason,{exact:true})).toHaveValue(reason);
   await expect.poll(()=>previews).toBe(2);expect(bodies).toHaveLength(0);
@@ -401,7 +401,7 @@ for(const language of ["fa","en"] as const) {
   await dialog.getByLabel(labels[language].reason,{exact:true}).fill("Retained until logout");
   await dialog.getByRole("link",{name:language==="fa"?"تکمیل مدیر پروژه":"Complete project manager",exact:true}).click();
   await expect(page.getByTestId("restore-manager-search")).toBeVisible();
-  await page.locator("#button-appHeaderSignOut").click();await expect(page).toHaveURL(/\/login/);
+  await signOutFromHeader(page);await expect(page).toHaveURL(/\/login/);
   expect(await page.evaluate(()=>Object.keys(sessionStorage).filter(k=>k.startsWith("velora:archive-restore")).length)).toBe(0);
  });
 }

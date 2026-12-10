@@ -29,13 +29,13 @@ export function ProjectNavigation() {
   if (!projectId) return null;
 
   return (
-    <nav id="nav-projectNavigation" aria-label={t("nav.projectNavigation")} className="sticky top-0 z-10 border-b border-border bg-card px-4 py-3 sm:px-6">
-      <div className="mb-2 flex min-w-0 items-center gap-2 text-xs">
+    <nav id="nav-projectNavigation" aria-label={t("nav.projectNavigation")} className="sticky top-0 z-10 border-b border-border bg-card/95 px-4 py-2 backdrop-blur-sm sm:px-6">
+      <div className="mb-1 flex min-w-0 items-center gap-2 text-xs">
         <span className="shrink-0 font-semibold text-muted-foreground">{t("nav.section.project")}</span>
         <span aria-hidden="true" className="text-muted-foreground">/</span>
         <span className="truncate font-medium" title={project?.project_name}>{project?.project_name ?? t("nav.projectWorkspace")}</span>
       </div>
-      <ul className="flex items-center gap-1 overflow-x-auto pb-1">
+      <ul className="flex items-center gap-1 overflow-x-auto pb-0.5">
         {items.map((item) => {
           const label = item.labelI18nKey ? t(item.labelI18nKey, { defaultValue: item.label }) : item.label;
           const Icon = ICONS[item.icon];
@@ -45,7 +45,7 @@ export function ProjectNavigation() {
             <li key={item.labelI18nKey ?? item.path} className="shrink-0">
               <Popover open={openSection === item.path} onOpenChange={(open) => setOpenSection(open ? item.path : null)}>
                 <PopoverTrigger asChild>
-                  <button type="button" aria-current={currentChild ? "location" : undefined} className={cn("flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none", currentChild && "bg-accent text-accent-foreground")}>
+                  <button type="button" aria-current={currentChild ? "location" : undefined} className={cn("flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none", currentChild && "bg-secondary font-semibold text-secondary-foreground ring-1 ring-inset ring-brand-200 dark:ring-brand-800")}>
                     <Icon aria-hidden="true" className="size-4" />
                     {label}
                     <ChevronDown aria-hidden="true" className="size-3.5" />

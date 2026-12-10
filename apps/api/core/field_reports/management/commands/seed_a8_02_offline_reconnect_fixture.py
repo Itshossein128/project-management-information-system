@@ -14,7 +14,9 @@ from uuid import UUID
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
+from django.db.models import QuerySet
 
+from field_reports.models import DailyReport, DailyReportActivity, DailyReportDerivedSource
 from master_data.models import ProjectMember, ProjectMemberRole, Role
 from projects.models import Activity, ActivityStatus, Project, Stakeholder, WBS
 from schedule.services import measurement_service
@@ -24,7 +26,9 @@ from sub_reports.models import (
     DisciplineSubReportActivity,
     DisciplineSubReportLabor,
     DisciplineSubReportMaterial,
+    OfflineOperationReceipt,
     SubReportStatus,
+    UnitReportStatusEvent,
 )
 
 A8_PROJECT_ID = UUID("a8020000-0000-0000-0000-000000000001")
@@ -189,17 +193,28 @@ class Command(BaseCommand):
                 created_by=approver,
             )
 
+        if reset:
+            QuerySet.delete(OfflineOperationReceipt.objects.filter(project=project))
+
         def ensure_draft(report_id, report_date, with_control=False):
-            # Soft-delete any other current mechanical draft on this date (e.g. correction
-            # leftovers from US3) so unique_current_unit_report_per_key is preserved.
+            # Hard-delete any non-canonical mechanical reports (e.g. US3 v2 correction
+            # leftovers) and derived daily reports on this synthetic date so
+            # unique_current_unit_report_per_key and lineage history reset cleanly.
             if reset:
-                DisciplineSubReport.objects.filter(
+                dr_qs = DailyReport.all_objects.filter(project=project, report_date=report_date)
+                dr_ids = list(dr_qs.values_list("id", flat=True))
+                if dr_ids:
+                    QuerySet.delete(DailyReportDerivedSource.objects.filter(daily_report_id__in=dr_ids))
+                    dra_mgr = getattr(DailyReportActivity, "all_objects", DailyReportActivity.objects)
+                    QuerySet.delete(dra_mgr.filter(report_id__in=dr_ids))
+                    QuerySet.delete(dr_qs)
+                extra_reports = DisciplineSubReport.all_objects.filter(
                     project=project,
                     report_date=report_date,
                     unit="mechanical",
-                    is_current=True,
-                ).exclude(pk=report_id).update(is_current=False, is_deleted=True)
-            report, created = DisciplineSubReport.objects.get_or_create(
+                ).exclude(pk=report_id)
+                QuerySet.delete(extra_reports)
+            report, created = DisciplineSubReport.all_objects.get_or_create(
                 pk=report_id,
                 defaults={
                     "project": project,
@@ -217,10 +232,35 @@ class Command(BaseCommand):
                 report.status = SubReportStatus.DRAFT
                 report.is_current = True
                 report.is_deleted = False
+                report.version_number = 1
+                report.supersedes = None
                 report.submitted_by = None
+                report.submitted_at = None
                 report.approved_by = None
+                report.approved_at = None
+                report.rejected_by = None
+                report.rejected_at = None
+                report.rejection_reason = ""
+                report.general_notes = ""
+                report.linked_daily_report = None
                 report.form_code = f"A802-{report_date.isoformat()}"
                 report.save()
+                QuerySet.delete(UnitReportStatusEvent.objects.filter(report_version=report))
+                QuerySet.delete(
+                    DisciplineSubReportLabor.objects.filter(sub_report=report).exclude(
+                        job_title="A802-CONTROL-LABOR"
+                    )
+                )
+                QuerySet.delete(
+                    DisciplineSubReportMaterial.objects.filter(sub_report=report).exclude(
+                        material_description="A802-CONTROL-MATERIAL"
+                    )
+                )
+                QuerySet.delete(
+                    DisciplineSubReportActivity.objects.filter(sub_report=report).exclude(
+                        activity_description="A802-CONTROL-ACTIVITY"
+                    )
+                )
             if with_control:
                 if not report.labor_entries.filter(is_deleted=False).exists():
                     DisciplineSubReportLabor.objects.create(

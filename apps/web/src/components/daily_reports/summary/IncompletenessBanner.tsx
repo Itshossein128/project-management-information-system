@@ -60,7 +60,7 @@ export function IncompletenessBanner({
   const renderCompleteBanner = () => (
     <div
       role='status'
-      className='mb-4 rounded-lg border border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-950 dark:border-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-100'
+      className='mb-4 rounded-lg border border-success-300 bg-success-50 p-4 text-sm text-success-950 dark:border-success-700 dark:bg-success-950/40 dark:text-success-100'
       data-testid='daily-report-complete-banner'
     >
       <div className='font-semibold flex items-center gap-2'>
@@ -91,7 +91,7 @@ export function IncompletenessBanner({
           {driftBanner}
           <div
             role='alert'
-            className='mb-4 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-100'
+            className='mb-4 rounded-lg border border-warning-300 bg-warning-50 p-4 text-sm text-warning-950 dark:border-warning-700 dark:bg-warning-950/40 dark:text-warning-100'
             data-testid='daily-report-config-incomplete-banner'
           >
             <div className='font-semibold'>
@@ -100,7 +100,7 @@ export function IncompletenessBanner({
                 "الگوی گزارش روزانه فعال نشده است",
               )}
             </div>
-            <p className='mt-1 text-xs text-amber-800 dark:text-amber-200'>
+            <p className='mt-1 text-xs text-warning-800 dark:text-warning-200'>
               {t(
                 "dailyReports.summary.configIncompleteDesc",
                 "برای این پروژه و تاریخ، هنوز الگوی واحد‌های الزامی فعال نشده است؛ وضعیت روز تا زمان فعال‌سازی ناقص می‌ماند.",
@@ -122,64 +122,64 @@ export function IncompletenessBanner({
         {driftBanner}
         <div
           role='status'
-          className='mb-4 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-100'
+          className='mb-4 rounded-lg border border-warning-300 bg-warning-50 p-4 text-sm text-warning-950 dark:border-warning-700 dark:bg-warning-950/40 dark:text-warning-100'
           data-testid='daily-report-partial-banner'
         >
-          <div className='font-semibold'>
-            {t("dailyReports.summary.partialTitle", "جمع‌بندی روزانه ناقص است")}
-          </div>
-
-          <div className='mt-2 flex flex-wrap gap-2 items-center text-xs'>
-            <span className='font-medium text-amber-900 dark:text-amber-200'>
-              {t("dailyReports.summary.contributingUnits", "واحدهای ارسال‌شده:")}
-            </span>
-            {completeness.contributing_units.length === 0 ? (
-              <span className='text-muted-foreground'>—</span>
-            ) : (
-              completeness.contributing_units.map((unit) => (
-                <span
-                  key={unit}
-                  className='inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 font-medium text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200'
-                >
-                  {getUnitLabel(unit)}
-                </span>
-              ))
-            )}
-          </div>
-
-          <div className='mt-2 flex flex-wrap gap-2 items-center text-xs'>
-            <span className='font-medium text-rose-900 dark:text-rose-200'>
-              {t("dailyReports.summary.missingUnits", "واحدهای الزامی ارسال‌نشده:")}
-            </span>
-            {completeness.missing_units.map((unit) => {
-              const label = getUnitLabel(unit);
-              const targetUrl =
-                projectId && reportDate
-                  ? `${PATHS.BUSINESS}/${projectId}/${unit}?date=${reportDate}`
-                  : null;
-
-              return targetUrl ? (
-                <Link
-                  key={unit}
-                  to={targetUrl}
-                  className='inline-flex items-center rounded-full border border-rose-300 bg-rose-100 px-2.5 py-0.5 font-medium text-rose-800 underline decoration-rose-400 hover:bg-rose-200 dark:border-rose-700 dark:bg-rose-950/60 dark:text-rose-200'
-                  title={t("dailyReports.summary.goToUnitReport", "ثبت گزارش {{unit}}", {
-                    unit: label,
-                  })}
-                >
-                  {label}
-                </Link>
-              ) : (
-                <span
-                  key={unit}
-                  className='inline-flex items-center rounded-full bg-rose-100 px-2.5 py-0.5 font-medium text-rose-800 dark:bg-rose-900/50 dark:text-rose-200'
-                >
-                  {label}
-                </span>
-              );
-            })}
-          </div>
+        <div className='font-semibold'>
+          {t("dailyReports.summary.partialTitle", "جمع‌بندی روزانه ناقص است")}
         </div>
+
+        <div className='mt-2 flex flex-wrap gap-2 items-center text-xs'>
+          <span className='font-medium text-warning-900 dark:text-warning-200'>
+            {t("dailyReports.summary.contributingUnits", "واحدهای ارسال‌شده:")}
+          </span>
+          {completeness.contributing_units.length === 0 ? (
+            <span className='text-muted-foreground'>—</span>
+          ) : (
+            completeness.contributing_units.map((unit) => (
+              <span
+                key={unit}
+                className='inline-flex items-center rounded-full bg-success-100 px-2.5 py-0.5 font-medium text-success-800 dark:bg-success-900/50 dark:text-success-200'
+              >
+                {getUnitLabel(unit)}
+              </span>
+            ))
+          )}
+        </div>
+
+        <div className='mt-2 flex flex-wrap gap-2 items-center text-xs'>
+          <span className='font-medium text-danger-900 dark:text-danger-200'>
+            {t("dailyReports.summary.missingUnits", "واحدهای الزامی ارسال‌نشده:")}
+          </span>
+          {completeness.missing_units.map((unit) => {
+            const label = getUnitLabel(unit);
+            const targetUrl =
+              projectId && reportDate
+                ? `${PATHS.BUSINESS}/${projectId}/${unit}?date=${reportDate}`
+                : null;
+
+            return targetUrl ? (
+              <Link
+                key={unit}
+                to={targetUrl}
+                className='inline-flex items-center rounded-full border border-danger-300 bg-danger-100 px-2.5 py-0.5 font-medium text-danger-800 underline decoration-danger-400 hover:bg-danger-200 dark:border-danger-700 dark:bg-danger-950/60 dark:text-danger-200'
+                title={t("dailyReports.summary.goToUnitReport", "ثبت گزارش {{unit}}", {
+                  unit: label,
+                })}
+              >
+                {label}
+              </Link>
+            ) : (
+              <span
+                key={unit}
+                className='inline-flex items-center rounded-full bg-danger-100 px-2.5 py-0.5 font-medium text-danger-800 dark:bg-danger-900/50 dark:text-danger-200'
+              >
+                {label}
+              </span>
+            );
+          })}
+        </div>
+      </div>
       </>
     );
   }
@@ -203,7 +203,7 @@ export function IncompletenessBanner({
       {driftBanner}
       <div
         role='status'
-        className='mb-4 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-100'
+        className='mb-4 rounded-lg border border-warning-300 bg-warning-50 px-4 py-3 text-sm text-warning-950 dark:border-warning-700 dark:bg-warning-950/40 dark:text-warning-100'
         data-testid='daily-report-partial-banner'
       >
         {contributing === 0

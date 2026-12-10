@@ -40,7 +40,7 @@ import { useToast } from "@/components/ui/toast";
 function ProjectSettingsContent() {
   const { projectId } = useParams();
   const id = projectId ?? "";
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const toast = useToast();
   const qc = useQueryClient();
@@ -52,6 +52,8 @@ function ProjectSettingsContent() {
     enabled: Boolean(id),
   });
   const canEdit = has("edit_project") && project?.status !== "archived";
+  const canEditProgressWeights =
+    Boolean(project?.can_edit_progress_weights) && project?.status !== "archived";
 
   const {
     data: capabilities = [],
@@ -80,10 +82,35 @@ function ProjectSettingsContent() {
   const measurementUnits = asList(measurementUnitsRaw ?? []);
 
   const [form, setForm] = useState<Partial<CreateProjectPayload>>({});
+  const [weightTimeInput, setWeightTimeInput] = useState<string | null>(null);
+  const [weightError, setWeightError] = useState<string | null>(null);
   const [lockForm, setLockForm] = useState({
     period_start: "",
     period_end: "",
     reason: "",
+  });
+
+  const weightsMutation = useMutation({
+    mutationFn: (payload: {
+      progress_time_weight_override: string | null;
+      progress_cost_weight_override: string | null;
+    }) => updateProject(id, payload),
+    onSuccess: (_data, variables) => {
+      setWeightTimeInput(null);
+      setWeightError(null);
+      toast.success(
+        variables.progress_time_weight_override === null
+          ? t("projectSettings.progressWeightsRestoreSuccess")
+          : t("projectSettings.progressWeightsSaveSuccess"),
+      );
+      void qc.invalidateQueries({ queryKey: ["project", id] });
+      void qc.invalidateQueries({ queryKey: ["progress-snapshot", id] });
+    },
+    onError: (err: Error) => {
+      const msg = err.message || t("projectSettings.progressWeightsSaveError");
+      setWeightError(msg);
+      toast.error(msg);
+    },
   });
 
   const saveMutation = useMutation({
@@ -151,6 +178,40 @@ function ProjectSettingsContent() {
     project.status,
   );
   const isDraftLike = project.status === "draft" || project.status === "pending_approval";
+  const locale = i18n.resolvedLanguage ?? "fa";
+  const percentFmt = new Intl.NumberFormat(locale, {
+    style: "percent",
+    maximumFractionDigits: 2,
+  });
+  const hasWeightOverride =
+    project.progress_time_weight_override != null &&
+    project.progress_cost_weight_override != null;
+  const effectiveTimeWeight = hasWeightOverride
+    ? Number(project.progress_time_weight_override)
+    : 40;
+  const effectiveCostWeight = hasWeightOverride
+    ? Number(project.progress_cost_weight_override)
+    : 60;
+  const displayedTimeInput = weightTimeInput ?? String(effectiveTimeWeight);
+  const parsedTimeInput =
+    displayedTimeInput.trim() === "" ? NaN : Number(displayedTimeInput);
+  const isWeightInputValid =
+    Number.isFinite(parsedTimeInput) && parsedTimeInput >= 0 && parsedTimeInput <= 100;
+  const derivedCostDisplay = isWeightInputValid
+    ? (100 - Number(parsedTimeInput.toFixed(2))).toFixed(2)
+    : "—";
+  const contractRefParts: string[] = [];
+  if (project.contract_number?.trim()) {
+    contractRefParts.push(
+      t("progress.reconciliation.contractNumber", { value: project.contract_number.trim() }),
+    );
+  }
+  if (project.contract_type?.trim()) {
+    contractRefParts.push(
+      t("progress.reconciliation.contractType", { value: project.contract_type.trim() }),
+    );
+  }
+  const contractRefSummary = contractRefParts.join(" · ");
 
   const values = {
     project_name: form.project_name ?? project.project_name,
@@ -219,7 +280,7 @@ function ProjectSettingsContent() {
       <PageHeader
         title={t("projectSettings.title", "تنظیمات پروژه")}
         subtitle={
-          canEdit
+          canEdit || canEditProgressWeights
             ? undefined
             : t("projectSettings.readOnly", "نمایش فقط خواندنی")
         }
@@ -503,6 +564,154 @@ function ProjectSettingsContent() {
       </form>
 
       {protectedLocked ? <ProjectChangeRequestPanel projectId={id} /> : null}
+
+      <section
+        className='mx-auto mt-10 max-w-2xl space-y-4 border-t pt-8'
+        aria-labelledby='project-settings-progress-weights-title'
+        data-testid='project-settings-progress-weights'
+      >
+        <div className='space-y-1'>
+          <h2 id='project-settings-progress-weights-title' className='text-base font-semibold'>
+            {t("projectSettings.progressWeightsTitle")}
+          </h2>
+          <p className='text-sm text-muted-foreground'>
+            {t("projectSettings.progressWeightsHint")}
+          </p>
+        </div>
+
+        <div className='space-y-2 rounded-lg border border-border bg-muted/20 p-4 text-sm'>
+          <div className='flex flex-wrap items-center justify-between gap-2'>
+            <span className='font-medium'>
+              {t("projectSettings.progressWeightsCurrent", {
+                time: percentFmt.format(effectiveTimeWeight / 100),
+                cost: percentFmt.format(effectiveCostWeight / 100),
+              })}
+            </span>
+            <span
+              data-testid='settings-weight-origin'
+              className='inline-flex items-center rounded-full border border-border bg-background px-2.5 py-0.5 text-xs font-medium'
+            >
+              {hasWeightOverride
+                ? t("progress.reconciliation.weightOrigin.contractOverride")
+                : t("progress.reconciliation.weightOrigin.default")}
+            </span>
+          </div>
+          <p className='text-muted-foreground' data-testid='settings-weight-contract-ref'>
+            {t("projectSettings.progressWeightsContractRef")}:{" "}
+            {contractRefSummary || t("projectSettings.progressWeightsNoContractRef")}
+          </p>
+        </div>
+
+        {canEditProgressWeights ? (
+          <form
+            className='space-y-4'
+            noValidate
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!isWeightInputValid) {
+                setWeightError(t("projectSettings.progressWeightsInvalid"));
+                return;
+              }
+              const timeRounded = Number(parsedTimeInput.toFixed(2));
+              const costRounded = Number((100 - timeRounded).toFixed(2));
+              if (
+                timeRounded < 0 ||
+                timeRounded > 100 ||
+                costRounded < 0 ||
+                costRounded > 100 ||
+                Math.abs(timeRounded + costRounded - 100) > 1e-6
+              ) {
+                setWeightError(t("projectSettings.progressWeightsInvalid"));
+                return;
+              }
+              setWeightError(null);
+              weightsMutation.mutate({
+                progress_time_weight_override: timeRounded.toFixed(2),
+                progress_cost_weight_override: costRounded.toFixed(2),
+              });
+            }}
+          >
+            <div className='grid gap-3 sm:grid-cols-2'>
+              <div>
+                <Label htmlFor='input-progress-time-weight'>
+                  {t("projectSettings.progressWeightsTimeLabel")}
+                </Label>
+                <Input
+                  id='input-progress-time-weight'
+                  data-testid='settings-time-weight-input'
+                  type='number'
+                  min='0'
+                  max='100'
+                  step='0.01'
+                  dir='ltr'
+                  value={displayedTimeInput}
+                  disabled={weightsMutation.isPending}
+                  onChange={(e) => {
+                    setWeightError(null);
+                    setWeightTimeInput(e.target.value);
+                  }}
+                  required
+                />
+              </div>
+              <div>
+                <Label htmlFor='input-progress-cost-weight'>
+                  {t("projectSettings.progressWeightsCostLabel")}
+                </Label>
+                <Input
+                  id='input-progress-cost-weight'
+                  data-testid='settings-cost-weight-display'
+                  dir='ltr'
+                  value={derivedCostDisplay}
+                  disabled
+                  readOnly
+                />
+              </div>
+            </div>
+
+            {weightError ? (
+              <p
+                role='alert'
+                data-testid='settings-weight-error'
+                className='text-sm text-destructive'
+              >
+                {weightError}
+              </p>
+            ) : null}
+
+            <div className='flex flex-wrap items-center gap-3'>
+              <Button
+                type='submit'
+                data-testid='settings-save-weights-btn'
+                loading={weightsMutation.isPending}
+              >
+                {t("projectSettings.progressWeightsSave")}
+              </Button>
+              <Button
+                type='button'
+                variant='secondary'
+                data-testid='settings-restore-weights-btn'
+                disabled={weightsMutation.isPending || !hasWeightOverride}
+                onClick={() => {
+                  setWeightError(null);
+                  weightsMutation.mutate({
+                    progress_time_weight_override: null,
+                    progress_cost_weight_override: null,
+                  });
+                }}
+              >
+                {t("projectSettings.progressWeightsRestore")}
+              </Button>
+            </div>
+          </form>
+        ) : (
+          <p
+            className='text-sm text-muted-foreground'
+            data-testid='settings-weights-readonly'
+          >
+            {t("projectSettings.progressWeightsReadOnly")}
+          </p>
+        )}
+      </section>
 
       <section className='mx-auto mt-10 max-w-2xl space-y-3 border-t pt-8'>
         <h2 className='text-base font-semibold'>

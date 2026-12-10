@@ -1,55 +1,79 @@
+export interface ReconciledEffectiveWeights {
+  time_pct: number | string;
+  cost_pct: number | string;
+  is_override: boolean;
+  origin: "default" | "contract_override";
+  contract_number?: string;
+  contract_type?: string;
+}
+
 export interface ReconciledSourceItem {
   daily_report_id: string;
   daily_report_version: number;
+  daily_report_status?: string;
   daily_activity_id: string;
-  source_row_id: string;
-  source_report_id: string;
-  source_report_version: number;
-  unit: string;
+  source_row_id: string | null;
+  source_row_kind?: string | null;
+  source_report_id: string | null;
+  source_report_version: number | null;
+  unit: string | null;
   contribution_value: string | number | null;
   status: string;
+  can_view_source: boolean;
   report_date: string;
+  is_correction: boolean;
+  original_report_date: string;
+  actual_change_at: string | null;
+  correction_reason: string | null;
+  predecessor_report_id: string | null;
+  predecessor_version: number | null;
 }
 
 export interface ReconciledActivityItem {
   activity_id: string;
   activity_code: string;
   activity_name: string;
-  planned_duration: number;
-  planned_cost: string | number;
-  time_share: number;
-  cost_share: number;
-  weight: number;
+  measurement_version_id?: string;
+  planned_duration: number | null;
+  planned_cost: string | number | null;
+  time_share: number | string;
+  cost_share: number | string | null;
+  weight: number | string | null;
   approved_cumulative_quantity: string | number;
   total_approved_quantity: string | number | null;
-  completion_pct: number;
+  completion_pct: number | string;
   sources: ReconciledSourceItem[];
 }
 
-export type ReconciledProgress = {
-  status: "incomplete_basis" | "unavailable";
-  reason: string;
-  report_date?: string;
-  approved_physical_progress_pct?: null;
-} | {
-  status: "available";
-  report_date: string;
-  timezone: string;
-  calendar: string;
-  approved_physical_progress_pct: number;
-  effective_weights: {
-    time_pct: number;
-    cost_pct: number;
-    is_override: boolean;
-  };
-  basis: {
-    baseline_schedule_id: string;
-    baseline_schedule_version: string;
-    budget_version_id: string;
-    budget_version_name: string;
-  };
-  activities: ReconciledActivityItem[];
-};
+export type ReconciledProgress =
+  | {
+      status: "incomplete_basis" | "unavailable";
+      reason: string;
+      report_date?: string;
+      timezone?: string;
+      calendar?: string;
+      approved_physical_progress_pct?: null;
+      cost_redacted?: boolean;
+      sources_redacted?: boolean;
+      effective_weights?: ReconciledEffectiveWeights;
+    }
+  | {
+      status: "available";
+      report_date: string;
+      timezone: string;
+      calendar: string;
+      approved_physical_progress_pct: number | string;
+      cost_redacted: boolean;
+      sources_redacted: boolean;
+      effective_weights: ReconciledEffectiveWeights;
+      basis: {
+        baseline_schedule_id: string;
+        baseline_schedule_version: string;
+        budget_version_id: string | null;
+        budget_version_name: string | null;
+      };
+      activities: ReconciledActivityItem[];
+    };
 import { PATHS } from "@/app/routeVars";
 import { apiJson } from "@/app/lib/api-client";
 
@@ -317,9 +341,18 @@ export interface PeriodReport {
 }
 
 export function updateProgressWeights(projectId: string, timePercent: string | null) {
+  let payload: { time_pct: string | null; cost_pct: string | null };
+  if (timePercent === null) {
+    payload = { time_pct: null, cost_pct: null };
+  } else {
+    const parsed = Number(timePercent);
+    const normalizedTime = Number.isFinite(parsed) ? parsed.toFixed(2) : timePercent;
+    const normalizedCost = Number.isFinite(parsed) ? (100 - parsed).toFixed(2) : null;
+    payload = { time_pct: normalizedTime, cost_pct: normalizedCost };
+  }
   return apiJson<void>(`${base(projectId)}/`, {
     method: "PATCH",
-    body: JSON.stringify({ time_pct: timePercent }),
+    body: JSON.stringify(payload),
   });
 }
 

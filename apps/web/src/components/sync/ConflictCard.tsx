@@ -28,10 +28,17 @@ export function V2ConflictCard({
   const [busy, setBusy] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
 
+  const canTransferToCorrection = conflict.reason_code === "conflict_report_approved";
   const reason =
     conflict.reason_code === "conflict_report_approved"
       ? t("pages.syncConflicts.v2.approvedReason")
-      : conflict.reason_code;
+      : conflict.reason_code === "stale_target_revision"
+        ? t("pages.syncConflicts.v2.staleRevisionReason")
+        : conflict.reason_code === "non_current_report"
+          ? t("pages.syncConflicts.v2.nonCurrentReason")
+          : conflict.reason_code === "report_not_editable"
+            ? t("pages.syncConflicts.v2.notEditableReason")
+            : t("pages.syncConflicts.v2.genericReason", { code: conflict.reason_code });
 
   const localPreview = JSON.stringify(conflict.local_snapshot ?? {}, null, 2);
   const serverPreview = JSON.stringify(conflict.server_snapshot ?? {}, null, 2);
@@ -68,11 +75,11 @@ export function V2ConflictCard({
       data-testid="v2-conflict-card"
       data-conflict-id={conflict.conflict_id}
       data-reason={conflict.reason_code}
-      className="rounded-lg border border-orange-500/40 bg-card p-4 shadow-sm"
+      className="rounded-lg border border-safety-500/40 bg-card p-4 shadow-sm"
       aria-labelledby={`v2-conflict-title-${index}`}
     >
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <AlertTriangle className="size-4 text-orange-600" aria-hidden />
+        <AlertTriangle className="size-4 text-safety-600" aria-hidden />
         <h3 id={`v2-conflict-title-${index}`} className="text-base font-semibold">
           {t("pages.syncConflicts.v2.title", { index: index + 1 })}
         </h3>
@@ -121,17 +128,19 @@ export function V2ConflictCard({
           />
           {t("pages.syncConflicts.v2.keepServer")}
         </label>
-        <label className="flex items-center gap-2 text-sm">
-          <input
-            type="radio"
-            name={`v2-choice-${conflict.conflict_id}`}
-            value="correction"
-            checked={choice === "correction"}
-            onChange={() => setChoice("correction")}
-            data-testid="v2-conflict-choice-correction"
-          />
-          {t("pages.syncConflicts.v2.transferCorrection")}
-        </label>
+        {canTransferToCorrection ? (
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="radio"
+              name={`v2-choice-${conflict.conflict_id}`}
+              value="correction"
+              checked={choice === "correction"}
+              onChange={() => setChoice("correction")}
+              data-testid="v2-conflict-choice-correction"
+            />
+            {t("pages.syncConflicts.v2.transferCorrection")}
+          </label>
+        ) : null}
       </fieldset>
       <label className="mb-3 flex items-center gap-2 text-sm">
         <input

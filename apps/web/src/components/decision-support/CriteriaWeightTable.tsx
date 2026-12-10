@@ -34,8 +34,8 @@ export function CriteriaWeightTable({
             <span
               className={`inline-flex items-center rounded-full px-2 py-0.5 font-medium ${
                 isConsistent
-                  ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-400"
-                  : "bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-400"
+                  ? "bg-success-100 text-success-800 dark:bg-success-950/50 dark:text-success-400"
+                  : "bg-warning-100 text-warning-800 dark:bg-warning-950/50 dark:text-warning-400"
               }`}
             >
               {isConsistent
@@ -52,7 +52,7 @@ export function CriteriaWeightTable({
       {!isConsistent && cr !== undefined && (
         <div
           role="alert"
-          className="rounded-md border border-amber-500/50 bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950/30 dark:text-amber-200"
+          className="rounded-md border border-warning-500/50 bg-warning-50 p-3 text-sm text-warning-900 dark:bg-warning-950/30 dark:text-warning-200"
         >
           <p className="font-medium">
             {t("decisionSupport.crInconsistent", { cr: cr.toFixed(4) })}
@@ -63,7 +63,7 @@ export function CriteriaWeightTable({
       {isConsistent && cr !== undefined && (
         <div
           role="status"
-          className="rounded-md border border-emerald-500/30 bg-emerald-50/50 p-2.5 text-xs text-emerald-800 dark:bg-emerald-950/20 dark:text-emerald-300"
+          className="rounded-md border border-success-500/30 bg-success-50/50 p-2.5 text-xs text-success-800 dark:bg-success-950/20 dark:text-success-300"
         >
           <p>{t("decisionSupport.crConsistent", { cr: cr.toFixed(4) })}</p>
         </div>

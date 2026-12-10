@@ -110,6 +110,7 @@ export interface UnitReport {
   report_date: string;
   status: UnitReportStatus;
   last_changed_at: string | null;
+  sync_revision?: string | null;
   form_code?: string;
   weather_condition?: string | null;
   site_status?: string | null;

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Bell } from "lucide-react";
+import { isRTL } from "@/app/lib/i18n";
 import { cn } from "@/app/lib/utils";
 import { useAuth } from "~/contexts/auth-context";
 import { useTranslation } from "react-i18next";
@@ -31,8 +32,8 @@ export function NotificationBell() {
               data-tour="notification-bell"
               aria-label={bellLabel}
               className={cn(
-                "relative inline-flex size-9 items-center justify-center rounded-md border border-border bg-transparent hover:bg-muted outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]",
-                open && "bg-muted",
+                "relative inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-border/80 bg-card/90 shadow-xs transition-colors hover:bg-muted outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] dark:bg-card/85 dark:hover:bg-muted sm:size-9 sm:rounded-md sm:border-border sm:bg-transparent sm:shadow-none dark:sm:bg-transparent",
+                open && "bg-muted dark:bg-muted",
               )}
             >
               <Bell className="size-4" aria-hidden="true" />
@@ -49,7 +50,13 @@ export function NotificationBell() {
         </TooltipTrigger>
         <TooltipContent>{bellLabel}</TooltipContent>
       </Tooltip>
-      <PopoverContent className="w-80 sm:w-96 p-0 overflow-hidden" align="end">
+      <PopoverContent
+        dir={isRTL() ? "rtl" : "ltr"}
+        align="end"
+        sideOffset={8}
+        collisionPadding={12}
+        className="w-[min(22rem,calc(100dvw-1.5rem))] overflow-hidden rounded-2xl p-0 sm:w-96"
+      >
         <NotificationPanel onClose={() => setOpen(false)} />
       </PopoverContent>
     </Popover>

@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { RefreshCw } from "lucide-react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { ProjectProvider, useActiveProjectPermission, usePermission, useProject } from "@/app/contexts/project-context";
+import { ApiRequestError } from "@/app/lib/api-client";
 import {
   evmIndexValue,
   evmIsNotComputable,
@@ -40,8 +41,22 @@ import { PATHS } from "@/app/routeVars";
 
 type Interval = "daily" | "weekly" | "monthly";
 
-function todayIso() {
-  return new Date().toISOString().slice(0, 10);
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+function todayTehranIso(): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Tehran",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+}
+
+function tehranDateOffsetIso(daysDelta: number): string {
+  const today = todayTehranIso();
+  const [year, month, day] = today.split("-").map(Number);
+  const utc = new Date(Date.UTC(year, month - 1, day + daysDelta));
+  return utc.toISOString().slice(0, 10);
 }
 
 function ProgressPageContent() {
@@ -55,30 +70,68 @@ function ProgressPageContent() {
   const canApprove = hasActivePermission("approve_reports");
   const qc = useQueryClient();
 
-  const [search] = useSearchParams();
-  const reportDate = search.get("as_of") ?? "";
+  const [search, setSearchParams] = useSearchParams();
+  const urlAsOf = (search.get("as_of") ?? "").trim();
   const [dateRange, setDateRange] = useState({
     from: "",
-    to: /^\d{4}-\d{2}-\d{2}$/.test(reportDate) ? reportDate : "",
+    to: ISO_DATE_RE.test(urlAsOf) ? urlAsOf : "",
   });
   const [interval, setInterval] = useState<Interval>("daily");
   const [forceRefresh, setForceRefresh] = useState(false);
   const [behindOnly, setBehindOnly] = useState(false);
   const [manualOpen, setManualOpen] = useState(false);
 
-  const effectiveFrom = dateRange.from || project?.start_date || todayIso();
-  const effectiveTo = dateRange.to || todayIso();
+  useEffect(() => {
+    if (ISO_DATE_RE.test(urlAsOf)) {
+      setDateRange((prev) => (prev.to === urlAsOf ? prev : { ...prev, to: urlAsOf }));
+    } else if (!urlAsOf) {
+      setDateRange((prev) => (prev.to === "" ? prev : { ...prev, to: "" }));
+    }
+  }, [urlAsOf]);
+
+  const handleDateRangeChange = (next: { from: string; to: string }) => {
+    setDateRange(next);
+    setSearchParams(
+      (prev) => {
+        const updated = new URLSearchParams(prev);
+        if (next.to && ISO_DATE_RE.test(next.to)) {
+          updated.set("as_of", next.to);
+        } else if (!next.from && !next.to) {
+          updated.delete("as_of");
+        }
+        return updated;
+      },
+      { replace: true },
+    );
+  };
+
+  const todayTehran = todayTehranIso();
+  const effectiveFrom = dateRange.from || project?.start_date || todayTehran;
+  const effectiveTo = dateRange.to || todayTehran;
+  const snapshotAsOf = dateRange.to || (urlAsOf || undefined);
 
   const {
     data: snapshot,
     isLoading: snapshotLoading,
     isError: snapshotError,
+    error: snapshotErrorObj,
     refetch: refetchSnapshot,
   } = useQuery({
-    queryKey: ["progress-snapshot", projectId, effectiveTo],
-    queryFn: () => fetchProgressSnapshot(projectId, effectiveTo, true),
+    queryKey: ["progress-snapshot", projectId, snapshotAsOf ?? todayTehran],
+    queryFn: () => fetchProgressSnapshot(projectId, snapshotAsOf, true),
     enabled: canView && Boolean(projectId),
+    retry: (failureCount, err) => {
+      if (err instanceof ApiRequestError && err.status >= 400 && err.status < 500) {
+        return false;
+      }
+      return failureCount < 2;
+    },
   });
+
+  const isInvalidDateError =
+    snapshotError &&
+    snapshotErrorObj instanceof ApiRequestError &&
+    (snapshotErrorObj.code === "invalid_report_date" || snapshotErrorObj.status === 400);
 
   const { data: kpis } = useQuery({
     queryKey: ["progress-kpis", projectId],
@@ -164,22 +217,22 @@ function ProgressPageContent() {
   const quickRanges = useMemo(
     () => [
       {
-        label: "این ماه",
-        from: new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().slice(0, 10),
-        to: todayIso(),
+        label: t("progress.reconciliation.quickRangeThisMonth", "این ماه"),
+        from: `${todayTehran.slice(0, 7)}-01`,
+        to: todayTehran,
       },
       {
-        label: "سه ماه اخیر",
-        from: new Date(Date.now() - 90 * 86400000).toISOString().slice(0, 10),
-        to: todayIso(),
+        label: t("progress.reconciliation.quickRangeLastQuarter", "سه ماه اخیر"),
+        from: tehranDateOffsetIso(-90),
+        to: todayTehran,
       },
       {
-        label: "از ابتدا",
-        from: project?.start_date || todayIso(),
-        to: todayIso(),
+        label: t("progress.reconciliation.quickRangeFromStart", "از ابتدا"),
+        from: project?.start_date || todayTehran,
+        to: todayTehran,
       },
     ],
-    [project?.start_date],
+    [project?.start_date, todayTehran, t],
   );
 
   const { startTour } = useProductTour({
@@ -222,8 +275,8 @@ function ProgressPageContent() {
 
   if (projectLoading || snapshotLoading) return <LoadingSkeleton rows={10} />;
   if (!project) return <NotFoundState title={t("common.projectNotFound")} />;
-  if (snapshotError) {
-    return <QueryErrorState onRetry={() => void refetchSnapshot()} />;
+  if (snapshotError && !isInvalidDateError) {
+    return <QueryErrorState error={snapshotErrorObj} onRetry={() => void refetchSnapshot()} />;
   }
 
   if (!canView) {
@@ -273,9 +326,9 @@ function ProgressPageContent() {
         <div className="min-w-[260px] flex-1">
           <JalaliDateRangePicker
             name="progress_range"
-            label="بازه تاریخ"
+            label={t("progress.reconciliation.dateRangeLabel", "بازه تاریخ")}
             value={dateRange}
-            onChange={setDateRange}
+            onChange={handleDateRangeChange}
           />
         </div>
         <div className="flex flex-wrap gap-2">
@@ -284,13 +337,34 @@ function ProgressPageContent() {
               key={r.label}
               variant="secondary"
               size="sm"
-              onClick={() => setDateRange({ from: r.from, to: r.to })}
+              onClick={() => handleDateRangeChange({ from: r.from, to: r.to })}
             >
               {r.label}
             </Button>
           ))}
         </div>
       </div>
+
+      {isInvalidDateError ? (
+        <div
+          role="alert"
+          data-testid="progress-invalid-date-alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+        >
+          <span>
+            {(snapshotErrorObj instanceof ApiRequestError && snapshotErrorObj.message) ||
+              t("progress.reconciliation.invalidDate")}
+          </span>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={() => handleDateRangeChange({ from: dateRange.from, to: todayTehran })}
+          >
+            {t("progress.reconciliation.resetToToday")}
+          </Button>
+        </div>
+      ) : null}
 
       {snapshot?.reconciliation ? (
         <ReconciledProgressCard
@@ -450,7 +524,7 @@ function ProgressPageContent() {
         {curveLoading ? (
           <LoadingSkeleton rows={6} />
         ) : (
-          <SCurveChart data={sCurve?.results ?? []} todayIso={todayIso()} />
+          <SCurveChart data={sCurve?.results ?? []} todayIso={todayTehran} />
         )}
       </section>
 

@@ -1,166 +1,166 @@
-# Graph Report - building-management  (2026-12-05)
+# Graph Report - building-management  (2026-12-10)
 
 ## Corpus Check
-- 3970 files · ~3,245,721 words
+- 4056 files · ~3,317,550 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 232 file(s) not represented in the graph (top: .csv 157, .xml 25, (none) 16)
 
 ## Summary
-- 37584 nodes · 78948 edges · 2175 communities (1522 shown, 653 thin omitted)
-- Extraction: 89% EXTRACTED · 11% INFERRED · 0% AMBIGUOUS · INFERRED: 8899 edges (avg confidence: 0.94)
+- 38382 nodes · 81589 edges · 2183 communities (1574 shown, 609 thin omitted)
+- Extraction: 88% EXTRACTED · 12% INFERRED · 0% AMBIGUOUS · INFERRED: 9548 edges (avg confidence: 0.94)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a61b6584`
+- Built from commit: `40a463f3`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- RuntimeMatrix
-- daily-reports.ts
-- IPC
+- TestActivityValidation
+- central-data.ts
+- project-concrete-operations.tsx
 - projects.ts
 - react
-- cost_control/views.py
+- period_report_views.py
 - react-i18next
-- test_decision_rationale.py
+- resources/views.py
 - UUIDModel
-- unit_report_services.py
-- AuditSoftDeleteModel
-- budget_version_views.py
+- Research: Automated Project Daily Report Summary
+- HasProjectPermission
+- PerformanceRadarChart.tsx
 - پوشش داستان‌های اتمیک و معیارهای پذیرش آن‌ها
 - offlineDB.ts
 - actor
 - io
-- TestTransferApiTenancy
+- test_transfer_api.py
 - سیستم کنترل پروژه و اتوماسیون (Integrated Project Control System)/چرخه اطلاعات و عملیات کنترل پروژه (بخش سوم- چرخه‌ها، محاسبات پیشرفت و فرمول‌ها).md
-- unit_report_views.py
-- compute_evm
-- Project
-- project-concrete-operations.tsx
-- Contract
-- schedule/services/period_report_service.py
+- SubReportStatus
+- api-client.ts
+- business_meta/serializers.py
+- DailyReportViewSet
+- IPC
+- source_project
 - project-progress.tsx
-- offline_sync.py
-- DailyReportDetailSerializer
-- project-resource-allocations.tsx
-- ProjectViewSet
+- daily-reports.ts
+- Foundation Verification Report: Phase 2 Safety and Shared Contracts
+- project-create-wizard.tsx
+- projection_service.py
 - project-documents.tsx
-- Commitment
-- central-data.ts
+- ActualCost
+- JalaliDatePicker
 - Decision: Create stakeholder
 - json
-- projection_service.py
-- CodedValidationError
-- useNavigation.ts
+- Decision: Daily reports
+- contracts/views.py
+- probe_frontend.cjs
 - economic/views.py
-- time
-- cashflow.ts
+- os
+- typing
 - Endpoint
 - فهرست نیازمندی‌ها و وضعیت فعلی
 - a2_factory.py
 - lifecycle_service.py
-- cn
-- full_project.py
+- project-resource-allocations.tsx
+- ProjectViewSet
 - apiJson
-- csv
-- rows_url
+- .agents/skills/design/scripts/logo/core.py
+- RuntimeMatrix
 - Approvallog
-- BaseHRRequestViewSet
-- project-risk-register.tsx
+- MeetingAction
+- AuditLog
 - project-decision-support.tsx
 - Tailwind CSS Utility Reference
-- TestAttachmentContract
+- test_section_contracts.py
 - ProjectViewSet
-- schedule/urls.py
-- Decisions
+- parse_jalali_or_gregorian
+- _is_global_admin
 - TestRoleAPI
 - Cashflow
-- test_receipts_only_summary.py
-- Tasks: Multi-Level Budget Gap Closure
+- DecisionRunViewSet
+- _DepartmentActivityDataBase
 - test_ranking_reference_harness.py
 - Notification
 - Tasks: Risk, Quality & Safety
-- test_inventory_lock.py
-- kpi_drill_service.py
-- test_inventory_concurrency.py
-- Decision: Procurement
+- service.py
+- Research: Core Domain Principles & Glossary
+- run_smoke_test.py
+- SubcontractorSerializer
 - EventPublisher
 - Tasks: تکمیل ممیزی و تاریخچه قابل استفاده (A6-P5)
 - Tasks: Specialty Unit Reporting Source of Truth
-- run_smoke_test.py
+- sys
 - workflow
-- TestNotificationsApi
+- test_concrete_qc_link.py
 - Decision: Project settings
 - Brand Guidelines v1.0
-- report_export_service.py
-- .gemini/skills/design-system/scripts/html-token-validator.py
+- Phase 13: Convergence
+- .agents/skills/design/scripts/cip/render-html.py
 - ProjectDocumentsPage
 - Jalali To Gregorian()
 - test_sync_operations_api.py
-- workflow_timeline_service.py
+- DecisionRun
 - specs/033-daily-sections-grid/spec.md
-- contractor_select_helpers.py
+- OrganizationUnit
 - test_offline_sync_foundation.py
 - Ism-Inputs-Api.Md
-- BudgetVersion Model
-- Ambiguous Python Import 9335D2625D6F
+- Tasks: Earned Value & Project Control (EVM)
+- ProjectUpdateSerializer
 - Ambiguous Python Import E9Ac70418Ddf
 - Department Activity Services
 - test_risk_issue_separation.py
-- datetime
-- cli.py
+- test_a1_b02_version_integrity.py
+- cashflow.ts
 - TestEditAndSubmit
-- Material
-- ActualCost
+- test_a8_03_convergence.py
+- procurement.ts
 - .gemini/skills/design-system/scripts/slide_search_core.py
-- django_utils
-- collections
-- record_access_change
-- WBS Node Model
+- instance_service.py
+- UnitReportViewSet
+- Role
+- 002-core-domain-principles/spec.md
 - Generate-Slide
-- .agents/skills/design/scripts/cip/render-html.py
+- RiskEvent
 - useToast
 - .agents/skills/design-system/scripts/generate-slide.py
 - ProjectDocument
-- Item
+- Tasks: Specialty Unit Daily Sections and Structured Aggregation
 - WeatherLog
 - Feature Specification: Decision Support Case Shell (Phase 1)
-- RiskEvent
-- 002-core-domain-principles/spec.md
+- calculate_reconciled_progress
+- notifications/models.py
 - Decision: Materials section
 - Data Model: Stakeholders, Documents, Decisions & Workflow
 - Msp-Mpp-Import-Api.Md
 - design
-- project-subcontractor-detail.tsx
-- Implementation Plan: Dashboards, Roles & Reports
+- Item
+- User
 - .agents/skills/design-system/scripts/generate-slide.py
-- Role
+- test_transfer.py
 - specs/032-unit-report-source-truth/spec.md
 - color
 - Test Validators
 - Specification: daily_report_gaps
 - _add_measured_row
 - projects/models.py
-- parse_date_optional
+- compute_ahp
 - $Type
 - Serializer For Creating A Requisition Wi
 - Data Model: WBS Structure
 - Velora Scope Map
 - Decision: Filter or change the displayed view
-- LaborTitleCatalogTitleSerializer
-- [open-warehouse-department]/README.md
+- گزارش بازبینی شکاف‌ها: SPEC-02 — سکشن‌ها و گرید گزارش روزانه
+- Decision: Download daily activity report
 - Readme.Md
 - 📋 فازهای پیاده‌سازی
 - Contract: Department Activity Records (Warehouse Fields)
 - spacing
-- check_prerequisites.py
+- setup_tasks.py
 - React-Router.Config
 - Decision: Create dynamic field
 - ۲. داستان‌های کاربری اتمیک (Atomic User Stories)
-- compute_ahp
-- assert_not_self_final_approve
-- ProjectStatus
+- schedule/services/period_report_service.py
+- Implementation Plan: Contracts & IPC Gap Closure
+- Decision: Open daily report summary by date
 - contact_links
 - a7-requirements-2026-11-10/speckit-prompts/all-prompts.md
 - 065-a8-offline-reconnect/spec.md
@@ -168,13 +168,13 @@
 - Feature Specification: Physical Progress & Periodic Reports Gap Closure
 - Dependencies & Execution Order
 - Tasks.Md
-- re
-- .cursor/skills/design-system/scripts/html-token-validator.py
+- .agents/skills/design-system/scripts/html-token-validator.py
+- schedule/models.py
 - TestSyncBatch
 - compilerOptions
 - برنامه پیاده‌سازی ماژول تدارکات (Procure
 - Requirements.Md
-- 033-daily-sections-grid/plan.md
+- test_cost_control.py
 - Feature Specification: Multi-Level Budget Gap Closure
 - Departmentactivityrecordserializer
 - UI Styling Skill
@@ -182,9 +182,9 @@
 - scenario-runner.ts
 - test_credential_security.py
 - Decision: Create barriers record
-- TestProjectMembersAPI
-- ShirazFile1ExcelBuilder
-- IsHrOrAdmin
+- get_department_activity_queryset
+- Colors.stories.tsx
+- risk_service.py
 - shadcn/ui Component Reference
 - 02-decision-inputs.md
 - Decision: Electrical department activity
@@ -198,29 +198,29 @@
 - Readme.Md
 - radius
 - طرح اولیه سیستم اتوماسیون یکپارچه کنترل پروژه‌های عمرانی
-- service.py
-- .cursor/skills/design-system/scripts/generate-slide.py
-- MppImportError
+- ActivityViewSet
+- WarehouseReportsAndBalanceTests
+- csv
 - Feature Specification: Phase A.1 Reference-Form Parity for Excel and PDF Exports (B03)
 - gray
-- documents/views.py
+- ProjectDocument
 - authentication/views.py
-- DailyReportDerivedSource
+- .get_project_id
 - KnowledgeTests
-- Data Model: Native Microsoft Project MPP Import
+- .cursor/skills/design/scripts/logo/core.py
 - Tasks: پوشش یکسان دسترسی و محرمانگی در ماژول‌های موجود (A6-P4)
 - Tasks: Reliable Schedule Import Operations
 - Implementation Plan: Contracts & IPC Gap Closure
 - .project_day_number
 - API Contract: Site Inactivity, Conflict Guard, and Access Hardening
-- 009-progress-periodic-reports/spec.md
+- 004-wbs-structure/spec.md
 - Tailwind CSS Responsive Design
 - 063-a1-employer-acceptance/spec.md
-- .agents/skills/ui-ux-pro-max/scripts/core.py
-- probe_frontend.cjs
-- test_a1_b02_version_integrity.py
+- User Scenarios & Testing *(mandatory)*
+- .cursor/skills/design-system/scripts/generate-slide.py
+- TestPeriodReports
 - Assumptions
-- DisciplineSubReportViewSet
+- Tasks: Restore Project from Archive — TDD
 - Specification: schedule_baseline
 - Decision: Open dynamic table
 - Decision: Create HR user
@@ -228,47 +228,47 @@
 - schedule/services/period_report_service.py
 - Decision: Activities section
 - Decision: Materials section
-- Phase 13: Convergence
+- test_inventory_concurrency.py
 - Readme.Md
 - Decision: Approve project change request
 - Logo Usage Rules
-- Contract: Decision Runs (Execution Records)
-- DepartmentActivityRecord
-- 004-wbs-structure/spec.md
+- Contract: Decision Cases
+- TailwindConfigGenerator
+- User Scenarios & Testing *(mandatory)*
 - Feature Specification: Phase A.1 Daily Report Version Integrity, Derived-Row Lock & Lineage Preservation (B02)
 - shadcn/ui Accessibility Patterns
 - Tasks.Md
-- test_ahp_api.py
+- BaseHRRequestViewSet
 - make_client
 - Decision: Delete equipment log
 - .agents/skills/speckit-converge/SKILL.md
 - Decision: Create HR user
-- TestHseAndPeriodReport
-- can_view_evaluations
-- project-decisions-workflow.tsx
+- .cursor/skills/ui-ux-pro-max/scripts/core.py
+- Decision: View daily report
+- wbs/services.py
 - Decision: Delete labor camp group
-- test_concrete_qc_link.py
+- unit_report_views.py
 - Dependencies & Execution Order
 - Tasks.Md
-- ProcurementStepPermission
+- test_spec_01_daily_header_weather.py
 - Tasks: آزمون مستقل، راهنمای مدیر و پذیرش کارفرما (A6-P6)
-- OrganizationUnitSerializer
-- verify_ci_gate.py
+- .gemini/skills/ui-ux-pro-max/scripts/core.py
+- .gemini/skills/design-system/scripts/fetch-background.py
 - User Scenarios & Testing *(mandatory)*
 - Tasks: Traceable Decision Execution Records
 - Contract: Daily Report Summary API
 - with
 - speckit-converge
-- Tasks: تثبیت سیاست دسترسی و رفع نقص‌های فوری (A6-P1)
+- CanViewProjectMembers
 - User Scenarios & Testing *(mandatory)*
 - Velora Delivery Plan 2026-11-03 Baseline
 - Brand Guidelines Template
-- os
+- ۲. یافته‌های تفصیلی و شواهد کد (Detailed Findings & Code Evidence)
 - Decision: Create warning
 - Tasks: Reference Project and Base Data
-- ref_node_fs
+- decision-execution-records.spec.ts
 - Feature Specification: نقش، سمت و مجوز مؤثر در محدوده پروژه (A6-P2)
-- test_unit_report_permissions.py
+- definition_service.py
 - Tasks: Import Safety and History
 - Tasks: Import Fidelity for WBS, Activities, and Schedule
 - specs/037-daily-offline-sync/spec.md
@@ -286,19 +286,19 @@
 - Tasks: گردش حساب و تیم پروژه (A6-P3)
 - User Scenarios & Testing *(mandatory)*
 - Specification: hr_capacity
-- TestBlockCRUD
+- test_blocks.py
 - result
 - components.json
-- p2-review-evidence-2026-11-05/conftest.py
+- .cursor/skills/design/scripts/cip/generate.py
 - Core
-- ۴. یافته‌های تفصیلی
+- Stakeholder
 - subcontractors/views.py
 - Feature Specification: بررسی ذخیره و ارسال اطلاعات پس از قطع اینترنت
 - Core
-- .agents/skills/ui-styling/scripts/tests/test_tailwind_config_gen.py
+- verify_ci_gate.py
 - User Scenarios & Testing *(mandatory)*
 - User Scenarios & Testing *(mandatory)*
-- FiscalPeriodLockListCreateView
+- Data Model: Native Microsoft Project MPP Import
 - Decision: Edit daily report
 - workflow/views.py
 - fontSize
@@ -308,76 +308,76 @@
 - Tasks: Independent DEMATEL Criterion Influence Analysis
 - Inspection
 - requisition_views.py
-- .cursor/skills/design/scripts/cip/generate.py
+- Tasks: Daily Report Correction Lineage and Lossless Cloning
 - Tasks: Automated Project Daily Report Summary — TDD
 - scenario_evidence
 - ماتریس پوشش پذیرش دسترسی A.6
-- coerce_optional_decimal
+- data_contract.py
 - Authlayout()
 - Named-List-Rules
 - Feature Specification: WBS Structure
 - Decision: Filter or change the displayed view
 - 052-a7-p2-import-safety/handoff.md
-- Implementation Plan: گردش حساب و تیم پروژه (A6-P3)
+- Data Model: Physical Progress & Periodic Reports (FR-PRG)
 - Tasks: Schedule Import Experience
 - $Type
 - نتایج سناریوهای پذیرش A.7
 - csv
-- Decision: Equipment section
-- make_active_contractor
+- import_fidelity.py
+- TestHasProcurementStepRole
 - xml
-- Feature Specification: Standardized Daily Weather and Temperature
-- calculate_reconciled_progress
-- tour.ts
+- test_unit_report_permissions.py
+- requisition_serializers.py
+- NotificationViewSet
 - طرح اولیه سیستم اتوماسیون یکپارچه کنترل پروژه‌های عمرانی
-- schedule.ts
+- .cursor/skills/design-system/scripts/html-token-validator.py
 - Test Project Activation Feedback
-- _is_global_admin
+- Decision: Create department activity record
 - Tasks: Standardized Daily Weather and Temperature
 - archive/manifest.json
 - Decision: Create stakeholder
 - Feature Specification: Stakeholders, Documents, Decisions & Workflow
-- test_offline_correction_transfer.py
+- concrete_operations/views.py
 - effective_limits
 - evidence/package.json
-- Decision: Edit legacy project row
+- Data Model: Standardized Daily Weather and Temperature
 - Decision: Create contract type
 - Decision: Create project template
 - Asset Approval Checklist
 - Admin
 - Decision: Mark all notifications read
-- DailyReportLaborSerializer
+- DailyReportDetailSerializer
 - Incidenttype
 - Decision: Filter or change the displayed view
 - Implementation Plan: Site Inactivity Reasons, Conflict Guard, and Daily-Report Access Hardening
 - specs/044-shiraz-excel-parity-pdf/spec.md
 - User Scenarios & Testing *(mandatory)*
 - Data model: A6-P1 access policy
-- activityGuard.test.ts
+- ref_node_fs
 - Decision: Filter or change the displayed view
 - Decision: Create weather record
 - test_workshop_block.py
 - specs/039-auto-daily-rollup/spec.md
 - a1-requirements-2026-11-18/speckit-prompts/README.md
 - .Clean()
-- Research: Independent ISM Criterion Layering
+- import_process.py
 - Test Workshop Block
 - نیازمندی‌ها و بسته تحویل A.7
 - Feature Specification: تثبیت سیاست دسترسی و رفع نقص‌های فوری (A6-P1)
 - Dynamic fan-out packages
 - 00-فهرست و نقشه وابستگی‌ها.Md
-- a2-contractor-management.spec.ts
+- fiscal_service.py
 - Local Development Guide
-- Implementation Plan: Decision Support AHP Criteria Weighting (Phase 4)
+- Tasks: Physical Progress Measurement, Strict Financial Governance, and Technical Approval Workflow
 - Status Undo Implementation Evidence
-- 1. Summary retrieval shape extensions
+- test_approval_engine.py
 - Feature Specification: پوشش یکسان دسترسی و محرمانگی در ماژول‌های موجود (A6-P4)
 - Category 1 — Pure Engine Tests (Pytest)
 - Sync-V2.Md
 - Research.Md
 - Data-Model.Md
-- Quickstart & Validation: AHP Criteria Weighting
-- User Scenarios & Testing *(mandatory)*
+- contract_links.py
+- Correspondence
 - User Scenarios & Testing *(mandatory)*
 - output/speckit-prompts/all-prompts.md
 - Feature Specification: Decision Support TOPSIS Ranking (Phase 3)
@@ -387,16 +387,16 @@
 - .agents/skills/brand/scripts/extract-colors.cjs
 - .agents/skills/brand/scripts/validate-asset.cjs
 - Skill.Md
-- create_new_feature.py
-- .gemini/skills/ui-ux-pro-max/scripts/core.py
+- tours-wiring.spec.ts
+- Contract: correction_requests
 - .gemini/skills/design/scripts/cip/core.py
-- [open-mechanical-department]/README.md
+- Decision: Download daily activity report
 - Decision Case Schema
 - User Scenarios & Testing *(mandatory)*
-- test_cashflow_api.py
+- Tasks — A.2 تکمیل مدیریت پیمانکاران
 - ref_node_path
 - .cursor/skills/brand/scripts/validate-asset.cjs
-- test_ism_service.py
+- test_attachment_signing_security.py
 - 37 Atomic User Stories Traceability Matrix
 - specs/030-daily-header-weather/spec.md
 - 6. Sprint Plan (13 Sprints × 2 Weeks)
@@ -407,26 +407,26 @@
 - Feature Specification: Schedule & Baseline Gap Closure
 - Feature Specification: HR & Capacity Gap Closure
 - Feature Specification: Daily Site Report Gap Closure
-- TestPeriodReports
-- Decision: Buildings department activity
-- .get_activity
-- Decision: Approve daily report
+- dashboards.ts
+- Decision: Create department activity record
+- 4. Detection Passes (Token-Efficient Analysis)
+- Research: Native Microsoft Project MPP Import
 - Fan-out requirements
 - Feature Specification: Earned Value & Project Control (EVM)
 - Tasks: Core Domain Principles & Glossary
 - Feature Specification: Stakeholders, Documents, Decisions & Workflow
 - Feature Specification: Decision Support Case Shell (Phase 1)
-- Assumptions
+- .gemini/skills/design/scripts/cip/generate.py
 - Tasks: Contractor Stakeholder Select — TDD
 - Data Model: Restore Project from Archive
 - Dependencies & Execution Order
-- Contract: Department Activity Records (Warehouse Fields)
-- Decision: Edit report sections
-- sys
-- .cursor/skills/ui-ux-pro-max/scripts/core.py
+- create_new_feature.py
+- Decision: Delete a daily report
+- Tasks: Resolve Resource Discrepancies, Duplicate Records, Zero-vs-Unknown Semantics, and Changed-Source Integrity (`A.8.03`)
+- .agents/skills/ui-styling/scripts/tests/test_tailwind_config_gen.py
 - سناریوهای پذیرش کارفرما — A.6
 - پرامپت مستقل A6-P1 — تثبیت سیاست‌ها و رفع نقص‌های فوری
-- Decision: Add activities row
+- Decision: Approve daily report
 - rows_url
 - [navigate-contracts]/README.md
 - Tours-Wiring.Spec
@@ -437,19 +437,19 @@
 - Feature Specification: [FEATURE NAME]
 - CIP Deliverable Guide
 - مشخصات: گزارش روزانه کارگاه
-- ۴. یافته‌های تفصیلی
-- Tasks: Earned Value & Project Control (EVM)
+- test_ism_api.py
+- Tasks: Daily Report Auto-Rollup & Activity Master Log Sync
 - test_labor_catalog.py
 - States and Variants
 - Data Model: Cost Commitment & Payment Gap Closure
 - Data Model: Cash Flow & Liquidity Allocation Gap Closure
 - User Scenarios & Testing *(mandatory)*
 - ui-styling
-- Decision: Attach activity photo
+- .agents/skills/ui-ux-pro-max/scripts/core.py
 - Tasks: Undo Project Suspension and Completion — TDD
 - Feature Specification: A.2 — تکمیل مدیریت پیمانکاران
 - tours/index.ts
-- Decision: Edit concrete row
+- .gemini/skills/design/scripts/logo/core.py
 - a8-02-offline-evidence.ts
 - ProjectCostsPage
 - Feature Specification: [FEATURE NAME]
@@ -460,15 +460,15 @@
 - Decision: Automatically allocate cost pool
 - پرامپت مستقل A6-P4 — پوشش یکسان دسترسی و محرمانگی در همه ماژول‌های موجود
 - پرامپت مستقل A6-P4 — پوشش یکسان دسترسی و محرمانگی در همه ماژول‌های موجود
-- 060-a1-b04-filters-totals/spec.md
-- Decision: Approve budget change request
+- Specification Quality Checklist: Phase A.1 Daily Report Data Contract & Reference-Day Fixture (B01)
+- ۲. یافته‌های تفصیلی و شواهد کد (Detailed Findings & Code Evidence)
 - Decision: Create CBS node
 - Capacityexception
 - راهنمای پرامپت‌های مهندسی‌شده برای ابزار `speckit-specify`
-- Decision: Delete equipment row
+- Schedule Endpoints
 - Django Db
 - Ranking Reference Implementation Evidence
-- User Scenarios & Testing *(mandatory)*
+- ProjectPeriodReport
 - پرامپت مستقل A6-P6 — آزمون مستقل، راهنمای مدیر و پذیرش کارفرما
 - پرامپت مستقل A6-P6 — آزمون مستقل، راهنمای مدیر و پذیرش کارفرما
 - سند نیازمندی‌های فنی (PRD): سیستم یکپارچه تدارکات و لجستیک هوشمند (Block-Based Traceability)
@@ -477,11 +477,11 @@
 - مشخصات: ساختار شکست کار (WBS)
 - test_project_status_undo_concurrency.py
 - مشخصات: منابع انسانی و ظرفیت
-- test_org_refs.py
+- projects/models.py
 - runtime/manifest.json
 - مشخصات: بودجه چندسطحی
 - Budget
-- مشخصات: تعهد، هزینه و پرداخت
+- User Scenarios & Testing *(mandatory)*
 - مشخصات: جریان نقدی و تخصیص نقدینگی
 - مشخصات: ارزش کسب‌شده و کنترل پروژه
 - مشخصات: ریسک، کیفیت و ایمنی
@@ -492,20 +492,20 @@
 - Primitive Tokens
 - .gemini/skills/design-system/scripts/validate-tokens.cjs
 - 1. Scope And Conventions
-- Tasks: Daily Report Correction Lineage and Lossless Cloning
+- ManagementDecisionSerializer
 - Decision: Filter or change the displayed view
 - Daily-Report-Correction-Lineage-Api.Md
 - Idea Assessment Pipeline Extension
-- ranking_reference_support.py
+- Data Model: Decision Support TOPSIS Ranking (Phase 3)
 - برنامه تحویل ولورا — بازبینی دوم (نسخه ۲)
 - Component Tokens Layer
 - Feature Specification: Dashboards, Roles & Reports
 - Data Model: Automated Project Daily Report Summary
-- Decision: Delete incidents row
+- DepartmentActivityRecordViewSet
 - .agents/skills/design/scripts/cip/generate.py
 - User Scenarios & Testing *(mandatory)*
 - reference_tests/conftest.py
-- .gemini/skills/design/scripts/logo/core.py
+- API Contract: Standardized Daily Weather and Temperature
 - .agents/skills/speckit-plan/SKILL.md
 - Phase 0 Research: Daily Report Auto-Rollup & Activity Master Log Sync
 - User Scenarios & Testing *(mandatory)*
@@ -521,22 +521,22 @@
 - speckit-plan
 - speckit-specify
 - speckit-tasks
-- Decision: Edit materials row
-- Decision: Inspect report versions
+- Verification: A.7-P5 import operations
+- ProjectChangeRequestSerializer
 - Feature Specification: تطبیق گزارش واحدها با گزارش روزانه و پیشرفت
 - Decision: Open Payments and ledger tab
-- ahp-pairwise-matrix.md
+- Feature Specification: Site Inactivity Reasons, Conflict Guard, and Daily-Report Access Hardening
 - Readme.Md
 - Decision: Remove dependency
-- Decision: Edit IPC quantities
-- test_ism_api.py
+- speckit-analyze/SKILL.md
+- Contract: Unit-Report Section API (feature 033)
 - نیازمندی‌ها و بسته تحویل A.7
 - .gemini/skills/brand/scripts/inject-brand-context.cjs
-- Contract: A6-P3 account and team lifecycle
-- Quickstart: Automated Project Daily Report Summary
-- Research: Automated Project Daily Report Summary
+- Data model: A6-P3
+- DisciplineSubReport
+- ShadcnInstaller
 - JalaliDateField
-- Data Model: Decision Support TOPSIS Ranking (Phase 3)
+- equipment_utilization.py
 - Core Principles
 - RoleViewSet
 - Inject-Brand-Context.Cjs
@@ -553,15 +553,15 @@
 - Research & Decisions: AHP Criteria Weighting
 - Skill.Md
 - پرامپت مستقل A6-P3 — گردش کامل حساب و تیم پروژه
-- Decision: Reject daily report
-- Decision: Submit daily report
+- ShadcnInstaller
+- ShadcnInstaller
 - نیازمندی‌های مرجع و وضعیت تاریخی
 - User Scenarios & Testing *(mandatory)*
-- a7-p6-delivery-acceptance.spec.ts
+- TestDailyReportCrud
 - سند نیازمندی‌های فنی (PRD): سیستم یکپارچه تدارکات و لجستیک هوشمند (Block-Based Traceability)
-- Stage 1.2 QA Verification Report — Package B04: Filters, Complete Result Set, and Totals
+- permission_flags
 - Tasks for A.1.02 and A.1.04 Candidate Evidence
-- Specification Quality Checklist: Project Registration & Kickoff Gap Closure
+- test_offline_sync_migrations.py
 - الزامات کارکردی
 - .cursor/skills/design-system/scripts/generate-tokens.cjs
 - duration
@@ -571,9 +571,9 @@
 - الزامات کارکردی
 - Decision: Create the first WBS node
 - فهرست و نقشه وابستگی‌ها — راهنمای پیاده‌سازی Velora
-- Tasks — A.2 تکمیل مدیریت پیمانکاران
+- Component inventory — Decision Support (تصمیم‌یار)
 - الزامات کارکردی
-- Data Model: Traceable Decision Execution Records
+- بخش ۲.۳: داستان کاربری US-DR-13 (درخواست اصلاح گزارش قفل‌شده و نسخه‌بندی)
 - .gemini/skills/design-system/scripts/generate-tokens.cjs
 - duration
 - submit-valid-credentials/README.md
@@ -581,13 +581,13 @@
 - پرامپت مستقل A6-P2 — نقش، سمت و مجوز مؤثر در محدوده پروژه
 - پرامپت مستقل A6-P2 — نقش، سمت و مجوز مؤثر در محدوده پروژه
 - Entities
-- alerts/tasks.py
+- Data Model: hr_capacity
 - specs/036-validation-codes-unset-semantics/spec.md
 - Tasks: نقش، سمت و مجوز مؤثر در محدوده پروژه (A6-P2)
-- speckit-specify/SKILL.md
+- TestProjectList
 - bulk_maintenance
-- Decision: Retry row synchronization
-- TestMeasurementMethods
+- test_ism_service.py
+- progress_weights.py
 - پیشنهاد اجرای A.6 در شش زیر‌فاز
 - Feature Specification: Daily Site Report Gap Closure
 - Feature Specification: Physical Progress & Periodic Reports Gap Closure
@@ -596,10 +596,10 @@
 - steps
 - specs/028-auto-daily-report-summary/spec.md
 - APIs
-- Research: Standardized Daily Weather and Temperature
+- DepartmentActivityRecord
 - User Scenarios & Testing *(mandatory)*
-- Data Model: Standardized Daily Weather and Temperature
-- Contract: A6-P6 delivery acceptance
+- Research: Standardized Daily Weather and Temperature
+- Feature Specification: Physical Progress & Periodic Reports Gap Closure
 - Feature Specification: Reliable Schedule Import Operations
 - Generate-Tokens.Cjs
 - Logo Color Psychology
@@ -609,15 +609,15 @@
 - Blacklist User Tokens()
 - .agents/skills/speckit-analyze/SKILL.md
 - specs/007-daily-report-gaps/spec.md
-- Research: Daily Report Lifecycle Lock
+- DisciplineSubReportViewSet
 - specs/031-site-inactivity-security/spec.md
 - Django Db
 - specs/034-daily-lifecycle-lock/spec.md
 - Use-Sticky-Form-Fields
 - Syncv2Operation
 - Weathercondition
-- env
-- with
+- Quickstart Validation Guide: Decision Support TOPSIS Ranking (Phase 3)
+- 4. Daily Summary Machinery, Labor, Materials & Drift Serializer Contracts (FR-010–FR-015, FR-020)
 - Decision: Add calendar exception
 - User Scenarios & Testing *(mandatory)*
 - نیازمندی‌های مرجع و وضعیت تاریخی
@@ -625,68 +625,68 @@
 - Aws Storage Bucket Name
 - Aws Storage Bucket Name
 - constitution.md
-- نقش و سمت
+- همه نیازمندی‌های مرتبط و وضعیت فعلی
 - نیازمندی‌های مرجع و وضعیت تاریخی
 - api service
 - User Scenarios & Testing *(mandatory)*
-- Research: Traceable Decision Execution Records
-- DisciplineSubReportViewSet
+- execution-record-rules.ts
+- Research: daily_report_gaps
 - Gap-Spec-06-Auto-Daily-Rollup.Md
 - Tasks: Site Inactivity Reasons, Conflict Guard, and Daily-Report Access Hardening
-- Research: Specialty Unit Reporting Source of Truth
+- test_document_revision_retention.py
 - Implementation Plan: Contractor Stakeholder Select
 - Phase 0 Research: Warehouse Department Reports
 - User Scenarios & Testing *(mandatory)*
-- Specification Quality Checklist: Physical Progress Measurement, Strict Financial Governance, and Technical Approval Workflow
-- Research: Native Microsoft Project MPP Import
+- test_offline_legacy_protection.py
+- UI Contract: MSP/P6 Import Wizard (MPP support)
 - Feature Specification: Daily Report Lifecycle Lock
 - repeated
-- Implementation Plan: Daily Report Validation Codes and Unset Semantics
+- Handoff: A.7-P5 Import Operations
 - matrix
 - Implementation Plan: Warehouse Department Reports
 - Contract: Decision Runs
 - Complexity Tracking
 - Regression
 - .cursor/skills/design-system/scripts/generate-slide.py
-- Decision: Decisions and workflow
+- speckit-specify
 - MppImportError
 - Feature Specification for A.1.02 and A.1.04 — Reference-Day Reconciliation and Candidate Evidence
-- Verification: A.7-P5 import operations
-- Department
-- DepartmentActivityRecordViewSet
+- TestProjectRegistrationChangeRequest
+- Evidence log
+- test_procurement_api.py
 - Contract: Department Activity Records (Warehouse Fields)
 - Decision: Supervisor approve overtime
 - Local Persistence و انتقال داده قدیم
-- delivery-plan.tsx
-- Contract: Daily Report Summary API
+- TestMeasurementMethods
+- requisition_service.py
 - Decision: Create cost pool
-- Quickstart and Verification: Standardized Daily Weather and Temperature
-- .gemini/skills/ui-styling/scripts/tests/test_tailwind_config_gen.py
+- Decision: Request correction of locked report
+- Decision: Review daily report
 - Entities
 - services
 - Contract: Budget versions
-- .cursor/skills/ui-styling/scripts/tests/test_tailwind_config_gen.py
+- test_quality_period_report.py
 - ManagedContractType
 - .cursor/skills/ui-ux-pro-max/scripts/core.py
 - test_required_report_units.py
 - Decision: Open HR hub
 - Decision: Legacy project setup list
 - Decision: Create contract type
-- Contract: correction_requests
-- سناریوهای کاربری و آزمون
+- Decision: Export daily report Excel (FILE 4)
+- مشخصات: بودجه چندسطحی
 - section-machinery.tsx
 - Decision: Create project change request
 - reference_tests/conftest.py
 - Design Routing Guide
 - shadcn/ui Theming & Customization
 - Feature Specification: Project Registration & Kickoff Gap Closure
-- NotificationViewSet
+- test_decision_rationale.py
 - Asset Organization Guide
 - Visual Identity Basics
-- equipment
+- Decision: Create daily report (superseded)
 - depends_on
-- Data Model: Site Inactivity Reasons, Conflict Guard, and Daily-Report Access Hardening
-- ۲. داستان‌های کاربری اتمیک (Atomic User Stories)
+- Contract: Department Activity Records (Warehouse Fields)
+- Decision: Inspect report versions
 - Logo Style Guide
 - Tasks: Warehouse Report Fields
 - Decision: Create project change request
@@ -696,13 +696,13 @@
 - CIP Mockup Prompt Engineering
 - Data Model: A.7-P1 Reference Project
 - services
-- ۲. یافته‌های تفصیلی و شواهد کد (Detailed Findings & Code Evidence)
-- Decision: Recover an expired session
-- TestProjectRegistrationChangeRequest
+- Decision: Create department activity record
+- Quickstart: Automated Project Daily Report Summary
+- Ranking Reference Implementation Evidence
 - [navigate-alerts]/README.md
-- Research: daily_report_gaps
+- login/README.md
 - Tasks: Daily Report Lifecycle Lock
-- Command
+- [view-report]/README.md
 - Banner Sizes & Art Direction Styles Reference
 - Contract: A6-P4 uniform module access and confidentiality
 - Component Specifications
@@ -714,10 +714,10 @@
 - UI Contract: Contractor Stakeholder Select
 - CI Workflow Quality Gates (ci.yml)
 - django_apps
-- test_sync_operations_api.py
+- Research: A6-P3 team and account lifecycle
 - نیازمندی‌های مرجع و وضعیت تاریخی
 - specs/035-correction-lineage-cloning/spec.md
-- test_offline_sync_migrations.py
+- Decision: Discard failed queued item
 - reports_documentation/01-core-requirements-and-excel-blueprints/07-گزارش روزانه کارگاه.md
 - نیازمندی‌های مرجع و وضعیت تاریخی
 - Readme.Md
@@ -730,15 +730,15 @@
 - ProjectCapabilitySetting
 - Implementation Plan: Central Data Model
 - Implementation Plan: Warehouse Report Fields
-- Contract: Navigation & Portfolio
+- MeetingMinutesSerializer
 - open-budget-tab/README.md
-- Contract: baselines_and_change_requests
+- AuditSoftDeleteModel
 - Implementation Plan: Multi-Level Budget Gap Closure
-- Quickstart: A6-P6 delivery acceptance
-- Handoff: A.7-P5 Import Operations
+- .gemini/skills/ui-styling/scripts/tests/test_tailwind_config_gen.py
+- Decision: Edit barriers record
 - Implementation Plan: Reliable Schedule Import Operations
-- Specification Quality Checklist: Native Microsoft Project MPP Import
-- Implementation Plan: Standardized Daily Weather and Temperature
+- .cursor/skills/ui-styling/scripts/tests/test_tailwind_config_gen.py
+- [open-machinery-department]/README.md
 - Velora Engineering Blueprint Formulas Reference
 - Check brand context extraction
 - Contract: WBS templates (copy-on-write)
@@ -746,30 +746,30 @@
 - Layout Patterns
 - Sprint 6 Security Audit Report
 - Contract: Project Currency
-- Entities
+- Implementation Plan: Decision Support AHP Criteria Weighting (Phase 4)
 - 01-PROMPT-DAILY-OFFLINE-SYNC.md
 - PROMPT-SPEC-06.md
 - test_fr_rpt_roles.py
 - گزارش ممیزی کیفی و ارزیابی کاربر نهایی — بسته B03: برابری Excel/PDF با فرم مرجع
-- StakeholderSerializer
-- Contract: Unit-Report Section API (feature 033)
-- TestKpiDrillthrough
+- Decision: Filter or change the displayed view
+- Decision: Resolve a barrier
+- Decision: Approve daily report
 - Decision: Registration validation fails
-- test_sync_operation_idempotency.py
+- Decisions
 - Logo Design Reference
 - Decision: Remove dependency
 - Research: Independent DEMATEL
 - 023-decision-ism/tasks.md
 - 024-decision-execution-records/plan.md
 - Decision: Filter or change the displayed view
-- Decision: Download daily activity report
+- Quickstart & Validation: AHP Criteria Weighting
 - api
 - maintenance-worker
 - فهرست نیازمندی‌ها و بسته تحویل A.6 ولورا
 - Contract: Daily Report Summary API
 - Endpoints
 - brand
-- Contract: access history
+- Implementation Plan: Specialty Unit Reporting Source of Truth
 - APIs
 - inventory/tests.py
 - Decision: Reject project
@@ -778,15 +778,15 @@
 - Readme.Md
 - Decision: Submit project
 - Decision: Suspend project
-- Contract: Project Capability Settings
+- speckit-assess-intake
 - Component Tokens
 - UI Contract: Standardized Daily Weather and Temperature
-- Decision: Create cash transaction
+- Decision: Edit report sections
 - Implementation Plan: Daily Report Lifecycle Lock
 - گزارش ممیزی کیفی و ارزیابی کاربر نهایی — بسته B05: تطبیق مستقل عدد، فرمول و چاپ
 - Feature Specification: Daily Report Validation Codes and Unset Semantics
-- ۲. یافته‌های تفصیلی و شواهد کد (Detailed Findings & Code Evidence)
-- Decision: Delete manual cash transaction
+- Decision: Attach activity photo
+- [open-requisition]/README.md
 - Stage 1 Discovery — Phase A.1
 - Decision: Review daily report
 - Phase 3: User Story 1 - Shared glossary in product labels (Priority: P1) 🎯 MVP
@@ -801,20 +801,20 @@
 - scripts
 - Decision: Keep server version
 - 01-core-requirements-and-excel-blueprints/چرخه اطلاعات و عملیات کنترل پروژه (بخش سوم- چرخه‌ها، محاسبات پیشرفت و فرمول‌ها).md
-- Stakeholder
+- Project
 - drain
 - later_cohort
-- Quickstart Validation: Core Domain Principles & Glossary
+- ahp-pairwise-matrix.md
 - observed
-- Data Model: hr_capacity
+- Data Model: Traceable Decision Execution Records
 - Stage 1.2 QA Verification Report: Requirement B06 — بسته تحویل و پذیرش اولیه کارفرما
-- Decision: Edit manual cash transaction
-- Decision: Filter or change the displayed view
+- [navigate-cash-flow]/README.md
+- Research: Daily Report Lifecycle Lock
 - ردیابی نهایی A.7
-- Evidence log
+- Implementation Plan: Daily Report Validation Codes and Unset Semantics
 - restore-project-archive/spec.md
-- Contract: Weekly & monthly project period reports
-- Decision: View projected cash and suggested net need
+- Decision: Delete activities row
+- procurement/admin.py
 - Implementation Plan: [FEATURE]
 - Readme.Md
 - Readme.Md
@@ -822,22 +822,22 @@
 - Readme.Md
 - Readme.Md
 - Tasks for A.1 / B04 Filters, Result Sets, and Totals
-- Decision: Create contract change order
+- Decide: Go, Clarify, or Kill
 - Decision: Activities
-- Decision: Edit contract
-- Decision: Daily reports
-- CanAccessStoredFile
-- User Scenarios & Testing *(mandatory)*
-- Decision: Filter or change the displayed view
+- Intake an Idea
+- Decision: Sync conflicts
+- tests_unit.py
+- ensure_workshop_block
+- Decision: Approve contract change order
 - redis
 - all-six-phases.md
-- Decision: Create schedule baseline
+- Decision: Filter or change the displayed view
 - Decision: Overtime requests
-- Decision: Retry failed load
+- Implementation Plan: [FEATURE]
 - web
 - خروجی مورد نیاز برای dynamic_fanout
 - Contract: Mechanical Materials Section API
-- Decision: Edit BoQ items
+- test_member_role_atomicity.py
 - تیم پروژه
 - Documents
 - Feature Specification for A.1.04 — Deployment Verification
@@ -845,59 +845,59 @@
 - Sync-Brand-To-Tokens.Cjs
 - User Scenarios & Testing *(mandatory)*
 - بسته‌های اجرایی برای fan-out QA
-- Decision: View daily report
-- Schedule Endpoints
-- Decision: Export Gantt PDF
-- Decision: Filter or change the displayed view
+- Decision: Edit activities row
+- Decision: Edit concrete row
+- [open-electrical-department]/README.md
+- Decision: Add equipment row
 - deploy.yml
 - Plan-Template.Md
 - Inputs
 - Research.Md
 - Implementation Plan: WBS Structure
-- Decision: Create department activity record
+- Contract: Daily Report Summary API
 - Implementation Plan: آزمون مستقل، راهنمای مدیر و پذیرش کارفرما (A6-P6)
-- API Contract: Standardized Daily Weather and Temperature
-- TestProgressValidation
+- Research: Import Fidelity
+- Contract: A6-P3 account and team lifecycle
 - Blueprint Domain 6 — Cost Control Schema
-- Data Model: Undo Project Status
-- ۳. نقشه راه و مراحل گام‌به‌گام پیاده‌سازی (Implementation Steps)
+- Implementation Plan: Automated Project Daily Report Summary
+- Decision: Export department activities
 - ref_node_fs
-- Research: schedule_baseline
+- test_health.py
 - Excel Forms & Grids Documentation
 - Contract: Daily Report Summary UI
 - Data Model: Automated Project Daily Report Summary
 - NEG-03 / NEG-07 verification — 2026-11-15
 - Decision: Create overtime request
-- unit
-- seed-project-archive-restore.py
-- Implementation Plan: Automated Project Daily Report Summary
-- Decision: Filter or change the displayed view
-- Decision: Handle invalid reset inputs
-- Decision: Change theme
+- Decision: Import department activities
+- Quickstart: A6-P6 delivery acceptance
+- Tasks — A.8.01 تطبیق گزارش واحدها با گزارش روزانه و پیشرفت
+- Tasks: A.1 B03 Reference-Form Parity
+- TestStandaloneManpower
+- WorkflowViewSetMixin
 - شناسه نیازمندی: A.1.04 — ارائه نمونه نهایی و تأیید اولیه گزارش (بسته متناظر: B06)
-- Implementation Plan: Verifiable Decision Ranking Reference
-- Feature Specification: Site Inactivity Reasons, Conflict Guard, and Daily-Report Access Hardening
-- Data Model: Daily Report Lifecycle Lock
+- Decision: Edit equipment row
+- API Contract: Site Inactivity, Conflict Guard, and Access Hardening
+- Interface & Service Contracts: Phase A.1 / B02 Version Integrity, Derived-Row Lock & Lineage Preservation
 - Decision: Save report header
-- equipment_utilization.py
+- Department
 - Spec 012: Cost Commitment & Payment Gap Closure
-- Implementation Plan: Native Microsoft Project MPP Import
-- Decision: Adjust monthly forecast
+- Decision: Delete incidents row
+- TestDailyReportGapsRows
 - test_offline_correction_transfer.py
 - Decision: Change language
 - 3. Requirement Verification & Acceptance Analysis
-- TestActivityValidation
+- Decision: Add labor-camp row
 - create-project/README.md
-- Quickstart: Validate Daily Report Lifecycle Lock
-- همه نیازمندی‌های مرتبط و وضعیت فعلی
+- Implementation Plan: Independent ISM Criterion Layering
+- Execution Records Implementation Evidence
 - Decision: Filter or change the displayed view
 - Decision: Inspect legacy assignment
 - Decision: Open mobile navigation
-- open-portfolio-liquidity/README.md
-- TestProcurementWorkflow
-- Decision: Change language
+- TestKpiDrillthrough
+- Decision: Edit labor-camp row
+- Decision: Create liquidity cycle
 - Decision: Retry failed load
-- test_offline_receipt_service.py
+- Decision: Filter or change the displayed view
 - مشخصات: پیشرفت فیزیکی و گزارش‌های دوره‌ای
 - Decision: Delete activity
 - Decision: Edit activity
@@ -905,55 +905,55 @@
 - Decision: Filter or change the displayed view
 - 3. `POST /api/v1/projects/{project_pk}/activities/{activity_id}/measurement/approve/`
 - 0004_seed_mapping_indices.py
-- Decision: Show/hide password
-- Decision: Submit recovery phone
-- Decision: Show/hide password
+- 050-a6-p6-delivery-acceptance/evidence/validate_package.py
+- Decision: Import department activity records
+- Decision: Security department activity
 - measurement_service.py
 - Phase 4: User Story 2 - Universal project record hygiene (Priority: P1)
 - Phase 5: User Story 3 - Currency unit safety (Priority: P1)
-- Decision: Open registration
+- Implementation Plan: Undo Project Suspension and Completion
 - Slides Create
 - Create
-- [open-electrical-department]/README.md
-- Decision: Add materials row
+- [open-mechanical-department]/README.md
+- Decision: Download weekly workbook
 - master_data/tests/conftest.py
-- Decision: Sync conflicts
-- ActivityMeasurementVersion
-- Research: A6-P3 team and account lifecycle
+- Decision: Open project cash flow
+- Contract: access history
+- assert_not_self_final_approve
 - Traceability: A.7-P5 Import Operations
-- Decision: Register successfully
-- Phase 0 Research: Validation Codes and Unset Semantics
-- handoff-recheck.md
+- Contract: A6-P6 delivery acceptance
+- Decision: Barriers
+- Decision: Delete materials row
 - Decision: HR job positions
 - Decision: Return to HR
 - Decision: Filter or change the displayed view
-- Contract: Activity measurement methods
+- Quickstart validation: FR-PRG gap closure
 - Decision: Open HR hub
 - DailyReport
-- Decision: Create department activity record
+- Decision: Download daily activity report
 - تصمیم‌های باز و تعارض اسناد
 - Research an Idea
 - speckit-constitution/SKILL.md
 - گزارش ممیزی کیفی و ارزیابی کاربر نهایی — بسته B05: تطبیق مستقل عدد، فرمول و چاپ
 - Django API Service (Dev Stack)
-- Decision: Create commitment
-- Research: Native Microsoft Project MPP Import
+- Decision: Download weekly activity report
+- Decision: Export department activities
 - Stage 1.2 QA Verification Report: Requirement B06 — بسته تحویل و پذیرش اولیه کارفرما
-- [open-machinery-department]/README.md
-- Implementation Plan: Specialty Unit Reporting Source of Truth
+- Decision: Download weekly activity report
+- Decision: Import department activities
 - Decision: Approve submitted IPC
 - defaultCertificate
 - Decision: Edit IPC quantities
 - ۲. داستان‌های کاربری اتمیک (Atomic User Stories)
-- Implementation Plan: بررسی ذخیره و ارسال اطلاعات پس از قطع اینترنت
+- Decision: Create contract change order
 - Decision: Export IPC PDF
 - Contract: Actionable Notifications
 - Decision: Manage IPC deductions
 - Quickstart Validation: WBS Structure
 - Decision: Mark approved IPC paid
-- Quickstart: Specialty Unit Reporting Source of Truth
+- Decision: Filter or change the displayed view
 - Decision: Populate draft IPC
-- Decision: Open forgot-password
+- Decision: Edit materials row
 - Remaining Non-Double-Count Rule
 - Suggested Net Need Formula
 - SafetyTraining
@@ -967,15 +967,15 @@
 - Decision: Retry failed load
 - Decision: Compare budget versions
 - Decision: Filter or change the displayed view
-- Decision: Filter or change the displayed view
+- Decision: Reject daily report
 - Decision: Save budget line
-- Decision: Open register
-- Decision: Retry with invalid credentials
+- login/README.md
+- Decision: Edit contract
 - Decision: Submit budget version
 - Decision: Open Variance tab
 - Quickstart: Feature 039 Auto Daily Rollup & Activity Master Log Sync
-- Routine: `auto_populate_ipc(ipc_id)`
-- Decision: Show/hide password
+- TestProjectMembersAPI
+- Decision: Submit daily report
 - Decision: Add dynamic row
 - Decision: Retry failed load
 - 3. Key Endpoint Verification Examples
@@ -987,7 +987,7 @@
 - Slides Reference
 - HTML Slide Template
 - HTML Slide Template
-- سند نهایی گزارش شکاف‌ها و برنامه اقدام فنی: چرخه حیات، قفل، بازنگری و اصلاح گزارش روزانه
+- BaselineSchedule
 - Decision: Register equipment
 - HR & Capacity Planning Module
 - category
@@ -1012,11 +1012,11 @@
 - Verification evidence: 002-core-domain-principles
 - Contract: Project kickoff charter
 - Implementation Plan: Restore Project from Archive
-- Research: A6-P6 delivery acceptance
-- Decision: Retry with valid credentials
+- Decision: Download daily activity report
+- Decision: Filter or change the displayed view
 - Quickstart: Multi-Level Budget
 - API
-- Decision: Change language
+- [manage-blocks]/README.md
 - Data Model: Contracts & IPC Gap Closure
 - Quickstart: Contracts & IPC Gap Closure
 - API
@@ -1025,7 +1025,7 @@
 - Quickstart: Risk, Quality & Safety
 - Feature Specification: Phase A.1 Daily Report Data Contract & Reference-Day Fixture (B01)
 - Specification Quality Checklist: Decision Support Case Shell (Phase 1)
-- Decision: Change language
+- Decision: Complete basic information
 - Specification Quality Checklist: Project Registration & Kickoff Gap Closure
 - Action Taken
 - Decision: Filter or change the displayed view
@@ -1044,8 +1044,8 @@
 - Decision: Retry failed load
 - Decision: Security approve leave
 - Decision: Security reject leave
-- Decision: Change theme
-- Decision: Change language
+- Decision: Export daily report PDF
+- Decision: Import department activities
 - 9. سطح‌بندی دسترسی‌ها
 - Decision: Submit leave request
 - Action Taken
@@ -1057,111 +1057,111 @@
 - Action Taken
 - Decision: Supervisor approve leave
 - Action Taken
-- Decision: Cash flow
+- Stage 1.2 QA Verification Report: Requirement B01-03
 - Decision: Supervisor reject leave
-- Decision: Start screen walkthrough
-- Tasks: A.1 B03 Reference-Form Parity
-- TestDailyReportGapsStatusUnset
+- Decision: Retry failed load
+- Decision: Reject daily report
+- Decision: Edit BoQ items
 - Actions
-- Decision: Save contract
+- Decision: Request correction of locked report
 - API
 - API
-- login/navigate-register/README.md
-- Decision: Sign out
-- Decision: Create IPC
-- Decision: Open contract
-- Decision: Approve and lock baseline
-- exportOfflineBackup
+- Decision: Assign procurement officers
+- Decision: Reject requisition
+- Decision: Start screen walkthrough
+- Decision: Submit requisition
+- Decision: Review daily report
 - Decision: Approve schedule change request
-- Decision: Manage schedule change requests
+- Decision: Submit daily report
+- Decision: Merge versions
 - Decision: Export personnel summary
 - Decision: Filter or change the displayed view
 - Decision: Change theme
-- Decision: Assign procurement officers
-- Decision: Reject schedule change request
-- Research: Core Domain Principles & Glossary
+- Decision: Retry a failed queued item
+- path
+- Entities
 - Decision: Filter or change the displayed view
-- [open-requisition]/README.md
+- Contract: Project Status Undo API
 - [open-stock-transfers]/README.md
 - APIs
-- Decision: Schedule Gantt
-- test_spec_01_daily_header_weather.py
-- Contract: Daily Report Summary UI
+- ۲. یافته‌های تفصیلی و شواهد کد (Detailed Findings & Code Evidence)
+- serializers/__init__.py
+- TestRiskRegisterAPI
 - Contractor-Select-Api.Md
 - Specification Quality Checklist: Multi-Level Budget Gap Closure
 - 18. تطبیق اطلاعات با حسابداری
 - Daily-Report-Summary-Api.Md
-- Decision: Filter or change the displayed view
+- Decision: Specialty unit daily report & activity export
 - Daily-Report-Header-Weather-Api.Md
-- Decision: Import department activity records
+- test_period_reports.py
 - Implementation Plan: ثبت آفلاین و همگام‌سازی مطمئن گزارش واحد
-- Decision: Security department activity
-- pytest
+- Implementation Plan: WBS Structure
+- 🏗️ نقشه پیاده‌سازی: سیستم تدارکات و لجستیک هوشمند (Block-Based Traceability)
 - .test_validate_config_empty_theme
-- Decision: Download weekly workbook
-- Decision: Partially approve items
+- 2. Multi-Persona End-User Evaluation
+- speckit-specify/SKILL.md
 - Ipc-Calculation.Md
-- Implementation Plan: Site Inactivity Reasons, Conflict Guard, and Daily-Report Access Hardening
+- Validation Guide: Undo Project Status
 - Resolve a synchronization conflict
-- Decision: Retry failed load
+- Stage 5 End-to-End QA Verification Report: Phase A.1 (B01–B06)
 - Specification Quality Checklist: Decision Support SAW Ranking (Phase 2)
 - Specification Quality Checklist: Decision Support TOPSIS Ranking (Phase 3)
-- Decision: Reject requisition
+- Decision: Retry row synchronization
 - Specification Quality Checklist: Independent DEMATEL Criterion Influence Analysis
 - Specification Quality Checklist: Independent ISM Criterion Layering
-- Decision: Manpower
+- Tasks: بررسی ذخیره و ارسال اطلاعات پس از قطع اینترنت
 - Browser evidence: A.7-P4 import experience
 - Specification Quality Checklist: Verifiable Decision Ranking Reference
 - observed
 - minio-test
 - postgres-test
-- Data model: offline operations and recovery
+- TestDailyReportGapsStatusUnset
 - healthcheck
-- Decision: Submit requisition
-- Decision: Save daily manpower
+- اجرای دسترسی
+- Data model: A6-P2
 - Approve Schedule Change Request
 - .test_write_config_invalid_path
-- Decision: Start screen walkthrough
-- API Contract: Site Inactivity, Conflict Guard, and Access Hardening
+- Decisions
+- Contract: baselines_and_change_requests
 - Findings
-- Decision: Issue block stock
+- [open-block-inventory]/README.md
 - Decision: Create budget change request
-- Decision: Block inventory
-- Research: A6-P2 project roles
+- Research: A6-P6 delivery acceptance
+- WarehouseIOTests
 - Quickstart: Stakeholders, Documents, Decisions & Workflow
 - Action Taken
 - Action Taken
-- [navigate-material-balance]/README.md
-- Decision: Receive requisition stock
+- Data Model: Daily Report Lifecycle Lock
+- Quickstart: Validate Daily Report Lifecycle Lock
 - Research: Decision Support SAW Ranking (Phase 2)
 - Slide Layout Patterns
 - Contract: EVM by CBS
 - Execution Steps
 - .agents/skills/speckit-constitution/SKILL.md
 - 7. مفهوم Opening Balance در پروژه
-- Decision: Retry failed load
+- Specification Quality Checklist: آزمون مستقل، راهنمای مدیر و پذیرش کارفرما (A6-P6)
 - Daily Activities Table
-- Decision: Approve requisition
+- speckit-implement
 - skip_ci_gate
 - Decision: Executive portfolio dashboard
-- Decision: Start screen walkthrough
+- Feature Specification: آزمون مستقل، راهنمای مدیر و پذیرش کارفرما (A6-P6)
 - Decision: Create dynamic table
-- Decision: Download daily activity report
+- User Scenarios & Testing *(mandatory)*
 - Decision: Open Budget tab
 - Decision: Legacy project members
-- Decision: Specialty unit daily report & activity export
+- Decision: Save contract
 - Contract: Resource Allocations
 - Implementation Plan for A.1.02 and A.1.04 Candidate Evidence
 - Budget-Lines.Md
 - Contract: EVM by Phase
-- Specification Quality Checklist: آزمون مستقل، راهنمای مدیر و پذیرش کارفرما (A6-P6)
-- Decision: Download weekly activity report
+- Decision: Create IPC
+- test_core_principles_currency_api.py
 - مرجع نمونه کد رتبه‌بندی
-- Feature Specification: آزمون مستقل، راهنمای مدیر و پذیرش کارفرما (A6-P6)
+- Data model: offline operations and recovery
 - Decision: Open legacy project area
-- Decision: Export department activities
+- xlsx_export.py
 - Decision: Open a notification
-- Decision: Import department activities
+- Decision: Change theme
 - 3. Detailed Deliverables & Requirement Parity Analysis
 - speckit-assess-shape
 - speckit-constitution
@@ -1169,14 +1169,14 @@
 - Contract: Actionable Notifications
 - Contract: Project Capability Settings
 - عنوان نیازمندی: ارائه نمونه نهایی و تأیید اولیه گزارش
-- .gemini/skills/design/scripts/logo/search.py
-- test_ratelimit.py
+- test_workflow_activate_gate.py
+- ProjectPosition
 - check-delivery.sh
 - Decision: Submit valid credentials
 - [navigate-activities]/README.md
-- Decision: Download daily activity report
+- Decision: Show/hide password
 - Verification-Report.Md
-- Implementation Plan: Multi-Level Budget Gap Closure
+- Decision: Create department activity record
 - Entities
 - Decision: Create calendar
 - Decision: Delete exception
@@ -1184,15 +1184,15 @@
 - Decision: Manage working calendars
 - Decision: Set default calendar
 - Decision: Activity bank
-- Decision: Download weekly activity report
-- path
+- Decision: Sign out
+- Decision: Download export workbook
 - Decision: Filter or change the displayed view
 - Decision: Cancel creation
 - Decision: Create contract
 - Decision: Export department activities
-- Quickstart Validation: Core Domain Principles & Glossary
-- Entities
-- Data Model: Automated Project Daily Report Summary
+- Decision: Open contract
+- Implementation Plan: بررسی ذخیره و ارسال اطلاعات پس از قطع اینترنت
+- Feature Specification: Resolve Resource Discrepancies, Duplicate Records, Zero-vs-Unknown Semantics, and Changed-Source Integrity (`A.8.03`)
 - Decision: Open IPC
 - گزارش ارزیابی کیفی و آزمون کاربر نهایی — بسته B05: تطبیق مستقل عدد، فرمول و چاپ
 - Contract: Portfolio Cash / Need / Allocation Report
@@ -1200,21 +1200,21 @@
 - Decision: Approve budget version
 - APIs
 - Stage 1.2 QA Verification Report: Requirement B06 — بسته تحویل و پذیرش اولیه کارفرما
-- Decision: Import department activities
-- Contract: working_calendars
+- Decision: Download weekly activity report
+- Decision: Retry failed load
 - Decision: Save WBS budget grid
 - WBS Node Model
-- Feature: `specs/040-physical-progress-measurement`
-- Decision: Filter or change the displayed view
+- Research: Central Data Model
+- Data Model: WBS Structure
 - Specification Quality Checklist: Independent ISM Criterion Layering
-- Research: Dashboards, Roles & Reports
+- Research: schedule_baseline
 - Decision: Role dashboard
 - Decision: Equipment utilization
 - Stage 4.2 execution
-- Implementation Plan: Phase A.1 Daily Report Version Integrity, Derived-Row Lock & Lineage Preservation (B02)
-- TestInflationMappingsAPI
+- Decision: Approve budget change request
+- Decision: Create commitment
 - projects.CommunicationPlan
-- login/README.md
+- Contract: resource_allocations
 - Entrypoints
 - Monorepo Migration Plan
 - Canvas Design System
@@ -1258,10 +1258,10 @@
 - Plan: Risk, Quality & Safety
 - Data Model: Decision Support AHP Criteria Weighting (Phase 4)
 - Decision: Leave requests
-- Decision: Open reset link
+- Research: hr_capacity
 - Implementation Plan: Daily Report Auto-Rollup & Activity Master Log Sync
-- Implementation Plan: Undo Project Suspension and Completion
-- UI Contract: MSP/P6 Import Wizard (MPP support)
+- Contract: Status Undo UI
+- Contract: A6-P2 roles, titles, and permission origin
 - 17.1. تعریف Opening Cost
 - 18.1. هدف Reconciliation
 - 19.1. حسابداری
@@ -1301,15 +1301,17 @@
 - UI Styling Skill Dependencies
 - 03-Prompt-Modular-Inactivity-Security.Md
 - Us3.Md
-- Implementation Plan: Daily Report Correction Lineage and Lossless Cloning
-- Phase A.1 Requirement B01 End-User & QA Verification Report
+- ViewsTests
+- Decision: Acknowledge overlapping allocation
+- Implementation Plan: Multi-Level Budget Gap Closure
+- Implementation Plan: Native Microsoft Project MPP Import
 - Decision: Personnel summary
-- Decision: Create block
-- Core Principles
-- Implementation Plan: Physical Progress Measurement, Strict Financial Governance, and Technical Approval Workflow
+- 2. Decision Log & Alternatives Considered
+- Decision: Manpower
+- Decision: Approve requisition
 - Decision: Filter or change the displayed view
-- AuthLayout
-- test_core_principles_currency_api.py
+- Decision: Save daily manpower
+- Decision: Start screen walkthrough
 - Decision: Manager approve overtime
 - Stage 5 End-to-End QA Verification Report: Task A.8.01
 - Decision: Manager reject overtime
@@ -1317,25 +1319,24 @@
 - Decision: Quality and HSE
 - Playwright Test Report
 - Welcome Dark Mode Logo Asset
-- Decision: Edit barriers record
+- [navigate-procurement]/README.md
 - 9. سطح‌بندی دسترسی‌ها
-- Research: Daily Report Correction Lineage and Lossless Cloning
-- Decision: Filter or change the displayed view
+- Decision: Partially approve items
+- Tasks: Automated Periodic Reports Rollup, Figure Provenance, and Controlled Override Audit
 - check-host.sh
 - 9. سطح‌بندی دسترسی‌ها
 - Quickstart: Cost Commitment & Payment Gap Closure
 - APIs
 - Contract: TOPSIS Ranking Row
-- Decision: Resolve a barrier
+- ممیزی نیازمندی‌ها و باقیمانده تحویل A.1 ولورا
 - گزارش ارزیابی و راستی‌آزمایی تضمین کیفیت (QA Verification Report) - نیازمندی A.1.01
 - Decision: Retry failed load
-- importlib
-- Decision: Create department activity record
+- Core Principles
+- Contract: Project lifecycle
 - Test Adding Full Color Palette.
-- Decision: Download export workbook
-- Data model: A6-P2
-- Contract: Project Status Undo API
-- Decision: Approve contract change order
+- ci.yml
+- TestDocumentsAPI
+- ApprovalLogSerializer
 - Test Plugin Recommendations For Next.Js.
 - Test Generating Typescript Configuration
 - Test Initialization With Default Setting
@@ -1347,7 +1348,7 @@
 - Test Validating Config With Empty Theme 
 - Cost Breakdown Structure (CBS)
 - Test Initialization For Javascript Confi
-- Workflow & management decisions
+- Contract: Daily Report Summary UI
 - production api service
 - Physical Progress and Periodic Reporting Specs
 - Dashboards, Roles, and Reports Specs
@@ -1369,16 +1370,17 @@
 - 01-PROMPT-DAILY-OFFLINE-SYNC.md
 - Test Initialization With Custom Project 
 - Test Initialization With Dry Run Mode.
-- Contract: Budget change requests
+- Decision: Show/hide password
 - Test Checking For Non-Existent Shadcn Co
 - Test Getting Installed Components When N
 - Test Getting Installed Components When F
 - Test Adding Colors Multiple Times.
+- Quickstart: Specialty Unit Reporting Source of Truth
 - Test Adding Custom Fonts.
 - DEPLOYMENT.md
 - Traefik Web Frontend Router
 - DepartmentActivityRecord Model
-- speckit-implement
+- Research: Risk, Quality & Safety
 - smoke-stack.sh
 - glossary-keys.md
 - Data Model: Decision Support AHP Criteria Weighting (Phase 4)
@@ -1395,12 +1397,12 @@
 - Brand Color and Emotion Mapping
 - معیارهای پذیرش ماژول تصمیم‌یار
 - Decision: Submit overtime request
-- Specification Quality Checklist: Automated Project Daily Report Summary
+- Decision: Filter or change the displayed view
 - Decision: Decision support
 - Decision: Decisions and workflow
-- Validation Guide: Undo Project Status
+- Phase 0 Research: Validation Codes and Unset Semantics
 - ActivityProgress
-- Contract: Canonical Unit Aggregation and Provenance
+- Decision: Filter or change the displayed view
 - Decision: Supervisor approve overtime
 - Decision: Standard reports
 - Application Decision Tree & State Machine
@@ -1415,24 +1417,24 @@
 - 21. فرآیند پیشنهادی پیاده‌سازی
 - راهنمای پرامپت‌های مهندسی‌شده برای ابزار `speckit-specify`
 - Quickstart: Cash Flow & Liquidity Allocation Gap Closure
-- Contract: Specialty Unit Reporting UI
+- Decision: Generate allocation proposal
 - Decision: Supervisor reject overtime
-- HasProjectPermission
-- Specification Quality Checklist: Specialty Unit Daily Sections and Structured Aggregation
-- Contract: resource_allocations
-- a1-requirements-2026-11-18/requirements-and-delivery.md
-- US-AG-03
+- .get_queryset
+- Contract: Activity measurement methods
+- Contract: Weekly & monthly project period reports
+- Entities
+- Decision: Portfolio liquidity allocation
 - کار باقی‌مانده برای تکمیل و پذیرش A.1
 - Verification report — feature 033 remaining stories
-- Contract: A6-P2 roles, titles, and permission origin
-- US-AG-04
+- Decision: Record allocation decision
+- Decision: Compare allocation simulation
 - راهنمای مدیر / Manager guide
-- US-AG-05
-- Research: hr_capacity
+- Data model: A6-P1 access policy
+- Implementation Plan: A.1 B03 Reference-Form Parity
 - observed
 - observed
-- US-AG-06
-- Quickstart: Validate Daily Report Correction Lineage and Lossless Cloning
+- Decision: Import HR users
+- Decision: Approve and lock baseline
 - Contract: SAW Execution via Decision Runs
 - minio-test-init
 - وزن‌دهی معیارها با AHP
@@ -1442,40 +1444,40 @@
 - 25. شاخص‌های کلیدی عملکرد پروژه
 - 17. ساختار پیشنهادی صفحات نرم‌افزار
 - prompts/manifest.json
-- Contract: Daily-Report Workflow Validation
-- Data Model: Existing State and Presentation Rules
+- Decision: Create schedule baseline
+- compute_topsis
 - 17. ساختار پیشنهادی صفحات نرم‌افزار
 - Stage 1.2 QA Verification Report: Requirement B01-02
 - جریان کاربری و درخت تصمیم ساب‌ریپورت‌های دیسیپلین (Discipline Sub-Reports User Flow)
 - Contract: Projected Cash Series
-- 021-decision-ahp/tasks.md
-- Data Model: AHP Criteria Weighting
-- Validation Guide: Feature 036
-- Feature Specification: Project Registration & Kickoff Gap Closure
+- Decision: Export Gantt PDF
+- Decision: Inspect user assignments
+- Implementation Plan: Daily Report Correction Lineage and Lossless Cloning
+- 008-project-registration/spec.md
 - Implementation Plan: Schedule Import Experience
-- Contract: Unit Daily Report API
-- PeriodReportFigureOverride
-- Data model: A6-P6 delivery records
-- Verification: Automated Project Daily Report Summary
+- Research: A6-P2 project roles
+- Decision: HR users
+- Implementation Plan: Phase A.1 Daily Report Data Contract & Reference-Day Fixture (B01)
+- .gemini/skills/design/scripts/logo/search.py
 - راهنمای تحویل و آزمون کارفرما — A.7
 - Contract: Project EVM Report
-- DecisionRun
-- Handoff: A.7-P4 Schedule Import Experience
-- US-DP-01
+- create_run
+- Decision: Manage schedule change requests
+- Decision: Reject schedule change request
 - Contract: Organization reference catalog
 - Contract: Schedule reference for phase 3
 - Quickstart: Import Fidelity
 - Quickstart: Schedule Import Experience
-- Independent reproduction
-- test_department_activity_contractor_import.py
-- US-DP-02
-- US-DP-03
+- Decision: Submit schedule change request
+- Decision: Schedule Gantt
+- Decision: Retry failed load
+- Decision: Filter or change the displayed view
 - رتبه‌بندی گزینه‌ها با SAW
 - رتبه‌بندی گزینه‌ها با TOPSIS
 - تحلیل اثر معیارها با DEMATEL
 - چرخه اجرای تحلیل و ثبت نتیجه
-- po_views.py
-- .get_permissions
+- Research: Stakeholders, Documents, Decisions & Workflow
+- Decision: Download weekly activity report
 - Research: A.7-P2 Import Safety
 - Velora Product Tours & Practical User Guides Progress Checklist
 - 11. ماژول جریان نقدی
@@ -1484,7 +1486,7 @@
 - 22. ساختار پیشنهادی فایل Excel ورود اطلاعات افتتاحیه
 - 3. اجزای اصلی این بخش از نرم‌افزار
 - 3. چالش‌های اصلی در پیاده‌سازی سیستم در میانه پروژه
-- US-DR-01
+- Decision: Refresh material reconciliation snapshot
 - 10. ثبت هزینه‌های سرجمع به‌عنوان Cost Pool
 - 13. سطوح ورود اطلاعات گذشته
 - 22. ساختار پیشنهادی فایل Excel ورود اطلاعات افتتاحیه
@@ -1493,10 +1495,10 @@
 - Verification Checklist: Schedule & Baseline Gap Closure
 - Verification stub: Daily Report Gaps (007)
 - a8-01-reconciliation.ts
-- Tasks — A.8.01 تطبیق گزارش واحدها با گزارش روزانه و پیشرفت
-- US-DR-02
-- Component inventory — Decision Support (تصمیم‌یار)
-- US-DR-04
+- speckit-taskstoissues/SKILL.md
+- Decision: Manage inflation mappings
+- Decision: Economic analysis
+- Decision: Retry failed load
 - ردیابی و بازبینی سند تصمیم‌یار
 - Decision: Delete concrete batch
 - Decision: Delete ready-mix delivery
@@ -1601,8 +1603,9 @@
 - 7. مفهوم Opening Balance در پروژه
 - مستندات جامع، یکپارچه و بهینه‌شده گزارشات و دپارتمان‌های پروژه Velora
 - Contract: Liquidity Allocation
+- Quickstart Validation: Central Data Model
 - Tasks: Contractor Stakeholder Select — TDD
-- a6-p1-real.e2e.spec.ts
+- ۲. یافته‌های تفصیلی و شواهد کد (Detailed Findings & Code Evidence)
 - A7-delivery-plan-status-review-2026-11-18.md
 - 056-a7-p6-delivery-acceptance/evidence/defects.md
 - Stage 1.1 Discovery — A.1
@@ -1628,15 +1631,15 @@
 - Decision: Delete dynamic field
 - Decision: Delete dynamic table
 - Decision: Edit dynamic field
-- Stage 1.2 QA Verification Report: Requirement B01-03
+- Decision: Run Monte Carlo simulation
 - T001 baseline — 2026-10-27
 - Traceability Matrix (T075)
-- Stage 5 End-to-End QA Verification Report: Phase A.1 (B01–B06)
-- شواهد ممیزی SPEC-04
+- Decision: Create legacy material request
+- Contract: Project Archive Restoration API
 - User Scenarios & Testing *(mandatory)*
 - Quickstart: A6-P2
-- Decision: Return to login
-- US-DR-09
+- 021-decision-ahp/tasks.md
+- Data Model: AHP Criteria Weighting
 - prepare-host.sh
 - run-acceptance.sh
 - p2-review-evidence-2026-11-05/README.md
@@ -1687,240 +1690,251 @@
 - Blueprint Domain 2 — Project & WBS Schema
 - Blueprint Domain 3 — Schedule Schema
 - ProjectPolicy Cost Document Extension
-- Contract: Contained Import Preparation and Runtime Profile
-- US-DR-10
-- Decision: Request password recovery
-- Specification Quality Checklist: Central Data Model
-- Decision: Submit schedule change request
+- 055-a7-p5-import-operations/traceability.md
+- Decision: Discipline subreports
+- api
+- Decision: Open low-stock alerts
 - check-delivery-browser.sh
 - Decision: Edit dynamic table
-- Specification Quality Checklist: بازگردانی تعلیق و خاتمهٔ اشتباهی پروژه
-- Specification Quality Checklist: Standardized Daily Weather and Temperature
-- Implementation Plan: Project Registration & Kickoff Gap Closure
-- UI Contract: Site Inactivity, Conflict Guard, and Access Hardening
-- US-DR-12
+- Contract: Daily-Report Workflow Validation
+- Decision: Material balance
+- Data Model: Existing State and Presentation Rules
+- TestInspectionValidation
+- Contract: CBS, Commitment, Payment
 - Contract: Segregation of Duties & Roles
 - Decision: Legacy table/field schema setup
-- US-DR-13
-- Decision: Filter or change the displayed view
-- Contract: Required Unit Templates and Project Activation
-- Contract: Daily Report Lifecycle API
-- [navigate-procurement]/README.md
-- Contract: Daily Report Lifecycle UI
-- Verification: A.7-P4 import experience
-- Quickstart: isolated import operations
-- US-DR-14
-- US-DR-15
-- 3. Domain Rules & Invariants
-- test_offline_target_isolation.py
+- Contract: Navigation & Portfolio
+- Data model: A6-P5 access history
+- pytest
 - BusinessSecurityRoute
-- US-EX-01
-- US-EX-02
-- US-EX-03
-- US-EX-04
+- Decision: Record inventory transaction
+- سند نهایی گزارش شکاف‌ها و برنامه اقدام فنی: چرخه حیات، قفل، بازنگری و اصلاح گزارش روزانه
+- ElevationAndMotion.stories.tsx
+- test_api.py
+- Routine: `auto_populate_ipc(ipc_id)`
+- Data Model: Automated Project Daily Report Summary
+- Contract: working_calendars
+- Contract: Four-way progress display
+- Contract: Decision Runs (Execution Records)
+- Data Model: Decision Support Case Shell (Phase 1)
+- Research: Daily Report Correction Lineage and Lossless Cloning
+- Implementation Plan: Discipline Sub-Reports Lifecycle and Validation
+- Workflow & management decisions
 - User Scenarios & Testing *(mandatory)*
-- US-PR-01
+- hashlib
 - test_app_registered.py
 - Decision: Overtime requests
-- .handle
-- US-PR-02
-- US-PR-03
+- Implementation Plan: Physical Progress Measurement, Strict Financial Governance, and Technical Approval Workflow
+- Research: A.7-P1 Reference Project
+- .agents/skills/design/scripts/logo/search.py
 - Sprint 6 Security Audit Report
 - فهرست و نقشه وابستگی‌ها — راهنمای پیاده‌سازی Velora
-- error_response
-- US-PR-04
-- Implementation Plan: Central Data Model
-- US-PR-05
-- Feature Specification: Phase A.1 Daily Report Version Integrity, Derived-Row Lock & Lineage Preservation (B02)
-- US-PR-06
-- CostBreakdownNode
-- A1-requirements-delivery.canvas.tsx
-- _noop_event_publisher
-- 0002_seed_system_templates.py
-- execution_service.py
-- Contract: Status Undo UI
-- Decision: Delete block
-- Decision: Edit block
-- Research: Risk, Quality & Safety
-- AHP implementation evidence
-- Decision: Procurement blocks
-- US-SR-01
-- Decision: Filter or change the displayed view
-- بسته تحویل فنی A.7 — ۲۰۲۶/۱۱/۱۶
-- Decision: Start screen walkthrough
-- US-SR-02
-- Research: Import Operations
-- گزارش ارزیابی کیفیت و آزمون کاربر نهایی: نیازمندی A.1.03 (فاز A.1)
-- .agents/skills/design/scripts/logo/search.py
-- .cursor/skills/design/scripts/logo/search.py
-- Dependencies & Execution Order
+- 055-a7-p5-import-operations/plan.md
 - TestAuthenticationAPI
-- Decision: Registration validation fails
-- US-SR-03
-- Decision 3: Cancellation Workflow and Lifecycle Pattern
-- US-SR-04
-- US-WH-01
-- US-WH-02
-- Specification Quality Checklist: Daily Report Validation Codes and Unset Semantics
-- test_ipc_amounts.py
-- Contract: Schedule Import Operations
-- compare
-- منابع علمی و فنی تصمیم‌یار
-- Requirements *(mandatory)*
-- test_org_catalog_writer_can_create_item_and_project_manager_cannot
-- R.0.04 — Gate failure/success control and smoke verification
-- _validate_project_contract_type
+- Implementation Plan: Central Data Model
+- بررسی کاربر نهایی فاز A6-P2 — ۱۶ آبان ۱۴۰۵
+- Feature Specification: Phase A.1 Daily Report Version Integrity, Derived-Row Lock & Lineage Preservation (B02)
+- Data Model: Import Fidelity
+- Field Reports Endpoints
+- A1-requirements-delivery.canvas.tsx
+- pathlib
+- Verification: A.7-P1
+- 003-central-data-model/spec.md
+- Specification Quality Checklist: بازگردانی پروژه از بایگانی
+- Contract: Restore Action and History in Project Overview
+- 1. Specialty Unit Section Forms (`apps/web/src/components/department/`)
+- 067-a8-resource-discrepancies/tasks.md
+- گزارش شکاف‌های ثبت آفلاین، همگام‌سازی دسته‌ای و رفع تعارض
+- Contract: Fiscal Period Lock
+- Contract: Daily Report Lifecycle API
+- Contract: Daily Report Lifecycle UI
+- Contract: Activity Quantity Cells
+- بسته تحویل فنی A.7 — ۲۰۲۶/۱۱/۱۶
+- شواهد ممیزی SPEC-04
+- Implementation Plan: Stakeholders, Documents, Decisions & Workflow
+- Validation Guide: Feature 036
+- Verification: A.7-P4 import experience
+- Research: Integrated Acceptance and Employer Delivery Package (A.7-P6)
+- .cursor/skills/design/scripts/logo/search.py
 - Quickstart: Dashboards, Roles & Reports
+- Baseline Evidence — Feature 033 (Phase 1, T002)
+- Specification Quality Checklist: Specialty Unit Daily Sections and Structured Aggregation
+- Specification Quality Checklist: Daily Report Lifecycle Lock
+- Quickstart: Validate Daily Report Correction Lineage and Lossless Cloning
+- Contract: Unit Report Submission & Approval API
+- Data Model: Integrated Acceptance and Employer Delivery Package (A.7-P6)
+- Research for A.1.02 and A.1.04 Candidate Evidence
+- test_ipc_amounts.py
+- Specification Quality Checklist: Automated Project Daily Report Summary
+- Dependencies & Execution Order
+- Typography.stories.tsx
+- Contract: Progress validation rules
+- AHP implementation evidence
+- Phase 10: Convergence
+- Dependencies & Execution Order
+- SprintButton.stories.tsx
 - Decision: Add dependency
-- Quickstart: Decision Support SAW Ranking (Phase 2)
-- reject_direct_figure_mutation
+- Phase A.1 Package B03 End-User QA Verification & Requirement Parity Report
 - Decision: Manage activity dependencies
-- Data Model: Specialty Unit Reporting Source of Truth
-- Decision: Barriers
-- Data model: A6-P5 access history
-- UnitReportMigrationQuarantineViewSet
-- ProjectScheduleGanttPage
-- Phase A.1 Requirement B02 End-User & QA Verification Evidence Report
+- Phase A.1 Requirement B03 End-User & QA Verification Evidence Report
+- core/conftest.py
+- A.1.04 Stage 6 handoff to Stage 5 QA
+- کشف شکاف فاز A.8 — تسک A.8.02
+- QA Verification Report: A.8.02 بررسی ذخیره و ارسال اطلاعات پس از قطع اینترنت
+- Specification Quality Checklist — A.2 تکمیل مدیریت پیمانکاران
 - Measure (PV / EV / AC)
-- inventory/admin.py
-- TestStandaloneManpower
+- Quickstart — آزمون پذیرش A.2 پیمانکاران
+- جریان کاربری و درخت تصمیم گزارشات روزانه (Daily Reports User Flow)
+- Data Model: Ranking Reference Verification
 - assemble-release.sh
 - documents.MeetingMinutes
 - build-web-release.sh
 - prepare-import-host.sh
 - scripts
-- A.7-P5 isolated import runtime
+- Implementation Strategy
 - a1-requirements-2026-11-18/speckit-prompts/b01-continuation/01-b01-data-contract.md
+- Specification Quality Checklist: Specialty Unit Reporting Source of Truth
 - ASSETS.md
-- test_workflow_activate_gate.py
+- assert_same_currency
+- _noop_event_publisher
 - a7-delivery-2026-11-16/handoff.md
 - a7-delivery-2026-11-16/minutes.md
 - a7-delivery-2026-11-16/quickstart.md
-- Data Model: Import Operations
 - output/speckit-prompts/b01-continuation/01-b01-data-contract.md
 - 056-a7-p6-delivery-acceptance/handoff.md
-- TestInspectionValidation
-- پرامپت‌های Spec Kit برای A.2 ولورا
+- test_fast_track_notify.py
+- منابع علمی و فنی تصمیم‌یار
 - deploy
 - 056-a7-p6-delivery-acceptance/quickstart.md
-- آزمون تحویل A.1 در محیط کارفرما
-- contracts/apps.py
+- Specification Quality Checklist: Daily Report Correction Lineage and Lossless Cloning
+- Verification: Automated Project Daily Report Summary
 - Stage 5 End-User QA Verification: Phase A.1 (Candidate `a104-day12-71dd8cfe`)
 - Stage 1.1 Discovery — Phase A.1
-- TechnicalApprovalLog
-- 0004_standardize_weather.py
-- fixture
-- e2e/helpers/auth.ts
-- Implementation Strategy
-- Research: Integrated Acceptance and Employer Delivery Package (A.7-P6)
-- Specification Quality Checklist: Reliable Schedule Import Operations
-- Phase 5: User Story 4 - Deterministic Protection against Concurrent Corrections (Priority: P2)
-- Implementation Strategy
-- US-AG-02
-- ممیزی نیازمندی‌ها و باقیمانده تحویل A.1 ولورا
-- models/__init__.py
-- US-DR-07
-- US-DR-08
-- Decision: Discipline subreports
-- گزارش ارزیابی کیفی و آزمون کاربری مرحله ۱.۲ (QA Findings) — نیازمندی A.8.01
-- Contract: Project lifecycle
-- steps
-- Phase A.1 Package B03 End-User QA Verification & Requirement Parity Report
-- Quickstart validation: A6-P4 module access
-- Implementation Plan: Phase A.1 Daily Report Data Contract & Reference-Day Fixture (B01)
-- Quickstart: Contractor Stakeholder Select
-- Research: Stakeholders, Documents, Decisions & Workflow
-- Stage 1.2 QA Verification Report: Requirement B01-06
-- بررسی کاربر نهایی فاز A6-P2 — ۱۶ آبان ۱۴۰۵
+- Phase 5: User Story 3 - Currency unit safety (Priority: P1)
+- گزارش ارزیابی کیفیت و آزمون کاربر نهایی: نیازمندی A.1.03 (فاز A.1)
 - Requirements *(mandatory)*
-- Employer Guide
-- Phase 8: Convergence
-- 0002_seed_labor_titles.py
-- 0014_grant_delete_activities.py
-- 0018_a2_subcontractor_permissions.py
-- Traceability: A.7-P4 downstream handoff
-- Phase A.1 Requirement B01 End-User & QA Verification Report
+- Dependencies & Execution Order
+- Requirements *(mandatory)*
+- Requirements *(mandatory)*
+- Requirements *(mandatory)*
+- User Scenarios & Testing *(mandatory)*
+- 067-a8-resource-discrepancies/evidence/typecheck.md
+- AlertsConfig
+- Specification Quality Checklist: Daily Report Validation Codes and Unset Semantics
+- models/__init__.py
+- Specification Quality Checklist: ثبت آفلاین و همگام‌سازی مطمئن گزارش واحد
+- Implementation Strategy
+- Specification Quality Checklist: Discipline Sub-Reports Lifecycle and Validation
+- Specification Quality Checklist: 039-auto-daily-rollup
+- Specification Quality Checklist: Shiraz Excel Forms Parity & Official PDF Standardization
+- Handoff: A.7-P1 Reference Project
+- Interface & API Contracts: Phase A.1 Daily Report Data Contract & Reference-Day Fixture (B01)
+- 3. Domain Rules & Invariants
+- گزارش ارزیابی کیفی و آزمون کاربری مرحله ۱.۲ (QA Findings) — نیازمندی A.8.01
+- US-AG-03
+- steps
+- Specification Quality Checklist: Phase A.1 Daily Report Version Integrity, Derived-Row Lock & Lineage Preservation (B02)
+- B03 Download and Presentation Contract
+- Data Model: B03 Export Projections
+- Research: B03 Reference-Form Parity
+- Quickstart: Contractor Stakeholder Select
+- Specification Quality Checklist: A.1 / B04 Filters, Result Sets, and Totals
+- Data Model for A.1.02 and A.1.04 Candidate Evidence
+- Validation Guide for A.1.02 and A.1.04 Candidate Evidence
+- Specification Quality Checklist for Initial Employer Acceptance
 - test_meeting_open_actions.py
-- Audit Control
+- Employer Guide
+- test_daily_report_no_blank_create.py
+- test_communication_plan.py
 - test_core_principles_capabilities_api.py
 - test_core_principles_fiscal_lock_api.py
+- IsRestoreAdministrator
+- Contract: Ranking Inputs (SAW Phase 2)
+- Decision 3: Cancellation Workflow and Lifecycle Pattern
+- test_central_data_stakeholders.py
+- Phase 4: User Story 2 - Universal project record hygiene (Priority: P1)
+- Phase 7: User Story 5 - Actionable notifications (Priority: P2)
+- Phase 8: User Story 6 - Optional capability toggles per project (Priority: P2)
+- US-AG-04
+- US-AG-05
+- US-AG-06
+- US-DP-01
+- US-DP-02
+- US-DP-03
+- US-DR-01
+- US-DR-02
+- US-DR-04
+- 0004_seed_mapping_indices.py
 - Candidate Handoff
 - Formula Recalculation
-- Phase A.1 Requirement B03 End-User & QA Verification Evidence Report
+- ۲. بررسی معیارهای پذیرش و آزمون کاربری (UAT)
+- US-DR-09
 - Export Latency
-- گزارش بازبینی تضمین کیفیت (QA Verification Report) - نیازمندی A.1.01
+- US-DR-10
+- Phase 3: User Story 1 — View auto-aggregated daily report for a date (Priority: P1) 🎯 MVP
 - Value Verification
 - Print Parity
+- US-DR-12
 - Prerequisite Map
 - Repeatability Gate
 - Deploy Verify
 - Acceptance Req
+- US-DR-13
 - 3. Required Acceptance Scenario Catalog (`D03` — 28 Scenarios)
+- US-DR-14
 - on
-- CustomUserManager
+- US-DR-15
 - Dependencies & Execution Order
-- Contract: Project Archive Restoration API
-- 0005_seed_field_supervisor.py
-- AlertsConfig
+- US-EX-01
+- US-EX-02
+- US-EX-03
+- US-EX-04
+- US-PR-01
+- US-PR-02
+- US-PR-03
+- US-PR-04
 - celery-worker
 - env
-- Implementation Strategy
-- Specification Quality Checklist: بازگردانی پروژه از بایگانی
-- Contract: Restore Action and History in Project Overview
-- SlidingText.tsx
+- US-PR-05
+- US-PR-06
+- US-PR-07
+- US-SR-01
+- US-SR-02
+- US-SR-03
+- US-SR-04
+- US-WH-01
+- US-WH-02
+- Implementation for User Story 2
+- 067-a8-resource-discrepancies/evidence/migration.md
 - Baseline Evidence — A.8.01 Reconciliation
-- recalculate_activity_progress
-- cash_flow/apps.py
-- common/apps.py
-- cost_control/apps.py
-- Verification: A.7-P1
-- decision_support/apps.py
-- documents/apps.py
-- economic/apps.py
-- events/apps.py
-- Implementation
-- Phase 4: User Story 2 - Universal project record hygiene (Priority: P1)
-- Phase 5: User Story 3 - Currency unit safety (Priority: P1)
-- Phase 7: User Story 5 - Actionable notifications (Priority: P2)
-- Phase 8: User Story 6 - Optional capability toggles per project (Priority: P2)
-- field_reports/apps.py
+- Implementation for User Story 2
+- Phase 6: User Story 4 - Repeated and concurrent adds (Priority: P1)
+- Project Structure
+- Project Structure
+- Dependencies & Execution Order
+- US-AG-02
+- US-DR-07
+- US-DR-08
 - Implementation Plan: Integrated Acceptance and Employer Delivery Package (A.7-P6)
-- Final Acceptance Evidence Reconciliation — A.8.01
-- backend.md
-- 064-a8-unit-report-reconciliation/evidence/browser.md
-- typecheck.md
-- hr/apps.py
-- inventory/apps.py
-- master_data/apps.py
-- procurement/apps.py
-- project_templates/apps.py
-- projects/apps.py
-- Command
-- resources/apps.py
-- risk/apps.py
-- schedule/apps.py
-- storage/apps.py
-- sub_reports/apps.py
-- subcontractors/apps.py
-- wbs/apps.py
+- 064-a8-unit-report-reconciliation/evidence/acceptance.md
 
 ## God Nodes (most connected - your core abstractions)
-1. `apiJson()` - 508 edges
-2. `Project` - 383 edges
-3. `ProjectMember` - 332 edges
-4. `DailyReport` - 310 edges
-5. `HasProjectPermission` - 267 edges
-6. `IsProjectMember` - 243 edges
+1. `apiJson()` - 509 edges
+2. `Project` - 393 edges
+3. `DailyReport` - 345 edges
+4. `ProjectMember` - 343 edges
+5. `HasProjectPermission` - 268 edges
+6. `IsProjectMember` - 245 edges
 7. `CodedValidationError` - 237 edges
-8. `Activity` - 230 edges
-9. `react` - 216 edges
-10. `react-i18next` - 200 edges
+8. `react` - 237 edges
+9. `Activity` - 236 edges
+10. `SubReportStatus` - 234 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Source Code (repository root)` --references--> `AuditLog`  [INFERRED]
-  specs/049-a6-p5-access-history/plan.md → apps/api/core/audit/models.py
-- `AuditLog — typed original event, not a new ledger` --references--> `persist_audit_log()`  [INFERRED]
-  specs/026-undo-project-status/data-model.md → apps/api/core/audit/service.py
+- `Defect Reconciliation Against Success Criteria (`SC-001`–`SC-005`)` --references--> `AuditLog`  [INFERRED]
+  specs/064-a8-unit-report-reconciliation/evidence/acceptance.md → apps/api/core/audit/models.py
+- `Coverage Summary` --references--> `AuditLog`  [INFERRED]
+  specs/064-a8-unit-report-reconciliation/evidence/backend.md → apps/api/core/audit/models.py
 - `Source Code (repository root; proposed touchpoints, not edits)` --references--> `persist_audit_log()`  [INFERRED]
   specs/026-undo-project-status/plan.md → apps/api/core/audit/service.py
 - `1. Directory & File Hierarchy` --references--> `IsHrOrAdmin`  [INFERRED]
@@ -1986,55 +2000,51 @@
 - **EVM Performance Triangulation Cluster** — docs_velora_specs_08_physical_progress_tracking, docs_velora_specs_09_hierarchical_budget_structure, docs_velora_specs_11_incurred_cost_accounting, docs_velora_specs_13_evm_core_metrics, docs_velora_specs_13_evm_forecasting_models [INFERRED 0.95]
 - **Integrated Project Financial Control Loop** — docs_velora_specs_09_allocatable_balance_formula, docs_velora_specs_10_progress_invoice_lifecycle, docs_velora_specs_11_cost_commitment_engine, docs_velora_specs_12_cash_flow_and_liquidity_spec, docs_velora_specs_13_evm_core_metrics [INFERRED 0.95]
 
-## Communities (2175 total, 653 thin omitted)
+## Communities (2183 total, 609 thin omitted)
 
-### Community 0 - "RuntimeMatrix"
-Cohesion: 0.17
-Nodes (9): actor(), values(), values(), seed(), RuntimeMatrix, post(), slow_apply(), revoke_after_read() (+1 more)
+### Community 1 - "central-data.ts"
+Cohesion: 0.09
+Nodes (45): addIPCCollection(), CBSNode, CommitmentRow, CommunicationPlanRow, createCBSNode(), createCommitment(), createCommunicationPlan(), createContractType() (+37 more)
 
-### Community 1 - "daily-reports.ts"
-Cohesion: 0.03
-Nodes (180): useDailyReportForm(), asList(), fetchProjectContractors(), apiBlob(), ActivityRow, AggregationMeta, approveReport(), AttachmentCount (+172 more)
-
-### Community 2 - "IPC"
-Cohesion: 0.03
-Nodes (73): CashTransaction, Meta, CashTransactionType, get_cash_flow_summary(), get_receivables_payables(), get_transaction_summary(), _receivables_stub(), cash_tx() (+65 more)
+### Community 2 - "project-concrete-operations.tsx"
+Cohesion: 0.21
+Nodes (21): base(), ConcreteBatch, ConcreteTotals, createConcreteBatch(), createReadyMixDelivery(), DateFilter, deleteConcreteBatch(), deleteReadyMixDelivery() (+13 more)
 
 ### Community 3 - "projects.ts"
 Cohesion: 0.04
-Nodes (126): AuthApiResponse, AuthContext, AuthContextValue, AuthProvider(), LoginCredentials, normalizeRoles(), RegisterCredentials, ProjectContextValue (+118 more)
+Nodes (125): ProjectContextValue, cancelCorrectionRequest(), fetchCorrectionRequests(), fetchReportVersions(), openCorrectionRequest(), technicalApproveProgress(), asList(), base() (+117 more)
 
 ### Community 4 - "react"
-Cohesion: 0.03
-Nodes (139): useAuth(), useActiveProjectPermission(), T022 — project effective permissions (UI parity checklist), buildDepartmentActivityRecordsSearch(), CreateHrUserPayload, isUnitReportEditable(), useAssignmentsForBusinessQuery(), useCreateDepartmentActivityRecord() (+131 more)
+Cohesion: 0.02
+Nodes (281): useAuth(), DeliveryPhase, deliveryPlan, DeliveryTask, CreateHrUserPayload, HrUserRow, isUnitReportEditable(), useAssignmentsForBusinessQuery() (+273 more)
 
-### Community 5 - "cost_control/views.py"
-Cohesion: 0.04
-Nodes (43): CostPool, Meta, ActualCostSerializer, Meta, BudgetBulkItemSerializer, CostPoolAllocationItemSerializer, CostPoolSerializer, Meta (+35 more)
+### Community 5 - "period_report_views.py"
+Cohesion: 0.09
+Nodes (15): ProgressDomainView, PeriodReportKind, ProgressReportApproveView, ProgressReportDetailView, ProgressReportFigureOverrideView, ProgressReportFigureSourcesView, ProgressReportFigureView, ProgressReportListCreateView (+7 more)
 
 ### Community 6 - "react-i18next"
 Cohesion: 0.02
-Nodes (341): OBSERVATION_SENSITIVE, ProjectContext, ProjectProvider(), usePermission(), useProject(), formatAccessAction(), formatAccessPayload(), formatAccessValue() (+333 more)
+Nodes (313): OBSERVATION_SENSITIVE, ProjectContext, ProjectProvider(), usePermission(), useProject(), acknowledgeAlert(), ALERT_TYPE_LABELS, AlertLogEntry (+305 more)
 
-### Community 7 - "test_decision_rationale.py"
-Cohesion: 0.27
-Nodes (3): _decision_payload(), TestDecisionProjectLinks, TestDecisionRationale
+### Community 7 - "resources/views.py"
+Cohesion: 0.07
+Nodes (36): MaterialRequest, Meta, MaterialRequestStatus, PurchaseOrder, Meta, InventoryTransactionSerializer, Meta, MaterialRequestDeliverSerializer (+28 more)
 
 ### Community 8 - "UUIDModel"
 Cohesion: 0.02
-Nodes (122): UUIDModel, Meta, approved_summary(), configured_project(), test_summary_pdf_displays_real_completeness(), make_unit_report(), reporting_template(), test_completeness_complete_when_all_required_present() (+114 more)
+Nodes (135): TimeStampedModel, Meta, UUIDModel, Meta, build_titles_spec(), seed_default_catalogs_for_owner(), seed_default_catalogs_for_template(), _slugify_code() (+127 more)
 
-### Community 9 - "unit_report_services.py"
-Cohesion: 0.02
-Nodes (86): is_canonical_unit(), ensure_hse_notification(), ensure_hse_notifications_for_report(), SubcontractorLaborLedgerEntry, Meta, UnitReportEventType, UnitReportStatusEvent, Meta (+78 more)
+### Community 9 - "Research: Automated Project Daily Report Summary"
+Cohesion: 0.17
+Nodes (12): Decision 10 — Excel-like UI (not pixel-perfect xlsx export), Decision 11 — Offline / sync create queue, Decision 12 — Verification approach, Decision 1 — Materialized DailyReport as the summary shell, Decision 3 — Gap: specialty models vs Excel sections, Decision 4 — Rebuild trigger and ensure-by-date, Decision 5 — Remove project-level create UX (and constrain API), Decision 6 — Derived rows read-only; summary metadata editable (+4 more)
 
-### Community 10 - "AuditSoftDeleteModel"
-Cohesion: 0.05
-Nodes (60): AllocationDecision, Meta, AllocationDecisionLine, Meta, AllocationProposal, Meta, AllocationProposalLine, Meta (+52 more)
+### Community 10 - "HasProjectPermission"
+Cohesion: 0.01
+Nodes (148): AlertRuleSerializer, Meta, ActiveAlertsView, AlertAcknowledgeView, AlertLogListView, AlertRuleDetailView, AlertRuleListCreateView, IsHrOrAdminOrReadOnly (+140 more)
 
-### Community 11 - "budget_version_views.py"
-Cohesion: 0.06
-Nodes (24): BudgetChangeRequestActionView, BudgetChangeRequestDetailView, BudgetChangeRequestListCreateView, BudgetLineDetailView, BudgetTransferView, BudgetVersionActionView, BudgetVersionCompareView, BudgetVersionDetailView (+16 more)
+### Community 11 - "PerformanceRadarChart.tsx"
+Cohesion: 0.10
+Nodes (20): PerformanceScore, AXIS_KEYS, AXIS_LABEL_KEYS, buildChartData(), PerformanceRadarChart(), Props, Default, HISTORY (+12 more)
 
 ### Community 12 - "پوشش داستان‌های اتمیک و معیارهای پذیرش آن‌ها"
 Cohesion: 0.18
@@ -2042,107 +2052,111 @@ Nodes (11): US-AG-01, US-DR-03, US-DR-05, US-DR-06, US-DR-11, داستان کا�
 
 ### Community 13 - "offlineDB.ts"
 Cohesion: 0.02
-Nodes (190): useAutoSync(), SaveHeaderResult, useOnlineStatus(), deleteDailyReport(), downloadDailyReportWorkbook(), fetchDailyReportByDate(), syncBatch(), fetchActivityLogFilters() (+182 more)
+Nodes (206): useAutoSync(), SaveHeaderResult, useDailyReportForm(), useOnlineStatus(), createDailyReport(), syncBatch(), confirmUpload(), requestUploadUrl() (+198 more)
 
 ### Community 14 - "actor"
-Cohesion: 0.06
-Nodes (100): AuditLog, Meta, ProjectMemberPermissionOverride, Meta, ProjectArchiveRestore, Meta, assert_project_allows_binding_commitment(), assert_project_allows_definitive_baseline() (+92 more)
+Cohesion: 0.11
+Nodes (58): ProjectArchiveRestore, Meta, actor(), archived_project(), base(), client_for(), grant_project_access(), state() (+50 more)
 
 ### Community 15 - "io"
-Cohesion: 0.02
-Nodes (121): gregorian_to_jalali(), gregorian_to_jalali_datetime(), persian_day_of_week(), to_persian_digits(), configure_report_print(), literalize_cell(), _build_with_watermark(), _fa() (+113 more)
+Cohesion: 0.03
+Nodes (68): gregorian_to_jalali(), render_ipc_pdf(), configure_report_print(), literalize_cell(), _build_with_watermark(), _fa(), _full_name(), generate_report_audit_hash() (+60 more)
+
+### Community 16 - "test_transfer_api.py"
+Cohesion: 0.11
+Nodes (8): foreign_block(), foreign_material(), material(), other_project(), source_block(), TestTransferApiPermissions, TestTransferApiTenancy, transfers_url()
 
 ### Community 17 - "سیستم کنترل پروژه و اتوماسیون (Integrated Project Control System)/چرخه اطلاعات و عملیات کنترل پروژه (بخش سوم- چرخه‌ها، محاسبات پیشرفت و فرمول‌ها).md"
 Cohesion: 0.01
 Nodes (262): 10. تفاوت با سیستم‌های رایج, 10. خلاصه کل سیستم (خیلی ساده), 10. داشبورد اقتصادی پروژه, 10. دامنه نهم: جریان نقدی, 10. مدیریت جریان نقدی, 10. مشکلات و موانع, 10. پیشنهاد برای نمایش در نرم‌افزار, 10. کاربردهای واقعی (+254 more)
 
-### Community 18 - "unit_report_views.py"
-Cohesion: 0.01
-Nodes (113): resolve_project_reporting_configuration(), project_factory(), TestStructuredTransfer, DisciplineSubReportConcrete, Meta, DisciplineSubReportGeneralActivity, Meta, DisciplineSubReportHseIncident (+105 more)
-
-### Community 19 - "compute_evm"
-Cohesion: 0.08
-Nodes (20): BudgetLineLevel, resolve_evm_baseline_validity(), _build_indices(), compute_evm(), build_evm_by_cbs(), build_evm_by_phase(), _planned_for_activities(), _slice_payload() (+12 more)
-
-### Community 20 - "Project"
-Cohesion: 0.03
-Nodes (79): ProjectNestedMiniSerializer, Meta, AuditSoftDeleteModel, Meta, ConcreteBatch, Meta, ReadyMixDelivery, Meta (+71 more)
-
-### Community 21 - "project-concrete-operations.tsx"
-Cohesion: 0.22
-Nodes (20): base(), ConcreteBatch, ConcreteTotals, createConcreteBatch(), createReadyMixDelivery(), DateFilter, deleteConcreteBatch(), deleteReadyMixDelivery() (+12 more)
-
-### Community 22 - "Contract"
+### Community 18 - "SubReportStatus"
 Cohesion: 0.02
-Nodes (143): approved_commitment(), approved_ipc(), contract(), outsider_user(), second_project(), IPCCollectionListCreateView, null_money(), require_costs() (+135 more)
+Nodes (167): gregorian_to_jalali_datetime(), SpecialtyUnit, Equipment, Meta, LaborCategory, build_aggregation_meta(), compute_aggregation_fingerprint(), compute_aggregation_fingerprints() (+159 more)
 
-### Community 23 - "schedule/services/period_report_service.py"
-Cohesion: 0.11
-Nodes (43): InspectionResult, FigureValueStatus, PeriodReportKind, PeriodReportStatus, apply_figure_override(), approve_period_report(), _barriers(), _baseline_variance() (+35 more)
+### Community 19 - "api-client.ts"
+Cohesion: 0.05
+Nodes (79): AuthApiResponse, AuthContext, AuthContextValue, AuthProvider(), LoginCredentials, normalizeRoles(), RegisterCredentials, API_BASE (+71 more)
+
+### Community 20 - "business_meta/serializers.py"
+Cohesion: 0.03
+Nodes (54): ProjectAdmin, ProjectMemberAdmin, ProjectPositionAdmin, TableDefinitionAdmin, DynamicRowDetailView, DynamicRowsExportView, DynamicRowsImportView, DynamicRowsView (+46 more)
+
+### Community 21 - "DailyReportViewSet"
+Cohesion: 0.04
+Nodes (44): parse_date_optional(), totals(), DailyReportCorrectionCancelView, DailyReportViewSet, ReportPagination, DailyReportCorrectionRequestSerializer, Meta, activity_log_aggregates() (+36 more)
+
+### Community 22 - "IPC"
+Cohesion: 0.02
+Nodes (184): CashTransaction, Meta, CashTransactionType, InflowCategory, OutflowCategory, get_cash_flow_summary(), get_transaction_summary(), approved_commitment() (+176 more)
+
+### Community 23 - "source_project"
+Cohesion: 0.09
+Nodes (39): ProjectStatusUndo, Meta, confirmed_body(), member(), preview(), source_project(), test_archive_restore_contends_with_read_only_historical_replay(), test_authority_revoked_while_waiting_is_rechecked() (+31 more)
 
 ### Community 24 - "project-progress.tsx"
 Cohesion: 0.03
-Nodes (146): base(), createInflationMapping(), deleteInflationMapping(), EconomicForecast, EconomicSnapshot, fetchCashFlowReal(), fetchEconomicForecast(), fetchEconomicHistory() (+138 more)
+Nodes (139): base(), createInflationMapping(), deleteInflationMapping(), EconomicForecast, EconomicSnapshot, fetchCashFlowReal(), fetchEconomicForecast(), fetchEconomicHistory() (+131 more)
 
-### Community 25 - "offline_sync.py"
-Cohesion: 0.10
-Nodes (28): Migration, _allows_failed_predecessor(), _approved_conflict_target(), _as_date(), _correction_destination_unavailable(), _correction_transfer(), _dependency_state(), dispatch_operations() (+20 more)
-
-### Community 26 - "DailyReportDetailSerializer"
+### Community 25 - "daily-reports.ts"
 Cohesion: 0.02
-Nodes (72): DailyReportActivityViewSet, DailyReportChildViewSet, DailyReportConcreteLogViewSet, DailyReportCorrectionCancelView, DailyReportEquipmentViewSet, DailyReportIncidentViewSet, DailyReportLaborCampViewSet, DailyReportLaborViewSet (+64 more)
+Nodes (185): useDailyReportMaterialsReconciliation(), useRefreshMaterialsReconciliation(), apiBlob(), ActivityRow, AggregationMeta, approveReport(), AttachmentCount, base() (+177 more)
 
-### Community 27 - "project-resource-allocations.tsx"
+### Community 26 - "Foundation Verification Report: Phase 2 Safety and Shared Contracts"
+Cohesion: 0.25
+Nodes (7): 1. Executive Summary, 2.1 Backend Foundation & Regression Suites (55 passed), 2.2 Concurrency & Locking Verification (11 passed), 2. Test Execution and Evidence Matrix, 3. Pending Endpoint Status (T006), 4. Justified Legacy Behavior Changes, Foundation Verification Report: Phase 2 Safety and Shared Contracts
+
+### Community 27 - "project-create-wizard.tsx"
+Cohesion: 0.06
+Nodes (72): i18next@^25.8.11, formatAccessAction(), formatAccessPayload(), formatAccessValue(), formatLeaf(), HIDDEN_WHEN_NAMED, MEMBER_STATUSES, ORIGINS (+64 more)
+
+### Community 28 - "projection_service.py"
 Cohesion: 0.10
-Nodes (38): AccessChange, AccessChangePage, addMember(), cancelInvitation(), clearMemberPermissionOverride(), connectInvitation(), createOrganizationalUser(), fetchMemberPermissions() (+30 more)
-
-### Community 28 - "ProjectViewSet"
-Cohesion: 0.07
-Nodes (8): ProjectDetailSerializer, Meta, _detail(), LifecycleNotApplied, ProjectViewSet, RestoreNotApplied, StatusUndoHistoryPagination, StatusUndoNotApplied
+Nodes (19): CashFlowForecast, Meta, build_portfolio_report(), _actual_months(), build_projected_series(), _iter_months(), _manual_forecast_months(), _month_end() (+11 more)
 
 ### Community 29 - "project-documents.tsx"
 Cohesion: 0.07
 Nodes (57): apiFormData(), base(), CORR_STATUS_LABELS, CORR_TYPE_LABELS, CorrespondenceRow, createCorrespondence(), createMeeting(), createMeetingAction() (+49 more)
 
-### Community 30 - "Commitment"
-Cohesion: 0.03
-Nodes (68): suggested_net_need(), _score(), test_decision_requires_owner_and_rationale(), test_incomplete_scores_in_warnings(), test_priority_score_composite(), test_propose_ranks_by_composite_and_respects_pool(), test_score_out_of_range_rejected(), test_zero_liquidity_empty_proposal() (+60 more)
+### Community 30 - "ActualCost"
+Cohesion: 0.02
+Nodes (108): suggested_net_need(), _score(), test_decision_requires_owner_and_rationale(), test_incomplete_scores_in_warnings(), test_priority_score_composite(), test_propose_ranks_by_composite_and_respects_pool(), test_score_out_of_range_rejected(), test_zero_liquidity_empty_proposal() (+100 more)
 
-### Community 31 - "central-data.ts"
-Cohesion: 0.09
-Nodes (43): addIPCCollection(), CBSNode, CommitmentRow, CommunicationPlanRow, createCBSNode(), createCommitment(), createCommitmentFromRequisition(), createCommunicationPlan() (+35 more)
+### Community 31 - "JalaliDatePicker"
+Cohesion: 0.02
+Nodes (172): useActiveProjectPermission(), T022 — project effective permissions (UI parity checklist), Activity, ActivityLink, ActivityListParams, ActivityNetwork, ActivityPayload, ActivityStatus (+164 more)
 
 ### Community 32 - "Decision: Create stakeholder"
 Cohesion: 0.50
 Nodes (4): Decision: Create stakeholder, Stakeholder Register & Communications - Create stakeholder, Permission: edit_project, Route: /projects/:projectId/stakeholders
 
 ### Community 33 - "json"
-Cohesion: 0.02
-Nodes (58): test_sync_parses_bundled_starter_template(), main(), _run(), test_flags_hardcoded_hex_sharing_line_with_token(), test_token_only_line_reports_no_violation(), _ReportWorkbookArchive, test_locale_catalogs_share_experience_codes(), test_child_process_group_is_reaped() (+50 more)
+Cohesion: 0.13
+Nodes (37): atomic_json(), build_index(), _build_index(), catalog_digest(), chunks_for(), chunk(), commit_for(), concepts_for() (+29 more)
 
-### Community 34 - "projection_service.py"
-Cohesion: 0.22
-Nodes (15): build_portfolio_report(), _actual_months(), build_projected_series(), _iter_months(), _manual_forecast_months(), _month_end(), _month_start(), _parse_month() (+7 more)
-
-### Community 35 - "CodedValidationError"
-Cohesion: 0.08
-Nodes (41): CodedValidationError, approve_change_request(), _assert_completion_remediation(), _assert_no_open(), _assert_restore_remediation(), cancel_change_request(), _check_bound_remediation(), create_change_request() (+33 more)
-
-### Community 36 - "useNavigation.ts"
+### Community 34 - "Decision: Daily reports"
 Cohesion: 0.07
-Nodes (47): asList(), base(), CapabilityMode, createFiscalLock(), CreateFiscalLockPayload, FiscalPeriodLock, listCapabilities(), listFiscalLocks() (+39 more)
+Nodes (29): Component: DailyReportsListPage, Component: UnitDailyReportPanel, Permission: `view_reports`, Action Taken, Authorization & Permissions, Context & Screen, Decision: Export specialty sub-report Excel (FILE 5 / FILE 6), Desired Result (+21 more)
+
+### Community 35 - "contracts/views.py"
+Cohesion: 0.04
+Nodes (49): IPCCollectionListCreateView, null_money(), require_costs(), show_costs(), visible_money(), ChangeOrderSerializer, Meta, ContractDetailSerializer (+41 more)
+
+### Community 36 - "probe_frontend.cjs"
+Cohesion: 0.14
+Nodes (13): assert, conflicts, db, fs, main(), path, queue, reports (+5 more)
 
 ### Community 37 - "economic/views.py"
 Cohesion: 0.04
-Nodes (52): CostCategoryInflationMapping, Meta, EconomicSnapshot, Meta, InflationIndex, Meta, SimulationResult, Meta (+44 more)
+Nodes (42): CostCategoryInflationMapping, Meta, EconomicSnapshot, Meta, InflationIndex, Meta, SimulationResult, Meta (+34 more)
 
-### Community 38 - "time"
-Cohesion: 0.04
-Nodes (28): enhance_prompt(), generate_batch(), generate_logo(), load_env(), main(), _fail(), main(), _wait_for_release() (+20 more)
+### Community 38 - "os"
+Cohesion: 0.02
+Nodes (59): apply_color(), apply_viewbox_size(), extract_svgs(), generate_batch(), generate_icon(), generate_sizes(), load_env(), main() (+51 more)
 
-### Community 39 - "cashflow.ts"
-Cohesion: 0.05
-Nodes (78): base(), CashFlowListResponse, CashFlowSummary, CashTransactionRow, categoryLabel(), compareAllocationSimulation(), createAllocationDecision(), createCashTransaction() (+70 more)
+### Community 39 - "typing"
+Cohesion: 0.15
+Nodes (18): _case_dict(), _normalize_case_fields(), _ranking_payload_present(), update_case(), compute_ism(), _extract_layers(), _is_non_finite(), _is_number() (+10 more)
 
 ### Community 40 - "Endpoint"
 Cohesion: 0.33
@@ -2153,112 +2167,112 @@ Cohesion: 0.03
 Nodes (62): D01 — گزارش پروژه فقط تجمیعی؛ ورود داده از صفحات واحدها, D02 — شش واحد معتبر و پیکربندی مؤثر پروژه در تاریخ گزارش, D03 — انتخاب منابع واجد شرایط: جاری، همان پروژه/روز، submitted یا approved, D04 — فعالیت اجراشده با WBS، پیمانکار، اکیپ، محل، حجم و واحد, D05 — تفکیک صفر واقعی، ثبت‌نشده و اندازه‌گیری‌نشده در حجم فعالیت, D06 — نیروی انسانی مستقیم/غیرمستقیم، پیمانکار، شیفت، مرخصی و اضافه‌کاری, D07 — قاعده نفرساعت و تمایز نفر، نفرشیفت، نفرروز و جمع ردیف‌ها, D08 — کاتالوگ شغل نسخه‌دار، ترتیب پروژه و نگاشت فرم ۳۴/۳۲ (+54 more)
 
 ### Community 42 - "a2_factory.py"
-Cohesion: 0.10
-Nodes (35): test_a2_alert_dispatch_marker_and_acknowledge_safe_text(), test_a2_alert_visibility(), test_contract_money_is_null_and_ipc_reads_require_costs(), test_revoking_access_hides_a2_notifications_from_count_and_bulk_read(), SubcontractorStatus, WarningType, contract(), create_org_units() (+27 more)
+Cohesion: 0.09
+Nodes (36): test_a2_alert_dispatch_marker_and_acknowledge_safe_text(), test_a2_alert_visibility(), test_contract_money_is_null_and_ipc_reads_require_costs(), test_revoking_access_hides_a2_notifications_from_count_and_bulk_read(), SubcontractorStatus, WarningType, reason_message(), contract() (+28 more)
 
 ### Community 43 - "lifecycle_service.py"
-Cohesion: 0.04
-Nodes (70): build_audit_payload(), persist_audit_log(), record_audit_log(), EventPublisher, activation_missing(), approve(), archive(), complete() (+62 more)
+Cohesion: 0.07
+Nodes (71): CodedValidationError, approve_change_request(), _assert_completion_remediation(), _assert_no_open(), _assert_restore_remediation(), cancel_change_request(), _check_bound_remediation(), create_change_request() (+63 more)
 
-### Community 44 - "cn"
-Cohesion: 0.02
-Nodes (204): LIST_KEY, UNREAD_KEY, useNotificationActions(), useNotificationList(), useUnreadCount(), Activity, ActivityLink, ActivityListParams (+196 more)
+### Community 44 - "project-resource-allocations.tsx"
+Cohesion: 0.05
+Nodes (71): approveCapacityException(), base(), CapacityConflict, CapacityConflictError, CapacityException, CapacityPreview, createCapacityException(), createResourceAllocation() (+63 more)
 
-### Community 45 - "full_project.py"
-Cohesion: 0.02
-Nodes (87): User, Meta, UserStatus, IsManagerOrHR, ApprovedLaborRateViewSet, CapacityExceptionViewSet, CapacityPreviewView, HRProjectMixin (+79 more)
+### Community 45 - "ProjectViewSet"
+Cohesion: 0.07
+Nodes (8): ProjectDetailSerializer, Meta, _detail(), LifecycleNotApplied, ProjectViewSet, RestoreNotApplied, StatusUndoHistoryPagination, StatusUndoNotApplied
 
 ### Community 46 - "apiJson"
 Cohesion: 0.02
-Nodes (298): getLocalSnapshot(), HrUserRow, useApproveUnitReport(), useAssignmentsForBusiness(), useBusinessesQuery(), useCorrectUnitReport(), useCreateAssignment(), useCreateHrUser() (+290 more)
+Nodes (339): buildDepartmentActivityRecordsSearch(), cachedUnitResourceRows(), getLocalSnapshot(), useApproveUnitReport(), useAssignmentsForBusiness(), useBusinessesQuery(), useCorrectUnitReport(), useCreateAssignment() (+331 more)
 
-### Community 47 - "csv"
-Cohesion: 0.04
-Nodes (34): BM25, detect_domain(), get_cip_brief(), _load_csv(), search(), search_all(), _search_csv(), generate_css_for_background() (+26 more)
+### Community 47 - ".agents/skills/design/scripts/logo/core.py"
+Cohesion: 0.08
+Nodes (10): BM25, detect_domain(), _load_csv(), search(), search_all(), _search_csv(), main(), registered_routes() (+2 more)
 
-### Community 48 - "rows_url"
-Cohesion: 0.15
-Nodes (5): row_detail_url(), rows_url(), TestDynamicRowCrud, TestDynamicRowExcel, TestTableDefinitionApi
+### Community 48 - "RuntimeMatrix"
+Cohesion: 0.08
+Nodes (18): actor(), add_resources(), _add_rows(), values(), values(), claims_real_worker_success(), Command, seed() (+10 more)
 
 ### Community 49 - "Approvallog"
-Cohesion: 0.08
-Nodes (29): E2E Decision-Tree Coverage Map, cachedTokens, E2E_USERS, loginAs(), activateProjectViaApi(), authHeaders(), createActivityViaApi(), createActualCostViaApi() (+21 more)
+Cohesion: 0.06
+Nodes (45): E2E Decision-Tree Coverage Map, cachedTokens, E2E_USERS, loginAs(), activateProjectViaApi(), authHeaders(), createActivityViaApi(), createActualCostViaApi() (+37 more)
 
-### Community 50 - "BaseHRRequestViewSet"
-Cohesion: 0.08
-Nodes (3): BaseHRRequestViewSet, LeaveRequestViewSet, OvertimeRequestViewSet
+### Community 50 - "MeetingAction"
+Cohesion: 0.10
+Nodes (18): MeetingAction, Meta, MeetingActionStatus, MeetingActionSerializer, Meta, ProjectDocumentDetailSerializer, Meta, ProjectDocumentSerializer (+10 more)
 
-### Community 51 - "project-risk-register.tsx"
-Cohesion: 0.08
-Nodes (42): CorrectiveAction, createCorrectiveAction(), createHseEvent(), createInspection(), createNonconformity(), createSafetyTraining(), createWorkPermit(), fetchInspections() (+34 more)
+### Community 51 - "AuditLog"
+Cohesion: 0.09
+Nodes (30): AuditLog, Meta, business_snapshot(), migration_restore_targets(), populate_business_records(), ready_project(), test_archived_requires_known_cycle_and_origin(), test_final_schema_reverse_after_real_restore_preserves_business_data() (+22 more)
 
 ### Community 52 - "project-decision-support.tsx"
-Cohesion: 0.03
-Nodes (146): AhpRunResult, AhpWeightRow, base(), createDecisionCase(), createDecisionRun(), CriterionType, DECISION_METHODS, DecisionCase (+138 more)
+Cohesion: 0.05
+Nodes (99): AhpRunResult, base(), createDecisionCase(), createDecisionRun(), CriterionType, DECISION_METHODS, DecisionCase, DecisionCaseSummary (+91 more)
 
 ### Community 53 - "Tailwind CSS Utility Reference"
-Cohesion: 0.05
-Nodes (40): session(), visit(), assertResponse(), createArchivedProject(), grantOrdinaryProjectAuthority(), realActors(), realSession(), registeredRoutes() (+32 more)
+Cohesion: 0.04
+Nodes (53): selectHeaderLanguage(), session(), signOutFromHeader(), visit(), assertResponse(), createArchivedProject(), grantOrdinaryProjectAuthority(), realActors() (+45 more)
 
-### Community 54 - "TestAttachmentContract"
-Cohesion: 0.08
-Nodes (8): attach_image_to_activity(), attach_report_image(), AttachmentStorageUnavailable, _reject(), sign_attachment_download(), _save_rows(), TestActivitySectionContract, TestAttachmentContract
+### Community 54 - "test_section_contracts.py"
+Cohesion: 0.04
+Nodes (18): TestSummaryAttachmentCounts, UnitReportAttachment, Meta, attach_image_to_activity(), attach_report_image(), attachment_download_href(), AttachmentStorageUnavailable, get_attachment_counts() (+10 more)
 
 ### Community 55 - "ProjectViewSet"
 Cohesion: 0.02
-Nodes (140): dependencies, class-variance-authority@^0.7.1, clsx@^2.1.1, @dagrejs/dagre@^1.1.4, driver.js@^1.8.0, @fontsource/inter@^5.3.0, @fontsource/vazirmatn@^5.3.0, frappe-gantt@^1.2.2 (+132 more)
+Nodes (138): dependencies, class-variance-authority@^0.7.1, clsx@^2.1.1, @dagrejs/dagre@^1.1.4, driver.js@^1.8.0, @fontsource/inter@^5.3.0, @fontsource/vazirmatn@^5.3.0, frappe-gantt@^1.2.2 (+130 more)
 
-### Community 56 - "schedule/urls.py"
-Cohesion: 0.02
-Nodes (100): ConflictError, ActivityViewSet, BaselineActivityDetailView, BaselineApproveLockView, BaselineListCreateView, CalendarExceptionDetailView, CalendarExceptionListCreateView, WorkingCalendarDetailView (+92 more)
+### Community 56 - "parse_jalali_or_gregorian"
+Cohesion: 0.03
+Nodes (59): get_receivables_payables(), _receivables_stub(), cache_key(), get_cached_or_compute(), params_fingerprint(), jalali_to_gregorian(), parse_jalali_or_gregorian(), capability_enabled() (+51 more)
 
-### Community 57 - "Decisions"
-Cohesion: 0.14
-Nodes (13): Current state (codebase), D10 — Placement in codebase, D1 — Measurement definition as versioned entity on Activity, D2 — Default method for existing activities, D3 — Four-way progress semantics, D5 — Technical approval vs photo evidence, D6 — Incomplete weighted milestones, D7 — Weekly / monthly project reports as generated snapshots (+5 more)
+### Community 57 - "_is_global_admin"
+Cohesion: 0.05
+Nodes (35): _is_global_admin(), D1 — Keep the existing lifecycle and global administrator authority, D2 — Separate archive occurrence, confirmation freshness and successful retry identity, D3 — Durable immutable receipt for every successful archive cycle, D4 — Serialize all participating Project writers, not only restore, D6 — Make missing-information guidance executable through existing controls, D7 — Narrow history and safe result recovery, D8 — No old-data restoration compatibility (+27 more)
 
 ### Community 59 - "Cashflow"
+Cohesion: 0.07
+Nodes (39): Args, _available_docs(), _check_dir(), _check_file(), _dir_has_entries(), _json_line(), main(), _parse_args() (+31 more)
+
+### Community 60 - "DecisionRunViewSet"
 Cohesion: 0.10
-Nodes (27): _conventional_template(), _delegated_yaml_object_hook(), _DelegatedYAML, _DelegatedYAMLError, find_specify_root(), format_speckit_command(), get_current_branch(), get_feature_paths() (+19 more)
+Nodes (13): DecisionCase, Meta, DecisionCaseListSerializer, Meta, DecisionCaseSerializer, Meta, DecisionRunCreateSerializer, DecisionRunSerializer (+5 more)
 
-### Community 60 - "test_receipts_only_summary.py"
-Cohesion: 0.13
-Nodes (6): ReconciliationStatus, reconcile_material_row(), reconcile_report_materials(), TestMaterialReconciliationDocuments, user(), resolve_warehouse_document()
-
-### Community 61 - "Tasks: Multi-Level Budget Gap Closure"
-Cohesion: 0.18
-Nodes (10): Dependency graph, Format: `[ID] [P?] [Story] Description`, Implementation strategy, Parallel opportunities, Phase 1: Setup, Phase 4: User Story 2 — Change request workflow (P1), Phase 5: User Story 3 — Remaining & transfers (P2), Phase 6: Polish (+2 more)
+### Community 61 - "_DepartmentActivityDataBase"
+Cohesion: 0.05
+Nodes (39): DepartmentActivityDailyReportView, _DepartmentActivityDataBase, DepartmentActivityExportView, DepartmentActivityImportView, DepartmentActivityWeeklyReportView, _parse_query_date(), to_persian_digits(), WarehouseBalanceView (+31 more)
 
 ### Community 62 - "test_ranking_reference_harness.py"
-Cohesion: 0.17
-Nodes (22): build_report(), has_observations(), read_report(), strict_json(), _load_report_hooks(), _reader_report(), _report_metadata(), test_bookkeeping_only_lifecycle_stays_incomplete() (+14 more)
+Cohesion: 0.07
+Nodes (47): pytest_sessionfinish(), authenticate(), build_report(), check_rejection(), compare(), digest(), has_observations(), json_safe() (+39 more)
 
 ### Community 63 - "Notification"
-Cohesion: 0.03
-Nodes (82): AlertCondition, AlertLog, Meta, AlertRule, Meta, AlertType, check_and_fire_for_project(), _evaluate_rule() (+74 more)
+Cohesion: 0.04
+Nodes (58): AlertCondition, AlertLog, Meta, AlertRule, Meta, AlertType, check_and_fire_for_project(), _evaluate_rule() (+50 more)
 
 ### Community 64 - "Tasks: Risk, Quality & Safety"
-Cohesion: 0.06
-Nodes (30): Dependencies & Execution Order, Format: `[ID] [P?] [Story] Description`, Implementation, Implementation for User Story 2, Implementation for User Story 3, Implementation for User Story 4, Implementation Strategy, Incremental Delivery (+22 more)
-
-### Community 65 - "test_inventory_lock.py"
-Cohesion: 0.09
-Nodes (8): InternalTransferSerializer, Meta, approve_transfer(), _lock_allocations_by_ids(), reject_transfer(), TestTransferStockConstraint, source_block(), TestTransferService
-
-### Community 66 - "kpi_drill_service.py"
-Cohesion: 0.09
-Nodes (23): ActualCostStatus, approve_actual_cost(), _invalidate_evm_caches(), project_requires_cost_document(), void_actual_cost(), test_approve_and_void_with_classification(), test_approve_requires_wbs_or_cbs(), test_commitment_and_actual_separate_in_ledger() (+15 more)
-
-### Community 67 - "test_inventory_concurrency.py"
 Cohesion: 0.07
-Nodes (18): get_block_stock(), HardStopError, issue_stock(), record_grn(), _require_positive_qty(), _run_concurrent(), TestIssueStockConcurrency, worker() (+10 more)
+Nodes (28): Dependencies & Execution Order, Format: `[ID] [P?] [Story] Description`, Implementation, Implementation for User Story 2, Implementation for User Story 3, Implementation for User Story 4, Implementation Strategy, Incremental Delivery (+20 more)
 
-### Community 68 - "Decision: Procurement"
-Cohesion: 0.05
-Nodes (31): repoRoot, flatten(), REQUIRED, root, uiSources, dir, files, dir (+23 more)
+### Community 65 - "service.py"
+Cohesion: 0.07
+Nodes (20): AuditLogMiddleware, _parse_uuid(), resolve_resource(), ResolvedResource, build_audit_payload(), persist_audit_log(), record_audit_log(), AuditLogMiddlewareTests (+12 more)
+
+### Community 66 - "Research: Core Domain Principles & Glossary"
+Cohesion: 0.18
+Nodes (10): R1 — Soft-delete / audit universality, R2 — Project currency & rial/toman, R3 — Unset vs zero, R4 — Actionable notifications, R5 — Project capability toggles, R6 — Fiscal period lock, R7 — Duplicate document warning, R8 — Glossary alignment (+2 more)
+
+### Community 67 - "run_smoke_test.py"
+Cohesion: 0.10
+Nodes (32): _reject(), cleanup_project(), main(), rabbitmq_smoke(), require(), run(), Smoke, response() (+24 more)
+
+### Community 68 - "SubcontractorSerializer"
+Cohesion: 0.10
+Nodes (13): _money(), SubcontractorDetailSerializer, Meta, SubcontractorSerializer, Meta, latest_score_record(), request_language(), Phase 0 Research — A.2 تکمیل مدیریت پیمانکاران (+5 more)
 
 ### Community 69 - "EventPublisher"
-Cohesion: 0.07
-Nodes (16): dispatch_message(), handle_audit_log(), handle_daily_report_approved(), handle_default(), _handle_shutdown(), _on_message(), run_consumer(), Command (+8 more)
+Cohesion: 0.06
+Nodes (17): dispatch_message(), handle_audit_log(), handle_daily_report_approved(), handle_default(), _handle_shutdown(), _on_message(), run_consumer(), Command (+9 more)
 
 ### Community 70 - "Tasks: تکمیل ممیزی و تاریخچه قابل استفاده (A6-P5)"
 Cohesion: 0.06
@@ -2266,19 +2280,19 @@ Nodes (35): Dependencies & Execution Order, Format: `[ID] [P?] [Story] Descripti
 
 ### Community 71 - "Tasks: Specialty Unit Reporting Source of Truth"
 Cohesion: 0.06
-Nodes (33): Dependencies & Execution Order, Format: `[ID] [P?] [Story] Description`, Implementation for User Story 1, Implementation for User Story 2, Implementation for User Story 4, Implementation for User Story 5, Implementation Strategy, Incremental Delivery (+25 more)
+Nodes (31): Dependencies & Execution Order, Format: `[ID] [P?] [Story] Description`, Implementation for User Story 1, Implementation for User Story 2, Implementation for User Story 4, Implementation for User Story 5, Implementation Strategy, Incremental Delivery (+23 more)
 
-### Community 72 - "run_smoke_test.py"
-Cohesion: 0.11
-Nodes (31): cleanup_project(), main(), rabbitmq_smoke(), require(), run(), Smoke, response(), test_empty_or_invalid_progress_fails() (+23 more)
+### Community 72 - "sys"
+Cohesion: 0.02
+Nodes (42): format_brief(), format_results(), main(), format_context(), format_result(), main(), main(), format_output() (+34 more)
 
 ### Community 73 - "workflow"
-Cohesion: 0.05
-Nodes (40): test_deploy_cannot_bypass_failed_gate(), test_smoke_failure_fails_required_api_ci_job(), workflow(), Complexity Tracking, Documentation (this feature), Implementation Phases, Implementation Plan: Stakeholders, Documents, Decisions & Workflow, Project Structure (+32 more)
+Cohesion: 0.07
+Nodes (26): Dependencies & Execution Order, Format: `[ID] [P?] [Story] Description`, Implementation for User Story 1, Implementation for User Story 4, Implementation Strategy, Incremental Delivery, MVP First (User Story 1 Only), Notes (+18 more)
 
-### Community 74 - "TestNotificationsApi"
-Cohesion: 0.20
-Nodes (10): notifications(), Complexity Tracking, Constitution Check, Documentation (this feature), Implementation Plan: Core Domain Principles & Glossary, Project Structure, Source Code (repository root), Summary (+2 more)
+### Community 74 - "test_concrete_qc_link.py"
+Cohesion: 0.05
+Nodes (32): DailyReportConcreteLogSerializer, Meta, InspectionStage, SamplingState, assert_sampling_ready(), link_declared_concrete_sampling(), link_hydrostatic_tests(), _project_wbs() (+24 more)
 
 ### Community 75 - "Decision: Project settings"
 Cohesion: 0.06
@@ -2288,13 +2302,13 @@ Nodes (49): Progress Measurement Methods, Automated Weekly and Monthly Reporting
 Cohesion: 0.06
 Nodes (56): T001: Verify existing activity CRUD, relation cycle reject, Gantt , T002: [P] Create placeholder test modules `apps/api/core/schedule/, T003: [P] Add i18n stub keys for forecast dates, milestone, calend, T004: [P] Write failing model/serializer expectations for `Working, T005: [P] Write failing expectations for `BaselineSchedule.is_lock, T006: Add `WorkingCalendar` and `CalendarException` models per `da, T007: Add Activity fields on `projects.Activity` in `apps/api/core, T008: Extend `BaselineSchedule` in `apps/api/core/schedule/models. (+48 more)
 
-### Community 77 - "report_export_service.py"
-Cohesion: 0.06
-Nodes (34): redact_sensitive_payload(), _should_strip_contact(), _should_strip_wage(), _walk(), test_nested_wage_redacted_without_permission(), test_person_contacts_independent_of_stakeholder_permission(), test_wage_kept_with_view_wage(), ReportExportVersion (+26 more)
+### Community 77 - "Phase 13: Convergence"
+Cohesion: 0.03
+Nodes (63): clear_ratelimit_cache(), test_forgot_password_rate_limit_returns_429(), test_login_rate_limit_returns_429(), redact_sensitive_payload(), _should_strip_contact(), _should_strip_wage(), _walk(), assert_not_self_approve (+55 more)
 
-### Community 78 - ".gemini/skills/design-system/scripts/html-token-validator.py"
-Cohesion: 0.12
-Nodes (12): get_context(), is_allowed_exception(), is_allowed_rgba(), is_inside_block(), load_css_variables(), main(), print_result(), print_summary() (+4 more)
+### Community 78 - ".agents/skills/design/scripts/cip/render-html.py"
+Cohesion: 0.09
+Nodes (12): generate_html(), get_deliverable_info(), get_image_base64(), main(), generate_html(), get_deliverable_info(), get_image_base64(), main() (+4 more)
 
 ### Community 79 - "ProjectDocumentsPage"
 Cohesion: 0.03
@@ -2308,33 +2322,33 @@ Nodes (46): Component: DailyReportEditPage, Permission: edit_reports, Action Tak
 Cohesion: 0.04
 Nodes (46): Component: DailyReportEditPage, Permission: edit_reports, Action Taken, Authorization & Permissions, Context & Screen, Decision: Add incidents row, Desired Result, Outcomes & Guards (+38 more)
 
-### Community 82 - "workflow_timeline_service.py"
-Cohesion: 0.05
-Nodes (29): RequisitionHeaderCreateSerializer, Meta, RequisitionHeaderListSerializer, Meta, ApprovalEngineError, get_transitions(), transition(), _validate_control_check() (+21 more)
+### Community 82 - "DecisionRun"
+Cohesion: 0.14
+Nodes (29): DecisionRun, Meta, _ahp_payload(), test_ac02_ac17_ahp_only_run(), test_ac04_ahp_does_not_mutate_case_ranking_inputs(), test_ac18_inconsistent_run_persisted_with_alert(), test_ac23_ac24_immutable_history(), test_ahp_snapshot_actor_and_view_edit_permissions() (+21 more)
 
 ### Community 83 - "specs/033-daily-sections-grid/spec.md"
 Cohesion: 0.04
 Nodes (56): FR-001 — D04, FR-002 — D05, FR-003 — D04, FR-004 — D04, FR-005 — H04, FR-006 — D06, FR-007 — D06, FR-008 — D07 (+48 more)
 
-### Community 84 - "contractor_select_helpers.py"
-Cohesion: 0.31
-Nodes (10): StakeholderStatus, make_inactive_contractor(), make_non_contractor(), make_second_project(), make_stakeholder(), _results(), test_contractor_list_is_project_isolated(), test_inactive_or_role_change_drops_from_contractor_list() (+2 more)
+### Community 84 - "OrganizationUnit"
+Cohesion: 0.05
+Nodes (38): IsHrOrAdmin, IsOrgCatalogWriteAuthority, ManagedContractType, Meta, OrganizationUnit, Meta, IsOrgRefWriterOrReadOnly, ManagedContractTypeSerializer (+30 more)
 
 ### Community 85 - "test_offline_sync_foundation.py"
-Cohesion: 0.15
-Nodes (20): Decision Support API, ISM run, SAW run (Phase 2), Shared record lifecycle and history review, Validation error (interim O03), client_for(), create_operation(), enable_v2_sync() (+12 more)
+Cohesion: 0.10
+Nodes (29): Decision Support API, ISM run, SAW run (Phase 2), Shared record lifecycle and history review, Validation error (interim O03), client_for(), create_operation(), enable_v2_sync() (+21 more)
 
 ### Community 86 - "Ism-Inputs-Api.Md"
 Cohesion: 0.06
 Nodes (49): T001: Verify existing daily-report ViewSets, status workflow, uniq, T002: [P] Create placeholder test modules `apps/api/core/field_rep, T003: [P] Add i18n stub keys for work front, responsible, absence,, T004: [P] Write failing expectations for DailyReport fields `work_, T005: [P] Write failing expectations for unique constraint: at mos, T006: [P] Write failing expectations for `DailyReportCorrectionReq, T007: Add DailyReport versioning + header location fields (`work_f, T008: Add `DailyReportCorrectionRequest` model per `data-model.md` (+41 more)
 
-### Community 87 - "BudgetVersion Model"
-Cohesion: 0.04
-Nodes (45): Contract: Budget Change Requests API, Budget Lines Bulk Upsert API, Contract: Budget Lines API, Budget Line Level Validation Rules, Line payload, Budget Version Comparison API, Contract: Budget Versions API, Contract: Budget versions (+37 more)
+### Community 87 - "Tasks: Earned Value & Project Control (EVM)"
+Cohesion: 0.06
+Nodes (31): Dependencies & Execution Order, Format: `[ID] [P?] [Story] Description`, Implementation, Implementation for User Story 1, Implementation for User Story 2, Implementation for User Story 3, Implementation for User Story 4, Implementation Strategy (+23 more)
 
-### Community 88 - "Ambiguous Python Import 9335D2625D6F"
-Cohesion: 0.08
-Nodes (24): Dependencies & Execution Order, Format: `[ID] [P?] [Story] Description`, Implementation for User Story 2, Implementation for User Story 3, Implementation for User Story 4, Implementation Strategy, Incremental Delivery, MVP First (User Story 1 Only) (+16 more)
+### Community 88 - "ProjectUpdateSerializer"
+Cohesion: 0.03
+Nodes (51): _project_code_unique_message(), ProjectCreateSerializer, Meta, ProjectLifecycleWriteGuard, ProjectUpdateSerializer, Meta, _validate_project_code_value(), _validate_project_contract_type() (+43 more)
 
 ### Community 89 - "Ambiguous Python Import E9Ac70418Ddf"
 Cohesion: 0.06
@@ -2348,57 +2362,57 @@ Nodes (14): ansi_ljust(), DesignSystemGenerator, _detect_page_type(), format_asc
 Cohesion: 0.06
 Nodes (14): ansi_ljust(), DesignSystemGenerator, _detect_page_type(), format_ascii_box(), format_markdown(), format_master_md(), format_page_override_md(), generate_design_system() (+6 more)
 
-### Community 92 - "datetime"
-Cohesion: 0.01
-Nodes (191): SpecialtyUnit, Command, Equipment, Meta, LaborCategory, build_aggregation_meta(), compute_aggregation_fingerprint(), contributing_sub_reports() (+183 more)
+### Community 92 - "test_a1_b02_version_integrity.py"
+Cohesion: 0.21
+Nodes (19): open_revision(), report_snapshot(), report_url(), test_activity_log_json_and_excel_across_approval_and_cancellation(), test_concurrent_correction_has_one_winner(), request_correction(), test_correction_preserves_summary_metadata_provenance_and_worked_shifts(), test_explicit_rebuild_endpoint_returns_code_for_approved_target() (+11 more)
 
-### Community 93 - "cli.py"
-Cohesion: 0.13
-Nodes (37): atomic_json(), build_index(), _build_index(), catalog_digest(), chunks_for(), chunk(), commit_for(), concepts_for() (+29 more)
+### Community 93 - "cashflow.ts"
+Cohesion: 0.05
+Nodes (74): base(), CashFlowListResponse, CashFlowSummary, CashTransactionRow, categoryLabel(), compareAllocationSimulation(), createAllocationDecision(), createCashTransaction() (+66 more)
 
 ### Community 94 - "TestEditAndSubmit"
 Cohesion: 0.10
 Nodes (5): base(), submit_report(), TestCorrectionWorkflow, TestEditAndSubmit, TestOpenOrCreate
 
-### Community 95 - "Material"
-Cohesion: 0.05
-Nodes (55): InventoryTransaction, Meta, Material, Meta, MaterialRequest, Meta, MaterialRequestStatus, PurchaseOrder (+47 more)
+### Community 95 - "test_a8_03_convergence.py"
+Cohesion: 0.02
+Nodes (98): MaterialTransactionType, ReconciliationStatus, _warehouse_documents(), warehouse_fingerprint_from_transactions(), _batch_advisory_balances(), _canonical_unit_token(), _document_unit_tokens(), evaluate_material_row() (+90 more)
 
-### Community 96 - "ActualCost"
-Cohesion: 0.07
-Nodes (23): ActualCost, Meta, _empty_row(), _finalize(), get_budget_vs_actual(), _group_by_activity(), _group_by_category(), _group_by_wbs() (+15 more)
+### Community 96 - "procurement.ts"
+Cohesion: 0.04
+Nodes (84): createCommitmentFromRequisition(), client, ApprovalLog, ApprovalSummary, approveRequisition(), assignItems(), AuditTrailReportResponse, AuditTrailSummary (+76 more)
 
 ### Community 97 - ".gemini/skills/design-system/scripts/slide_search_core.py"
 Cohesion: 0.06
-Nodes (33): Dependencies & Execution Order, Format: `[ID] [P?] [Story] Description`, Implementation for User Story 2, Implementation for User Story 3, Implementation for User Story 5, Implementation for User Story 6, Implementation Strategy, Incremental Delivery (+25 more)
+Nodes (34): Dependencies & Execution Order, Format: `[ID] [P?] [Story] Description`, Implementation for User Story 1, Implementation for User Story 2, Implementation for User Story 3, Implementation for User Story 5, Implementation for User Story 6, Implementation Strategy (+26 more)
 
-### Community 98 - "django_utils"
-Cohesion: 0.01
-Nodes (128): _hidden_a2_alert_types(), _sees_a2_alerts(), IsCommentor, IsHumanResource, IsInGroup, IsManager, IsVisitor, ProjectAdmin (+120 more)
+### Community 98 - "instance_service.py"
+Cohesion: 0.18
+Nodes (28): ApprovalMode, ExecutionStatus, OnReject, StageAssignmentStatus, WorkflowAction, WorkflowActionLog, Meta, WorkflowInstance (+20 more)
 
-### Community 99 - "collections"
-Cohesion: 0.05
-Nodes (16): BM25, detect_domain(), _load_csv(), search(), search_all(), _search_csv(), BM25, detect_domain() (+8 more)
+### Community 99 - "UnitReportViewSet"
+Cohesion: 0.09
+Nodes (16): compute_capabilities(), UnitReportAuditSerializer, UnitReportCapabilitiesSerializer, UnitReportCurrentQuerySerializer, UnitReportDetailSerializer, Meta, UnitReportEventSerializer, UnitReportHistorySerializer (+8 more)
 
-### Community 100 - "record_access_change"
+### Community 100 - "Role"
+Cohesion: 0.03
+Nodes (67): LoginService, Role, Meta, RoleAccessChange, Meta, access_change_origin(), assignment_impact(), AuditUnavailable (+59 more)
+
+### Community 101 - "002-core-domain-principles/spec.md"
 Cohesion: 0.04
-Nodes (53): LoginService, health(), dependencies(), test_health_returns_unavailable_when_a_dependency_fails(), RoleAccessChange, Meta, access_change_origin(), assignment_impact() (+45 more)
-
-### Community 101 - "WBS Node Model"
-Cohesion: 0.05
-Nodes (42): Core Domain Glossary Keys, Contract: Fiscal Period Lock, Create body, Duplicate document warning (related FR-013), Endpoints, Errors, Mutation gate (in-scope financial writes), Behavior when disabled (+34 more)
+Nodes (39): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: Core Domain Principles & Glossary, Expected outcomes, Prerequisites, Purpose (+31 more)
 
 ### Community 102 - "Generate-Slide"
 Cohesion: 0.05
 Nodes (44): POST /alerts/{aid}/acknowledge/, GET /alerts/active-counts/, GET /alerts/, Alerts Endpoints & Engine, Permission: edit_project, Permission: view_project + IsProjectMember, GET/PATCH/DELETE /alert-rules/{rid}/, GET/POST /alert-rules/ (+36 more)
 
-### Community 103 - ".agents/skills/design/scripts/cip/render-html.py"
-Cohesion: 0.09
-Nodes (12): generate_html(), get_deliverable_info(), get_image_base64(), main(), generate_html(), get_deliverable_info(), get_image_base64(), main() (+4 more)
+### Community 103 - "RiskEvent"
+Cohesion: 0.05
+Nodes (28): CorrectiveActionStatus, EventType, HseEventStatus, NonconformityStatus, RiskAction, Meta, RiskEvent, Meta (+20 more)
 
 ### Community 104 - "useToast"
-Cohesion: 0.04
-Nodes (129): buildQuery(), fetchActivities(), addIPCDeduction(), approveChangeOrder(), approveIPC(), base(), bulkContractItems(), ChangeOrderRow (+121 more)
+Cohesion: 0.03
+Nodes (144): fetchActivities(), addIPCDeduction(), approveChangeOrder(), approveIPC(), base(), bulkContractItems(), ChangeOrderRow, CONTRACT_TYPE_LABELS (+136 more)
 
 ### Community 105 - ".agents/skills/design-system/scripts/generate-slide.py"
 Cohesion: 0.07
@@ -2408,29 +2422,25 @@ Nodes (22): _e(), generate_chart_slide(), generate_cta_slide(), generate_deck(),
 Cohesion: 0.05
 Nodes (43): Tailwind CSS Utility Reference, Text Transform, Arbitrary Values, Border Radius, Border Style, Border Width, Borders, Combined Font Utilities (+35 more)
 
-### Community 107 - "Item"
-Cohesion: 0.18
-Nodes (15): _bulk_save_items(), export_items_to_excel(), _get_or_create_categories(), import_items_from_excel(), _parse_items_from_dataframe(), _read_and_validate_excel(), Category, Meta (+7 more)
+### Community 107 - "Tasks: Specialty Unit Daily Sections and Structured Aggregation"
+Cohesion: 0.07
+Nodes (28): Dependencies & Execution Order, Format: `[ID] [P?] [Story] Description`, Implementation for User Story 4, Implementation for User Story 7, Implementation for User Story 8, Implementation Strategy, Incremental Delivery, MVP First (US1 only) (+20 more)
 
 ### Community 108 - "WeatherLog"
-Cohesion: 0.08
-Nodes (35): Velora Core Domain Dependency Architecture, Velora Specs Master Index & Dependency Map, Universal Suite Acceptance Criteria, Implementation Progress & Spec Kit Status, Three-Phase Implementation Staging, Common Rules: Persian Calendar, Currency & RBAC, Unified Construction Management Glossary, Core Scope Boundary & System Limits (FR-CORE-001) (+27 more)
+Cohesion: 0.10
+Nodes (28): Velora Core Domain Dependency Architecture, Velora Specs Master Index & Dependency Map, Universal Suite Acceptance Criteria, Implementation Progress & Spec Kit Status, Three-Phase Implementation Staging, Common Rules: Persian Calendar, Currency & RBAC, Unified Construction Management Glossary, Core Scope Boundary & System Limits (FR-CORE-001) (+20 more)
 
 ### Community 109 - "Feature Specification: Decision Support Case Shell (Phase 1)"
 Cohesion: 0.08
-Nodes (42): Decision Support Module Scope, Decision Support Input Contract, Ranking Reference Code, 01-module-scope.md, 04-topsis.md, 05-ahp.md, 08-execution-records.md, 10-acceptance-checks.md (+34 more)
+Nodes (37): Decision Support Module Scope, Decision Support Input Contract, Ranking Reference Code, 01-module-scope.md, 04-topsis.md, 05-ahp.md, 08-execution-records.md, 10-acceptance-checks.md (+29 more)
 
-### Community 110 - "RiskEvent"
-Cohesion: 0.05
-Nodes (21): test_disabled_risk_blocks_create_allows_list(), CorrectiveActionStatus, EventType, HseEventStatus, NonconformityStatus, RiskEvent, Meta, RiskStatus (+13 more)
-
-### Community 111 - "002-core-domain-principles/spec.md"
-Cohesion: 0.05
-Nodes (38): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: Core Domain Principles & Glossary, Expected outcomes, Prerequisites, Purpose (+30 more)
+### Community 111 - "notifications/models.py"
+Cohesion: 0.10
+Nodes (8): ensure_hse_notification(), ensure_hse_notifications_for_report(), NotificationAdmin, NotificationType, create_notification(), test_actionable_create_and_serialize(), test_actionable_requires_owner_and_link(), TestNotificationsApi
 
 ### Community 112 - "Decision: Materials section"
-Cohesion: 0.04
-Nodes (46): Component: DailyReportEditPage, Component: DailyReportEditPage, Permission: edit_reports, Action Taken, Authorization & Permissions, Context & Screen, Decision: Delete materials row, Desired Result (+38 more)
+Cohesion: 0.05
+Nodes (35): Component: DailyReportEditPage, Permission: edit_reports, Action Taken, Authorization & Permissions, Context & Screen, Decision: Add materials row, Desired Result, Outcomes & Guards (+27 more)
 
 ### Community 113 - "Data Model: Stakeholders, Documents, Decisions & Workflow"
 Cohesion: 0.33
@@ -2440,25 +2450,33 @@ Nodes (15): Entity: Stakeholder communication plan with channels and cadence, En
 Cohesion: 0.04
 Nodes (45): ProjectOverviewPage(), Component: ProjectOverviewPage, Permission: approve_project, Action Taken, Authorization & Permissions, Context & Screen, Decision: Approve project, Desired Result (+37 more)
 
-### Community 116 - "project-subcontractor-detail.tsx"
-Cohesion: 0.06
-Nodes (67): downloadApiAttachment(), asScore(), base(), computeOverallLive(), ContractOption, createScore(), createSubcontractor(), createWarning() (+59 more)
+### Community 116 - "Item"
+Cohesion: 0.09
+Nodes (21): CategoryAdmin, DepartmentActivityRecordAdmin, ItemAdmin, SpaceMaterialRequestAdmin, _bulk_save_items(), export_items_to_excel(), _get_or_create_categories(), import_items_from_excel() (+13 more)
+
+### Community 117 - "User"
+Cohesion: 0.02
+Nodes (91): CustomUserManager, User, Meta, UserStatus, IsManagerOrHR, api_client(), test_user(), ApprovedLaborRateViewSet (+83 more)
 
 ### Community 118 - ".agents/skills/design-system/scripts/generate-slide.py"
-Cohesion: 0.04
-Nodes (47): DailyReportEditPage(), Component: DailyReportEditPage, Component: DailyReportEditPage, Permission: edit_reports, Action Taken, Authorization & Permissions, Context & Screen, Decision: Delete activities row (+39 more)
+Cohesion: 0.05
+Nodes (34): Component: DailyReportEditPage, Permission: edit_reports, Action Taken, Authorization & Permissions, Context & Screen, Decision: Add activities row, Desired Result, Outcomes & Guards (+26 more)
+
+### Community 119 - "test_transfer.py"
+Cohesion: 0.11
+Nodes (8): InternalTransfer, Meta, TransferStatus, approve_transfer(), _lock_allocations_by_ids(), reject_transfer(), TestTransferStockConstraint, TestTransferService
 
 ### Community 120 - "specs/032-unit-report-source-truth/spec.md"
 Cohesion: 0.04
 Nodes (49): FR-001 — D02, FR-002 — Q03, FR-003 — D02, FR-004 — X08, FR-005 — D02, FR-006 — H06, FR-007 — H06, FR-008 — D01 (+41 more)
 
 ### Community 121 - "color"
-Cohesion: 0.04
-Nodes (46): Component: DailyReportEditPage, Permission: edit_reports, Action Taken, Authorization & Permissions, Context & Screen, Decision: Add equipment row, Desired Result, Outcomes & Guards (+38 more)
+Cohesion: 0.05
+Nodes (34): Component: DailyReportEditPage, Component: DailyReportEditPage, Permission: edit_reports, Action Taken, Authorization & Permissions, Context & Screen, Decision: Delete equipment row, Desired Result (+26 more)
 
 ### Community 122 - "Test Validators"
-Cohesion: 0.04
-Nodes (47): Component: DailyReportEditPage, Permission: edit_reports, Action Taken, Authorization & Permissions, Context & Screen, Decision: Add labor-camp row, Desired Result, Outcomes & Guards (+39 more)
+Cohesion: 0.05
+Nodes (34): Component: DailyReportEditPage, Component: DailyReportEditPage, Permission: edit_reports, Action Taken, Authorization & Permissions, Context & Screen, Decision: Delete labor-camp row, Desired Result (+26 more)
 
 ### Community 123 - "Specification: daily_report_gaps"
 Cohesion: 0.04
@@ -2469,12 +2487,12 @@ Cohesion: 0.06
 Nodes (26): _add_activity(), _add_measured_row(), _assert_lifecycle_unchanged(), base_url(), _create_foreign_report(), draft_report(), _lifecycle_snapshot(), _reject() (+18 more)
 
 ### Community 125 - "projects/models.py"
-Cohesion: 0.01
-Nodes (233): _check_critical_path_delay(), Command, test_seed_contracts_demo(), test_seed_contracts_demo_requires_activities(), ProjectTemplateWBS, Meta, apply_template_to_project(), _project_wbs_has_blocking_dependencies() (+225 more)
+Cohesion: 0.02
+Nodes (146): other_activity(), _project_wbs_has_blocking_dependencies(), Activity, Meta, ActivityRelation, Meta, WBS, Meta (+138 more)
 
-### Community 126 - "parse_date_optional"
-Cohesion: 0.09
-Nodes (6): parse_date_optional(), EquipmentViewSet, LaborCampReportViewSet, StandaloneManpowerViewSet, _closed_like(), normalize_status()
+### Community 126 - "compute_ahp"
+Cohesion: 0.17
+Nodes (24): compute_ahp(), _issues(), test_ac17_consistent_matrix_geometric_mean_weights(), test_ac18_inconsistent_matrix(), test_ahp_n1_single_criterion(), test_ahp_n2_two_criteria(), test_ahp_validation_diagonal_invalid(), test_ahp_validation_non_positive_and_empty() (+16 more)
 
 ### Community 127 - "$Type"
 Cohesion: 0.06
@@ -2496,13 +2514,13 @@ Nodes (37): $type, $value, background, destructive, destructive-foreground, fore
 Cohesion: 0.06
 Nodes (32): Action Taken, Authorization & Permissions, Context & Screen, Decision: Filter or change the displayed view, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions (+24 more)
 
-### Community 132 - "LaborTitleCatalogTitleSerializer"
-Cohesion: 0.09
-Nodes (12): LaborTitleCatalogCreateSerializer, LaborTitleCatalogSerializer, Meta, LaborTitleCatalogTitleSerializer, Meta, SaveAsTemplateSerializer, _can_manage_templates(), catalog_data_for_update() (+4 more)
+### Community 132 - "گزارش بازبینی شکاف‌ها: SPEC-02 — سکشن‌ها و گرید گزارش روزانه"
+Cohesion: 0.17
+Nodes (11): گزارش بازبینی شکاف‌ها: SPEC-02 — سکشن‌ها و گرید گزارش روزانه, ۱. اصلاح مبنای ارزیابی, ۲. آنچه از نمونه واقعی اکسل به‌دست آمد, ۳. جمع‌بندی وضعیت فعلی, ۵. موارد همسو و قابل حفظ, ۶. معماری هدف پیشنهادی, ۶.۱ جریان داده, ۶.۲ مرزبندی مسئولیت (+3 more)
 
-### Community 133 - "[open-warehouse-department]/README.md"
-Cohesion: 0.04
-Nodes (43): BusinessWarehouseRoute(), Action Taken, Authorization & Permissions, Context & Screen, Decision: Create department activity record, Desired Result, Outcomes & Guards, Source Evidence (+35 more)
+### Community 133 - "Decision: Download daily activity report"
+Cohesion: 0.25
+Nodes (8): Action Taken, Context & Screen, Decision: Download daily activity report, Desired Result, Outcomes & Guards, Resulting Route / Screen, Source Evidence, Subsequent Decisions
 
 ### Community 134 - "Readme.Md"
 Cohesion: 0.08
@@ -2520,9 +2538,9 @@ Nodes (14): BM25, calculate_pattern_break(), detect_domain(), get_background_con
 Cohesion: 0.05
 Nodes (37): $type, $value, background, destructive, destructive-foreground, foreground, muted, muted-foreground (+29 more)
 
-### Community 138 - "check_prerequisites.py"
-Cohesion: 0.12
-Nodes (20): Args, _available_docs(), _check_dir(), _check_file(), _dir_has_entries(), _json_line(), main(), _parse_args() (+12 more)
+### Community 138 - "setup_tasks.py"
+Cohesion: 0.26
+Nodes (8): _available_docs(), _check_dir(), _check_file(), _dir_has_entries(), _help_text(), _json_line(), main(), _status_marker()
 
 ### Community 139 - "React-Router.Config"
 Cohesion: 0.07
@@ -2533,20 +2551,20 @@ Cohesion: 0.22
 Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Create dynamic field, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
 ### Community 141 - "۲. داستان‌های کاربری اتمیک (Atomic User Stories)"
-Cohesion: 0.11
+Cohesion: 0.10
 Nodes (25): _ErrorUpload, _FakeUpload, test_accepts_document_upload_with_expected_mime(), test_accepts_mpp_with_ole_magic(), test_accepts_p6_upload(), test_accepts_xlsx_extension(), test_accepts_xml_extension(), test_mime_detection_exception_handling() (+17 more)
 
-### Community 142 - "compute_ahp"
-Cohesion: 0.17
-Nodes (24): compute_ahp(), _issues(), test_ac17_consistent_matrix_geometric_mean_weights(), test_ac18_inconsistent_matrix(), test_ahp_n1_single_criterion(), test_ahp_n2_two_criteria(), test_ahp_validation_diagonal_invalid(), test_ahp_validation_non_positive_and_empty() (+16 more)
+### Community 142 - "schedule/services/period_report_service.py"
+Cohesion: 0.28
+Nodes (23): _barriers(), _baseline_variance(), _check_daily_reports_coverage(), _commitments(), _completed_activities_rollup(), _compose_figures(), _cost(), _critical_activities() (+15 more)
 
-### Community 143 - "assert_not_self_final_approve"
-Cohesion: 0.06
-Nodes (40): assert_not_self_final_approve(), SodDecision, test_sod_different_user_passes(), test_sod_missing_creator_records_role_access_change(), test_sod_null_creator_blocked_without_break_glass(), test_sod_null_creator_break_glass_unknown_creator(), test_sod_same_user_raises(), test_sod_self_approve_records_role_access_change() (+32 more)
+### Community 143 - "Implementation Plan: Contracts & IPC Gap Closure"
+Cohesion: 0.08
+Nodes (27): Specification Quality Checklist: Contracts & IPC, Complexity Tracking, Constitution Check, Documentation (this feature), Implementation Phases, Implementation Plan: Contracts & IPC Gap Closure, Project Structure, Source Code (touched) (+19 more)
 
-### Community 144 - "ProjectStatus"
-Cohesion: 0.02
-Nodes (143): Permission, Meta, ProjectStatus, Command, BaseImportJob, Meta, MspImportJob, Meta (+135 more)
+### Community 144 - "Decision: Open daily report summary by date"
+Cohesion: 0.08
+Nodes (24): Component: DailyReportsListPage, Permission: `view_reports`, Action Taken, Authorization & Permissions, Context & Screen, Decision: Open daily report summary by date, Desired Result, Outcomes & Guards (+16 more)
 
 ### Community 145 - "contact_links"
 Cohesion: 0.33
@@ -2557,8 +2575,8 @@ Cohesion: 0.03
 Nodes (54): روش اجرای این پرامپت, قرارداد فایل و ارقام کنترل, معیار پایان, هدف و دامنه این مرحله, پرامپت 1 — پروژه مرجع، اطلاعات پایه و قرارداد داده, روش اجرای این پرامپت, معیار پایان, هدف و دامنه این مرحله (+46 more)
 
 ### Community 147 - "065-a8-offline-reconnect/spec.md"
-Cohesion: 0.04
-Nodes (53): blocker / open question, انتخاب, شواهد و شکاف مشاهده‌شده, نیازمندی و معیار پذیرش, کشف شکاف فاز A.8 — تسک A.8.02, 2.2 Frontend Typecheck, 2.3 Browser E2E Tests (Playwright Chromium Desktop), 2. Technical Verification Evidence (+45 more)
+Cohesion: 0.03
+Nodes (75): /speckit-specify — A.8.02 بررسی ذخیره و ارسال اطلاعات پس از قطع اینترنت, شواهد پذیرش و وضعیت تحویل, فعال بودن همگام‌سازی در محیط پذیرش, قطع کامل شبکه و ارسال خودکار پس از اتصال, Contract: versioned targeted synchronization, Correction and protected data, Endpoint and compatibility, Request envelope (+67 more)
 
 ### Community 148 - "Feature Specification: Daily Site Report Gap Closure"
 Cohesion: 0.12
@@ -2566,7 +2584,7 @@ Nodes (28): check-prerequisites.sh script, check_dir(), check_file(), find_speci
 
 ### Community 149 - "Feature Specification: Physical Progress & Periodic Reports Gap Closure"
 Cohesion: 0.06
-Nodes (31): Dependencies & Execution Order, Format: `[ID] [P?] [Story] Description`, Implementation completion, Implementation for User Story 1, Implementation for User Story 3, Implementation for User Story 4, Implementation Strategy, Incremental Delivery (+23 more)
+Nodes (34): Dependencies & Execution Order, Format: `[ID] [P?] [Story] Description`, Implementation completion, Implementation for User Story 1, Implementation for User Story 2, Implementation for User Story 3, Implementation for User Story 4, Implementation Strategy (+26 more)
 
 ### Community 150 - "Dependencies & Execution Order"
 Cohesion: 0.06
@@ -2576,13 +2594,13 @@ Nodes (35): design, Banner Design (Built-in), Banner: Quick Size Reference, Bann
 Cohesion: 0.06
 Nodes (35): Canvas Design System, Output Format, 1. Visual Communication First, 2. Minimal Text Integration, 3. Expert Craftsmanship, 4. Systematic Patterns, Analog Meditation, Approach (+27 more)
 
-### Community 152 - "re"
-Cohesion: 0.03
-Nodes (51): apply_color(), apply_viewbox_size(), extract_svgs(), generate_batch(), generate_icon(), generate_sizes(), load_env(), main() (+43 more)
-
-### Community 153 - ".cursor/skills/design-system/scripts/html-token-validator.py"
+### Community 152 - ".agents/skills/design-system/scripts/html-token-validator.py"
 Cohesion: 0.12
 Nodes (12): get_context(), is_allowed_exception(), is_allowed_rgba(), is_inside_block(), load_css_variables(), main(), print_result(), print_summary() (+4 more)
+
+### Community 153 - "schedule/models.py"
+Cohesion: 0.03
+Nodes (113): health(), Command, BaseImportJob, Meta, MspImportJob, Meta, MspImportStatus, P6ImportJob (+105 more)
 
 ### Community 155 - "compilerOptions"
 Cohesion: 0.05
@@ -2596,9 +2614,9 @@ Nodes (24): risk.RiskEvent, cause (text), composite_score (1–25 \), consequenc
 Cohesion: 0.06
 Nodes (34): $type, $value, $type, $value, $type, $value, $type, $value (+26 more)
 
-### Community 158 - "033-daily-sections-grid/plan.md"
-Cohesion: 0.13
-Nodes (13): 1. Unit-page section editors, 2. Project daily summary display, 3. Localization & accessibility, 4. Boundary, Contract: Unit-Report Sections & Summary UI (feature 033), 1. RED-then-GREEN section contracts (backend), 2. Aggregation redesign evidence, 3. Reconciliation (document-anchored) (+5 more)
+### Community 158 - "test_cost_control.py"
+Cohesion: 0.05
+Nodes (24): CostPool, Meta, CostType, CostPoolAllocationItemSerializer, CostPoolSerializer, Meta, _format_amount(), allocate_cost_pool() (+16 more)
 
 ### Community 159 - "Feature Specification: Multi-Level Budget Gap Closure"
 Cohesion: 0.06
@@ -2617,8 +2635,8 @@ Cohesion: 0.15
 Nodes (25): Data Model: Earned Value & Project Control (EVM), EVM Report Point, as_of_date (date), budget_baseline (object), schedule_baseline (object), scope_id (uuid \), scope_type (enum), validity (enum) (+17 more)
 
 ### Community 163 - "scenario-runner.ts"
-Cohesion: 0.10
-Nodes (41): loginViaUI(), DecisionScenario, decisionScenarios, decisionTitle(), edgeCases(), field(), here, InventoryNode (+33 more)
+Cohesion: 0.07
+Nodes (46): loginViaUI(), DecisionScenario, decisionScenarios, decisionTitle(), edgeCases(), field(), here, InventoryNode (+38 more)
 
 ### Community 164 - "test_credential_security.py"
 Cohesion: 0.06
@@ -2628,17 +2646,21 @@ Nodes (33): Tasks: Decision Support Case Shell (Phase 1), Dependencies & Executi
 Cohesion: 0.22
 Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Create barriers record, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 167 - "ShirazFile1ExcelBuilder"
-Cohesion: 0.11
-Nodes (12): ShirazFile1ExcelBuilder, TestShirazFile1Excel, 1.1 Shiraz Daily Report Document (`DailyReportExportDocument`), 1.3 Shiraz Master Activity Database Export (`ActivityLogExportDocument` / FILE 1), 1. Domain Entities & Value Objects, 2.1 `ShirazFile4ExcelBuilder`, 2.2 `ShirazSubReportExcelBuilder`, 2.3 `ActivityLogExcelBuilder` (+4 more)
+### Community 166 - "get_department_activity_queryset"
+Cohesion: 0.12
+Nodes (5): get_department_activity_queryset(), require_valid_department(), DepartmentActivityServicesTests, WarehouseListFilterAPITests, Phase 2: Serializers and Department Slug Normalization (`civil` <-> `buildings`)
 
-### Community 168 - "IsHrOrAdmin"
-Cohesion: 0.10
-Nodes (15): IsBusinessSetup, IsHrOrAdmin, IsOrgRefWriterOrReadOnly, Implementation for User Story 6, Phase 8: User Story 6 - Person directory and lookup (Priority: P1), Tests for User Story 6, Decision 1 — Staff cannot create organization units, Decision 2 — Project contract type uses the catalog (+7 more)
+### Community 167 - "Colors.stories.tsx"
+Cohesion: 0.12
+Nodes (22): chartPalette(), ChartToken, FALLBACKS, readCssVar(), TOKEN_VARS, palette, PaletteScale, PaletteStep (+14 more)
+
+### Community 168 - "risk_service.py"
+Cohesion: 0.19
+Nodes (14): activity(), ensure_draft(), contract_state(), collect_subcontractors(), normalize_search_text(), text_matches(), _activity_on_project(), _advance_amount() (+6 more)
 
 ### Community 169 - "shadcn/ui Component Reference"
-Cohesion: 0.08
-Nodes (25): Plan: Decision Support SAW Ranking (Phase 2), Dependencies & Execution Order, Format: `[ID] [P?] [Story] Description`, Implementation, Implementation for User Story 2, Implementation for User Story 3, Implementation Strategy, Incremental Delivery (+17 more)
+Cohesion: 0.06
+Nodes (31): Dependencies & Execution Order, Format: `[ID] [P?] [Story] Description`, Implementation, Implementation for User Story 2, Implementation for User Story 3, Implementation Strategy, Incremental Delivery, MVP First (User Story 1 Only) (+23 more)
 
 ### Community 170 - "02-decision-inputs.md"
 Cohesion: 0.08
@@ -2669,16 +2691,16 @@ Cohesion: 0.04
 Nodes (40): Action Taken, Authorization & Permissions, Context & Screen, Decision: Create project position, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions (+32 more)
 
 ### Community 177 - "Decision: Filter or change the displayed view"
-Cohesion: 0.04
-Nodes (40): Action Taken, Authorization & Permissions, Context & Screen, Decision: Filter or change the displayed view, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions (+32 more)
+Cohesion: 0.25
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Filter or change the displayed view, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
 ### Community 178 - "Tasks: WBS Structure"
 Cohesion: 0.08
 Nodes (24): Dependencies & Execution Order, Format: `[ID] [P?] [Story] Description`, Implementation for User Story 1, Implementation for User Story 2, Implementation for User Story 3, Implementation Strategy, Incremental, MVP (+16 more)
 
 ### Community 179 - "Readme.Md"
-Cohesion: 0.06
-Nodes (32): 1.1 مدل `Block` (بلوک / فاز), 1.2 مدل `RequisitionHeader` (سرتیتر درخواست خرید), 1.3 مدل `RequisitionItem` (ردیف‌های درخواست), 1.4 مدل `ApprovalLog` (ردپای تاییدها), 1.5 مدل `InventoryAllocation` (قفل‌گذاری بلوکی), 1.6 مدل `InternalTransfer` (انتقال بین‌بلوکی), 3.1 تفکیک ردیفی (Line-Item Splitting), 3.2 خرید ناقص (Partial Fulfillment) (+24 more)
+Cohesion: 0.08
+Nodes (24): 1.1 مدل `Block` (بلوک / فاز), 1.2 مدل `RequisitionHeader` (سرتیتر درخواست خرید), 1.3 مدل `RequisitionItem` (ردیف‌های درخواست), 1.4 مدل `ApprovalLog` (ردپای تاییدها), 1.5 مدل `InventoryAllocation` (قفل‌گذاری بلوکی), 1.6 مدل `InternalTransfer` (انتقال بین‌بلوکی), 3.1 تفکیک ردیفی (Line-Item Splitting), 3.2 خرید ناقص (Partial Fulfillment) (+16 more)
 
 ### Community 180 - "radius"
 Cohesion: 0.08
@@ -2688,17 +2710,17 @@ Nodes (32): $type, $value, bg, fg, font-size, hover-bg, padding-x, padding-y (+2
 Cohesion: 0.07
 Nodes (28): Canvas Design System, Radix UI Accessible Primitives, shadcn/ui Accessibility Patterns, shadcn/ui Component Catalog, shadcn/ui CLI Installer, next-themes Dark Mode Provider, shadcn/ui Theming System, Tailwind CSS Customization (+20 more)
 
-### Community 182 - "service.py"
-Cohesion: 0.08
-Nodes (14): AuditLogMiddleware, _parse_uuid(), resolve_resource(), ResolvedResource, AuditLogMiddlewareTests, AuditLogRedactionTests, ResolveResourceTests, Decision: Secrets are removed before save and again before display (+6 more)
+### Community 182 - "ActivityViewSet"
+Cohesion: 0.07
+Nodes (20): ActivityViewSet, ActivityDetailSerializer, Meta, ActivityListSerializer, Meta, ActivityRelationCreateSerializer, PredecessorLinkSerializer, Meta (+12 more)
 
-### Community 183 - ".cursor/skills/design-system/scripts/generate-slide.py"
-Cohesion: 0.14
-Nodes (11): _e(), generate_chart_slide(), generate_cta_slide(), generate_deck(), generate_metrics_slide(), generate_problem_slide(), generate_solution_slide(), generate_testimonial_slide() (+3 more)
+### Community 183 - "WarehouseReportsAndBalanceTests"
+Cohesion: 0.09
+Nodes (3): DepartmentActivityDataViewsTests, WarehouseHelperAndModelTests, WarehouseReportsAndBalanceTests
 
-### Community 184 - "MppImportError"
-Cohesion: 0.19
-Nodes (15): _classpath(), _convert_in_process(), convert_mpp_to_mspdi(), _convert_routes(), _convert_with_java_cli(), _convert_with_jpype(), _ensure_jvm(), looks_like_ole_compound() (+7 more)
+### Community 184 - "csv"
+Cohesion: 0.05
+Nodes (25): BM25, detect_domain(), get_cip_brief(), _load_csv(), search(), search_all(), _search_csv(), generate_css_for_background() (+17 more)
 
 ### Community 185 - "Feature Specification: Phase A.1 Reference-Form Parity for Excel and PDF Exports (B03)"
 Cohesion: 0.09
@@ -2708,73 +2730,69 @@ Nodes (23): 1. Stage 1.2 QA Findings & Formal Deliverables (`A.1.02`, `A.1.03`, 
 Cohesion: 0.07
 Nodes (30): Typography Specifications, Accessibility, Base System, Best Practices, Clean & Modern, Common Font Pairings, CSS Implementation, Editorial (+22 more)
 
-### Community 187 - "documents/views.py"
-Cohesion: 0.02
-Nodes (84): presign_document_storage_value(), user_may_view_document_file(), AccessLevel, Correspondence, Meta, CorrStatus, CorrType, DocumentRevision (+76 more)
+### Community 187 - "ProjectDocument"
+Cohesion: 0.12
+Nodes (21): presign_document_storage_value(), user_may_view_document_file(), AccessLevel, DocumentRevision, Meta, MeetingMinutes, Meta, ProjectDocument (+13 more)
 
 ### Community 188 - "authentication/views.py"
-Cohesion: 0.02
-Nodes (86): user_has_retained_history(), UserAdmin, UsernameOrMobileBackend, AccountJWTAuthentication, align(), Migration, PasswordResetToken, Meta (+78 more)
+Cohesion: 0.01
+Nodes (113): user_has_retained_history(), UserAdmin, UsernameOrMobileBackend, AccountJWTAuthentication, align(), Migration, PasswordResetToken, Meta (+105 more)
 
-### Community 189 - "DailyReportDerivedSource"
-Cohesion: 0.02
-Nodes (96): DailyReportDerivedSource, Meta, activity_log_queryset(), _clone_children(), open_correction(), _rebuild_structured_narrative(), _upsert_provenance(), _wash() (+88 more)
+### Community 189 - ".get_project_id"
+Cohesion: 0.07
+Nodes (7): LaborCampReportViewSet, WeatherLogViewSet, assert_capability_enabled(), CapabilityDisabled, _present(), SubcontractorViewSet, SubScopedViewSet
 
-### Community 191 - "Data Model: Native Microsoft Project MPP Import"
-Cohesion: 0.10
-Nodes (20): Activity (`projects.Activity`), ActivityRelation (`projects.ActivityRelation`), Additive field, BaselineSchedule / BaselineActivity, Compatibility Fixture, Data Model: Native Microsoft Project MPP Import, Entities (existing — unchanged semantics), Error codes (canonical) (+12 more)
+### Community 191 - ".cursor/skills/design/scripts/logo/core.py"
+Cohesion: 0.13
+Nodes (6): BM25, detect_domain(), _load_csv(), search(), search_all(), _search_csv()
 
 ### Community 192 - "Tasks: پوشش یکسان دسترسی و محرمانگی در ماژول‌های موجود (A6-P4)"
-Cohesion: 0.06
-Nodes (35): Dependencies & Execution Order, Format: `[ID] [P?] [Story] Description`, Implementation for User Story 2, Implementation for User Story 3, Implementation for User Story 4, Implementation for User Story 5, Implementation for User Story 7, Implementation Strategy (+27 more)
+Cohesion: 0.05
+Nodes (37): Dependencies & Execution Order, Format: `[ID] [P?] [Story] Description`, Implementation for User Story 2, Implementation for User Story 3, Implementation for User Story 4, Implementation for User Story 5, Implementation for User Story 7, Implementation Strategy (+29 more)
 
 ### Community 193 - "Tasks: Reliable Schedule Import Operations"
-Cohesion: 0.05
-Nodes (39): Dependencies & Execution Order, Dependency Graph, Format: `[ID] [P?] [Story] Description`, Foundation tests, Implementation for User Story 1, Implementation for User Story 2, Implementation for User Story 3, Implementation for User Story 4 (+31 more)
+Cohesion: 0.06
+Nodes (35): Dependencies & Execution Order, Dependency Graph, Format: `[ID] [P?] [Story] Description`, Implementation for User Story 1, Implementation for User Story 2, Implementation for User Story 3, Implementation for User Story 4, Implementation Strategy (+27 more)
 
 ### Community 194 - "Implementation Plan: Contracts & IPC Gap Closure"
-Cohesion: 0.08
-Nodes (24): Specification Quality Checklist: Contracts & IPC, Complexity Tracking, Constitution Check, Documentation (this feature), Implementation Phases, Implementation Plan: Contracts & IPC Gap Closure, Project Structure, Source Code (touched) (+16 more)
+Cohesion: 0.04
+Nodes (47): wbs(), Contract: Budget Change Requests API, Contract: Budget change requests, Create, Interaction with direct edits, Budget Change Request Approval & Version Spawning, Permissions, Budget Lines Bulk Upsert API (+39 more)
 
 ### Community 195 - ".project_day_number"
-Cohesion: 0.11
-Nodes (16): 1.1 Technical Office Reviewer / Site Administrator Persona, 1.2 Resident Supervisor & Employer Reviewer Persona, 1. End-User Persona & Workflow Evaluation, 2. Verification Against Acceptance Criteria, 3. Defects and Gaps Register, 4. Final Verdict, Stage 1.2 QA Verification: Requirement B01-01 (Versioned Contract and Synthetic Reference Day), گزارش تفصیلی ارزیابی کیفی و پذیرش کاربر نهایی — بسته B01: بستن قرارداد داده و نمونه آزمون (+8 more)
+Cohesion: 0.07
+Nodes (28): 1.1 Technical Office Reviewer / Site Administrator Persona, 1.2 Resident Supervisor & Employer Reviewer Persona, 1. End-User Persona & Workflow Evaluation, 2. Verification Against Acceptance Criteria, 3. Defects and Gaps Register, 4. Final Verdict, Stage 1.2 QA Verification: Requirement B01-01 (Versioned Contract and Synthetic Reference Day), 1. Executive Summary (+20 more)
 
 ### Community 196 - "API Contract: Site Inactivity, Conflict Guard, and Access Hardening"
 Cohesion: 0.07
 Nodes (29): Dependencies & Execution Order, Format: `[ID] [P?] [Story] Description`, Implementation, Implementation for User Story 1, Implementation for User Story 2, Implementation for User Story 4, Implementation for User Story 5, Implementation Strategy (+21 more)
 
-### Community 197 - "009-progress-periodic-reports/spec.md"
-Cohesion: 0.07
-Nodes (27): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: Physical Progress & Periodic Reports Gap Closure, Complexity Tracking, Constitution Check, Documentation (this feature) (+19 more)
+### Community 197 - "004-wbs-structure/spec.md"
+Cohesion: 0.06
+Nodes (30): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: WBS Structure, Assumptions, Edge Cases, Feature Specification: WBS Structure (+22 more)
 
 ### Community 198 - "Tailwind CSS Responsive Design"
 Cohesion: 0.05
 Nodes (39): Implementation Plan: Decision Support TOPSIS Ranking (Phase 3), Complexity Tracking, Constitution Check, Documentation (this feature), Immutable Execution Snapshot Integrity, Project Structure, Source Code (repository root), Summary (+31 more)
 
 ### Community 199 - "063-a1-employer-acceptance/spec.md"
-Cohesion: 0.03
-Nodes (69): A.1 / B05 — تطبیق مستقل عدد، فرمول و چاپ, 1. Executive Summary & Verification Verdict, 2. Authenticated End-User & Browser UAT, 3. Detailed Cross-Format Section Comparison, 4. Excel Recalculation & Formula Integrity Verification, 5. Conclusion & Recommendations, End-User & QA Verification Report: A.1.02 — Independent Excel and PDF Cross-Format Parity & Recalculation, 062 results (+61 more)
+Cohesion: 0.04
+Nodes (49): A.1 / B05 — تطبیق مستقل عدد، فرمول و چاپ, 1. Executive Summary & Verification Verdict, 3. Detailed Cross-Format Section Comparison, 4. Excel Recalculation & Formula Integrity Verification, 5. Conclusion & Recommendations, End-User & QA Verification Report: A.1.02 — Independent Excel and PDF Cross-Format Parity & Recalculation, تطبیق روز مرجع و آماده‌سازی بسته ثابت گزارش روزانه Velora, شواهد نقش، زبان، دستگاه و مرز پروژه برای نمونه نهایی گزارش روزانه Velora (+41 more)
 
-### Community 200 - ".agents/skills/ui-ux-pro-max/scripts/core.py"
-Cohesion: 0.13
-Nodes (6): BM25, detect_domain(), _load_csv(), search(), _search_csv(), search_stack()
+### Community 200 - "User Scenarios & Testing *(mandatory)*"
+Cohesion: 0.07
+Nodes (24): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: Automated Periodic Reports Rollup, Figure Provenance, and Controlled Override Audit, Assumptions, Controlled Figure Override Workflow (G04, G06), Edge Cases (+16 more)
 
-### Community 201 - "probe_frontend.cjs"
+### Community 201 - ".cursor/skills/design-system/scripts/generate-slide.py"
 Cohesion: 0.14
-Nodes (13): assert, conflicts, db, fs, main(), path, queue, reports (+5 more)
-
-### Community 202 - "test_a1_b02_version_integrity.py"
-Cohesion: 0.21
-Nodes (19): open_revision(), report_snapshot(), report_url(), test_activity_log_json_and_excel_across_approval_and_cancellation(), test_concurrent_correction_has_one_winner(), request_correction(), test_correction_preserves_summary_metadata_provenance_and_worked_shifts(), test_explicit_rebuild_endpoint_returns_code_for_approved_target() (+11 more)
+Nodes (11): _e(), generate_chart_slide(), generate_cta_slide(), generate_deck(), generate_metrics_slide(), generate_problem_slide(), generate_solution_slide(), generate_testimonial_slide() (+3 more)
 
 ### Community 203 - "Assumptions"
 Cohesion: 0.11
 Nodes (19): Assumptions, Clarifications, Dependencies, Edge Cases, Feature Specification: A.1 / B04 — Filters, Result Sets, and Totals, Functional Requirements, Historical QA and current evidence, Key Entities (+11 more)
 
-### Community 204 - "DisciplineSubReportViewSet"
-Cohesion: 0.20
-Nodes (9): الف. معماری تولید اکسل FILE 4 شیراز (`field_reports/shiraz_file4_excel.py`), ب. معماری امضای دیجیتال و واترمارک در PDF (`field_reports/pdf.py`), ج. همگام‌سازی فیلترها با URL در فرانت‌اند, جدول ماتریس ارزیابی انطباق سناریوها, سند نهایی ارزیابی شکاف‌ها و تحلیل انطباق: انطباق با فرم‌های اکسل شیراز، خروجی PDF و فیلترهای گزارش‌گیری, ۱. خلاصه‌ی اجرایی و تحلیل انطباق (Executive Summary), ۳. ماتریس تفصیلی نیازمندی‌ها و سناریوهای بازسازی (Requirements & Remediation Matrix), ۴. طرح معماری ماژول‌ها و تغییرات پیشنهادی (Architectural Design & File Changes) (+1 more)
+### Community 204 - "Tasks: Restore Project from Archive — TDD"
+Cohesion: 0.08
+Nodes (26): Dependencies & Execution Order, Execution summary, Format: `[ID] [P?] [Story] Description`, Implementation Strategy, Incremental delivery, MVP review scope, Notes, Parallel Examples per User Story (+18 more)
 
 ### Community 205 - "Specification: schedule_baseline"
 Cohesion: 0.05
@@ -2785,8 +2803,8 @@ Cohesion: 0.06
 Nodes (31): Contract and entity mapping, Dependencies and Execution Order, Format and execution rules, Implementation and focused green, Implementation and focused green, Implementation and focused green, Implementation and focused green, Implementation Strategy (+23 more)
 
 ### Community 207 - "Decision: Create HR user"
-Cohesion: 0.04
-Nodes (48): Action Taken, Authorization & Permissions, Context & Screen, Decision: Create HR user, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions (+40 more)
+Cohesion: 0.25
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Create HR user, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
 ### Community 208 - "Typography Specifications"
 Cohesion: 0.07
@@ -2804,9 +2822,9 @@ Nodes (28): shadcn/ui Accessibility Patterns, Dialog/Modal Navigation, Form Acce
 Cohesion: 0.07
 Nodes (28): ui-ux-pro-max, Output Formats, Accessibility, Available Domains, Available Stacks, Common Sticking Points, How to Use This Skill, Icons & Visual Elements (+20 more)
 
-### Community 212 - "Phase 13: Convergence"
+### Community 212 - "test_inventory_concurrency.py"
 Cohesion: 0.06
-Nodes (21): DynamicRowDetailView, DynamicRowsExportView, DynamicRowsImportView, DynamicRowsView, _DynamicTablePermissionMixin, get_project_and_table(), parse_row_id(), serialize_row() (+13 more)
+Nodes (22): InventoryAllocation, Meta, get_block_stock(), HardStopError, issue_stock(), record_grn(), _require_positive_qty(), inventory_setup() (+14 more)
 
 ### Community 213 - "Readme.Md"
 Cohesion: 0.10
@@ -2820,21 +2838,17 @@ Nodes (12): Component: ProjectSettingsPage, Permission: approve_project, Action 
 Cohesion: 0.10
 Nodes (28): $type, $value, lg, sm, $type, $value, $type, $value (+20 more)
 
-### Community 216 - "Contract: Decision Runs (Execution Records)"
-Cohesion: 0.05
-Nodes (36): Contract: Decision Cases, Create, Delete, Errors, List, Non-goals, Partial update, Retrieve (+28 more)
+### Community 216 - "Contract: Decision Cases"
+Cohesion: 0.12
+Nodes (15): Contract: Decision Cases, Create, Delete, Errors, List, Non-goals, Partial update, Retrieve (+7 more)
 
-### Community 217 - "DepartmentActivityRecord"
-Cohesion: 0.06
-Nodes (32): Contract: DepartmentActivityRecord API, Data Model: Warehouse Report Fields, Department Logical Helpers, Department (unchanged enum), DepartmentActivityRecord, DepartmentActivityRecord (extended), Entities, Generic Department Validation Rules (+24 more)
-
-### Community 218 - "004-wbs-structure/spec.md"
-Cohesion: 0.07
-Nodes (25): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: WBS Structure, Complexity Tracking, Constitution Check, Documentation (this feature) (+17 more)
+### Community 218 - "User Scenarios & Testing *(mandatory)*"
+Cohesion: 0.10
+Nodes (18): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: Physical Progress Measurement, Strict Financial Governance, and Technical Approval Workflow, Assumptions, Edge Cases, Feature Specification: Physical Progress Measurement, Strict Financial Governance, and Technical Approval Workflow (+10 more)
 
 ### Community 219 - "Feature Specification: Phase A.1 Daily Report Version Integrity, Derived-Row Lock & Lineage Preservation (B02)"
-Cohesion: 0.06
-Nodes (29): Content Quality, Feature Readiness, Requirement Completeness, Specification Quality Checklist: Phase A.1 Daily Report Version Integrity, Derived-Row Lock & Lineage Preservation (B02), Validation Notes, 1. Stage 1.2 QA Findings & Formal Deliverable (`A.1.03`), 2. Owned Requirement Groups & Shared Coordination, 3. Atomic Stories & Source-Clause Traceability (+21 more)
+Cohesion: 0.08
+Nodes (24): 1. Stage 1.2 QA Findings & Formal Deliverable (`A.1.03`), 2. Owned Requirement Groups & Shared Coordination, 3. Atomic Stories & Source-Clause Traceability, Assumptions, Derived-Summary Identity & Row-Ownership Lock (`D01`, `W03`, `X01`, `DEF-B02-01`, `DEF-B02-02`), Edge Cases, Feature Specification: Phase A.1 Daily Report Version Integrity, Derived-Row Lock & Lineage Preservation (B02), Functional Requirements (+16 more)
 
 ### Community 220 - "shadcn/ui Accessibility Patterns"
 Cohesion: 0.07
@@ -2843,10 +2857,6 @@ Nodes (27): Brand Guidelines Template, Extractable Fields, 2. Typography, 3. Log
 ### Community 221 - "Tasks.Md"
 Cohesion: 0.08
 Nodes (27): $type, $value, $type, $value, $type, $value, $type, $value (+19 more)
-
-### Community 222 - "test_ahp_api.py"
-Cohesion: 0.23
-Nodes (19): _ahp_payload(), test_ac02_ac17_ahp_only_run(), test_ac04_ahp_does_not_mutate_case_ranking_inputs(), test_ac18_inconsistent_run_persisted_with_alert(), test_ac23_ac24_immutable_history(), test_ahp_snapshot_actor_and_view_edit_permissions(), test_ahp_validation_error_paths(), test_convergence_api_structural_errors_fully_localized() (+11 more)
 
 ### Community 223 - "make_client"
 Cohesion: 0.10
@@ -2864,21 +2874,25 @@ Nodes (27): $type, $value, $type, $value, $type, $value, $type, $value (+19 more
 Cohesion: 0.08
 Nodes (27): $type, $value, $type, $value, $type, $value, $type, $value (+19 more)
 
-### Community 228 - "can_view_evaluations"
-Cohesion: 0.09
-Nodes (21): AlertLogSerializer, Meta, AlertRuleSerializer, Meta, _project_recipient_allowed(), ActiveAlertsView, AlertAcknowledgeView, AlertLogListView (+13 more)
+### Community 227 - ".cursor/skills/ui-ux-pro-max/scripts/core.py"
+Cohesion: 0.13
+Nodes (6): BM25, detect_domain(), _load_csv(), search(), _search_csv(), search_stack()
 
-### Community 229 - "project-decisions-workflow.tsx"
-Cohesion: 0.23
-Nodes (21): activateWorkflowDefinition(), approveWorkflowInstance(), base(), cancelWorkflowInstance(), createDecision(), createWorkflowDefinition(), fetchDecisions(), fetchWorkflowDefinitions() (+13 more)
+### Community 228 - "Decision: View daily report"
+Cohesion: 0.09
+Nodes (23): Component: DailyReportsListPage, Permission: `view_reports` (inherited from parent daily reports screen)., Action Taken, Authorization & Permissions, Decision: Filter or change the displayed view, Desired Result, Outcomes & Guards, Source Evidence (+15 more)
+
+### Community 229 - "wbs/services.py"
+Cohesion: 0.06
+Nodes (32): WBSStatus, WBSCreateSerializer, WBSFlatSerializer, Meta, WBSMoveSerializer, WBSTreeSerializer, Meta, WBSUpdateSerializer (+24 more)
 
 ### Community 230 - "Decision: Delete labor camp group"
 Cohesion: 0.06
 Nodes (32): Action Taken, Authorization & Permissions, Context & Screen, Decision: Delete labor camp group, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions (+24 more)
 
-### Community 231 - "test_concrete_qc_link.py"
-Cohesion: 0.06
-Nodes (29): InspectionStage, SamplingState, assert_sampling_ready(), link_declared_concrete_sampling(), link_hydrostatic_tests(), _project_wbs(), _stakeholder_in_other_project(), validate_concrete_rows() (+21 more)
+### Community 231 - "unit_report_views.py"
+Cohesion: 0.01
+Nodes (123): project_factory(), TestStructuredTransfer, unit_report(), DisciplineSubReportConcrete, Meta, DisciplineSubReportGeneralActivity, Meta, DisciplineSubReportHseIncident (+115 more)
 
 ### Community 232 - "Dependencies & Execution Order"
 Cohesion: 0.12
@@ -2888,17 +2902,21 @@ Nodes (26): $type, $value, $type, $value, $type, $value, 500, 600 (+18 more)
 Cohesion: 0.11
 Nodes (26): speckit-analyze, 1. Initialize Analysis Context, 2. Load Artifacts (Progressive Disclosure), 3. Build Semantic Models, 4. Detection Passes (Token-Efficient Analysis), 5. Severity Assignment, 6. Produce Compact Analysis Report, 7. Provide Next Actions (+18 more)
 
+### Community 234 - "test_spec_01_daily_header_weather.py"
+Cohesion: 0.22
+Nodes (14): by_date_url(), detail_url_factory(), test_b03_approval_freezes_observed_weather_and_uses_unknown_forecast(), test_b03_worked_shift_endpoints_preserve_overnight_and_unknown(), test_daily_report_full_clean_temperature_bounds(), test_inactivity_reason_partial_update_edge_cases(), test_inactivity_reason_validation_and_clearing(), test_lifecycle_transitions_reject_inactive_without_reason() (+6 more)
+
 ### Community 235 - "Tasks: آزمون مستقل، راهنمای مدیر و پذیرش کارفرما (A6-P6)"
 Cohesion: 0.06
-Nodes (35): Dependencies & Execution Order, Format: `[ID] [P?] [Story] Description`, Implementation for User Story 1, Implementation for User Story 2, Implementation for User Story 3, Implementation for User Story 4, Implementation for User Story 5, Implementation for User Story 6 (+27 more)
+Nodes (33): Dependencies & Execution Order, Format: `[ID] [P?] [Story] Description`, Implementation for User Story 1, Implementation for User Story 2, Implementation for User Story 4, Implementation for User Story 5, Implementation for User Story 6, Implementation for User Story 7 (+25 more)
 
-### Community 236 - "OrganizationUnitSerializer"
-Cohesion: 0.11
-Nodes (16): ManagedContractType, Meta, ManagedContractTypeSerializer, Meta, OrganizationUnitSerializer, Meta, UnitSerializer, Meta (+8 more)
+### Community 236 - ".gemini/skills/ui-ux-pro-max/scripts/core.py"
+Cohesion: 0.13
+Nodes (6): BM25, detect_domain(), _load_csv(), search(), _search_csv(), search_stack()
 
-### Community 237 - "verify_ci_gate.py"
-Cohesion: 0.22
-Nodes (13): test_main_cli_missing_args(), test_main_cli_success(), test_verify_ci_gate_missing_required_job(), test_verify_ci_gate_no_runs_found_timeout(), test_verify_ci_gate_polling_until_success(), test_verify_ci_gate_required_job_failed(), test_verify_ci_gate_success(), test_verify_ci_gate_workflow_failure() (+5 more)
+### Community 237 - ".gemini/skills/design-system/scripts/fetch-background.py"
+Cohesion: 0.16
+Nodes (9): generate_css_for_background(), get_background_image(), get_curated_images(), get_overlay_css(), get_pexels_search_url(), load_backgrounds_config(), load_brand_colors(), main() (+1 more)
 
 ### Community 238 - "User Scenarios & Testing *(mandatory)*"
 Cohesion: 0.12
@@ -2920,9 +2938,9 @@ Nodes (11): with, command_timeout, host, key, passphrase, password, port, python
 Cohesion: 0.11
 Nodes (26): Dependencies & Execution Order, Format: `[ID] [P?] [Story] Description`, Implementation for User Story 1, Implementation for User Story 2, Implementation for User Story 3, Implementation Strategy, Incremental Delivery, MVP First (User Story 1 Only) (+18 more)
 
-### Community 243 - "Tasks: تثبیت سیاست دسترسی و رفع نقص‌های فوری (A6-P1)"
-Cohesion: 0.06
-Nodes (31): Dependencies & Execution Order, Format: `[ID] [P?] [Story] Description`, Implementation for User Story 1, Implementation for User Story 2, Implementation for User Story 3, Implementation for User Story 4, Implementation for User Story 5, Implementation Strategy (+23 more)
+### Community 243 - "CanViewProjectMembers"
+Cohesion: 0.04
+Nodes (48): CanViewProjectMembers, IsVisitorReadOnly, ProjectPositionViewSet, ProjectNestedViewSetMixin, ItemViewSet, SpaceMaterialRequestViewSet, Decision: Do not change `_is_global_admin` for every module in this phase, Decision: One activity proves edit, delete, and approve are separate (+40 more)
 
 ### Community 244 - "User Scenarios & Testing *(mandatory)*"
 Cohesion: 0.11
@@ -2936,29 +2954,29 @@ Nodes (25): Asset Approval Checklist, Accessibility, Archival, Automation Suppor
 Cohesion: 0.08
 Nodes (25): Logo AI Prompt Engineering, Common Pitfalls, Core Prompt Structure, Detailed Brief, Eco/Sustainable, Effective Keywords by Style, Fashion Brand, Healthcare (+17 more)
 
-### Community 247 - "os"
-Cohesion: 0.04
-Nodes (52): main(), Command, ImportProcessingSlot, Meta, acquire_slot(), _arm_cgroup(), _assert_containment_policy(), cgroup_ready() (+44 more)
+### Community 247 - "۲. یافته‌های تفصیلی و شواهد کد (Detailed Findings & Code Evidence)"
+Cohesion: 0.13
+Nodes (14): G02 — P1 — عدم صدور کد خطای صریح `at_least_one_quantity_must_be_positive` و فقدان پیام فارسی, G03 — P2 — فقدان فرمول تراز خالص روزانه در گزارش روزانه (فرمت کارگاه شیراز), G04 — P2 — فقدان اندپوینت اختصاصی وب‌سرویس بالانس مصالح انبار (`warehouse-balance`), G05 — P2 — نقایص رابط کاربری دپارتمان انبار (عدم قالب‌بندی اعداد و برچسب‌های عمومی), G07 — P3 — لزوم به‌روزرسانی نودهای درخت تصمیم‌گیری (Decision Tree), سند نهایی ارزیابی شکاف‌ها و تحلیل انطباق: گزارشات و گردش مصالح دپارتمان انبار, ۱. معماری شیت هشتم گزارش هفتگی انبار (شیت بالانس تجمعی مصالح), ۲. اعتبارسنجی سرور و کد خطای `at_least_one_quantity_must_be_positive` (+6 more)
 
 ### Community 248 - "Decision: Create warning"
 Cohesion: 0.50
 Nodes (4): Decision: Create warning, Subcontractor Scopes & Agreements - Create warning, Permission: edit_contracts, Route: /projects/:projectId/subcontractors/:subId
 
 ### Community 249 - "Tasks: Reference Project and Base Data"
-Cohesion: 0.11
-Nodes (18): Dependencies & Execution Order, Format: `[ID] [P?] [Story] Description`, Implementation Strategy, Notes, Parallel Opportunities, Path Conventions, Phase 10: Convergence, Phase 1: Setup (Shared Infrastructure) (+10 more)
+Cohesion: 0.10
+Nodes (20): Dependencies & Execution Order, Format: `[ID] [P?] [Story] Description`, Implementation Strategy, Notes, Parallel Opportunities, Path Conventions, Phase 10: Convergence, Phase 11: Convergence (+12 more)
 
-### Community 250 - "ref_node_fs"
-Cohesion: 0.05
-Nodes (30): repoRoot, PENDING_CATALOG_NAMES, PYTHON, REFERENCE_FIXTURES, SHIPPED_REPORT_TYPES, commitThenReplace(), copies, gate() (+22 more)
+### Community 250 - "decision-execution-records.spec.ts"
+Cohesion: 0.04
+Nodes (35): commitThenReplace(), copies, gate(), insertHistorical(), setup(), ahp, dematel, ism (+27 more)
 
 ### Community 251 - "Feature Specification: نقش، سمت و مجوز مؤثر در محدوده پروژه (A6-P2)"
 Cohesion: 0.06
 Nodes (32): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: نقش، سمت و مجوز مؤثر در محدوده پروژه (A6-P2), Complexity Tracking, Constitution Check, Documentation (this feature) (+24 more)
 
-### Community 252 - "test_unit_report_permissions.py"
-Cohesion: 0.37
-Nodes (10): admin_superuser(), approver_user(), editor_user(), existing_draft_report(), full_user(), make_member(), make_user(), non_member_user() (+2 more)
+### Community 252 - "definition_service.py"
+Cohesion: 0.24
+Nodes (11): WorkflowDefinition, Meta, WorkflowDefinitionStatus, WorkflowDefinitionSerializer, Meta, activate_definition(), replace_stages(), retire_definition() (+3 more)
 
 ### Community 253 - "Tasks: Import Safety and History"
 Cohesion: 0.06
@@ -2973,16 +2991,16 @@ Cohesion: 0.06
 Nodes (36): FR-001 — X01, FR-002 — X01, FR-003 — X01, FR-004 — X01, FR-005 — X01, FR-006 — X01, FR-007 — X01, FR-008 — X01 (+28 more)
 
 ### Community 256 - "fa"
-Cohesion: 0.10
-Nodes (31): en(), fa(), _load(), 3. Bilingual (FA/EN) Verification, Done when, UI smoke (after web shell), UI smoke (after SawMethodPanel), Phase 6: User Story 4 — Ranking input and SAW result UI on the case page (Priority: P2) (+23 more)
+Cohesion: 0.05
+Nodes (47): en(), fa(), _load(), 2. End-User Persona & RBAC Verification Matrix, 3. Bilingual (FA/EN) Verification, 5. Scope Governance & Downstream Readiness, Phase A.1 Requirement B02 End-User & QA Verification Evidence Report, Done when (+39 more)
 
 ### Community 257 - "Core"
 Cohesion: 0.08
 Nodes (24): email, httpChallenge, storage, certificatesResolvers, letsencrypt, main, sans, entryPoints (+16 more)
 
 ### Community 258 - "create_wbs_node"
-Cohesion: 0.02
-Nodes (71): wbs(), WBSStatus, test_create_wbs_has_audit_and_project_binding(), test_service_sets_created_by(), test_delete_wbs_node_service_soft_deletes(), test_soft_delete_sets_flag_and_excludes_from_flat(), _create_activity(), TestActivitiesAPI (+63 more)
+Cohesion: 0.03
+Nodes (45): RelationType, test_create_wbs_has_audit_and_project_binding(), test_service_sets_created_by(), test_delete_wbs_node_service_soft_deletes(), test_soft_delete_sets_flag_and_excludes_from_flat(), _build_adjacency(), would_create_cycle(), create_activity_relation() (+37 more)
 
 ### Community 259 - "Stale.Yml"
 Cohesion: 0.08
@@ -3009,24 +3027,28 @@ Cohesion: 0.12
 Nodes (7): BM25, detect_domain(), get_cip_brief(), _load_csv(), search(), search_all(), _search_csv()
 
 ### Community 265 - "SC-005 / 037 related (T019) — 2026-11-30 session"
-Cohesion: 0.06
-Nodes (31): بازآزمایی نقش سرپرست کارگاه, بررسی‌های فنی, بستهٔ بررسی تحویل A.8, ثبت نتیجهٔ بازبینی کارگاه, ذخیره و ارسال هنگام قطعی, روز مرجع و بازبینی کارگاه, شاهد مرورگری گردش کامل و منابع, نتایج بازآزمایی (+23 more)
+Cohesion: 0.05
+Nodes (37): بازآزمایی نقش سرپرست کارگاه, بررسی‌های فنی, بستهٔ بررسی تحویل A.8, ثبت نتیجهٔ بازبینی کارگاه, ذخیره و ارسال هنگام قطعی, روز مرجع و بازبینی کارگاه, شاهد مرورگری گردش کامل و منابع, نتایج بازآزمایی (+29 more)
 
 ### Community 266 - "delivery-plan-status-review-2026-11-11.md"
 Cohesion: 0.05
-Nodes (33): اصلاحات و شاهد نهایی, بازتولید, روش و دامنه اجرا, سابقه اجرا و حدود اثبات, مرور واقعی نقش‌ها در مرورگر — A.6.04, نقص B01 در مرور اولیه و رفع آن, بازبینی وضعیت صفحه برنامه تحویل — ۲۰ آبان ۱۴۰۵, بررسی مجدد در این بازبینی (+25 more)
+Nodes (28): اصلاحات و شاهد نهایی, بازتولید, روش و دامنه اجرا, سابقه اجرا و حدود اثبات, مرور واقعی نقش‌ها در مرورگر — A.6.04, نقص B01 در مرور اولیه و رفع آن, A.6.04 — Browser role review, document_controller (+20 more)
 
 ### Community 267 - "Tasks: گردش حساب و تیم پروژه (A6-P3)"
-Cohesion: 0.06
-Nodes (34): Dependencies & Execution Order, Format: `[ID] [P?] [Story] Description`, Implementation for User Story 1, Implementation for User Story 3, Implementation for User Story 4, Implementation for User Story 5, Implementation for User Story 6, Implementation for User Story 7 (+26 more)
+Cohesion: 0.08
+Nodes (25): Format: `[ID] [P?] [Story] Description`, Implementation for User Story 1, Implementation for User Story 5, Implementation for User Story 6, Implementation for User Story 7, Implementation Strategy, Incremental Delivery, MVP First (User Story 1 Only) (+17 more)
 
 ### Community 268 - "User Scenarios & Testing *(mandatory)*"
-Cohesion: 0.12
-Nodes (17): Assumptions, Edge Cases, Feature Specification: گردش حساب و تیم پروژه (A6-P3), Functional Requirements, Key Entities *(include if feature involves data)*, Measurable Outcomes, Phase Traceability, Requirements *(mandatory)* (+9 more)
+Cohesion: 0.06
+Nodes (30): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: گردش حساب و تیم پروژه (A6-P3), Complexity Tracking, Constitution Check, Documentation (this feature) (+22 more)
 
 ### Community 269 - "Specification: hr_capacity"
 Cohesion: 0.05
 Nodes (43): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: HR & Capacity Gap Closure, Commands run, Spec Kit deferred (out of Specs 01–07 polish plan), Verification: HR & Capacity Gap Closure (+35 more)
+
+### Community 270 - "test_blocks.py"
+Cohesion: 0.13
+Nodes (5): block(), block_detail_url(), blocks_url(), TestBlockCRUD, TestBlockPermissions
 
 ### Community 271 - "result"
 Cohesion: 0.06
@@ -3036,21 +3058,21 @@ Nodes (33): result, activities_created, activities_removed, baseline_id, blockin
 Cohesion: 0.09
 Nodes (23): Social Photos Design Guide, Platform Sizes, Platform-Specific Tips, Art Direction Styles (Reuse from Banner), Design Best Practices, Design Decisions, Ideas Generated, Output Files (+15 more)
 
-### Community 273 - "p2-review-evidence-2026-11-05/conftest.py"
-Cohesion: 0.20
-Nodes (15): activity(), api_client(), auth_client(), _ensure_role_permissions(), member(), other_user(), project(), project_manager_role() (+7 more)
+### Community 273 - ".cursor/skills/design/scripts/cip/generate.py"
+Cohesion: 0.19
+Nodes (7): build_cip_prompt(), check_logo_required(), generate_cip_set(), generate_with_nano_banana(), load_env(), load_logo_image(), main()
 
 ### Community 274 - "Core"
 Cohesion: 0.15
 Nodes (16): speckit-tasks, Checklist Format (REQUIRED), Completion Report, Done When, Mandatory Post-Execution Hooks, Outline, Phase Structure, Pre-Execution Checks (+8 more)
 
-### Community 275 - "۴. یافته‌های تفصیلی"
-Cohesion: 0.11
-Nodes (18): G02 — P1 — ردیف POST ممکن است حذف شود و تأیید کاذب بگیرد, G03 — P1 — تبدیل PATCH/DELETE به snapshot ناقص، جایگزینی مخرب می‌سازد, G04 — P1 — مسیر batch حفاظت ردیف‌های تجمیعی را دور می‌زند, G06 — P1 — Retry Row خطای اختصاصی را حفظ نمی‌کند و ردیف failed را دوباره نمی‌فرستد, G07 — P2 — UUID عملیات جای شناسه پایدار ردیف را گرفته و نشانگر ردیف جدید وصل نیست, G08 — P1 — وجود صف پایدار، بازیابی قابل استفاده ردیف‌ها پس از refresh را تضمین نمی‌کند, G09 — P2 — قرارداد wire با SPEC-04 یکسان نیست و اسناد نیز با هم اختلاف دارند, G10 — P1 — تعارض approved مسیر بازیابی امن به اصلاحیه/منبع جدید ندارد (+10 more)
+### Community 275 - "Stakeholder"
+Cohesion: 0.03
+Nodes (73): LaborCampReport, Meta, activity_row(), contractor(), daily_report(), test_activity_selection_is_shared_and_preserves_version_policy(), test_daily_filter_foreign_identity_cannot_broaden_selection(), test_daily_filters_require_one_eligible_row_on_the_selected_version() (+65 more)
 
 ### Community 276 - "subcontractors/views.py"
-Cohesion: 0.03
-Nodes (92): ensure_project_rules(), fire_subcontractor_at_risk(), invalidate_project_caches(), _redis_client(), Subcontractor, Meta, SubcontractorPerformanceScore, Meta (+84 more)
+Cohesion: 0.07
+Nodes (38): Subcontractor, Meta, SubcontractorPerformanceScore, Meta, SubcontractorWarning, Meta, PerformanceScoreSerializer, Meta (+30 more)
 
 ### Community 277 - "Feature Specification: بررسی ذخیره و ارسال اطلاعات پس از قطع اینترنت"
 Cohesion: 0.15
@@ -3060,6 +3082,10 @@ Nodes (13): Assumptions, Edge Cases, Feature Specification: بررسی ذخیر�
 Cohesion: 0.17
 Nodes (8): assert_same_currency(), convert_explicit(), CurrencyMixError, sum_amounts(), TestConvertExplicit, TestSumAmounts, test_mix_forbidden(), test_mix_with_rate_ok()
 
+### Community 279 - "verify_ci_gate.py"
+Cohesion: 0.22
+Nodes (13): test_main_cli_missing_args(), test_main_cli_success(), test_verify_ci_gate_missing_required_job(), test_verify_ci_gate_no_runs_found_timeout(), test_verify_ci_gate_polling_until_success(), test_verify_ci_gate_required_job_failed(), test_verify_ci_gate_success(), test_verify_ci_gate_workflow_failure() (+5 more)
+
 ### Community 280 - "User Scenarios & Testing *(mandatory)*"
 Cohesion: 0.06
 Nodes (28): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: Reference Project and Base Data, Complexity Tracking, Constitution Check, Documentation (this feature) (+20 more)
@@ -3068,17 +3094,17 @@ Nodes (28): Content Quality, Feature Readiness, Notes, Requirement Completeness,
 Cohesion: 0.06
 Nodes (28): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: Import Safety and History, Complexity Tracking, Constitution Check, Documentation (this feature) (+20 more)
 
-### Community 282 - "FiscalPeriodLockListCreateView"
-Cohesion: 0.21
-Nodes (8): FiscalPeriodLockDeactivateView, FiscalPeriodLockListCreateView, ProjectCapabilityDetailView, ProjectCapabilityListView, FiscalPeriodLockSerializer, Meta, ProjectCapabilitySettingSerializer, Meta
+### Community 282 - "Data Model: Native Microsoft Project MPP Import"
+Cohesion: 0.11
+Nodes (19): Activity (`projects.Activity`), ActivityRelation (`projects.ActivityRelation`), BaselineSchedule / BaselineActivity, Compatibility Fixture, Data Model: Native Microsoft Project MPP Import, Entities (existing — unchanged semantics), Error codes (canonical), MspImportJob (`schedule.MspImportJob`) (+11 more)
 
 ### Community 283 - "Decision: Edit daily report"
-Cohesion: 0.04
-Nodes (48): Component: DailyReportEditPage, Permission: edit_reports; editable status draft/rejected, Action Taken, Authorization & Permissions, Context & Screen, Decision: Edit daily report, Desired Result, Outcomes & Guards (+40 more)
+Cohesion: 0.09
+Nodes (23): Component: DailyReportEditPage, Component: DailyReportEditPage, Action Taken, Authorization & Permissions, Context & Screen, Decision: Inspect report versions, Desired Result, Outcomes & Guards (+15 more)
 
 ### Community 284 - "workflow/views.py"
-Cohesion: 0.06
-Nodes (63): ApprovalMode, ExecutionStatus, ManagementDecision, Meta, OnReject, StageAssignmentStatus, WorkflowAction, WorkflowActionLog (+55 more)
+Cohesion: 0.10
+Nodes (14): WorkflowActionLogSerializer, Meta, WorkflowCommentSerializer, WorkflowInstanceSerializer, Meta, WorkflowInstanceStartSerializer, notify_overdue_instances(), ManagementDecisionViewSet (+6 more)
 
 ### Community 285 - "fontSize"
 Cohesion: 0.15
@@ -3089,8 +3115,8 @@ Cohesion: 0.09
 Nodes (22): jobs, stale, name, on, schedule, workflow_dispatch, permissions, issues (+14 more)
 
 ### Community 287 - "002-core-domain-principles/spec.md"
-Cohesion: 0.07
-Nodes (32): dependencies, @radix-ui/react-popover@^1.1.23, devDependencies, concurrently@^9.2.1, @playwright/test@^1.63.0, @playwright/test, name, private (+24 more)
+Cohesion: 0.06
+Nodes (34): dependencies, @radix-ui/react-popover@^1.1.23, devDependencies, concurrently@^9.2.1, @playwright/test@^1.63.0, @playwright/test, name, private (+26 more)
 
 ### Community 288 - "Data Model: schedule_baseline"
 Cohesion: 0.08
@@ -3101,20 +3127,20 @@ Cohesion: 0.09
 Nodes (23): documents.Correspondence, (other) (), related_contract (FK Contract \), projects.Stakeholder, email, phone (string), influence, interest (1–5 \), relationship_owner (FK User \), workflow.ManagementDecision (+15 more)
 
 ### Community 290 - "Inspection"
-Cohesion: 0.03
-Nodes (75): Inspection, Meta, FR-001 — X02, FR-002 — X02, FR-003 — X02, FR-004 — X02, FR-005 — X02, FR-006 — X02 (+67 more)
+Cohesion: 0.04
+Nodes (62): Inspection, Meta, FR-001 — X02, FR-002 — X02, FR-003 — X02, FR-004 — X02, FR-005 — X02, FR-006 — X02 (+54 more)
 
 ### Community 291 - "requisition_views.py"
 Cohesion: 0.07
 Nodes (27): Dependencies & Execution Order, Entity and interface mapping, Format: `[ID] [P?] [Story] Description`, Implementation and focused proof, Implementation and focused proof, Implementation and focused proof, Implementation Strategy, Incremental delivery (+19 more)
 
-### Community 292 - ".cursor/skills/design/scripts/cip/generate.py"
-Cohesion: 0.19
-Nodes (7): build_cip_prompt(), check_logo_required(), generate_cip_set(), generate_with_nano_banana(), load_env(), load_logo_image(), main()
+### Community 292 - "Tasks: Daily Report Correction Lineage and Lossless Cloning"
+Cohesion: 0.11
+Nodes (18): Dependencies & Execution Order, Implementation for User Story 4, Implementation Strategy, Incremental Delivery, MVP First (User Story 1 Only), Parallel Opportunities, Phase 1: Setup (Shared Infrastructure), Phase 2: Foundational (Blocking Prerequisites) (+10 more)
 
 ### Community 293 - "Tasks: Automated Project Daily Report Summary — TDD"
-Cohesion: 0.08
-Nodes (25): Dependencies & Execution Order, Format: `[ID] [P?] [Story] Description`, Implementation, Implementation, Implementation Strategy, Incremental Delivery, MVP First (User Story 1 Only), Notes (+17 more)
+Cohesion: 0.11
+Nodes (19): Format: `[ID] [P?] [Story] Description`, Implementation, Implementation, Implementation Strategy, Incremental Delivery, MVP First (User Story 1 Only), Notes, Phase 1: Setup (Shared Infrastructure) (+11 more)
 
 ### Community 294 - "scenario_evidence"
 Cohesion: 0.08
@@ -3124,9 +3150,9 @@ Nodes (31): observed, status, observed, status, status, status, observed, status
 Cohesion: 0.07
 Nodes (30): M01 — حساب و نشست, M02 — عضویت، نقش و سمت, M03 — پروژه و چرخه عمر, M04 — قالب و پیکربندی گزارش, M05 — اطلاعات مرجع سازمانی, M06 — جداول پویا و روابط, M07 — ساختار شکست کار, M08 — برنامه زمان‌بندی (+22 more)
 
-### Community 296 - "coerce_optional_decimal"
-Cohesion: 0.11
-Nodes (14): TestUnsetHelpers, coerce_optional_decimal(), is_unset(), 3.1 Backend Data Model & Coercion (`apps/api/core/`), T004 — Preservation contract (source-traced), Phase 0 Research: Phase A.1 Daily Report Data Contract & Reference-Day Fixture (B01), R-01: Versioned Data Contract Storage & Runtime Accessibility, R-03: Bilingual Labor Metric Taxonomy & Anti-Mislabeling Guard (`D07`, `FR-013`) (+6 more)
+### Community 296 - "data_contract.py"
+Cohesion: 0.03
+Nodes (83): TestUnsetHelpers, coerce_optional_decimal(), is_unset(), compute_official_report_number(), get_scope_decisions(), _index_scope_decisions(), load_daily_report_contract(), _local_timestamp() (+75 more)
 
 ### Community 297 - "Authlayout()"
 Cohesion: 0.10
@@ -3145,12 +3171,12 @@ Cohesion: 0.15
 Nodes (5): test_canonical_four_way_suite_is_available(), _manual(), _row(), TestProgressFourWay, test_canonical_technical_approval_suite_is_available()
 
 ### Community 301 - "052-a7-p2-import-safety/handoff.md"
-Cohesion: 0.07
-Nodes (23): Apply, Contract: Schedule import safety, Error codes, Out of this contract, Result fields, Start, Visibility, Baseline (+15 more)
+Cohesion: 0.10
+Nodes (17): Apply, Contract: Schedule import safety, Error codes, Out of this contract, Result fields, Start, Visibility, Browser (+9 more)
 
-### Community 302 - "Implementation Plan: گردش حساب و تیم پروژه (A6-P3)"
-Cohesion: 0.12
-Nodes (13): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: گردش حساب و تیم پروژه (A6-P3), Complexity Tracking, Constitution Check, Documentation (this feature) (+5 more)
+### Community 302 - "Data Model: Physical Progress & Periodic Reports (FR-PRG)"
+Cohesion: 0.25
+Nodes (7): Data Model: Physical Progress & Periodic Reports (FR-PRG), Measurement definition / version, Period report, Progress approval, Relationships, State transitions, Validation summary
 
 ### Community 303 - "Tasks: Schedule Import Experience"
 Cohesion: 0.07
@@ -3168,45 +3194,49 @@ Nodes (29): NEG-01 — رد کد تکراری پروژه و WBS در ورود د
 Cohesion: 0.08
 Nodes (26): Dependencies & Execution Order, Format and Path Conventions, Implementation and GREEN verification, Implementation and GREEN verification, Implementation and GREEN verification, Implementation and GREEN verification, Implementation Strategy, Incremental delivery (+18 more)
 
-### Community 307 - "Decision: Equipment section"
-Cohesion: 0.11
-Nodes (18): Dependencies & Execution Order, Format: `- [ ] [TaskID] [P?] [Story?] Description with file path`, Implementation for User Story 2, Implementation for User Story 3, Implementation for User Story 4, Phase 1: Setup & Environment, Phase 2: Foundational Safety & Enum Alignment, Phase 3: User Story 1 - Configuration & Synchronous Validation of Physical Measurement Methods (Priority: P1) (+10 more)
+### Community 307 - "import_fidelity.py"
+Cohesion: 0.14
+Nodes (21): _by_key(), _counts_if_replaced(), _depth(), display_result(), _duplicate_rows(), _link_cycle(), visit(), message_for() (+13 more)
 
-### Community 308 - "make_active_contractor"
-Cohesion: 0.43
-Nodes (3): make_active_contractor(), test_project_clear_contractor_ref(), test_project_patch_contractor_ref_snapshots_name()
+### Community 308 - "TestHasProcurementStepRole"
+Cohesion: 0.12
+Nodes (4): has_procurement_step_role(), TestHasProcurementStepRole, TestProcurementStepRBACViews, TestWorkshopDraftPermissions
 
 ### Community 309 - "xml"
 Cohesion: 0.07
 Nodes (28): xml(), Contract: Schedule import experience, Out of this contract, Preview, Screen rules, Start and status, Data Model: Schedule Import Experience, Display figures (+20 more)
 
-### Community 310 - "Feature Specification: Standardized Daily Weather and Temperature"
-Cohesion: 0.13
-Nodes (15): Assumptions, Dependencies, Edge Cases, Feature Specification: Standardized Daily Weather and Temperature, Functional Requirements, Interface Compatibility Constraints, Key Entities *(include if feature involves data)*, Measurable Outcomes (+7 more)
+### Community 310 - "test_unit_report_permissions.py"
+Cohesion: 0.41
+Nodes (9): admin_superuser(), approver_user(), editor_user(), full_user(), make_member(), make_user(), non_member_user(), other_project() (+1 more)
 
-### Community 312 - "tour.ts"
-Cohesion: 0.32
-Nodes (13): clearHighlightMarkers(), goToNextStep(), goToPreviousStep(), markToursSeen(), parseProgress(), readCurrentStep(), readSeenFlag(), startTourFromButton() (+5 more)
+### Community 311 - "requisition_serializers.py"
+Cohesion: 0.06
+Nodes (24): RequisitionHeaderListSerializer, Meta, RequisitionHeaderSerializer, Meta, build_approval_summary(), build_workflow_timeline(), _completed_step_codes(), compute_workflow_progress() (+16 more)
+
+### Community 312 - "NotificationViewSet"
+Cohesion: 0.11
+Nodes (17): NotificationViewSet, API Contract — A.2 پیمانکاران فرعی, اعلان‌های درون‌برنامه‌ای A.2, ثبت، ویرایش و خطا, عملیات و مجوز, فیلتر و پاسخ فهرست, مسیرهای مالی مرتبط, Complexity Tracking (+9 more)
 
 ### Community 313 - "طرح اولیه سیستم اتوماسیون یکپارچه کنترل پروژه‌های عمرانی"
 Cohesion: 0.07
 Nodes (27): 10-1. هدف ماژول, 10-2. داده‌های ورودی, 10-3. خروجی‌های مورد انتظار, 10-4. شاخص‌های پیشنهادی, 10. ماژول کنترل هزینه و بودجه, 1. مقدمه, 2. اهداف اصلی سیستم, 3. کاربران اصلی سیستم (+19 more)
 
-### Community 314 - "schedule.ts"
-Cohesion: 0.09
-Nodes (40): approveLockBaseline(), approveScheduleChangeRequest(), base(), BaselineSchedule, CalendarException, ChangeRequestStatus, createBaseline(), createCalendarException() (+32 more)
+### Community 314 - ".cursor/skills/design-system/scripts/html-token-validator.py"
+Cohesion: 0.12
+Nodes (12): get_context(), is_allowed_exception(), is_allowed_rgba(), is_inside_block(), load_css_variables(), main(), print_result(), print_summary() (+4 more)
 
 ### Community 315 - "Test Project Activation Feedback"
 Cohesion: 0.25
 Nodes (16): Entity: Corrective action lifecycle and verification, Entity: Quality inspection checklist and signoff, Entity: Materialized issue promoted from risk, Entity: Quality nonconformity (NCR) with severity and root cause, Entity: Risk Event with probability x impact scoring, Entity: HSE Safety observation and immediate action, Entity: HSE safety training compliance, Entity: HSE Toolbox talk attendance and topics (+8 more)
 
-### Community 316 - "_is_global_admin"
-Cohesion: 0.03
-Nodes (62): _is_global_admin(), D1 — Keep the existing lifecycle and global administrator authority, D2 — Separate archive occurrence, confirmation freshness and successful retry identity, D3 — Durable immutable receipt for every successful archive cycle, D4 — Serialize all participating Project writers, not only restore, D6 — Make missing-information guidance executable through existing controls, D7 — Narrow history and safe result recovery, D8 — No old-data restoration compatibility (+54 more)
+### Community 316 - "Decision: Create department activity record"
+Cohesion: 0.04
+Nodes (43): BusinessWarehouseRoute(), Action Taken, Authorization & Permissions, Context & Screen, Decision: Create department activity record, Desired Result, Outcomes & Guards, Source Evidence (+35 more)
 
 ### Community 317 - "Tasks: Standardized Daily Weather and Temperature"
-Cohesion: 0.09
-Nodes (22): Format: `[ID] [P?] [Story] Description`, Implementation for User Story 2, Implementation for User Story 3, Implementation Strategy, Incremental Delivery, MVP First (User Story 1 Only), Notes, Parallel Example: User Story 1 (+14 more)
+Cohesion: 0.07
+Nodes (27): Dependencies & Execution Order, Format: `[ID] [P?] [Story] Description`, Implementation for User Story 2, Implementation for User Story 3, Implementation Strategy, Incremental Delivery, MVP First (User Story 1 Only), Notes (+19 more)
 
 ### Community 318 - "archive/manifest.json"
 Cohesion: 0.08
@@ -3217,12 +3247,12 @@ Cohesion: 0.05
 Nodes (33): Content Quality, Feature Readiness, Requirement Completeness, Specification Quality Checklist: Risk, Quality & Safety, Validation Notes (2026-10-09), Implementation Plan: Risk, Quality & Safety, Complexity Tracking, Constitution Check (+25 more)
 
 ### Community 320 - "Feature Specification: Stakeholders, Documents, Decisions & Workflow"
-Cohesion: 0.14
-Nodes (14): Assumptions, Edge Cases, Feature Specification: Stakeholders, Documents, Decisions & Workflow, Functional Requirements, Gap Analysis (current vs FR-COL), Key Entities, Measurable Outcomes, Requirements *(mandatory)* (+6 more)
+Cohesion: 0.09
+Nodes (19): Content Quality, Feature Readiness, Requirement Completeness, Specification Quality Checklist: Stakeholders, Documents, Decisions & Workflow, Validation Notes (2026-10-09), Assumptions, Edge Cases, Feature Specification: Stakeholders, Documents, Decisions & Workflow (+11 more)
 
-### Community 321 - "test_offline_correction_transfer.py"
-Cohesion: 0.22
-Nodes (9): enable_v2_sync(), test_correction_transfer_preserves_zero_and_unknown(), test_correction_transfer_replays_without_a_second_version(), test_general_notes_retry_and_selected_transfer_are_persisted(), test_separately_selected_conflicts_share_one_draft_and_preserve_online_edits(), blocked(), choose(), sync() (+1 more)
+### Community 321 - "concrete_operations/views.py"
+Cohesion: 0.13
+Nodes (14): ConcreteBatch, Meta, ReadyMixDelivery, Meta, ConcreteBatchSerializer, Meta, ReadyMixDeliverySerializer, Meta (+6 more)
 
 ### Community 322 - "effective_limits"
 Cohesion: 0.07
@@ -3232,9 +3262,9 @@ Nodes (28): effective_limits, IMPORT_ADMISSION_REQUIRES_CATCHUP, IMPORT_APPLY_ST
 Cohesion: 0.06
 Nodes (30): acceptance_image_digest, django_version, employer_decision, employer_signed_at, employer_signer_role, employer_testable_audit_ids, environment_id, git_head (+22 more)
 
-### Community 324 - "Decision: Edit legacy project row"
-Cohesion: 0.07
-Nodes (24): Action Taken, Authorization & Permissions, Context & Screen, Decision: Edit legacy project row, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions (+16 more)
+### Community 324 - "Data Model: Standardized Daily Weather and Temperature"
+Cohesion: 0.13
+Nodes (15): 1. Shared Weather Condition, 2. Daily Report, 3. Specialty Report Compatibility Surface, 4. Standalone Weather Log Compatibility Surface, 5. Client Header State, 6. Offline Representation, 7. PDF Representation, 8. Migration and Rollback (+7 more)
 
 ### Community 325 - "Decision: Create contract type"
 Cohesion: 0.07
@@ -3256,9 +3286,9 @@ Nodes (20): $type, $value, $type, $value, $type, $value, $type, $value (+12 more
 Cohesion: 0.07
 Nodes (24): Action Taken, Authorization & Permissions, Context & Screen, Decision: Mark all notifications read, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions (+16 more)
 
-### Community 330 - "DailyReportLaborSerializer"
-Cohesion: 0.03
-Nodes (67): DailyReportLaborSerializer, Meta, compute_man_hours(), standard_shift_plus_overtime(), Phase 0 Research: Specialty Unit Daily Sections and Structured Aggregation, R10. Shift vocabulary, R11. Detail vs print surface, R1. Where does the labor-title catalog live, and how do the conflicting counts (34/32, 33/32, 32/36) resolve? (+59 more)
+### Community 330 - "DailyReportDetailSerializer"
+Cohesion: 0.02
+Nodes (48): persian_day_of_week(), BaseEquipmentEntrySerializer, Meta, _build_provenance_list(), DailyReportDetailSerializer, Meta, DailyReportGeneralActivitySerializer, Meta (+40 more)
 
 ### Community 331 - "Incidenttype"
 Cohesion: 0.10
@@ -3281,12 +3311,12 @@ Cohesion: 0.07
 Nodes (27): Aggregation rules, Assumptions, Concrete contract, Dependencies, Edge Cases, Executed-activity contract (Buildings, Electrical, Mechanical), Feature Specification: Specialty Unit Daily Sections and Structured Aggregation, Functional Requirements (+19 more)
 
 ### Community 336 - "Data model: A6-P1 access policy"
-Cohesion: 0.09
-Nodes (19): Activity separation, Contract: selected access paths for A6-P1, Form, Legacy items, Member roles, Project positions, Access role, Activity (+11 more)
+Cohesion: 0.14
+Nodes (11): Activity separation, Contract: selected access paths for A6-P1, Form, Legacy items, Member roles, Project positions, Expected evidence, Prerequisites (+3 more)
 
-### Community 337 - "activityGuard.test.ts"
-Cohesion: 0.23
-Nodes (10): __dirname, enLocale, faLocale, __filename, INACTIVE_ACTIVITY_WARNING_EN, INACTIVE_ACTIVITY_WARNING_FA, shouldWarnInactiveSiteActivity(), Implementation for User Story 2 (+2 more)
+### Community 337 - "ref_node_fs"
+Cohesion: 0.04
+Nodes (48): repoRoot, RankingRow, __dirname, enLocale, faLocale, __filename, INACTIVE_ACTIVITY_WARNING_EN, INACTIVE_ACTIVITY_WARNING_FA (+40 more)
 
 ### Community 338 - "Decision: Filter or change the displayed view"
 Cohesion: 0.50
@@ -3302,23 +3332,23 @@ Nodes (20): $type, $value, $type, $value, $type, $value, $type, $value (+12 more
 
 ### Community 341 - "specs/039-auto-daily-rollup/spec.md"
 Cohesion: 0.08
-Nodes (26): FR-001 — H06, FR-002 — H06, FR-003 — H04, FR-004 — D01, FR-005 — D06, FR-006 — D06, FR-007 — W03, FR-008 — W03 (+18 more)
+Nodes (25): FR-001 — H06, FR-002 — H06, FR-003 — H04, FR-004 — D01, FR-005 — D06, FR-006 — D06, FR-007 — W03, FR-009 — E11 (+17 more)
 
 ### Community 342 - "a1-requirements-2026-11-18/speckit-prompts/README.md"
-Cohesion: 0.09
-Nodes (17): A.1 / B01 — بستن قرارداد داده و نمونه آزمون, A.1 / B02 — اصلاح نسخه‌بندی، قفل مشتقات و حفظ داده, A.1 / B04 — فیلترها، مجموعه نتیجه و جمع قابل اتکا, A.1 / B06 — بسته تحویل قابل آزمون و پذیرش اولیه کارفرما, A.1 / B01 — بستن قرارداد داده و نمونه آزمون, A.1 / B02 — اصلاح نسخه‌بندی، قفل مشتقات و حفظ داده, A.1 / B03 — رفع اختلاف خروجی با فرم مرجع, A.1 / B04 — فیلترها، مجموعه نتیجه و جمع قابل اتکا (+9 more)
+Cohesion: 0.08
+Nodes (18): A.1 / B01 — بستن قرارداد داده و نمونه آزمون, A.1 / B02 — اصلاح نسخه‌بندی، قفل مشتقات و حفظ داده, A.1 / B03 — رفع اختلاف خروجی با فرم مرجع, A.1 / B04 — فیلترها، مجموعه نتیجه و جمع قابل اتکا, A.1 / B06 — بسته تحویل قابل آزمون و پذیرش اولیه کارفرما, A.1 / B01 — بستن قرارداد داده و نمونه آزمون, A.1 / B02 — اصلاح نسخه‌بندی، قفل مشتقات و حفظ داده, A.1 / B03 — رفع اختلاف خروجی با فرم مرجع (+10 more)
 
 ### Community 343 - ".Clean()"
 Cohesion: 0.10
 Nodes (19): description, file, name, extension, author, category, description, effect (+11 more)
 
-### Community 344 - "Research: Independent ISM Criterion Layering"
-Cohesion: 0.25
-Nodes (8): 1. Exact reachability and layer extraction, 2. Cycles and interpretation policy, 3. Independent storage and strict execution, 4. Recoverable drafts and method isolation, 5. Authoritative immutable execution and access, 9. TDD and acceptance evidence, Planning verification, Research: Independent ISM Criterion Layering
+### Community 344 - "import_process.py"
+Cohesion: 0.03
+Nodes (87): ImportProcessingSlot, Meta, days_from_hours(), acquire_slot(), _assert_containment_policy(), cgroup_ready(), _check_string(), cleanup_execution_dir() (+79 more)
 
 ### Community 345 - "Test Workshop Block"
-Cohesion: 0.11
-Nodes (19): Assumptions, Compatibility Corpus (required themes), Context (current vs desired), Dependencies, Edge Cases, Feature Specification: Native Microsoft Project MPP Import, Functional Requirements, Key Entities (+11 more)
+Cohesion: 0.07
+Nodes (27): Content Quality, Feature Readiness, Iteration 1 (2026-10-20), Iteration 2 (2026-10-20) — after Q1: C, Notes, Requirement Completeness, Specification Quality Checklist: Native Microsoft Project MPP Import, Validation Notes (+19 more)
 
 ### Community 346 - "نیازمندی‌ها و بسته تحویل A.7"
 Cohesion: 0.10
@@ -3336,29 +3366,29 @@ Nodes (13): B01 — Data contract and reference-day fixture, B02 — Version int
 Cohesion: 0.11
 Nodes (19): Design Routing Guide, Component Creation, Banner Design Tasks, Brand Identity Tasks, Corporate Identity Program Tasks, Design System Migration, Icon Design Tasks, Implementation Tasks (+11 more)
 
-### Community 350 - "a2-contractor-management.spec.ts"
-Cohesion: 0.17
-Nodes (6): choose(), Language, Session, sessionByActor, setFilters(), ui
+### Community 350 - "fiscal_service.py"
+Cohesion: 0.10
+Nodes (17): FiscalPeriodLockDeactivateView, FiscalPeriodLockListCreateView, ProjectCapabilityDetailView, ProjectCapabilityListView, assert_fiscal_writable(), deactivate_fiscal_lock(), duplicate_document_warnings(), find_active_lock() (+9 more)
 
 ### Community 351 - "Local Development Guide"
 Cohesion: 0.11
 Nodes (19): shadcn/ui Theming & Customization, Component Customization, Best Practices, CSS Variable System, Customize Styles, Customize Variants, Dark Mode Setup, Method 1: Update CSS Variables (+11 more)
 
-### Community 352 - "Implementation Plan: Decision Support AHP Criteria Weighting (Phase 4)"
-Cohesion: 0.17
-Nodes (12): Implementation Plan: Decision Support AHP Criteria Weighting (Phase 4), AHP Pairwise Reciprocal Matrix & Consistency Ratio, Complexity Tracking, Constitution Check, Documentation (this feature), Immutable Execution Snapshot Integrity, Phase 0 — Research, Phase 1 — Design (+4 more)
+### Community 352 - "Tasks: Physical Progress Measurement, Strict Financial Governance, and Technical Approval Workflow"
+Cohesion: 0.11
+Nodes (18): Dependencies & Execution Order, Format: `- [ ] [TaskID] [P?] [Story?] Description with file path`, Implementation for User Story 2, Implementation for User Story 3, Implementation for User Story 4, Phase 1: Setup & Environment, Phase 2: Foundational Safety & Enum Alignment, Phase 3: User Story 1 - Configuration & Synchronous Validation of Physical Measurement Methods (Priority: P1) (+10 more)
 
 ### Community 353 - "Status Undo Implementation Evidence"
 Cohesion: 0.08
 Nodes (23): All 15 functional requirements, All seven success criteria, Baseline and preservation, Completion boundaries, Continuation after interruption, D1–D14 and constitution, Evidence boundaries, Execution (+15 more)
 
-### Community 354 - "1. Summary retrieval shape extensions"
-Cohesion: 0.15
-Nodes (13): 1.1 Executed activities, 1.2 Labor totals, 1.3 Machinery table, 1.4 Materials (main table = receipts only), 1.5 Concrete, 1.6 Structured narrative sections, 1.7 Derived-row immutability, 1. Summary retrieval shape extensions (+5 more)
+### Community 354 - "test_approval_engine.py"
+Cohesion: 0.09
+Nodes (11): ProcurementStepPermission, ApprovalEngineError, get_required_role(), get_transitions(), transition(), _validate_control_check(), block_requisition(), material() (+3 more)
 
 ### Community 355 - "Feature Specification: پوشش یکسان دسترسی و محرمانگی در ماژول‌های موجود (A6-P4)"
 Cohesion: 0.06
-Nodes (32): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: پوشش یکسان دسترسی و محرمانگی (A6-P4), Complexity Tracking, Constitution Check, Implementation Plan: پوشش یکسان دسترسی و محرمانگی در ماژول‌های موجود (A6-P4) (+24 more)
+Nodes (28): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: پوشش یکسان دسترسی و محرمانگی (A6-P4), Assumptions, Clarifications, Edge Cases (+20 more)
 
 ### Community 356 - "Category 1 — Pure Engine Tests (Pytest)"
 Cohesion: 0.25
@@ -3376,13 +3406,13 @@ Nodes (20): environment, environment, ALLOWED_HOSTS, AUDIT_LOG_ASYNC, AWS_ACCESS
 Cohesion: 0.33
 Nodes (33): environment, environment, environment, ALLOWED_HOSTS, AWS_ACCESS_KEY_ID, AWS_S3_ENDPOINT_URL, AWS_S3_USE_SSL, AWS_SECRET_ACCESS_KEY (+25 more)
 
-### Community 360 - "Quickstart & Validation: AHP Criteria Weighting"
-Cohesion: 0.17
-Nodes (11): Quickstart & Validation: AHP Criteria Weighting, AHP Pairwise Reciprocal Matrix & Consistency Ratio, Backend acceptance/regression, Browser acceptance, Convergence implementation result (2026-10-11), Existing frontend helper baseline, Existing numerical baseline, Frontend gates (+3 more)
+### Community 360 - "contract_links.py"
+Cohesion: 0.19
+Nodes (11): invalidate_project_caches(), _redis_client(), SubcontractorWriteSerializer, Meta, apply_subcontractor_write(), _invalid_contract(), invalid_contract_message(), is_eligible_contract() (+3 more)
 
-### Community 361 - "User Scenarios & Testing *(mandatory)*"
-Cohesion: 0.12
-Nodes (16): Assumptions, Edge Cases, Feature Specification: Core Domain Principles & Glossary, Functional Requirements, Key Entities, Measurable Outcomes, Requirements *(mandatory)*, Success Criteria *(mandatory)* (+8 more)
+### Community 361 - "Correspondence"
+Cohesion: 0.11
+Nodes (12): Correspondence, Meta, CorrStatus, CorrespondenceSerializer, Meta, generate_corr_number(), respond_to_correspondence(), validate_attachment_url() (+4 more)
 
 ### Community 362 - "User Scenarios & Testing *(mandatory)*"
 Cohesion: 0.33
@@ -3420,21 +3450,21 @@ Nodes (18): Logo Color Psychology, Accessibility Considerations, Analogous, Blac
 Cohesion: 0.11
 Nodes (18): Logo Style Guide, 1. Wordmark (Logotype), 2. Lettermark (Monogram), 3. Pictorial Mark (Brand Mark), 4. Abstract Mark, 5. Mascot, 6. Emblem, 7. Combination Mark (+10 more)
 
-### Community 371 - "create_new_feature.py"
-Cohesion: 0.17
-Nodes (14): Args, _clean_branch_name(), _fit_branch_name(), _generate_branch_name(), _get_highest_from_specs(), _has_spec_prefix_conflict(), _help_text(), _int64_from_digits() (+6 more)
+### Community 371 - "tours-wiring.spec.ts"
+Cohesion: 0.20
+Nodes (12): declaredAnchors, files, flattenKeys(), LOCALES, matchAll(), RUNTIME_KEYS, sourceFiles(), SRC (+4 more)
 
-### Community 372 - ".gemini/skills/ui-ux-pro-max/scripts/core.py"
-Cohesion: 0.13
-Nodes (6): BM25, detect_domain(), _load_csv(), search(), _search_csv(), search_stack()
+### Community 372 - "Contract: correction_requests"
+Cohesion: 0.11
+Nodes (18): Contract: correction_requests, Contract: daily_report_header_and_rows, GET .../correction-requests/{correction_id}/, GET .../daily-reports/, GET .../daily-reports/{report_id}/correction-requests/, GET .../daily-reports/{report_id}/versions/, PATCH .../daily-reports/{report_id}/, PATCH .../daily-reports/{report_id}/activities/ (+10 more)
 
 ### Community 373 - ".gemini/skills/design/scripts/cip/core.py"
 Cohesion: 0.12
 Nodes (7): BM25, detect_domain(), get_cip_brief(), _load_csv(), search(), search_all(), _search_csv()
 
-### Community 374 - "[open-mechanical-department]/README.md"
-Cohesion: 0.03
-Nodes (65): BusinessMechanicalRoute(), Action Taken, Authorization & Permissions, Context & Screen, Decision: Create department activity record, Desired Result, Outcomes & Guards, Source Evidence (+57 more)
+### Community 374 - "Decision: Download daily activity report"
+Cohesion: 0.22
+Nodes (9): Action Taken, Authorization & Permissions, Context & Screen, Decision: Download daily activity report, Desired Result, Outcomes & Guards, Resulting Route / Screen, Source Evidence (+1 more)
 
 ### Community 375 - "Decision Case Schema"
 Cohesion: 0.09
@@ -3444,6 +3474,10 @@ Nodes (23): AHP Method Scope (Analytic Hierarchy Process), Decision Case (پرو
 Cohesion: 0.33
 Nodes (6): Edge Cases, User Scenarios & Testing *(mandatory)*, User Story 1 - Enter ranking inputs and run SAW only (Priority: P1), User Story 2 - Reject invalid ranking inputs before any successful SAW run (Priority: P1), User Story 3 - Immutable SAW run history after re-run (Priority: P1), User Story 4 - Ranking input and SAW result UI on the case page (Priority: P2)
 
+### Community 377 - "Tasks — A.2 تکمیل مدیریت پیمانکاران"
+Cohesion: 0.10
+Nodes (16): AlertLogSerializer, Meta, restrict_a2_alert_queryset(), Dependencies & Execution Order, Implementation Strategy, Parallel Opportunities, Phase 1 — Setup, Phase 2 — Foundational (+8 more)
+
 ### Community 378 - "ref_node_path"
 Cohesion: 0.11
 Nodes (17): Accent, Applying Semantic Tokens, Background & Foreground, Border & Ring, Color Semantics, Dark Mode Overrides, Destructive, Interactive States (+9 more)
@@ -3452,13 +3486,13 @@ Nodes (17): Accent, Applying Semantic Tokens, Background & Foreground, Border & 
 Cohesion: 0.11
 Nodes (17): RABBITMQ_URL, SMOKE_BASE_URL, jobs, smoke, name, on, push, workflow_dispatch (+9 more)
 
-### Community 380 - "test_ism_service.py"
-Cohesion: 0.31
-Nodes (9): compute(), test_defensive_derivation_failure_is_not_a_cycle_policy(), test_direct_diagonal_and_zero(), test_exact_references(), test_exhaustive_traversal_oracle(), test_names_shapes(), test_strict_binary_cell(), test_ten_criteria() (+1 more)
+### Community 380 - "test_attachment_signing_security.py"
+Cohesion: 0.21
+Nodes (10): _drf_request(), test_attachment_cannot_accept_private_storage_key(), test_attachment_create_endpoint_rejects_key(), test_correspondence_response_rejects_private_key_before_mutation(), test_cross_project_document_no_presign(), test_external_attachment_url_remains_supported(), test_project_document_no_presign_without_view_documents(), test_response_endpoint_rejects_key() (+2 more)
 
 ### Community 381 - "37 Atomic User Stories Traceability Matrix"
 Cohesion: 0.03
-Nodes (102): Atomic Specs Index & Traceability Matrix, 37 Atomic User Stories Traceability Matrix, Daily Report Uniqueness Constraint (409 Conflict), SPEC-01: Daily Report Header, Shifts, and Weather Conditions, Temperature Range Validation Rule, US-DR-01: Weather and Temperature Monitoring, US-DR-02: Work Shift and Closure Management, US-DR-03: Duplicate Report Prevention (409 Conflict) (+94 more)
+Nodes (107): فهرست نیازمندی‌ها و کار باقی‌مانده A.1, پوشش ۱۸ بخش طرح جامع گزارش روزانه, ممیزی A.1 — راهنمای خواندن, Atomic Specs Index & Traceability Matrix, 37 Atomic User Stories Traceability Matrix, Daily Report Uniqueness Constraint (409 Conflict), SPEC-01: Daily Report Header, Shifts, and Weather Conditions, Temperature Range Validation Rule (+99 more)
 
 ### Community 382 - "specs/030-daily-header-weather/spec.md"
 Cohesion: 0.08
@@ -3469,12 +3503,12 @@ Cohesion: 0.07
 Nodes (31): documents.MeetingAction, completed_at (datetime \), description (text), due_date (date \), meeting (FK MeetingMinutes), owner (FK User \), project (FK Project), status (open \) (+23 more)
 
 ### Community 384 - "User Scenarios & Testing *(mandatory)*"
-Cohesion: 0.07
-Nodes (26): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: تکمیل ممیزی و تاریخچه قابل استفاده (A6-P5), Complexity Tracking, Constitution Check, Documentation (this feature) (+18 more)
+Cohesion: 0.09
+Nodes (20): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: تکمیل ممیزی و تاریخچه قابل استفاده (A6-P5), Assumptions, Edge Cases, Feature Specification: تکمیل ممیزی و تاریخچه قابل استفاده (A6-P5) (+12 more)
 
 ### Community 385 - "django_db"
 Cohesion: 0.01
-Nodes (222): Migration, Migration, Migration, Migration, Migration, Migration, Migration, Migration (+214 more)
+Nodes (190): Migration, Migration, Migration, Migration, Migration, Migration, Migration, Migration (+182 more)
 
 ### Community 386 - "Normalize Stakeholder Role()"
 Cohesion: 0.13
@@ -3496,13 +3530,21 @@ Nodes (17): CIP Mockup Prompt Engineering, Apparel (Polo/T-Shirt), Base Prompt S
 Cohesion: 0.12
 Nodes (17): Semantic Tokens, Accent, Background & Foreground, Border & Ring, Dark Mode Overrides, Destructive, Interactive States, Muted (+9 more)
 
-### Community 392 - "Decision: Buildings department activity"
-Cohesion: 0.18
-Nodes (11): BusinessBuildingsRoute(), Context & Screen, Context & Screen, Action Taken, Authorization & Permissions, Context & Screen, Decision: Buildings department activity, Desired Result (+3 more)
+### Community 391 - "dashboards.ts"
+Cohesion: 0.15
+Nodes (18): DashboardFigure, DashboardPackGroup, fetchKpiDrill(), fetchPortfolioDashboard(), fetchProjectDashboardPack(), fetchProjectKpisWithFigures(), FigureStatus, KpiDrillResponse (+10 more)
 
-### Community 394 - "Decision: Approve daily report"
-Cohesion: 0.17
-Nodes (12): Component: DailyReportEditPage, Permission: approve_reports, Action Taken, Authorization & Permissions, Context & Screen, Decision: Approve daily report, Desired Result, Outcomes & Guards (+4 more)
+### Community 392 - "Decision: Create department activity record"
+Cohesion: 0.12
+Nodes (15): BusinessMachineryRoute(), Action Taken, Authorization & Permissions, Context & Screen, Decision: Create department activity record, Desired Result, Outcomes & Guards, Source Evidence (+7 more)
+
+### Community 393 - "4. Detection Passes (Token-Efficient Analysis)"
+Cohesion: 0.15
+Nodes (13): 1. Initialize Analysis Context, 2. Load Artifacts (Progressive Disclosure), 3. Build Semantic Models, 4. Detection Passes (Token-Efficient Analysis), 5. Severity Assignment, 6. Produce Compact Analysis Report, A. Duplication Detection, B. Ambiguity Detection (+5 more)
+
+### Community 394 - "Research: Native Microsoft Project MPP Import"
+Cohesion: 0.11
+Nodes (17): 2. Start import, 3. Job status, 4. Idempotency and isolation, 5. OpenAPI, API Contract: MSP Family Import (XML + MPP), Decision 10 — Compatibility corpus, Decision 11 — Permissions unchanged, Decision 2 — Converter library: MPXJ (Python package + JVM) (+9 more)
 
 ### Community 395 - "Fan-out requirements"
 Cohesion: 0.15
@@ -3524,9 +3566,9 @@ Nodes (17): Assumptions, Edge Cases, Feature Specification: بازگردانی �
 Cohesion: 0.12
 Nodes (17): Baseline / T001–T003, Earlier completion checkpoint — T001–T080, Final execution ledger, Foundation T004–T016, Implementation verification — Restore Project from Archive, Phase 8 final backend gate, Phase 8 final browser UI gate, Phase 8 final real API/browser gate and completion (+9 more)
 
-### Community 400 - "Assumptions"
-Cohesion: 0.12
-Nodes (17): Quickstart Validation Guide: Decision Support TOPSIS Ranking (Phase 3), Category 1 — Pure Engine Tests (pytest), Category 2 — API Integration Tests (pytest), Category 3 — Existing Tests Must Stay Green (no regression), Category 4 — Frontend Type Check, Category 5 — No-Math-in-Panel Test, Category 6 — Browser Validation (Manual), Completion Criteria Mapping (+9 more)
+### Community 400 - ".gemini/skills/design/scripts/cip/generate.py"
+Cohesion: 0.19
+Nodes (7): build_cip_prompt(), check_logo_required(), generate_cip_set(), generate_with_nano_banana(), load_env(), load_logo_image(), main()
 
 ### Community 401 - "Tasks: Contractor Stakeholder Select — TDD"
 Cohesion: 0.10
@@ -3540,21 +3582,17 @@ Nodes (10): AuditLog — reuse existing storage, Bound remediation request conte
 Cohesion: 0.20
 Nodes (16): speckit-converge, 1. Initialize Convergence Context, 2. Load Artifacts (Progressive Disclosure), 3. Build the Intent Inventory, 4. Assess the Codebase and Classify Findings, 5. Assign Severity, 6. Present the In-Session Findings Summary, 7. Append Convergence Tasks (or report converged) (+8 more)
 
-### Community 404 - "Contract: Department Activity Records (Warehouse Fields)"
+### Community 404 - "create_new_feature.py"
 Cohesion: 0.17
-Nodes (12): Contract: Department Activity Records (Warehouse Fields), GET `export/?department=warehouse`, GET `/` — List, GET/PATCH/PUT/DELETE `/{id}/`, GET `reports/daily/` and `reports/weekly/`, Non-warehouse body (unchanged), POST `/` — Create, POST `import/?department=warehouse` (+4 more)
+Nodes (14): Args, _clean_branch_name(), _fit_branch_name(), _generate_branch_name(), _get_highest_from_specs(), _has_spec_prefix_conflict(), _help_text(), _int64_from_digits() (+6 more)
 
-### Community 405 - "Decision: Edit report sections"
-Cohesion: 0.17
-Nodes (12): Component: DailyReportEditPage, Permission: edit_reports, Action Taken, Authorization & Permissions, Context & Screen, Decision: Edit report sections, Desired Result, Outcomes & Guards (+4 more)
+### Community 405 - "Decision: Delete a daily report"
+Cohesion: 0.15
+Nodes (12): Component: DailyReportsListPage, Permission: edit_reports, Action Taken, Authorization & Permissions, Context & Screen, Decision: Delete a daily report, Desired Result, Outcomes & Guards (+4 more)
 
-### Community 406 - "sys"
-Cohesion: 0.02
-Nodes (41): format_brief(), format_results(), main(), format_context(), format_result(), main(), main(), ShadcnInstaller (+33 more)
-
-### Community 407 - ".cursor/skills/ui-ux-pro-max/scripts/core.py"
-Cohesion: 0.13
-Nodes (6): BM25, detect_domain(), _load_csv(), search(), _search_csv(), search_stack()
+### Community 406 - "Tasks: Resolve Resource Discrepancies, Duplicate Records, Zero-vs-Unknown Semantics, and Changed-Source Integrity (`A.8.03`)"
+Cohesion: 0.12
+Nodes (16): Dependencies & Execution Order, Format: `[ID] [P?] [Story] Description`, Implementation Strategy, Incremental Full Delivery (`A.8.03`), MVP First (Phase 1 + Phase 2 + Phase 3 / US1), Parallel Execution Examples, Phase 11: Convergence, Phase 1: Setup (Environment & Baseline Verification) (+8 more)
 
 ### Community 408 - "سناریوهای پذیرش کارفرما — A.6"
 Cohesion: 0.09
@@ -3564,9 +3602,9 @@ Nodes (22): U01 — ساخت حساب و انتخاب شخص موجود, U02 —
 Cohesion: 0.09
 Nodes (22): A6-P1-AC01 — نقش ناموجود در افزودن عضو, A6-P1-AC02 — فهرست ترکیبی نقش معتبر و نامعتبر, A6-P1-AC03 — بازدیدکننده در مسیر قدیمی کالا, A6-P1-AC04 — عضو غیرفعال در سمت‌ها, A6-P1-AC05 — استثنای سازمانی و لغو عضویت, A6-R10 — تفکیک نقش سازمانی از نقش پروژه‌ای, A6-R29 — اعتبارسنجی نقش انتخابی و ثبت اتمیک عضویت/نقش, A6-R31 — قطع دسترسی عضو غیرفعال در همه مسیرها (+14 more)
 
-### Community 410 - "Decision: Add activities row"
-Cohesion: 0.17
-Nodes (12): Component: DailyReportEditPage, Permission: edit_reports, Action Taken, Authorization & Permissions, Context & Screen, Decision: Add activities row, Desired Result, Outcomes & Guards (+4 more)
+### Community 410 - "Decision: Approve daily report"
+Cohesion: 0.15
+Nodes (12): Component: DailyReportViewPage, Permission: approve_reports, Action Taken, Authorization & Permissions, Context & Screen, Decision: Approve daily report, Desired Result, Outcomes & Guards (+4 more)
 
 ### Community 411 - "rows_url"
 Cohesion: 0.12
@@ -3608,13 +3646,13 @@ Nodes (15): jobs, label, runs-on, steps, name, on, pull_request_target, permissi
 Cohesion: 0.08
 Nodes (22): الزامات کارکردی, خلاصه و دامنه, داستان ۱ — ثبت گزارش روزانه کامل (اولویت: P1), داستان ۲ — گردش تأیید و قفل (اولویت: P1), داستان ۳ — ثبت مصالح، ماشین‌آلات و حوادث (اولویت: P2), سناریوهای کاربری و آزمون, فرضیات و وابستگی‌ها, مشخصات: گزارش روزانه کارگاه (+14 more)
 
-### Community 421 - "۴. یافته‌های تفصیلی"
-Cohesion: 0.08
-Nodes (25): گزارش بازبینی شکاف‌ها: SPEC-02 — سکشن‌ها و گرید گزارش روزانه, ۱. اصلاح مبنای ارزیابی, ۲. آنچه از نمونه واقعی اکسل به‌دست آمد, ۳. جمع‌بندی وضعیت فعلی, ۴. یافته‌های تفصیلی, ۴.۱ بحرانی — صفحه و مسیر ممنوع `/sub-reports` هنوز جزئی از محصول است, ۴.۱۰ بالا — داده‌های نیروی انسانی، بتن، مسائل و بازدید در صفحات صحیح واحدها قابل ثبت نیستند, ۴.۱۱ متوسط — تعداد و محتوای کاتالوگ مشاغل بین سه مرجع یکسان نیست (+17 more)
+### Community 421 - "test_ism_api.py"
+Cohesion: 0.34
+Nodes (12): payload(), test_access_denials_and_foreign_scoping(), test_ahp_execution_retains_root_null_ism_draft_in_snapshot(), test_authoritative_reload(), test_exact_independent_run_and_frozen_rerun(), test_finite_incomplete_draft(), test_invalid_run_appends_nothing(), test_localized_binary_error() (+4 more)
 
-### Community 422 - "Tasks: Earned Value & Project Control (EVM)"
-Cohesion: 0.05
-Nodes (38): index(), measure(), not_computable(), TestEvmStatusHelpers, err(), err(), err(), EVM status semantics (+30 more)
+### Community 422 - "Tasks: Daily Report Auto-Rollup & Activity Master Log Sync"
+Cohesion: 0.09
+Nodes (21): Format: `[ID] [P?] [Story] Description`, Implementation for User Story 1, Implementation for User Story 2, Implementation for User Story 3, Implementation for User Story 5, Implementation for User Story 6, Phase 10: Polish & Cross-Cutting Verification, Phase 1: Setup (+13 more)
 
 ### Community 423 - "test_labor_catalog.py"
 Cohesion: 0.12
@@ -3640,25 +3678,25 @@ Nodes (15): Banner Sizes & Art Direction Styles Reference, 22 Art Direction Styl
 Cohesion: 0.13
 Nodes (15): Component Specifications, Button, Dialog, Table, Alert, Anatomy, Badge, Card (+7 more)
 
-### Community 429 - "Decision: Attach activity photo"
-Cohesion: 0.17
-Nodes (12): Component: DailyReportEditPage, Permission: IsAuthenticated; project membership for storage URL; edit_reports for saving row, Action Taken, Authorization & Permissions, Context & Screen, Decision: Attach activity photo, Desired Result, Outcomes & Guards (+4 more)
+### Community 429 - ".agents/skills/ui-ux-pro-max/scripts/core.py"
+Cohesion: 0.13
+Nodes (6): BM25, detect_domain(), _load_csv(), search(), _search_csv(), search_stack()
 
 ### Community 430 - "Tasks: Undo Project Suspension and Completion — TDD"
 Cohesion: 0.09
 Nodes (22): Acceptance and Design Coverage, Dependencies & Execution Order, Format: `[ID] [P?] [Story] Description`, Functional requirements and success criteria, Implementation Strategy, Incremental delivery, MVP first — ready-project User Story 1, Parallel examples per story (+14 more)
 
 ### Community 431 - "Feature Specification: A.2 — تکمیل مدیریت پیمانکاران"
-Cohesion: 0.11
-Nodes (19): test_list_filters_risk_only(), Assumptions, Clarifications, Edge Cases, Feature Specification: A.2 — تکمیل مدیریت پیمانکاران, Functional Requirements, Key Entities, Measurable Outcomes (+11 more)
+Cohesion: 0.12
+Nodes (17): Assumptions, Clarifications, Edge Cases, Feature Specification: A.2 — تکمیل مدیریت پیمانکاران, Functional Requirements, Key Entities, Measurable Outcomes, Requirements *(mandatory)* (+9 more)
 
 ### Community 432 - "tours/index.ts"
 Cohesion: 0.23
 Nodes (11): buildBuildingsTour(), buildElectricalTour(), buildSharedDepartmentGuidance(), DEPARTMENT_TOURS, getDepartmentTourSteps(), buildMachineryTour(), buildMechanicalTour(), buildSecurityTour() (+3 more)
 
-### Community 433 - "Decision: Edit concrete row"
-Cohesion: 0.17
-Nodes (12): Component: DailyReportEditPage, Permission: edit_reports, Action Taken, Authorization & Permissions, Context & Screen, Decision: Edit concrete row, Desired Result, Outcomes & Guards (+4 more)
+### Community 433 - ".gemini/skills/design/scripts/logo/core.py"
+Cohesion: 0.13
+Nodes (6): BM25, detect_domain(), _load_csv(), search(), search_all(), _search_csv()
 
 ### Community 434 - "a8-02-offline-evidence.ts"
 Cohesion: 0.10
@@ -3696,13 +3734,13 @@ Nodes (21): A6-P4-AC01 — استقلال دو پروژه, A6-P4-AC02 — مسی
 Cohesion: 0.10
 Nodes (21): A6-P4-AC01 — استقلال دو پروژه, A6-P4-AC02 — مسیر مستقیم و قدیمی, A6-P4-AC03 — لغو در حین کار, A6-P4-AC04 — فیلد و خروجی حساس, A6-P4-AC05 — فایل و منبع, A6-P4-AC06 — ثبت‌کننده و تأییدکننده, A6-P4-AC07 — راهنمای UI و کنترل سرور, بسته‌های داخلی اجباری و پوشش حوزه‌ها (+13 more)
 
-### Community 444 - "060-a1-b04-filters-totals/spec.md"
-Cohesion: 0.03
-Nodes (65): A.1 / B03 — رفع اختلاف خروجی با فرم مرجع, Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: Phase A.1 Daily Report Data Contract & Reference-Day Fixture (B01), 1.1 `GET /api/v1/projects/{project_id}/daily-reports/contract/`, 1. Read-Only HTTP API Contracts (DRF) (+57 more)
+### Community 444 - "Specification Quality Checklist: Phase A.1 Daily Report Data Contract & Reference-Day Fixture (B01)"
+Cohesion: 0.33
+Nodes (5): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: Phase A.1 Daily Report Data Contract & Reference-Day Fixture (B01)
 
-### Community 445 - "Decision: Approve budget change request"
-Cohesion: 0.25
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Approve budget change request, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 445 - "۲. یافته‌های تفصیلی و شواهد کد (Detailed Findings & Code Evidence)"
+Cohesion: 0.12
+Nodes (13): get_report_date_range(), G01 — P1 — فقدان فیلد «مقدار اجرا» (`executed_quantity`) در مدل دیتابیس، سریالایزر و فرم فرانت‌اند برای دپارتمان‌های غیرانباری, G02 — P1 — انحراف کامل فرمت گزارش روزانه دپارتمان (تولید PDF به جای اکسل) و عدم پشتیبانی از فیلتر `date`, G03 — P1 — انحراف فرمت گزارش هفتگی دپارتمان (PDF به جای اکسل)، فقدان شیت‌های روزانه و شیت جمع‌بندی، و نبود فرمول‌های `=SUM(...)`, G04 — P1 — عدم رعایت اصل تراکنش اتمیک (Atomic Transaction Rollback) در ورود دسته‌ای اکسل (Import), G05 — P1 — فقدان اعتبارسنجی مقادیر عددی برای دپارتمان‌های غیرانباری و نبود پیام‌های خطای سطر-محور شفاف به زبان فارسی, G06 — P2 — ناسازگاری اسلاگ دپارتمان ابنیه (`civil` در برابر `buildings`) و عدم پذیرش `civil` در اندپوینت‌ها, G08 — P2 — کاستی‌های ظاهری و فنی در خروجی اکسل فیلترشده (Export) (+5 more)
 
 ### Community 446 - "Decision: Create CBS node"
 Cohesion: 0.07
@@ -3716,21 +3754,21 @@ Nodes (14): description, label, options, placeholder, body, attributes, id, type
 Cohesion: 0.29
 Nodes (6): راهنمای پرامپت‌های مهندسی‌شده برای ابزار `speckit-specify`, رویکرد اول: پرامپت جامع و یکپارچه (توصیه‌شده - Recommended), رویکرد دوم: تفکیک ماژولار دو مرحله‌ای (Modular 2-Phase Approach), گام‌های بعدی چرخه Spec-Kit پس از تولید مشخصات:, ۱. منطق معماری و تصمیم‌گیری در مورد تعداد پرامپت‌ها (Architecture Decision), ۲. نحوه استفاده با ابزار `/speckit-specify`
 
-### Community 449 - "Decision: Delete equipment row"
+### Community 449 - "Schedule Endpoints"
 Cohesion: 0.17
-Nodes (12): Component: DailyReportEditPage, Permission: edit_reports, Action Taken, Authorization & Permissions, Context & Screen, Decision: Delete equipment row, Desired Result, Outcomes & Guards (+4 more)
+Nodes (11): Activities, Activity validation error codes, Baselines, Frontend routes, Gantt (Sprint 9), Operational notes, Permissions, Schedule change requests (+3 more)
 
 ### Community 450 - "Django Db"
 Cohesion: 0.08
 Nodes (21): Call sites (implement time), Contract: Commitment and baseline gates (FR-PRJ-004 / FR-010), Helpers (service layer), Tests, Data Model: Project Registration & Kickoff (FR-PRJ), Entities, Project (extend existing), ProjectChangeRequest (new) (+13 more)
 
 ### Community 451 - "Ranking Reference Implementation Evidence"
-Cohesion: 0.04
-Nodes (44): Contract: Existing Product Boundaries and Evidence, Reuse acceptance, Six-category difference record, Authenticated extraction, Boundary and invocation, Contract: Test-Only Reference Verification, Rejection and representation catalog, Reporting and falsification (+36 more)
+Cohesion: 0.05
+Nodes (34): Contract: Existing Product Boundaries and Evidence, Reuse acceptance, Six-category difference record, Authenticated extraction, Boundary and invocation, Contract: Test-Only Reference Verification, Rejection and representation catalog, Reporting and falsification (+26 more)
 
-### Community 452 - "User Scenarios & Testing *(mandatory)*"
+### Community 452 - "ProjectPeriodReport"
 Cohesion: 0.07
-Nodes (24): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: Automated Periodic Reports Rollup, Figure Provenance, and Controlled Override Audit, Assumptions, Controlled Figure Override Workflow (G04, G06), Edge Cases (+16 more)
+Nodes (36): section(), PeriodReportFigureOverride, Meta, PeriodReportFigureSourceItem, Meta, ProjectPeriodReport, Meta, figure() (+28 more)
 
 ### Community 453 - "پرامپت مستقل A6-P6 — آزمون مستقل، راهنمای مدیر و پذیرش کارفرما"
 Cohesion: 0.10
@@ -3764,9 +3802,9 @@ Nodes (14): Copywriting Formulas, Core Formulas, Formula-to-Slide Mapping, AIDA 
 Cohesion: 0.20
 Nodes (14): speckit-assess-research, Evidence Against the Idea, Gaps & Open Questions, Market & Context, Prior Art, Sources, Users & Demand, Execution (+6 more)
 
-### Community 461 - "test_org_refs.py"
-Cohesion: 0.19
-Nodes (15): OrganizationUnit, Meta, test_create_organization_unit(), test_create_organization_unit_as_business_setup(), test_create_organization_unit_as_staff(), test_create_organization_unit_forbidden(), test_list_organization_units_authenticated(), test_organization_unit_accepts_a_different_parent() (+7 more)
+### Community 461 - "projects/models.py"
+Cohesion: 0.02
+Nodes (95): _hidden_a2_alert_types(), _sees_a2_alerts(), IsBusinessSetup, IsCommentor, IsHumanResource, IsInGroup, IsManager, IsVisitor (+87 more)
 
 ### Community 462 - "runtime/manifest.json"
 Cohesion: 0.10
@@ -3777,12 +3815,12 @@ Cohesion: 0.14
 Nodes (14): Activities CRUD (/activities/), Schedule Baselines & Lock (/baselines/), GET /schedule-status/, Import Native Project MPP (/import/mpp/), Import MSP XML (/import/msp/), Import Primavera P6 XER (/import/p6/), Permission: edit_activities, Permission: view_activities + IsProjectMember (+6 more)
 
 ### Community 464 - "Budget"
-Cohesion: 0.04
-Nodes (61): Budget, Meta, BudgetChangeRequest, Meta, BudgetChangeRequestStatus, BudgetTransfer, Meta, BudgetVersion (+53 more)
+Cohesion: 0.02
+Nodes (110): BudgetChangeRequestActionView, BudgetChangeRequestDetailView, BudgetChangeRequestListCreateView, BudgetLineDetailView, BudgetRemainingView, BudgetTransferView, BudgetVersionActionView, BudgetVersionCompareView (+102 more)
 
-### Community 465 - "مشخصات: تعهد، هزینه و پرداخت"
-Cohesion: 0.20
-Nodes (12): declaredAnchors, files, flattenKeys(), LOCALES, matchAll(), RUNTIME_KEYS, sourceFiles(), SRC (+4 more)
+### Community 465 - "User Scenarios & Testing *(mandatory)*"
+Cohesion: 0.12
+Nodes (16): Assumptions, Edge Cases, Feature Specification: Core Domain Principles & Glossary, Functional Requirements, Key Entities, Measurable Outcomes, Requirements *(mandatory)*, Success Criteria *(mandatory)* (+8 more)
 
 ### Community 466 - "مشخصات: جریان نقدی و تخصیص نقدینگی"
 Cohesion: 0.22
@@ -3805,8 +3843,8 @@ Cohesion: 0.08
 Nodes (24): x-api-environment, ALLOWED_HOSTS, AWS_ACCESS_KEY_ID, AWS_S3_ENDPOINT_URL, AWS_S3_USE_SSL, AWS_SECRET_ACCESS_KEY, AWS_STORAGE_BUCKET_NAME, CELERY_BROKER_URL (+16 more)
 
 ### Community 471 - "Tasks: Integrated Acceptance and Employer Delivery Package (A.7-P6)"
-Cohesion: 0.09
-Nodes (21): Dependencies & Execution Order, Dependency Graph, Final verification clarification — 2026-11-16, Format: `[ID] [P?] [Story] Description`, Implementation for User Story 1, Implementation for User Story 5, Implementation Strategy, MVP First (User Story 1) (+13 more)
+Cohesion: 0.08
+Nodes (23): Dependencies & Execution Order, Dependency Graph, Final verification clarification — 2026-11-16, Format: `[ID] [P?] [Story] Description`, Implementation for User Story 1, Implementation for User Story 5, Implementation Strategy, Incremental Delivery (+15 more)
 
 ### Community 472 - "Shiraz Excel Forms to Velora Module Mapping"
 Cohesion: 0.10
@@ -3824,9 +3862,9 @@ Nodes (13): checkManifest(), formatBytes(), formatOutput(), fs, main(), parseFil
 Cohesion: 0.20
 Nodes (13): backend, changed-files, any-glob-to-any-file, ci, changed-files, docs, changed-files, e2e (+5 more)
 
-### Community 476 - "Tasks: Daily Report Correction Lineage and Lossless Cloning"
+### Community 476 - "ManagementDecisionSerializer"
 Cohesion: 0.17
-Nodes (12): Dependencies & Execution Order, Parallel Opportunities, Phase 1: Setup (Shared Infrastructure), Phase 2: Foundational (Blocking Prerequisites), Phase 3: User Story 1 - Lossless Preservation of All Work Details during Correction (Priority: P1) 🎯 MVP, Phase 6: User Story 3 - Full Provenance and Clarity in Version Lineage (Priority: P2), Phase 7: Polish & Cross-Cutting Verification, Phase 8: Convergence (+4 more)
+Nodes (11): ManagementDecision, Meta, ManagementDecisionSerializer, Meta, WorkflowStageSerializer, Meta, apply_decision_create(), apply_decision_update() (+3 more)
 
 ### Community 477 - "Decision: Filter or change the displayed view"
 Cohesion: 0.07
@@ -3840,9 +3878,9 @@ Nodes (14): 10. Existing chains (no structural replace), 1. OrganizationUnit (OB
 Cohesion: 0.14
 Nodes (14): Assumptions, Edge Cases, Feature Specification: Central Data Model, Functional Requirements, Key Entities, Measurable Outcomes, Requirements *(mandatory)*, Success Criteria *(mandatory)* (+6 more)
 
-### Community 480 - "ranking_reference_support.py"
-Cohesion: 0.20
-Nodes (13): authenticate(), check_rejection(), observe(), reference(), _validate_provenance(), validate_shape(), test_observation_copies_inputs(), test_observation_retains_error() (+5 more)
+### Community 480 - "Data Model: Decision Support TOPSIS Ranking (Phase 3)"
+Cohesion: 0.12
+Nodes (15): 1. `DecisionCase` *(shared, unchanged)*, 2. `DecisionRun` *(shared, shape extended in result JSON)*, 3. TOPSIS `input_snapshot` Shape, 4. TOPSIS `result` Shape (Interim Contract — O02 open), 5. TOPSIS Ranking Row (per row in `result.ranking`), Data Model: Decision Support TOPSIS Ranking (Phase 3), `decision-support.ts` Types, `en.json` — additions to `decisionSupport` (+7 more)
 
 ### Community 481 - "برنامه تحویل ولورا — بازبینی دوم (نسخه ۲)"
 Cohesion: 0.05
@@ -3860,9 +3898,9 @@ Nodes (33): Content Quality, Feature Readiness, Requirement Completeness, Specif
 Cohesion: 0.14
 Nodes (14): API Contract: TOPSIS Run — Create & Read, Authentication & Authorization, Endpoint: Create TOPSIS Run, Endpoint: List Runs (filtered to TOPSIS), Error Responses, Immutability Contract, Immutable Execution Snapshot Integrity, Independence Guarantee (+6 more)
 
-### Community 485 - "Decision: Delete incidents row"
-Cohesion: 0.17
-Nodes (12): Component: DailyReportEditPage, Permission: edit_reports, Action Taken, Authorization & Permissions, Context & Screen, Decision: Delete incidents row, Desired Result, Outcomes & Guards (+4 more)
+### Community 485 - "DepartmentActivityRecordViewSet"
+Cohesion: 0.19
+Nodes (4): DepartmentActivityRecordViewSet, Implementation for User Story 1, Phase 3: User Story 1 - Record warehouse material movement (Priority: P1) 🎯 MVP, Tests for User Story 1 ⚠️
 
 ### Community 486 - ".agents/skills/design/scripts/cip/generate.py"
 Cohesion: 0.19
@@ -3873,16 +3911,16 @@ Cohesion: 0.15
 Nodes (13): Assumptions, Edge Cases, Feature Specification: Automated Project Daily Report Summary, Functional Requirements, Key Entities *(include if feature involves data)*, Measurable Outcomes, Requirements *(mandatory)*, Success Criteria *(mandatory)* (+5 more)
 
 ### Community 488 - "reference_tests/conftest.py"
-Cohesion: 0.10
-Nodes (10): block_reference_database(), pytest_collection_modifyitems(), pytest_runtest_makereport(), pytest_sessionfinish(), record(), record_helper_observations(), wrap(), wrapped() (+2 more)
+Cohesion: 0.16
+Nodes (7): block_reference_database(), pytest_collection_modifyitems(), pytest_runtest_makereport(), record(), record_helper_observations(), wrap(), wrapped()
 
-### Community 489 - ".gemini/skills/design/scripts/logo/core.py"
-Cohesion: 0.13
-Nodes (6): BM25, detect_domain(), _load_csv(), search(), search_all(), _search_csv()
+### Community 489 - "API Contract: Standardized Daily Weather and Temperature"
+Cohesion: 0.15
+Nodes (13): 1. Scope and conventions, 2. Shared weather values, 3. Read daily-report detail, 4. Update daily-report header, 5. Validation errors, 6. Derived summary weather, 7. Shared compatibility surfaces, 8. Corrections, sync, and offline replay (+5 more)
 
 ### Community 490 - ".agents/skills/speckit-plan/SKILL.md"
-Cohesion: 0.09
-Nodes (22): Coverage and Acceptance Trace, Dependencies and Execution Order, Format and Path Conventions, Implementation and Verification, Implementation and Verification, Implementation and Verification, Implementation Strategy, Incremental Delivery (+14 more)
+Cohesion: 0.11
+Nodes (18): Dependencies and Execution Order, Format and Path Conventions, Implementation and Verification, Implementation and Verification, Implementation and Verification, Parallel Examples Per Story, Phase 1: Setup, Phase 2: Foundational Prerequisites (+10 more)
 
 ### Community 491 - "Phase 0 Research: Daily Report Auto-Rollup & Activity Master Log Sync"
 Cohesion: 0.12
@@ -3940,13 +3978,13 @@ Nodes (13): speckit-clarify, Completion Report, Done When, Mandatory Post-Execut
 Cohesion: 0.27
 Nodes (6): _delay_project_check(), on_actual_cost_saved(), on_correspondence_saved(), on_daily_report_saved(), on_inventory_tx_saved(), on_score_saved()
 
-### Community 505 - "Decision: Edit materials row"
-Cohesion: 0.17
-Nodes (12): Component: DailyReportEditPage, Permission: edit_reports, Action Taken, Authorization & Permissions, Context & Screen, Decision: Edit materials row, Desired Result, Outcomes & Guards (+4 more)
+### Community 505 - "Verification: A.7-P5 import operations"
+Cohesion: 0.14
+Nodes (14): Acceptance rerun — 2026-11-13 (Asia/Tehran), Cumulative application correction and frozen-tree regression, Evidence collected, Final correction evidence — 2026-11-13, Final document checks, Historical record — superseded by current verification above, Implement continuation — 2026-11-13 (Asia/Tehran), Independent planning invocation — 2026-11-12 (+6 more)
 
-### Community 506 - "Decision: Inspect report versions"
-Cohesion: 0.17
-Nodes (11): Component: DailyReportEditPage, Action Taken, Authorization & Permissions, Context & Screen, Decision: Inspect report versions, Desired Result, Outcomes & Guards, Source Evidence (+3 more)
+### Community 506 - "ProjectChangeRequestSerializer"
+Cohesion: 0.22
+Nodes (4): ProjectChangeRequestSerializer, Meta, ProjectChangeRequestActionView, ProjectChangeRequestDetailView
 
 ### Community 507 - "Feature Specification: تطبیق گزارش واحدها با گزارش روزانه و پیشرفت"
 Cohesion: 0.12
@@ -3956,9 +3994,9 @@ Nodes (17): Assumptions, Clarifications, Edge Cases, Feature Specification: تط
 Cohesion: 0.11
 Nodes (16): Action Taken, Authorization & Permissions, Context & Screen, Decision: Open Payments and ledger tab, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions (+8 more)
 
-### Community 509 - "ahp-pairwise-matrix.md"
-Cohesion: 0.18
-Nodes (9): Contract: AHP Inputs, Execution and History, Draft and run requests, HTTP 400 envelope, Strict execution validation, Contract: AHP Run Snapshot and Result, Fixtures, Numerical contract, Required result fields (+1 more)
+### Community 509 - "Feature Specification: Site Inactivity Reasons, Conflict Guard, and Daily-Report Access Hardening"
+Cohesion: 0.15
+Nodes (13): Assumptions, Edge Cases, Feature Specification: Site Inactivity Reasons, Conflict Guard, and Daily-Report Access Hardening, Functional Requirements, Interface Compatibility Constraints, Key Entities *(include if feature involves data)*, Measurable Outcomes, Requirements *(mandatory)* (+5 more)
 
 ### Community 510 - "Readme.Md"
 Cohesion: 0.31
@@ -3968,13 +4006,13 @@ Nodes (3): _row(), TestMachinerySectionContract, _validate()
 Cohesion: 0.18
 Nodes (13): $type, $value, border, padding, shadow, border, component, card (+5 more)
 
-### Community 512 - "Decision: Edit IPC quantities"
+### Community 512 - "speckit-analyze/SKILL.md"
 Cohesion: 0.15
 Nodes (12): 7. Provide Next Actions, 8. Offer Remediation, 9. Check for extension hooks, Analysis Guidelines, Context, Context Efficiency, Goal, Operating Constraints (+4 more)
 
-### Community 513 - "test_ism_api.py"
-Cohesion: 0.15
-Nodes (13): 1. Initialize Analysis Context, 2. Load Artifacts (Progressive Disclosure), 3. Build Semantic Models, 4. Detection Passes (Token-Efficient Analysis), 5. Severity Assignment, 6. Produce Compact Analysis Report, A. Duplication Detection, B. Ambiguity Detection (+5 more)
+### Community 513 - "Contract: Unit-Report Section API (feature 033)"
+Cohesion: 0.06
+Nodes (31): 1.1 Executed activities, 1.2 Labor totals, 1.3 Machinery table, 1.4 Materials (main table = receipts only), 1.5 Concrete, 1.6 Structured narrative sections, 1.7 Derived-row immutability, 1. Summary retrieval shape extensions (+23 more)
 
 ### Community 514 - "نیازمندی‌ها و بسته تحویل A.7"
 Cohesion: 0.08
@@ -3984,25 +4022,21 @@ Nodes (22): Answer, Q: از graphify و داکیومنت‌های embed شده �
 Cohesion: 0.15
 Nodes (13): VITE_API_BASE_URL, args, context, dockerfile, aliases, PORT, default, web (+5 more)
 
-### Community 516 - "Contract: A6-P3 account and team lifecycle"
-Cohesion: 0.08
-Nodes (22): Account status, Contract: A6-P3 account and team lifecycle, Delivery guide fields, Errors, History, Invitation, Membership status and roles, Screens (+14 more)
+### Community 516 - "Data model: A6-P3"
+Cohesion: 0.14
+Nodes (11): Account status transition, Base history, Data model: A6-P3, Deletion guard, Delivery, Membership, Membership status transition, Migration and rollback (+3 more)
 
-### Community 517 - "Quickstart: Automated Project Daily Report Summary"
-Cohesion: 0.17
-Nodes (12): 1. No project-level «گزارش جدید», 2. Specialty authoring still works, 3. Auto summary for date D, 4. Aggregation update, 5. Empty / no specialty day, 6. Read-only derived rows, 7. Summary metadata survives rebuild, 8. Permissions (+4 more)
-
-### Community 518 - "Research: Automated Project Daily Report Summary"
-Cohesion: 0.17
-Nodes (12): Decision 10 — Excel-like UI (not pixel-perfect xlsx export), Decision 11 — Offline / sync create queue, Decision 12 — Verification approach, Decision 1 — Materialized DailyReport as the summary shell, Decision 3 — Gap: specialty models vs Excel sections, Decision 4 — Rebuild trigger and ensure-by-date, Decision 5 — Remove project-level create UX (and constrain API), Decision 6 — Derived rows read-only; summary metadata editable (+4 more)
+### Community 517 - "DisciplineSubReport"
+Cohesion: 0.01
+Nodes (195): is_canonical_unit(), Command, Migration, get_lifecycle_msg(), DisciplineSubReport, Meta, DisciplineSubReportActivity, Meta (+187 more)
 
 ### Community 519 - "JalaliDateField"
-Cohesion: 0.04
-Nodes (57): JalaliDateField, ProjectScopedViewSet, DefaultPageNumberPagination, EquipmentLogViewSet, StandaloneManpowerSerializer, Meta, WeatherLogViewSet, DepartmentActivityRecordPagination (+49 more)
+Cohesion: 0.06
+Nodes (46): JalaliDateField, ProjectScopedViewSet, DefaultPageNumberPagination, DepartmentActivityRecordPagination, BarrierStatus, CorrectiveAction, Meta, HseEvent (+38 more)
 
-### Community 520 - "Data Model: Decision Support TOPSIS Ranking (Phase 3)"
-Cohesion: 0.12
-Nodes (15): 1. `DecisionCase` *(shared, unchanged)*, 2. `DecisionRun` *(shared, shape extended in result JSON)*, 3. TOPSIS `input_snapshot` Shape, 4. TOPSIS `result` Shape (Interim Contract — O02 open), 5. TOPSIS Ranking Row (per row in `result.ranking`), Data Model: Decision Support TOPSIS Ranking (Phase 3), `decision-support.ts` Types, `en.json` — additions to `decisionSupport` (+7 more)
+### Community 520 - "equipment_utilization.py"
+Cohesion: 0.05
+Nodes (40): official_approved_reports(), _collect_daily_report_equipment(), _collect_standalone_logs(), _cost_rollup(), _dedupe_key(), equipment_utilization_list(), equipment_utilization_summary(), _recorded_hours() (+32 more)
 
 ### Community 521 - "Core Principles"
 Cohesion: 0.15
@@ -4068,14 +4102,6 @@ Nodes (12): Constitution Check, Documentation (this feature), Implementation Pla
 Cohesion: 0.12
 Nodes (17): A6-P3-AC01 — انتخاب شخص موجود, A6-P3-AC02 — ساخت شخص جدید, A6-P3-AC03 — دعوت تا پذیرش, A6-P3-AC04 — درخواست تکراری و همزمان, A6-P3-AC05 — دو پروژه و لغو عضویت, A6-P3-AC06 — بازیابی و نشست, A6-P3-AC07 — فهرست تیم, ترتیب استفاده از مهارت‌ها (+9 more)
 
-### Community 537 - "Decision: Reject daily report"
-Cohesion: 0.17
-Nodes (12): Component: DailyReportEditPage, Permission: approve_reports, Action Taken, Authorization & Permissions, Context & Screen, Decision: Reject daily report, Desired Result, Outcomes & Guards (+4 more)
-
-### Community 538 - "Decision: Submit daily report"
-Cohesion: 0.17
-Nodes (12): Component: DailyReportEditPage, Permission: edit_reports, Action Taken, Authorization & Permissions, Context & Screen, Decision: Submit daily report, Desired Result, Outcomes & Guards (+4 more)
-
 ### Community 539 - "نیازمندی‌های مرجع و وضعیت تاریخی"
 Cohesion: 0.12
 Nodes (17): A6-R01 — پرونده مرکزی شخص و اطلاعات پایه, A6-R02 — ساخت حساب و انتخاب کاربر موجود با مجوز مجاز, A6-R03 — جلوگیری از حساب تکراری و رمز نامعتبر, A6-R04 — ورود معتبر با نام کاربری/موبایل و منع حساب is_active=False, A6-R05 — تمدید نشست و خروج امن, A6-R06 — تغییر رمز و اعتبارسنجی امن توکن بازیابی, A6-R07 — رساندن واقعی بازیابی/دعوت به کاربر, A6-R08 — فعال/غیرفعال/تعلیق حساب سازمانی و حفظ سابقه (+9 more)
@@ -4084,25 +4110,21 @@ Nodes (17): A6-R01 — پرونده مرکزی شخص و اطلاعات پایه
 Cohesion: 0.06
 Nodes (30): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: Import Fidelity for WBS, Activities, and Schedule, Complexity Tracking, Constitution Check, Documentation (this feature) (+22 more)
 
-### Community 541 - "a7-p6-delivery-acceptance.spec.ts"
-Cohesion: 0.17
-Nodes (8): AuthFixture, CaseFixture, fixture, invalidXmlBuffer, P6BrowserFixtures, root, screenshotsDir, validXmlBuffer
-
 ### Community 542 - "سند نیازمندی‌های فنی (PRD): سیستم یکپارچه تدارکات و لجستیک هوشمند (Block-Based Traceability)"
 Cohesion: 0.18
 Nodes (11): سند نیازمندی‌های فنی (PRD): سیستم یکپارچه تدارکات و لجستیک هوشمند (Block-Based Traceability), ۱. هدف سیستم (Executive Summary), ۲. ساختار شکست و کدینگ (Data Structures), ۳. انواع درخواست و منطق ورودی (Input Logic), ۴. موتور گردش کار و امضای ترتیبی (Strict Sequential Workflow), ۵. منطق خرید و توزیع بین کارپردازان (Procurement Logic), ۶. سیستم انبارداری و قفل‌گذاری متریال (Block-Level Inventory Lock), ۷. نیازمندی‌های دیتابیس و فنی (Technical Requirements) (+3 more)
 
-### Community 543 - "Stage 1.2 QA Verification Report — Package B04: Filters, Complete Result Set, and Totals"
+### Community 543 - "permission_flags"
 Cohesion: 0.18
-Nodes (10): activity_log_aggregates(), 1. Executive Summary & Status, 2.1. Project Manager / Supervisor Persona (مدیر پروژه / دستگاه نظارت), 2.2. Technical Office / Planning Engineer Persona (سرپرست دفتر فنی و برنامه‌ریزی), 2.3. QA & Data Auditor Persona (ممیز کنترل کیفیت و داده), 2. End-User Persona Verification, 3. Historical Defect Resolution Matrix, 4. Verification Evidence & Quality Gates (+2 more)
+Nodes (6): can_export(), permission_flags(), SubcontractorEditPermission, SubcontractorExportPermission, SubcontractorReadPermission, SubcontractorScoreReadPermission
 
 ### Community 544 - "Tasks for A.1.02 and A.1.04 Candidate Evidence"
 Cohesion: 0.14
 Nodes (14): Dependencies and execution order, Implementation strategy, Parallel execution, Phase 1 — Setup, Phase 2 — Shared prerequisites, Phase 3 — US3 · Reconcile every section through approval and correction (P1), Phase 4 — US1 · Capture original exports (P1), Phase 5 — US2 · Collect evidence for the five B05 findings (P1) (+6 more)
 
-### Community 545 - "Specification Quality Checklist: Project Registration & Kickoff Gap Closure"
-Cohesion: 0.15
-Nodes (10): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: Project Registration & Kickoff Gap Closure, Content Quality, Feature Readiness, Notes (+2 more)
+### Community 545 - "test_offline_sync_migrations.py"
+Cohesion: 0.29
+Nodes (7): _executor(), _snapshot(), test_expand_preserves_historical_data_and_backfills_tokens(), test_receipt_schema_enforces_scoped_operation_identity(), test_receipt_survives_old_application_reads_and_enforces_identity(), Migration evidence (T073), T007 — migration baseline RED
 
 ### Community 546 - "الزامات کارکردی"
 Cohesion: 0.17
@@ -4136,17 +4158,17 @@ Nodes (11): $type, $value, dark, semantic, $schema, $type, $value, semantic (+3 
 Cohesion: 0.15
 Nodes (12): speckit-checklist, Anti-Examples: What NOT To Do, Checklist Purpose: "Unit Tests for English", Example Checklist Types & Sample Items, Execution Steps, Post-Execution Checks, Pre-Execution Checks, User Input (+4 more)
 
-### Community 555 - "Tasks — A.2 تکمیل مدیریت پیمانکاران"
-Cohesion: 0.17
-Nodes (12): Dependencies & Execution Order, Implementation Strategy, Parallel Opportunities, Phase 1 — Setup, Phase 2 — Foundational, Phase 3 — US1 تشخیص هویت مرجع و پروندهٔ عملیاتی (P1، A.2.01), Phase 4 — US2 ثبت و اصلاح پیوند قرارداد (P1، A.2.04), Phase 6 — US4 دریافت خروجی فهرست و پرونده (P2، A.2.03) (+4 more)
+### Community 555 - "Component inventory — Decision Support (تصمیم‌یار)"
+Cohesion: 0.29
+Nodes (7): Capability map (docs → UI surface), Component inventory — Decision Support (تصمیم‌یار), Design principles (prevent repetition), Explicit non-goals / anti-patterns, Implementation checklist (for `/speckit-*` or tickets), Maintenance, Suggested composition (no duplication)
 
 ### Community 556 - "الزامات کارکردی"
 Cohesion: 0.26
 Nodes (12): Authentication & User Management, POST /change-password/, POST /forgot-password/, POST /login/, POST /logout/, Permission: AllowAny, Permission: IsAuthenticated, GET/PATCH /profile/ (+4 more)
 
-### Community 557 - "Data Model: Traceable Decision Execution Records"
-Cohesion: 0.18
-Nodes (11): Authoritative backend execution, Client save–execute–recover, Data Model: Traceable Decision Execution Records, DecisionCase — live editable source, DecisionRun — one persisted attempt, Frozen input / output payloads, Historical navigation, Persistence design (+3 more)
+### Community 557 - "بخش ۲.۳: داستان کاربری US-DR-13 (درخواست اصلاح گزارش قفل‌شده و نسخه‌بندی)"
+Cohesion: 0.14
+Nodes (14): بخش ۲.۱: داستان کاربری US-DR-11 (گردش کار چندمرحله‌ای تأیید و رد), بخش ۲.۲: داستان کاربری US-DR-12 (قفل شدن خودکار گزارش - Immutability & Lock), بخش ۲.۳: داستان کاربری US-DR-13 (درخواست اصلاح گزارش قفل‌شده و نسخه‌بندی), بخش ۲.۴: داستان کاربری US-DR-14 (تمایز صریح میان مقدار صفر و ثبت‌نشده), سناریو ۱: ارسال گزارش پیش‌نویس (Submit), سناریو ۱: ممانعت از ارسال گزارش با فیلدهای احجام نامشخص, سناریو ۲: رد یا انصراف از درخواست اصلاح (Cancel), سناریو ۲: شروع بررسی گزارش (Review) (+6 more)
 
 ### Community 558 - ".gemini/skills/design-system/scripts/generate-tokens.cjs"
 Cohesion: 0.24
@@ -4157,7 +4179,7 @@ Cohesion: 0.17
 Nodes (11): $type, $value, dark, semantic, $schema, $type, $value, semantic (+3 more)
 
 ### Community 560 - "submit-valid-credentials/README.md"
-Cohesion: 0.04
+Cohesion: 0.03
 Nodes (60): Add/invite project member, Deactivate member, Edit member roles, Retry failed load (Members), Approve measurement method, Configure activity measurement, Progress Dashboard, Filter or change view (Progress) (+52 more)
 
 ### Community 561 - "build_uncommitted_graph.py"
@@ -4176,9 +4198,9 @@ Nodes (16): A6-P2-AC01 — ساخت نقش محلی, A6-P2-AC02 — نقش‌ه�
 Cohesion: 0.12
 Nodes (15): ActivityMeasurementDefinition, ActivityMeasurementVersion, ActivityProgress (extended), ActivityQuantityChange (lightweight exception for >100%), Data Model: Physical Progress & Periodic Reports (FR-PRG), Entities, Measurement definition / version, Period report (+7 more)
 
-### Community 565 - "alerts/tasks.py"
-Cohesion: 0.24
-Nodes (4): fire_cash_gap(), monitor_cash_gaps(), run_daily_alert_checks(), get_gap_analysis()
+### Community 565 - "Data Model: hr_capacity"
+Cohesion: 0.16
+Nodes (13): Over-Allocation Conflict Detection, Wage Rate ACL and Field Masking, Data Model: hr_capacity, ApprovedLaborRate, CapacityException, ProjectMember, ResourceAllocation, Expected outcomes (+5 more)
 
 ### Community 566 - "specs/036-validation-codes-unset-semantics/spec.md"
 Cohesion: 0.09
@@ -4188,17 +4210,21 @@ Nodes (22): FR-001 — W01, FR-002 — W01, FR-003 — W01, FR-004 — W01, FR-0
 Cohesion: 0.12
 Nodes (15): Dependencies, MVP, Phase 10: Convergence, Phase 11: Convergence, Phase 12: Convergence, Phase 1: Setup, Phase 2: Foundational, Phase 3: User Story 1 - Local role boundary (Priority: P1) (+7 more)
 
-### Community 568 - "speckit-specify/SKILL.md"
-Cohesion: 0.18
-Nodes (10): Completion Report, Done When, For AI Generation, Mandatory Post-Execution Hooks, Outline, Pre-Execution Checks, Quick Guidelines, Section Requirements (+2 more)
+### Community 568 - "TestProjectList"
+Cohesion: 0.12
+Nodes (3): TestProjectDelete, TestProjectList, TestProjectPatch
 
 ### Community 569 - "bulk_maintenance"
 Cohesion: 0.14
 Nodes (16): competing, locked_row_revisited, new_arrival_deferred, operation, reason, status, competing, locked_row_revisited (+8 more)
 
-### Community 570 - "Decision: Retry row synchronization"
+### Community 570 - "test_ism_service.py"
 Cohesion: 0.18
-Nodes (11): Component: DailyReportEditPage, Action Taken, Authorization & Permissions, Context & Screen, Decision: Retry row synchronization, Desired Result, Outcomes & Guards, Source Evidence (+3 more)
+Nodes (11): decision_support_test_catalog(), decision_support_transaction_catalog(), compute(), test_defensive_derivation_failure_is_not_a_cycle_policy(), test_direct_diagonal_and_zero(), test_exact_references(), test_exhaustive_traversal_oracle(), test_names_shapes() (+3 more)
+
+### Community 571 - "progress_weights.py"
+Cohesion: 0.19
+Nodes (7): effective_weight_snapshot(), _extract_ip(), localized_message(), record_progress_weights_audit(), _to_decimal_or_error(), validate_progress_weight_pair(), ProgressWeightsSerializer
 
 ### Community 572 - "پیشنهاد اجرای A.6 در شش زیر‌فاز"
 Cohesion: 0.07
@@ -4213,12 +4239,12 @@ Cohesion: 0.13
 Nodes (14): Assumptions, Edge Cases, Feature Specification: Physical Progress & Periodic Reports Gap Closure, Functional Requirements, Gap Analysis (current vs FR-PRG), Key Entities, Measurable Outcomes, Requirements *(mandatory)* (+6 more)
 
 ### Community 575 - "تصمیم‌ها"
-Cohesion: 0.20
-Nodes (10): local persistence و انتقال داده قدیم, Research: وضعیت جاری و تصمیم‌های طراحی, اتمیک بودن و تکرار, بخش‌ها و ownership, تصمیم‌ها, رقابت و نسخه هدف, شواهد و rollout, قرارداد عملیات نسخه‌دار (+2 more)
+Cohesion: 0.25
+Nodes (8): local persistence و انتقال داده قدیم, اتمیک بودن و تکرار, بخش‌ها و ownership, تصمیم‌ها, رقابت و نسخه هدف, شواهد و rollout, قرارداد عملیات نسخه‌دار, مدیریت همپوشانی و تعارض
 
 ### Community 576 - "Acceptance environment — A.8.02"
-Cohesion: 0.12
-Nodes (18): success(), A.8.02 T010 subagent pass — shell mandate (2026-11-30 ~07:12 UTC+3:30), Acceptance environment — A.8.02, Candidate preparation and environment check — 2026-11-30, Continuation after human-escalation gate (2026-11-30 ~07:10 UTC+3:30), Delivery, Evidence links, Exact SC-001 / T010 blocker (+10 more)
+Cohesion: 0.08
+Nodes (24): test_forecast_uses_local_days_caches_and_degrades(), success(), Core Design Principles, Token & Style Architecture, Velora Design System, A.8.02 T010 subagent pass — shell mandate (2026-11-30 ~07:12 UTC+3:30), Acceptance environment — A.8.02, Candidate preparation and environment check — 2026-11-30 (+16 more)
 
 ### Community 577 - "steps"
 Cohesion: 0.10
@@ -4232,21 +4258,21 @@ Nodes (20): FR-001 — D01, FR-002 — D03, FR-003 — D01, FR-004 — E02, FR-0
 Cohesion: 0.13
 Nodes (15): Action log, Activate, APIs, Approve / reject, Consumer attachment (other domains), Contract: Management Decisions & Workflow Engine, Create body, Definition + stages body (+7 more)
 
-### Community 580 - "Research: Standardized Daily Weather and Temperature"
-Cohesion: 0.18
-Nodes (11): Decision 10 — Map structured API errors to field-associated bilingual feedback, Decision 11 — Verify the feature with explicit proof boundaries, Decision 2 — Treat committed normalization migrations as immutable and semantically forward-only, Decision 3 — Reject unknown new values and make aggregation deterministic for invalid or absent inputs, Decision 4 — Enforce temperature rules through model metadata and effective-state API validation, Decision 5 — Use one client validator and gate every header write, Decision 6 — Centralize the weather selector and consume localization keys, Decision 7 — Treat weather-impact notes as summary-owned plain text (+3 more)
+### Community 580 - "DepartmentActivityRecord"
+Cohesion: 0.05
+Nodes (34): Contract: DepartmentActivityRecord API, consumption_location (محل مصرف), Data Model: Warehouse Report Fields, Department Logical Helpers, Department (unchanged enum), DepartmentActivityRecord, DepartmentActivityRecord (extended), Entities (+26 more)
 
 ### Community 581 - "User Scenarios & Testing *(mandatory)*"
 Cohesion: 0.13
 Nodes (15): Assumptions, Edge Cases, Feature Specification: بازگردانی تعلیق و خاتمهٔ اشتباهی پروژه, Functional Requirements, Key Entities *(include if feature involves data)*, Measurable Outcomes, Requirements *(mandatory)*, Success Criteria *(mandatory)* (+7 more)
 
-### Community 582 - "Data Model: Standardized Daily Weather and Temperature"
-Cohesion: 0.13
-Nodes (15): 1. Shared Weather Condition, 2. Daily Report, 3. Specialty Report Compatibility Surface, 4. Standalone Weather Log Compatibility Surface, 5. Client Header State, 6. Offline Representation, 7. PDF Representation, 8. Migration and Rollback (+7 more)
+### Community 582 - "Research: Standardized Daily Weather and Temperature"
+Cohesion: 0.04
+Nodes (52): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: Standardized Daily Weather and Temperature, Complexity Tracking, Constitution Check, Documentation (this feature) (+44 more)
 
-### Community 583 - "Contract: A6-P6 delivery acceptance"
-Cohesion: 0.17
-Nodes (10): Contract: A6-P6 delivery acceptance, File and send evidence, Fix contract, Human decision, Matrix row, Package the customer receives, Scenario row, Secrets (+2 more)
+### Community 583 - "Feature Specification: Physical Progress & Periodic Reports Gap Closure"
+Cohesion: 0.14
+Nodes (14): Assumptions, Edge Cases, Feature Specification: Physical Progress & Periodic Reports Gap Closure, Functional Requirements, Gap Analysis (current vs FR-PRG), Key Entities, Measurable Outcomes, Requirements *(mandatory)* (+6 more)
 
 ### Community 584 - "Feature Specification: Reliable Schedule Import Operations"
 Cohesion: 0.13
@@ -4284,9 +4310,9 @@ Nodes (12): Component: ProjectSettingsPage, Permission: edit_project, Action Tak
 Cohesion: 0.10
 Nodes (20): FR-001 — H01, FR-002 — D04, FR-003 — D06, FR-004 — D09, FR-005 — D12, FR-006 — D14, FR-007 — W01, FR-008 — W02 (+12 more)
 
-### Community 593 - "Research: Daily Report Lifecycle Lock"
-Cohesion: 0.18
-Nodes (10): Auto-summary boundary, Correction cancellation UI, Correction transition serialization, Model-aware correction cloning, Research: Daily Report Lifecycle Lock, Shared quantity presentation, Source-discipline compatibility, Verification strategy (+2 more)
+### Community 593 - "DisciplineSubReportViewSet"
+Cohesion: 0.13
+Nodes (7): DisciplineSubReportViewSet, G01 — P1 — عدم وجود خروجی اکسل گزارش روزانه کل کارگاه منطبق بر تمپلیت FILE 4 شیراز, G02 — P1 — فقدان خروجی اکسل ساب‌ریپورت‌های ابنیه (FILE 5) و برق (FILE 6), G04 — P2 — فیلترهای چندبعدی و عدم همگام‌سازی وضعیت در URL جهت اشتراک‌گذاری, G05 — P2 — نقص همگام‌سازی درخت تصمیم‌گیری (Decision Tree), G06 — P2 — فقدان آزمون‌های خودکار یکپارچه (Integration & Unit Tests), ۲. یافته‌های تفصیلی و شواهد کد (Detailed Findings & Code Evidence)
 
 ### Community 594 - "specs/031-site-inactivity-security/spec.md"
 Cohesion: 0.10
@@ -4312,13 +4338,13 @@ Nodes (11): extensions, formatReport(), fs, getFiles(), main(), parseArgs(), pat
 Cohesion: 0.17
 Nodes (11): $type, $value, dark, semantic, $schema, $type, $value, semantic (+3 more)
 
-### Community 600 - "env"
-Cohesion: 0.05
-Nodes (38): env, if, runs-on, services, ALLOWED_HOSTS, AUDIT_LOG_ASYNC, AWS_ACCESS_KEY_ID, AWS_S3_ENDPOINT_URL (+30 more)
+### Community 600 - "Quickstart Validation Guide: Decision Support TOPSIS Ranking (Phase 3)"
+Cohesion: 0.12
+Nodes (17): Quickstart Validation Guide: Decision Support TOPSIS Ranking (Phase 3), Category 1 — Pure Engine Tests (pytest), Category 2 — API Integration Tests (pytest), Category 3 — Existing Tests Must Stay Green (no regression), Category 4 — Frontend Type Check, Category 5 — No-Math-in-Panel Test, Category 6 — Browser Validation (Manual), Completion Criteria Mapping (+9 more)
 
-### Community 601 - "with"
-Cohesion: 0.07
-Nodes (29): API Requirements, API Dev Python Requirements, steps, jobs, web, name, on, pull_request (+21 more)
+### Community 601 - "4. Daily Summary Machinery, Labor, Materials & Drift Serializer Contracts (FR-010–FR-015, FR-020)"
+Cohesion: 0.14
+Nodes (13): 1. Unified Online & Offline Idempotency Contract (FR-001, FR-004), 2.1 Unit Materials (`POST` / `PATCH .../materials/`), 2.2 Unit Executed Activities (`POST` / `PATCH .../activities/`), 2. Unit Material & Activity Validation Contract Extensions (FR-005, FR-014, FR-015), 3.2 Explicit Authorized Reconciliation Refresh, 3.3 Response Envelope (`GET` and `POST`), 3. Document-Anchored Material Reconciliation Contract (FR-006–FR-009, FR-017, FR-021), 4.1 Machinery (`GET .../daily-reports/{pk}/` → `machinery`) (+5 more)
 
 ### Community 602 - "Decision: Add calendar exception"
 Cohesion: 0.25
@@ -4348,29 +4374,25 @@ Nodes (12): Assumptions, Edge Cases, Feature Specification: [FEATURE NAME], Func
 Cohesion: 0.03
 Nodes (71): 1. Initialize Convergence Context, 2. Load Artifacts (Progressive Disclosure), 3. Build the Intent Inventory, 4. Assess the Codebase and Classify Findings, 5. Assign Severity, 6. Present the In-Session Findings Summary, 7. Append Convergence Tasks (or report converged), 8. Provide Next Actions (Handoff) (+63 more)
 
-### Community 609 - "نقش و سمت"
-Cohesion: 0.20
-Nodes (10): A6-R09 — فهرست نقش‌های پایه و مجوزهای قابل انتخاب, A6-R10 — تفکیک نقش سازمانی از نقش پروژه‌ای, A6-R11 — ایجاد/ویرایش/حذف نقش سفارشی سراسری توسط مسئول مجاز, A6-R12 — ویرایش مجموعه مجوز نقش و کنترل کد نامعتبر, A6-R13 — حفاظت نقش‌های سیستمی در مدیریت نقش, A6-R14 — نقش اختصاصی یک پروژه و مدیریت آن توسط ادمین همان پروژه, A6-R15 — سمت‌های پروژه و عمومی با اختیار مدیریت صحیح, A6-R16 — چند نقشی بودن فرد و نگاشت سمت به نقش دسترسی (+2 more)
+### Community 609 - "همه نیازمندی‌های مرتبط و وضعیت فعلی"
+Cohesion: 0.04
+Nodes (46): A6-R01 — پرونده مرکزی شخص و اطلاعات پایه, A6-R02 — ساخت حساب و انتخاب کاربر موجود با مجوز مجاز, A6-R03 — جلوگیری از حساب تکراری و رمز نامعتبر, A6-R04 — ورود معتبر با نام کاربری/موبایل و منع حساب is_active=False, A6-R05 — تمدید نشست و خروج امن, A6-R06 — تغییر رمز و اعتبارسنجی امن توکن بازیابی, A6-R07 — رساندن واقعی بازیابی/دعوت به کاربر, A6-R08 — فعال/غیرفعال/تعلیق حساب سازمانی و حفظ سابقه (+38 more)
 
 ### Community 610 - "نیازمندی‌های مرجع و وضعیت تاریخی"
 Cohesion: 0.14
 Nodes (14): A6-R30 — محدود کردن پروژه‌های قابل مشاهده به عضویت فعال/اختیار سازمانی, A6-R33 — رد پیوند به شیء پروژه دیگر و جلوگیری از دورزدن شناسه, A6-R34 — هم‌راستایی منو/دکمه با مجوز مؤثر و کنترل مستقل سرور, A6-R35 — اعمال لغو مجوز و تغییر نقش در درخواست و صف بعدی, A6-R38 — کنترل مسیرهای جایگزین، legacy، import/export و actionها, A6-R39 — نمایش/ویرایش دستمزد و نرخ فقط با مجوز مستقل, A6-R40 — اطلاعات تماس حساس ذی‌نفع مطابق مجوز, A6-R41 — اطلاعات اعضا و جست‌وجوی افراد با سیاست اعلام‌شده (+6 more)
 
 ### Community 611 - "api service"
-Cohesion: 0.17
-Nodes (12): 1. Project (extend existing `projects.Project`), 2. WBS (harden existing `projects.WBS`), 3. ProjectCapabilitySetting (new), 4. FiscalPeriodLock (new), 5. Notification (extend existing), 6. Money helper (not a table), 7. Glossary bindings (locale keys, not DB), Data Model: Core Domain Principles & Glossary (+4 more)
+Cohesion: 0.10
+Nodes (19): Aggregate guard (service contract), Contract: Project Currency, Errors, Money presentation rule, Permissions, Project resource fields, 1. Project (extend existing `projects.Project`), 2. WBS (harden existing `projects.WBS`) (+11 more)
 
 ### Community 612 - "User Scenarios & Testing *(mandatory)*"
 Cohesion: 0.14
 Nodes (13): Assumptions, Edge Cases, Feature Specification: Warehouse Report Fields, Functional Requirements, Key Entities, Measurable Outcomes, Requirements *(mandatory)*, Success Criteria *(mandatory)* (+5 more)
 
-### Community 613 - "Research: Traceable Decision Execution Records"
-Cohesion: 0.17
-Nodes (12): Evidence boundary, R10 — Preserve working policies and legacy data, R11 — TDD and evidence separated by layer, R1 — Reuse the existing record envelope and storage, R2 — Lock the authoritative parent before all execution decisions, R4 — Deterministic fixed-set pagination without a migration, R5 — Separate new-response validation from historical compatibility, R6 — Generalize the existing save–execute–recover boundary (+4 more)
-
-### Community 614 - "DisciplineSubReportViewSet"
-Cohesion: 0.10
-Nodes (9): WorkflowViewSetMixin, DisciplineSubReportViewSet, G01 — P1 — عدم وجود خروجی اکسل گزارش روزانه کل کارگاه منطبق بر تمپلیت FILE 4 شیراز, G02 — P1 — فقدان خروجی اکسل ساب‌ریپورت‌های ابنیه (FILE 5) و برق (FILE 6), G03 — P1 — نقص خروجی چاپی و PDF رسمی، فقدان بلوک ۳ امضای دیجیتال و هش ممیزی, G04 — P2 — فیلترهای چندبعدی و عدم همگام‌سازی وضعیت در URL جهت اشتراک‌گذاری, G05 — P2 — نقص همگام‌سازی درخت تصمیم‌گیری (Decision Tree), G06 — P2 — فقدان آزمون‌های خودکار یکپارچه (Integration & Unit Tests) (+1 more)
+### Community 613 - "execution-record-rules.ts"
+Cohesion: 0.04
+Nodes (72): AhpWeightRow, policy, require, result, formatWeightDecimal(), formatWeightPercent(), CriteriaMetricsTable(), CriteriaWeightTable() (+64 more)
 
 ### Community 615 - "Gap-Spec-06-Auto-Daily-Rollup.Md"
 Cohesion: 0.18
@@ -4378,31 +4400,31 @@ Nodes (11): Data Model: Decision Support SAW Ranking (Phase 2), DecisionCase (li
 
 ### Community 616 - "Tasks: Site Inactivity Reasons, Conflict Guard, and Daily-Report Access Hardening"
 Cohesion: 0.11
-Nodes (19): Dependencies & Execution Order, Format: `[ID] [P?] [Story] Description`, Implementation Strategy, Incremental Delivery, MVP First (User Story 1 Only), Notes, Parallel Example: User Story 2, Parallel Opportunities (+11 more)
+Nodes (18): Dependencies & Execution Order, Format: `[ID] [P?] [Story] Description`, Implementation Strategy, Incremental Delivery, MVP First (User Story 1 Only), Notes, Parallel Example: User Story 2, Parallel Opportunities (+10 more)
 
-### Community 617 - "Research: Specialty Unit Reporting Source of Truth"
-Cohesion: 0.15
-Nodes (12): Decision 10 — New canonical API; legacy route unavailable to clients, Decision 11 — TDD and verification order, Decision 2 — Evolve the existing specialty report in place, Decision 3 — Unit pages own the report and all mutable day rows, Decision 4 — Explicit versions and immutable workflow events, Decision 5 — Reuse project report permissions and enforce SoD, Decision 6 — Effective-dated, immutable reporting configuration from project templates, Decision 7 — Normalized, many-source provenance (+4 more)
+### Community 617 - "test_document_revision_retention.py"
+Cohesion: 0.17
+Nodes (5): DocumentStatus, TestDocumentListFilters, TestDocumentRevisePermission, TestDocumentRevisionRetention, TestDocumentStatusAndIdentity
 
 ### Community 618 - "Implementation Plan: Contractor Stakeholder Select"
 Cohesion: 0.20
 Nodes (10): Complexity Tracking, Constitution Check, Documentation (this feature), Implementation Plan: Contractor Stakeholder Select, Phase 0 — Research outcome, Phase 1 — Design outcome, Project Structure, Source Code (repository root; proposed touchpoints, not edits) (+2 more)
 
 ### Community 619 - "Phase 0 Research: Warehouse Department Reports"
-Cohesion: 0.10
-Nodes (21): Unit, Meta, test_blank_measurement_unit_name_rejected(), test_duplicate_measurement_unit_name_rejected(), test_staff_cannot_create_measurement_unit(), test_steward_can_create_measurement_unit(), 1. Technology Choices & Frameworks, 2.1. Weekly Report Sheet 8: Cumulative Material Balance («بالانس تجمعی مصالح») (+13 more)
+Cohesion: 0.12
+Nodes (16): 1. Technology Choices & Frameworks, 2.1. Weekly Report Sheet 8: Cumulative Material Balance («بالانس تجمعی مصالح»), 2.2. Daily Report: Shiraz Site Format & Net Daily Balance, 2. Openpyxl Formula Syntax & Workbook Construction, 3.1. Business Rule, 3.2. Query Strategy, 3. Dynamic Opening Balance Calculation, 4.1. Error Code Specification (+8 more)
 
 ### Community 620 - "User Scenarios & Testing *(mandatory)*"
 Cohesion: 0.10
 Nodes (21): Assumptions, Canonical unit taxonomy, Dependencies, Edge Cases, Feature Specification: Specialty Unit Reporting Source of Truth, Functional Requirements, Key Entities *(include if feature involves data)*, Measurable Outcomes (+13 more)
 
-### Community 621 - "Specification Quality Checklist: Physical Progress Measurement, Strict Financial Governance, and Technical Approval Workflow"
-Cohesion: 0.29
-Nodes (5): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: Physical Progress Measurement, Strict Financial Governance, and Technical Approval Workflow
+### Community 621 - "test_offline_legacy_protection.py"
+Cohesion: 0.31
+Nodes (10): assert_derived_readonly(), snapshot(), test_by_date_cannot_accept_authored_derived_rows(), test_existing_summary_legacy_batch_rejects_derived_mutation(), test_invalid_new_header_rolls_back_shell_and_independent_item_succeeds(), test_legacy_batch_create_rejects_authored_activities_without_shell(), test_legacy_create_rejects_authored_activities_without_creating_report(), test_summary_child_writes_are_rejected_and_preserve_provenance() (+2 more)
 
-### Community 622 - "Research: Native Microsoft Project MPP Import"
-Cohesion: 0.11
-Nodes (13): 3. Job status, 4. Idempotency and isolation, 5. OpenAPI, API Contract: MSP Family Import (XML + MPP), API smoke (optional), Automated checks, Browser checklist, Out of scope for this quickstart (+5 more)
+### Community 622 - "UI Contract: MSP/P6 Import Wizard (MPP support)"
+Cohesion: 0.09
+Nodes (17): 1. Accepted formats, 2. Steps (unchanged structure), 3. Processing state (MPP and slow previews), 4. Warnings vs errors, 5. Permissions, 6. Accessibility, 7. Empty / rejection client pre-check, UI Contract: MSP/P6 Import Wizard (MPP support) (+9 more)
 
 ### Community 623 - "Feature Specification: Daily Report Lifecycle Lock"
 Cohesion: 0.14
@@ -4412,9 +4434,9 @@ Nodes (14): Assumptions, Edge Cases, Feature Specification: Daily Report Lifecyc
 Cohesion: 0.14
 Nodes (14): observed, both_families, expired_count, preserved_active_and_unexpired, repeated, bound_seconds, cutoff, deferred (+6 more)
 
-### Community 625 - "Implementation Plan: Daily Report Validation Codes and Unset Semantics"
-Cohesion: 0.18
-Nodes (11): Complexity Tracking, Constitution Check, Documentation (this feature), Implementation Plan: Daily Report Validation Codes and Unset Semantics, Phase 0: Research, Phase 1: Design and Contracts, Planning Verification, Project Structure (+3 more)
+### Community 625 - "Handoff: A.7-P5 Import Operations"
+Cohesion: 0.17
+Nodes (12): Authorized remediation — 2026-11-12, Completed, Current handoff — 2026-11-13 (Asia/Tehran), Handoff: A.7-P5 Import Operations, Historical handoff record, Implementation handoff — 2026-11-12, Not executed, Planning continuation — 2026-11-12 (+4 more)
 
 ### Community 626 - "matrix"
 Cohesion: 0.14
@@ -4422,7 +4444,7 @@ Nodes (14): matrix, admitted_failure, cleanup, duplicate_delivery, expiry, healt
 
 ### Community 627 - "Implementation Plan: Warehouse Department Reports"
 Cohesion: 0.06
-Nodes (30): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: Warehouse Department Reports, Architecture Decisions & Component Diagrams, Complexity Tracking, Constitution Check (+22 more)
+Nodes (28): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: Warehouse Department Reports, Architecture Decisions & Component Diagrams, Complexity Tracking, Documentation (this feature) (+20 more)
 
 ### Community 628 - "Contract: Decision Runs"
 Cohesion: 0.31
@@ -4440,7 +4462,7 @@ Nodes (8): args, fs, minimal, MINIMAL_TOKENS, path, projectRoot, tokensPath, wra
 Cohesion: 0.22
 Nodes (11): speckit-plan, Completion Report, Done When, Key rules, Mandatory Post-Execution Hooks, Outline, Phase 0: Outline & Research, Phase 1: Design & Contracts (+3 more)
 
-### Community 632 - "Decision: Decisions and workflow"
+### Community 632 - "speckit-specify"
 Cohesion: 0.24
 Nodes (11): speckit-specify, Completion Report, Done When, For AI Generation, Mandatory Post-Execution Hooks, Outline, Pre-Execution Checks, Quick Guidelines (+3 more)
 
@@ -4452,17 +4474,9 @@ Nodes (4): BurstAnonRateThrottle, BurstUserRateThrottle, LoginRateThrottle, Role
 Cohesion: 0.15
 Nodes (13): Assumptions and Sources, Edge Cases, Feature Specification for A.1.02 and A.1.04 — Reference-Day Reconciliation and Candidate Evidence, Functional Requirements, Key Entities, Measurable Outcomes, Owner decisions of 2026-11-24, Requirements (+5 more)
 
-### Community 635 - "Verification: A.7-P5 import operations"
-Cohesion: 0.14
-Nodes (14): Acceptance rerun — 2026-11-13 (Asia/Tehran), Cumulative application correction and frozen-tree regression, Evidence collected, Final correction evidence — 2026-11-13, Final document checks, Historical record — superseded by current verification above, Implement continuation — 2026-11-13 (Asia/Tehran), Independent planning invocation — 2026-11-12 (+6 more)
-
-### Community 636 - "Department"
-Cohesion: 0.51
-Nodes (7): Department, _list_url(), test_create_rejects_missing_inactive_foreign_and_non_contractor(), test_create_requires_active_contractor_ref_and_snapshots_name(), test_filter_by_contractor_ref_and_legacy_name(), test_historical_snapshot_survives_inactive(), test_warehouse_clears_contractor_ref()
-
-### Community 637 - "DepartmentActivityRecordViewSet"
-Cohesion: 0.17
-Nodes (4): DepartmentActivityRecordViewSet, Implementation for User Story 1, Phase 3: User Story 1 - Record warehouse material movement (Priority: P1) 🎯 MVP, Tests for User Story 1 ⚠️
+### Community 636 - "Evidence log"
+Cohesion: 0.15
+Nodes (11): hr_auth_client(), Baseline (T001 / T003), Evidence log, Final API suite (Phase 7), Foundational, Notes, Phase 7 polish, Typecheck (T055) (+3 more)
 
 ### Community 638 - "Contract: Department Activity Records (Warehouse Fields)"
 Cohesion: 0.15
@@ -4476,21 +4490,21 @@ Nodes (10): extractColorsFromTable(), extractCoreAttributes(), extractHexColors(
 Cohesion: 0.18
 Nodes (8): args, fs, minimal, MINIMAL_TOKENS, path, projectRoot, tokensPath, wrapStyle
 
-### Community 641 - "delivery-plan.tsx"
-Cohesion: 0.27
-Nodes (7): DeliveryPhase, deliveryPlan, DeliveryTask, DeliveryPlanPage(), Filter, formatDate(), number()
-
-### Community 642 - "Contract: Daily Report Summary API"
-Cohesion: 0.20
-Nodes (10): 1. Ensure / open summary by date, 2. List (unchanged path, semantic shift), 3. Disable blank create, 4. Retrieve / patch summary metadata, 5. Derived child collections — read-only, 6. Aggregation metadata (detail + by-date), 7. Specialty hooks (sub_reports), 8. Permissions (+2 more)
+### Community 642 - "requisition_service.py"
+Cohesion: 0.23
+Nodes (4): assign_items(), partial_approve_items(), put_item_on_hold(), log_partial_approve()
 
 ### Community 643 - "Decision: Create cost pool"
 Cohesion: 0.11
 Nodes (16): Action Taken, Authorization & Permissions, Context & Screen, Decision: Create cost pool, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions (+8 more)
 
-### Community 644 - "Quickstart and Verification: Standardized Daily Weather and Temperature"
-Cohesion: 0.18
-Nodes (11): 10. Final evidence report, 1. Local prerequisites, 2. Brownfield baseline and TDD order, 3. Migration safety and evidence, 4. Focused backend tests, 5. Direct API validation probes, 6. Aggregation verification, 7. PDF proof (+3 more)
+### Community 644 - "Decision: Request correction of locked report"
+Cohesion: 0.15
+Nodes (12): Component: DailyReportEditPage, Permission: edit_reports, Action Taken, Authorization & Permissions, Context & Screen, Decision: Request correction of locked report, Desired Result, Outcomes & Guards (+4 more)
+
+### Community 645 - "Decision: Review daily report"
+Cohesion: 0.17
+Nodes (12): Component: DailyReportEditPage, Permission: approve_reports, Action Taken, Authorization & Permissions, Context & Screen, Decision: Review daily report, Desired Result, Outcomes & Guards (+4 more)
 
 ### Community 646 - "Entities"
 Cohesion: 0.15
@@ -4503,6 +4517,10 @@ Nodes (11): name, image, ports, volumes, services, redis-test, volumes, miniodat
 ### Community 648 - "Contract: Budget versions"
 Cohesion: 0.20
 Nodes (11): Alert Center & Rule Engine Verification, Checklist, Sprint 13 UAT Sign-off Checklist, Executive KPI Panel Acceptance Testing, Load smoke (optional), Load Smoke KPI Testing Script, Preconditions, Sign-off (+3 more)
+
+### Community 649 - "test_quality_period_report.py"
+Cohesion: 0.18
+Nodes (4): HseEventKind, InspectionResult, TestHseAndPeriodReport, wbs_node()
 
 ### Community 650 - "ManagedContractType"
 Cohesion: 0.18
@@ -4528,13 +4546,13 @@ Nodes (11): الزامات کارکردی, خلاصه و دامنه, داستا�
 Cohesion: 0.18
 Nodes (11): الزامات کارکردی, خلاصه و دامنه, داستان ۱ — ثبت گزارش روزانه کامل (اولویت: P1), داستان ۲ — گردش تأیید و قفل (اولویت: P1), داستان ۳ — ثبت مصالح، ماشین‌آلات و حوادث (اولویت: P2), سناریوهای کاربری و آزمون, فرضیات و وابستگی‌ها, مشخصات: گزارش روزانه کارگاه (+3 more)
 
-### Community 656 - "Contract: correction_requests"
-Cohesion: 0.11
-Nodes (18): Contract: correction_requests, Contract: daily_report_header_and_rows, GET .../correction-requests/{correction_id}/, GET .../daily-reports/, GET .../daily-reports/{report_id}/correction-requests/, GET .../daily-reports/{report_id}/versions/, PATCH .../daily-reports/{report_id}/, PATCH .../daily-reports/{report_id}/activities/ (+10 more)
+### Community 656 - "Decision: Export daily report Excel (FILE 4)"
+Cohesion: 0.17
+Nodes (11): Component: DailyReportViewPage, Permission: `view_reports`, Action Taken, Authorization & Permissions, Context & Screen, Decision: Export daily report Excel (FILE 4), Outcomes & Guards, Source Evidence (+3 more)
 
-### Community 657 - "سناریوهای کاربری و آزمون"
-Cohesion: 0.50
-Nodes (4): داستان ۱ — ثبت و ارسال بودجه اولیه برای تصویب (اولویت: P1), داستان ۲ — تغییر بودجه فقط با گردش مصوب (اولویت: P1), داستان ۳ — نمایش مانده قابل تخصیص (اولویت: P2), سناریوهای کاربری و آزمون
+### Community 657 - "مشخصات: بودجه چندسطحی"
+Cohesion: 0.18
+Nodes (11): الزامات کارکردی, خلاصه و دامنه, داستان ۱ — ثبت و ارسال بودجه اولیه برای تصویب (اولویت: P1), داستان ۲ — تغییر بودجه فقط با گردش مصوب (اولویت: P1), داستان ۳ — نمایش مانده قابل تخصیص (اولویت: P2), سناریوهای کاربری و آزمون, فرضیات و وابستگی‌ها, مشخصات: بودجه چندسطحی (+3 more)
 
 ### Community 658 - "section-machinery.tsx"
 Cohesion: 0.18
@@ -4553,16 +4571,16 @@ Cohesion: 0.18
 Nodes (11): الزامات کارکردی, خلاصه و دامنه, داستان ۱ — محاسبه شاخص‌های EVM (اولویت: P1), داستان ۲ — پیش‌بینی پایان کار (اولویت: P2), داستان ۳ — شفافیت داده ناقص (اولویت: P1), سناریوهای کاربری و آزمون, فرضیات و وابستگی‌ها, مشخصات: ارزش کسب‌شده و کنترل پروژه (+3 more)
 
 ### Community 662 - "shadcn/ui Theming & Customization"
-Cohesion: 0.17
+Cohesion: 0.18
 Nodes (11): الزامات کارکردی, خلاصه و دامنه, داستان ۱ — ثبت و پیگیری ریسک (اولویت: P1), داستان ۲ — بازرسی و عدم انطباق (اولویت: P2), داستان ۳ — حادثه و شبه‌حادثه (اولویت: P2), سناریوهای کاربری و آزمون, فرضیات و وابستگی‌ها, مشخصات: ریسک، کیفیت و ایمنی (+3 more)
 
 ### Community 663 - "Feature Specification: Project Registration & Kickoff Gap Closure"
-Cohesion: 0.17
+Cohesion: 0.18
 Nodes (11): الزامات کارکردی, خلاصه و دامنه, داستان ۱ — ذی‌نفعان، جلسات و اقدامات (اولویت: P1), داستان ۲ — اسناد نسخه‌دار (اولویت: P1), داستان ۳ — تصمیم با چرایی و موتور گردش‌کار (اولویت: P1), سناریوهای کاربری و آزمون, فرضیات و وابستگی‌ها, مشخصات: ذی‌نفعان، اسناد، تصمیمات و گردش‌کار (+3 more)
 
-### Community 664 - "NotificationViewSet"
-Cohesion: 0.11
-Nodes (17): NotificationViewSet, API Contract — A.2 پیمانکاران فرعی, اعلان‌های درون‌برنامه‌ای A.2, ثبت، ویرایش و خطا, عملیات و مجوز, فیلتر و پاسخ فهرست, مسیرهای مالی مرتبط, Complexity Tracking (+9 more)
+### Community 664 - "test_decision_rationale.py"
+Cohesion: 0.27
+Nodes (3): _decision_payload(), TestDecisionProjectLinks, TestDecisionRationale
 
 ### Community 665 - "Asset Organization Guide"
 Cohesion: 0.31
@@ -4572,21 +4590,21 @@ Nodes (10): extractColorsFromTable(), extractCoreAttributes(), extractHexColors(
 Cohesion: 0.18
 Nodes (8): args, fs, minimal, MINIMAL_TOKENS, path, projectRoot, tokensPath, wrapStyle
 
-### Community 667 - "equipment"
-Cohesion: 0.10
-Nodes (18): equipment(), ۳. سکشن‌های فرم گزارش روزانه (Report Sections Grid Pattern), 1. Executive Summary, 2.1 Backend Foundation & Regression Suites (55 passed), 2.2 Concurrency & Locking Verification (11 passed), 2. Test Execution and Evidence Matrix, 3. Pending Endpoint Status (T006), 4. Justified Legacy Behavior Changes (+10 more)
+### Community 667 - "Decision: Create daily report (superseded)"
+Cohesion: 0.15
+Nodes (13): Component: Redirect →, Permission: `edit_reports` (historical; create control removed from list), Action Taken, Authorization & Permissions, Context & Screen, Decision: Create daily report (superseded), Desired Result, Outcomes & Guards (+5 more)
 
 ### Community 668 - "depends_on"
 Cohesion: 0.17
 Nodes (12): build, depends_on, ports, minio-test-init, postgres-test, rabbitmq-test, redis-test, condition (+4 more)
 
-### Community 669 - "Data Model: Site Inactivity Reasons, Conflict Guard, and Daily-Report Access Hardening"
-Cohesion: 0.12
-Nodes (16): 1. Inactivity Reason Vocabulary, 2. Daily Report — header fields touched by this feature, 3. Activity Row — inactive-day guard input, 4. Copy and localization artifacts (residual deltas), 5. Preserved behaviors (no change required), 6. Migration and Rollback, Conditional invariant (effective-state), Data Model: Site Inactivity Reasons, Conflict Guard, and Daily-Report Access Hardening (+8 more)
+### Community 669 - "Contract: Department Activity Records (Warehouse Fields)"
+Cohesion: 0.10
+Nodes (21): unit(), داستان کاربری US-DR-04: ثبت فعالیت‌های اجرایی روزانه متصل به WBS, داستان کاربری US-DR-05: ثبت نیروی انسانی ستادی و مستقیم کارگاه, داستان کاربری US-DR-06: ثبت ساعات کارکرد و توقفات ماشین‌آلات و تجهیزات, داستان کاربری US-DR-07: ثبت مصالح کارگاه و مغایرت‌گیری با حواله‌های انبار, داستان کاربری US-DR-08: ثبت تخصصی احجام بتن‌ریزی کارگاه (Concrete Logs), داستان کاربری US-DR-09: ثبت حوادث ایمنی، دستورکارها و موانع کاری (Incidents & Stoppages), داستان کاربری US-DR-10: الصاق تصاویر و مستندات میدانی به تفکیک فعالیت (+13 more)
 
-### Community 670 - "۲. داستان‌های کاربری اتمیک (Atomic User Stories)"
-Cohesion: 0.20
-Nodes (9): داستان کاربری US-DR-05: ثبت نیروی انسانی ستادی و مستقیم کارگاه, داستان کاربری US-DR-06: ثبت ساعات کارکرد و توقفات ماشین‌آلات و تجهیزات, داستان کاربری US-DR-07: ثبت مصالح کارگاه و مغایرت‌گیری با حواله‌های انبار, داستان کاربری US-DR-08: ثبت تخصصی احجام بتن‌ریزی کارگاه (Concrete Logs), داستان کاربری US-DR-09: ثبت حوادث ایمنی، دستورکارها و موانع کاری (Incidents & Stoppages), داستان کاربری US-DR-10: الصاق تصاویر و مستندات میدانی به تفکیک فعالیت, سند مشخصات فنی اتمیک: ردیف‌ها و سکشن‌های فرزند گزارش روزانه, ۱. هدف و دامنه (+1 more)
+### Community 670 - "Decision: Inspect report versions"
+Cohesion: 0.17
+Nodes (11): Component: DailyReportViewPage, Action Taken, Authorization & Permissions, Context & Screen, Decision: Inspect report versions, Desired Result, Outcomes & Guards, Source Evidence (+3 more)
 
 ### Community 671 - "Logo Style Guide"
 Cohesion: 0.17
@@ -4594,7 +4612,7 @@ Nodes (11): Commands, Disabling, Guardrails, Handoff, Idea Assessment Pipeline E
 
 ### Community 672 - "Tasks: Warehouse Report Fields"
 Cohesion: 0.07
-Nodes (26): Dependencies & Execution Order, Format: `[ID] [P?] [Story] Description`, Implementation for User Story 2, Implementation for User Story 3, Implementation Strategy, Incremental Delivery, MVP First (User Story 1 Only), Notes (+18 more)
+Nodes (29): Dependencies & Execution Order, Format: `[ID] [P?] [Story] Description`, Implementation, Implementation for User Story 2, Implementation for User Story 3, Implementation Strategy, Incremental Delivery, MVP First (User Story 1 Only) (+21 more)
 
 ### Community 673 - "Decision: Create project change request"
 Cohesion: 0.17
@@ -4624,21 +4642,33 @@ Nodes (8): Data Model: A.7-P1 Reference Project, ManagedContractType, Organizati
 Cohesion: 0.17
 Nodes (11): command, env_file, image, init, name, command, image, ports (+3 more)
 
-### Community 680 - "۲. یافته‌های تفصیلی و شواهد کد (Detailed Findings & Code Evidence)"
-Cohesion: 0.20
-Nodes (9): G01 — P1 — بازگرداندن خطای ۴۰۴ در متد `GET /daily-reports/by-date/` و نادیده گرفتن پارامتر `shift`, G02 — P1 — عدم تجمیع کلیدمحور نیروی انسانی بر مبنای `(job_title, contractor)` و فقدان فیلد پیمانکار در `DailyReportLabor`, G03 — P1 — مغایرت کد خطای رد ردیف مشتق‌شده و نشت گرید ویرایش در `DailyReportForm.tsx`, G05 — P2 — عدم نمایش بنر سبز «تکمیل و تجمیع موفق تمام دیسیپلین‌ها» در فرانت‌اند, G06 — P2 — مغایرت در ثبت برچسب بازنویسی شرایط جوی (`overridden_by_manager`), G07 — P2 — عدم ارائه تاریخ شمسی تجمیع در متادیتا و فقدان خلاصه‌سازی مصالح به تفکیک جنس, سند نهایی ارزیابی شکاف‌ها و تحلیل انطباق: موتور تجمیع خودکار ساب‌ریپورت‌ها در گزارش جامع روزانه, ۲. یافته‌های تفصیلی و شواهد کد (Detailed Findings & Code Evidence) (+1 more)
+### Community 680 - "Decision: Create department activity record"
+Cohesion: 0.07
+Nodes (25): BusinessBuildingsRoute(), Action Taken, Authorization & Permissions, Context & Screen, Decision: Create department activity record, Desired Result, Outcomes & Guards, Source Evidence (+17 more)
 
-### Community 681 - "Decision: Recover an expired session"
-Cohesion: 0.25
-Nodes (7): Action Taken, Authorization & Permissions, Decision: Recover an expired session, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 681 - "Quickstart: Automated Project Daily Report Summary"
+Cohesion: 0.17
+Nodes (12): 1. No project-level «گزارش جدید», 2. Specialty authoring still works, 3. Auto summary for date D, 4. Aggregation update, 5. Empty / no specialty day, 6. Read-only derived rows, 7. Summary metadata survives rebuild, 8. Permissions (+4 more)
+
+### Community 682 - "Ranking Reference Implementation Evidence"
+Cohesion: 0.15
+Nodes (13): Acceptance scenario reconciliation, Constitution and limits, Final result, Foundation, Functional requirement reconciliation, Phase 8: T049 observation completeness, Phase 8: T050 strict evidence provenance and final result, Ranking Reference Implementation Evidence (+5 more)
 
 ### Community 683 - "[navigate-alerts]/README.md"
 Cohesion: 0.03
 Nodes (65): ProjectAlertsPage(), Action Taken, Authorization & Permissions, Context & Screen, Decision: Acknowledge alert(s), Desired Result, Outcomes & Guards, Source Evidence (+57 more)
 
+### Community 684 - "login/README.md"
+Cohesion: 0.01
+Nodes (136): Action Taken, Authorization & Permissions, Context & Screen, Decision: Change language, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions (+128 more)
+
 ### Community 685 - "Tasks: Daily Report Lifecycle Lock"
-Cohesion: 0.12
-Nodes (17): Dependencies & Execution Order, Format: `[ID] [P?] [Story] Description`, Implementation for User Story 1, Implementation for User Story 4, Parallel Example: User Story 4, Parallel Opportunities, Phase 1: Setup (Shared Infrastructure & Baselines), Phase 2: Foundational (Blocking Prerequisites) (+9 more)
+Cohesion: 0.11
+Nodes (19): Format: `[ID] [P?] [Story] Description`, Implementation for User Story 1, Implementation for User Story 4, Implementation Strategy, Incremental Delivery, MVP First (User Story 1 Only), Parallel Example: User Story 4, Parallel Opportunities (+11 more)
+
+### Community 686 - "[view-report]/README.md"
+Cohesion: 0.06
+Nodes (16): Component: DailyReportViewPage, Action Taken, Authorization & Permissions, Context & Screen, Decision: Retry failed load, Desired Result, Outcomes & Guards, Source Evidence (+8 more)
 
 ### Community 687 - "Banner Sizes & Art Direction Styles Reference"
 Cohesion: 0.29
@@ -4673,12 +4703,12 @@ Cohesion: 0.29
 Nodes (10): speckit-assess-decide, If needs-clarification, Scorecard, Verdict & Rationale, Decide: Go, Clarify, or Kill, Execution, Guardrails, Prerequisites (+2 more)
 
 ### Community 697 - "django_apps"
-Cohesion: 0.20
-Nodes (3): AuditConfig, BusinessMetaConfig, NotificationsConfig
+Cohesion: 0.03
+Nodes (25): AuditConfig, BusinessMetaConfig, CashFlowConfig, CommonConfig, ContractsConfig, CostControlConfig, DecisionSupportConfig, DocumentsConfig (+17 more)
 
-### Community 698 - "test_sync_operations_api.py"
-Cohesion: 0.36
-Nodes (6): create_report(), enable_v2_sync(), endpoint(), test_independent_operations_commit_and_invalid_header_leaves_no_shell(), test_reordered_results_still_identify_operations_by_id(), 2.1 Backend Tests & Migrations
+### Community 698 - "Research: A6-P3 team and account lifecycle"
+Cohesion: 0.17
+Nodes (11): Decision: Account status is the visible source, and sign-in follows it, Decision: An invitation is the same membership until it is connected, Decision: Duplicate and concurrent adds leave one membership, Decision: Keep one person and one membership row, Decision: Membership status keeps its current values, Decision: New actions append to the existing base history, Decision: Real delivery uses the existing settings and never pretends, Decision: Removal is a status change (+3 more)
 
 ### Community 699 - "نیازمندی‌های مرجع و وضعیت تاریخی"
 Cohesion: 0.17
@@ -4688,9 +4718,9 @@ Nodes (12): A6-R09 — فهرست نقش‌های پایه و مجوزهای ق�
 Cohesion: 0.11
 Nodes (18): FR-001 — W02, FR-002 — W02, FR-003 — W02, FR-004 — W02, FR-005 — W02, FR-006 — W02, FR-007 — W02, FR-008 — W02 (+10 more)
 
-### Community 701 - "test_offline_sync_migrations.py"
-Cohesion: 0.29
-Nodes (7): _executor(), _snapshot(), test_expand_preserves_historical_data_and_backfills_tokens(), test_receipt_schema_enforces_scoped_operation_identity(), test_receipt_survives_old_application_reads_and_enforces_identity(), Migration evidence (T073), T007 — migration baseline RED
+### Community 701 - "Decision: Discard failed queued item"
+Cohesion: 0.17
+Nodes (11): Component: SyncConflictsPage, Action Taken, Authorization & Permissions, Context & Screen, Decision: Discard failed queued item, Desired Result, Outcomes & Guards, Source Evidence (+3 more)
 
 ### Community 702 - "reports_documentation/01-core-requirements-and-excel-blueprints/07-گزارش روزانه کارگاه.md"
 Cohesion: 0.12
@@ -4733,44 +4763,36 @@ Cohesion: 0.21
 Nodes (13): cgroup, command, healthcheck, image, init, volumes, interval, retries (+5 more)
 
 ### Community 713 - "Implementation Plan: Warehouse Report Fields"
-Cohesion: 0.05
-Nodes (34): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: Warehouse Report Fields, consumption_location (محل مصرف), material_type (نوع مصالح), quantity_in (ورودی) (+26 more)
+Cohesion: 0.07
+Nodes (26): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: Warehouse Report Fields, Complexity Tracking, Constitution Check, Documentation (this feature) (+18 more)
 
-### Community 714 - "Contract: Navigation & Portfolio"
+### Community 714 - "MeetingMinutesSerializer"
 Cohesion: 0.20
-Nodes (9): Activity detail embeds, Contract: Navigation & Portfolio, Drill-up from daily report, Errors, Navigation Drill-up (<=3 Steps), Portfolio summary, Response 200, Response 200 (+1 more)
+Nodes (4): MeetingMinutesSerializer, Meta, attachment_url_for_display(), MeetingMinutesViewSet
 
 ### Community 715 - "open-budget-tab/README.md"
 Cohesion: 0.09
 Nodes (16): Action Taken, Authorization & Permissions, Context & Screen, Decision: Reject budget version, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions (+8 more)
 
-### Community 716 - "Contract: baselines_and_change_requests"
-Cohesion: 0.20
-Nodes (10): Contract: baselines_and_change_requests, GET .../baselines/, PATCH .../activities/{id}/, PATCH .../schedule-change-requests/{id}/, POST .../baselines/, POST .../baselines/{baseline_id}/approve-lock/, POST .../schedule-change-requests/, POST .../schedule-change-requests/{id}/approve/ (+2 more)
+### Community 716 - "AuditSoftDeleteModel"
+Cohesion: 0.10
+Nodes (15): AllObjectsManager, AuditSoftDeleteModel, Meta, SoftDeleteManager, SoftDeleteQuerySet, notifications(), Complexity Tracking, Constitution Check (+7 more)
 
 ### Community 717 - "Implementation Plan: Multi-Level Budget Gap Closure"
-Cohesion: 0.20
-Nodes (9): Complexity Tracking, Constitution Check, Documentation (this feature), Implementation Plan: Multi-Level Budget Gap Closure, Project Structure, Source Code (repository root), Summary, Quickstart: Multi-Level Budget Verification Guide (+1 more)
+Cohesion: 0.12
+Nodes (17): Specification Quality Checklist: Multi-Level Budget, Assumptions, Multi-Level Budget Edge Cases & Ceiling Invariants, Feature Specification: Multi-Level Budget Gap Closure, FR-BUD Multi-Level Budget Requirements, Functional Requirements, Gap Analysis (current vs FR-BUD), Key Entities (+9 more)
 
-### Community 718 - "Quickstart: A6-P6 delivery acceptance"
-Cohesion: 0.20
-Nodes (10): 1. History handoff, 2. Direct-request matrix, 3. Browser path, 4. Live file service, 5. Live invite or recovery send, 6. Blocking defect, 7. Guide and minutes, Expected outcome (+2 more)
-
-### Community 719 - "Handoff: A.7-P5 Import Operations"
-Cohesion: 0.17
-Nodes (12): Authorized remediation — 2026-11-12, Completed, Current handoff — 2026-11-13 (Asia/Tehran), Handoff: A.7-P5 Import Operations, Historical handoff record, Implementation handoff — 2026-11-12, Not executed, Planning continuation — 2026-11-12 (+4 more)
+### Community 719 - "Decision: Edit barriers record"
+Cohesion: 0.22
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Edit barriers record, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
 ### Community 720 - "Implementation Plan: Reliable Schedule Import Operations"
 Cohesion: 0.17
 Nodes (12): Authorized analysis remediation — 2026-11-12, Complexity Tracking, Constitution Check, Documentation (this feature), Implementation Plan: Reliable Schedule Import Operations, Implementation sequence for later task generation, Phase 0 — Research decisions, Phase 1 — Design (+4 more)
 
-### Community 721 - "Specification Quality Checklist: Native Microsoft Project MPP Import"
-Cohesion: 0.20
-Nodes (8): Content Quality, Feature Readiness, Iteration 1 (2026-10-20), Iteration 2 (2026-10-20) — after Q1: C, Notes, Requirement Completeness, Specification Quality Checklist: Native Microsoft Project MPP Import, Validation Notes
-
-### Community 722 - "Implementation Plan: Standardized Daily Weather and Temperature"
-Cohesion: 0.20
-Nodes (10): Complexity Tracking, Constitution Check, Documentation (this feature), Implementation Plan: Standardized Daily Weather and Temperature, Phase 0 — Research Outcome, Phase 1 — Design Outcome, Project Structure, Source Code (repository root; planned touchpoints) (+2 more)
+### Community 722 - "[open-machinery-department]/README.md"
+Cohesion: 0.17
+Nodes (7): Action Taken, Authorization & Permissions, Decision: Machinery department activity, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
 ### Community 724 - "Check brand context extraction"
 Cohesion: 0.20
@@ -4792,9 +4814,9 @@ Nodes (10): rateLimit, rateLimit, middlewares, rateLimit, api-read-ratelimit, ap
 Cohesion: 0.20
 Nodes (10): main, sans, web, certResolver, domains, entryPoints, priority, rule (+2 more)
 
-### Community 730 - "Entities"
+### Community 730 - "Implementation Plan: Decision Support AHP Criteria Weighting (Phase 4)"
 Cohesion: 0.17
-Nodes (11): DailyReport (existing — extend), DailyReportActivity (existing — extend), DailyReportCorrectionRequest (new), DailyReportIncident / Site event (existing — extend), DailyReportLabor (existing — extend), DailyReportMaterial (existing — extend), Data Model: Daily Site Report Gap Closure, Entities (+3 more)
+Nodes (12): Implementation Plan: Decision Support AHP Criteria Weighting (Phase 4), AHP Pairwise Reciprocal Matrix & Consistency Ratio, Complexity Tracking, Constitution Check, Documentation (this feature), Immutable Execution Snapshot Integrity, Phase 0 — Research, Phase 1 — Design (+4 more)
 
 ### Community 734 - "test_fr_rpt_roles.py"
 Cohesion: 0.27
@@ -4804,21 +4826,25 @@ Nodes (10): Core Principles, Governance, [PRINCIPLE_1_NAME], [PRINCIPLE_2_NAME],
 Cohesion: 0.20
 Nodes (9): گزارش ممیزی کیفی و ارزیابی کاربر نهایی — بسته B03: برابری Excel/PDF با فرم مرجع, ۱. ارزیابی از دیدگاه کاربر نهایی (End-User Persona Perspective), ۱.۱. پرسونای سرپرست کارگاه و مسئول دفتر فنی (Site Engineer / Technical Office), ۱.۲. پرسونای مدیر پروژه، ناظر و کارفرما (Supervisor / Client / Auditor), ۲. ارزیابی انطباق فنی و تضمین کیفیت (QA & Technical Verification), ۲.۱. وضعیت سرویس‌های زنده (:5173 و :8000), ۲.۲. نتایج ارزیابی کد و شواهد فنی, ۳. ماتریس عیوب و شکاف‌های شناسایی‌شده (Defects Register — B03) (+1 more)
 
-### Community 736 - "StakeholderSerializer"
-Cohesion: 0.15
-Nodes (7): normalize_stakeholder_role(), StakeholderSerializer, Meta, StakeholderViewSet, Implementation for User Story 1, Phase 3: User Story 1 — Stakeholders, meetings, and actions (Priority: P1) 🎯 MVP, Tests for User Story 1 (TDD — FAIL before implement)
+### Community 736 - "Decision: Filter or change the displayed view"
+Cohesion: 0.22
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Filter or change the displayed view, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 737 - "Contract: Unit-Report Section API (feature 033)"
-Cohesion: 0.20
-Nodes (10): 1. Executed activities (Buildings / Electrical / Mechanical), 2. Labor (all units' applicable sections), 3. Machinery (Machinery unit), 4. Materials (Warehouse unit), 5. Concrete (Buildings / Mechanical as configured), 6. Structured narrative (issues/barriers, visits, HSE, general notes), 7. Attachments (activity images), 8. Permissions (+2 more)
+### Community 737 - "Decision: Resolve a barrier"
+Cohesion: 0.22
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Resolve a barrier, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+
+### Community 738 - "Decision: Approve daily report"
+Cohesion: 0.17
+Nodes (12): Component: DailyReportEditPage, Permission: approve_reports, Action Taken, Authorization & Permissions, Context & Screen, Decision: Approve daily report, Desired Result, Outcomes & Guards (+4 more)
 
 ### Community 739 - "Decision: Registration validation fails"
 Cohesion: 0.29
 Nodes (7): Payment Create API, Payment Duplicate Document Guard, Payment Duplicate Exception Override, Partial Installment Payments, Payment Commitment Cap, Payment Entity Extension, FR-CST-004: Payment Duplicate Document Guard
 
-### Community 740 - "test_sync_operation_idempotency.py"
-Cohesion: 0.33
-Nodes (6): enable_v2_sync(), endpoint(), post(), test_create_edit_delete_chain_replays_without_duplicate_rows(), test_missing_and_cyclic_dependencies_do_not_mutate(), test_offline_create_then_edit_in_one_batch_resolves_client_row()
+### Community 740 - "Decisions"
+Cohesion: 0.13
+Nodes (14): Current state (codebase), D10 — Placement in codebase, D1 — Measurement definition as versioned entity on Activity, D2 — Default method for existing activities, D3 — Four-way progress semantics, D4 — Reject >100% (replace clamp-as-success), D5 — Technical approval vs photo evidence, D6 — Incomplete weighted milestones (+6 more)
 
 ### Community 741 - "Logo Design Reference"
 Cohesion: 0.20
@@ -4829,24 +4855,24 @@ Cohesion: 0.25
 Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Remove dependency, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
 ### Community 743 - "Research: Independent DEMATEL"
-Cohesion: 0.05
-Nodes (41): Contract: DEMATEL Calculation and Frozen Result, Independent numerical acceptance references, Reliability policy v1, Required calculation, Successful result shape, Contract: DEMATEL Workspace and History, Input and permission experience, Required browser acceptance (+33 more)
+Cohesion: 0.06
+Nodes (36): Contract: DEMATEL Calculation and Frozen Result, Independent numerical acceptance references, Reliability policy v1, Required calculation, Successful result shape, Data Model: DEMATEL, Existing DecisionCase, Existing DecisionRun (+28 more)
 
 ### Community 744 - "023-decision-ism/tasks.md"
-Cohesion: 0.05
-Nodes (43): Algorithm contract, Completed result shape, Contract: ISM Derivation and Immutable Result, Frozen run envelope and compatibility, Independent reference networks, Contract: ISM Editor, Layers and History, Current result and failure, Entry and criterion operations (+35 more)
+Cohesion: 0.06
+Nodes (33): Algorithm contract, Completed result shape, Contract: ISM Derivation and Immutable Result, Frozen run envelope and compatibility, Independent reference networks, Contract: ISM Editor, Layers and History, Current result and failure, Entry and criterion operations (+25 more)
 
 ### Community 745 - "024-decision-execution-records/plan.md"
-Cohesion: 0.06
-Nodes (36): Ambiguous execution outcomes and recovery, Contract: Execution and History API, Execute request and authoritative state, Existing response envelope, Existing routes and authorization, List and detail read contract, Required backend acceptance slices, Behavioral test matrix (+28 more)
+Cohesion: 0.09
+Nodes (22): Ambiguous execution outcomes and recovery, Contract: Execution and History API, Execute request and authoritative state, Existing response envelope, Existing routes and authorization, List and detail read contract, Required backend acceptance slices, Classification boundaries (+14 more)
 
 ### Community 746 - "Decision: Filter or change the displayed view"
-Cohesion: 0.22
+Cohesion: 0.25
 Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Filter or change the displayed view, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 747 - "Decision: Download daily activity report"
-Cohesion: 0.22
-Nodes (9): Action Taken, Authorization & Permissions, Context & Screen, Decision: Download daily activity report, Desired Result, Outcomes & Guards, Resulting Route / Screen, Source Evidence (+1 more)
+### Community 747 - "Quickstart & Validation: AHP Criteria Weighting"
+Cohesion: 0.17
+Nodes (11): Quickstart & Validation: AHP Criteria Weighting, AHP Pairwise Reciprocal Matrix & Consistency Ratio, Backend acceptance/regression, Browser acceptance, Convergence implementation result (2026-10-11), Existing frontend helper baseline, Existing numerical baseline, Frontend gates (+3 more)
 
 ### Community 748 - "api"
 Cohesion: 0.18
@@ -4872,17 +4898,17 @@ Nodes (10): 1. List Sub-Reports, 2. Create Sub-Report, 3. Retrieve Sub-Report, 4
 Cohesion: 0.22
 Nodes (8): Authorization, Behaviors, Contract: By-Date Daily Report Access & Auto-Provisioning, Endpoint: `GET /api/v1/projects/{project_pk}/daily-reports/by-date/`, Endpoint: `POST /api/v1/projects/{project_pk}/daily-reports/` (Manual Blank Creation), Query Parameters, Rejection Contract (HTTP 400 Bad Request), Success Response (HTTP 200 OK)
 
-### Community 754 - "Contract: access history"
-Cohesion: 0.20
-Nodes (7): Contract: access history, Errors, Organization history, Project history, Browser, Quickstart: A6-P5 access history, Scenarios
+### Community 754 - "Implementation Plan: Specialty Unit Reporting Source of Truth"
+Cohesion: 0.17
+Nodes (12): Complexity Tracking, Constitution Check, Documentation (this feature), Implementation Plan: Specialty Unit Reporting Source of Truth, Implementation Strategy and Ordering, Phase 0 — Research Outcome, Phase 1 — Design Outcome, Project Structure (+4 more)
 
 ### Community 755 - "APIs"
 Cohesion: 0.18
 Nodes (11): APIs, Communication plan, Contact redaction, Contract: Stakeholders, Communication Plan & Meeting Actions, Create/update body (extras), Influence–interest matrix, Meeting actions, Meetings (existing, extended) (+3 more)
 
 ### Community 756 - "inventory/tests.py"
-Cohesion: 0.02
-Nodes (107): unit(), _DepartmentActivityDataBase, DepartmentActivityImportView, DepartmentActivityWeeklyReportView, _parse_query_date(), to_persian_digits(), WarehouseBalanceView, _adjust_column_widths() (+99 more)
+Cohesion: 0.08
+Nodes (31): _adjust_column_widths(), department_display_label(), export_activities_to_xlsx(), export_headers_for_department(), generate_activity_report_pdf(), handle_documentBegin(), generate_daily_activity_report_xlsx(), generate_weekly_activity_report_xlsx() (+23 more)
 
 ### Community 757 - "Decision: Reject project"
 Cohesion: 0.18
@@ -4908,17 +4934,17 @@ Nodes (9): Component Tokens, Usage Example, Alert Tokens, Badge Tokens, Button T
 Cohesion: 0.22
 Nodes (9): Slide Strategies, Common Structures, Duarte Sparkline Pattern, Matching Strategy to Context, Product Demo (6 slides), Sales Pitch (9 slides), Search Commands, Strategy Selection (+1 more)
 
-### Community 763 - "Contract: Project Capability Settings"
+### Community 763 - "speckit-assess-intake"
 Cohesion: 0.42
 Nodes (9): speckit-assess-intake, Execution, Guardrails, Intake an Idea, Prerequisites, Safety When Fetching URLs, Slug Resolution, URL Trust Policy (+1 more)
 
 ### Community 766 - "UI Contract: Standardized Daily Weather and Temperature"
-Cohesion: 0.18
-Nodes (11): 1. Covered daily-report surfaces, 2. Weather selector, 3. Temperature interaction, 4. Weather-impact notes, 5. Read-only display and PDF handoff, 6. Offline compatibility, 8. Acceptance scenarios, Immediate validation (+3 more)
+Cohesion: 0.17
+Nodes (12): 1. Covered daily-report surfaces, 2. Weather selector, 3. Temperature interaction, 4. Weather-impact notes, 5. Read-only display and PDF handoff, 6. Offline compatibility, 7. Localization and accessibility, 8. Acceptance scenarios (+4 more)
 
-### Community 767 - "Decision: Create cash transaction"
-Cohesion: 0.22
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Create cash transaction, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 767 - "Decision: Edit report sections"
+Cohesion: 0.17
+Nodes (12): Component: DailyReportEditPage, Permission: edit_reports, Action Taken, Authorization & Permissions, Context & Screen, Decision: Edit report sections, Desired Result, Outcomes & Guards (+4 more)
 
 ### Community 768 - "Implementation Plan: Daily Report Lifecycle Lock"
 Cohesion: 0.17
@@ -4932,13 +4958,13 @@ Nodes (8): گزارش ممیزی کیفی و ارزیابی کاربر نهای�
 Cohesion: 0.15
 Nodes (13): Assumptions, Edge Cases, Feature Specification: Daily Report Validation Codes and Unset Semantics, Functional Requirements, Key Entities *(include if feature involves data)*, Measurable Outcomes, Requirements *(mandatory)*, Scope Boundaries (+5 more)
 
-### Community 771 - "۲. یافته‌های تفصیلی و شواهد کد (Detailed Findings & Code Evidence)"
+### Community 771 - "Decision: Attach activity photo"
 Cohesion: 0.17
-Nodes (11): G01 — P1 — نقض صریح حاکمیت مالی در صورت‌وضعیت‌ها (`IPC`): محاسبه مبالغ بر پایه پیشرفت ادعایی به جای پیشرفت تأییدشده ناظر, G02 — P1 — عدم اعتبارسنجی روش اندازه‌گیری هنگام ثبت پیشرفت روزانه و نادیده‌گرفتن خاموش در تسک Celery, G03 — P1 — نشت پیشرفت بالای ۱۰۰٪ در گزارش‌های روزانه و عدم صدور خطای سنکرون `400 progress_exceeds_100` با پیام مصوب, G04 — P1 — فقدان اکشن تعاملی تأیید فنی ناظر (`technicalApproveProgress`) در رابط کاربری کلاینت, G05 — P1 — نقصان شدید ویرایشگر روش اندازه‌گیری (`MeasurementEditor.tsx`) در پشتیبانی از مایلستون‌ها و مستندات, G06 — P2 — مغایرت در نام‌گذاری Enum روش‌ها و غیبت روش مایلستون در گزارش روزانه, G07 — P2 — عدم محاسبه و ارائه حجم فیزیکی دوره (`period_quantity`) در تفکیک ۴ گانه, سند نهایی ارزیابی شکاف‌ها و تحلیل انطباق: روش‌های اندازه‌گیری و پیشرفت فیزیکی ۴ گانه (+3 more)
+Nodes (12): Component: DailyReportEditPage, Permission: IsAuthenticated; project membership for storage URL; edit_reports for saving row, Action Taken, Authorization & Permissions, Context & Screen, Decision: Attach activity photo, Desired Result, Outcomes & Guards (+4 more)
 
-### Community 772 - "Decision: Delete manual cash transaction"
-Cohesion: 0.22
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Delete manual cash transaction, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 772 - "[open-requisition]/README.md"
+Cohesion: 0.07
+Nodes (24): Action Taken, Authorization & Permissions, Context & Screen, Decision: Hold requisition item, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions (+16 more)
 
 ### Community 773 - "Stage 1 Discovery — Phase A.1"
 Cohesion: 0.14
@@ -4988,9 +5014,9 @@ Nodes (8): api, address, healthCheck, interval, path, timeout, web, address
 Cohesion: 0.01
 Nodes (263): 10. تفاوت با سیستم‌های رایج, 10. خلاصه کل سیستم (خیلی ساده), 10. داشبورد اقتصادی پروژه, 10. دامنه نهم: جریان نقدی, 10. مدیریت جریان نقدی, 10. مشکلات و موانع, 10. پیشنهاد برای نمایش در نرم‌افزار, 10. کاربردهای واقعی (+255 more)
 
-### Community 789 - "Stakeholder"
+### Community 789 - "Project"
 Cohesion: 0.03
-Nodes (67): LaborCampReport, Meta, BaseLaborCampEntrySerializer, Meta, LaborCampSerializer, Meta, activity_row(), contractor() (+59 more)
+Nodes (51): Command, Command, run_seed(), assign_project_role(), Command, ensure_reference_projects(), ensure_system_roles(), run_seed_test_roles() (+43 more)
 
 ### Community 790 - "drain"
 Cohesion: 0.33
@@ -5000,49 +5026,49 @@ Nodes (11): drain, bound_seconds, cutoff, deferred, elapsed_seconds, n, operatio
 Cohesion: 0.33
 Nodes (11): later_cohort, bound_seconds, cutoff, deferred, elapsed_seconds, n, operation, processed_ids (+3 more)
 
-### Community 792 - "Quickstart Validation: Core Domain Principles & Glossary"
-Cohesion: 0.22
-Nodes (9): If needs-clarification, Scorecard, Verdict & Rationale, Decide: Go, Clarify, or Kill, Execution, Guardrails, Prerequisites, If go — Handoff to `__SPECKIT_COMMAND_SPECIFY__` (+1 more)
+### Community 792 - "ahp-pairwise-matrix.md"
+Cohesion: 0.18
+Nodes (9): Contract: AHP Inputs, Execution and History, Draft and run requests, HTTP 400 envelope, Strict execution validation, Contract: AHP Run Snapshot and Result, Fixtures, Numerical contract, Required result fields (+1 more)
 
 ### Community 793 - "observed"
 Cohesion: 0.18
 Nodes (11): observed, cases, heavy_input_rejected_without_job, heavy_source_bytes, synchronous, observed, status, observed (+3 more)
 
-### Community 794 - "Data Model: hr_capacity"
-Cohesion: 0.16
-Nodes (13): Over-Allocation Conflict Detection, Wage Rate ACL and Field Masking, Data Model: hr_capacity, ApprovedLaborRate, CapacityException, ProjectMember, ResourceAllocation, Expected outcomes (+5 more)
+### Community 794 - "Data Model: Traceable Decision Execution Records"
+Cohesion: 0.18
+Nodes (11): Authoritative backend execution, Client save–execute–recover, Data Model: Traceable Decision Execution Records, DecisionCase — live editable source, DecisionRun — one persisted attempt, Frozen input / output payloads, Historical navigation, Persistence design (+3 more)
 
 ### Community 795 - "Stage 1.2 QA Verification Report: Requirement B06 — بسته تحویل و پذیرش اولیه کارفرما"
 Cohesion: 0.22
 Nodes (8): 1. شناسه و مشخصات ارزیابی (Requirement Identity & Assessment Scope), 2. ارزیابی از دیدگاه پرسوناها و کاربران نهایی (End-User Personas & QA Evaluation), 3. ماتریس نقص‌ها و شکاف‌های احراز شده (Identified Defects & QA Gaps), 4. نتیجه نهایی کنترل کیفیت (QA Verdict), Stage 1.2 QA Verification Report: Requirement B06 — بسته تحویل و پذیرش اولیه کارفرما, ۲.۱. پرسونای کارفرما و نماینده عالی پروژه (Employer / Client Representative), ۲.۲. پرسونای بازرس مستقل و مهندس کنترل کیفیت (Independent Auditor / QA Engineer), ۲.۳. پرسونای مهندس اجرا / تهیه‌کننده گزارش کارگاهی (Field Engineer / Report Preparer)
 
-### Community 796 - "Decision: Edit manual cash transaction"
-Cohesion: 0.22
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Edit manual cash transaction, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 796 - "[navigate-cash-flow]/README.md"
+Cohesion: 0.03
+Nodes (56): Action Taken, Authorization & Permissions, Context & Screen, Decision: Adjust monthly forecast, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions (+48 more)
 
-### Community 797 - "Decision: Filter or change the displayed view"
-Cohesion: 0.22
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Filter or change the displayed view, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 797 - "Research: Daily Report Lifecycle Lock"
+Cohesion: 0.18
+Nodes (10): Auto-summary boundary, Correction cancellation UI, Correction transition serialization, Model-aware correction cloning, Research: Daily Report Lifecycle Lock, Shared quantity presentation, Source-discipline compatibility, Verification strategy (+2 more)
 
 ### Community 798 - "ردیابی نهایی A.7"
 Cohesion: 0.03
 Nodes (57): D01 — ماتریس نمونه، نگاشت و اختلاف‌ها, D02 — آمادگی محیط واقعی تبدیل و worker, D03 — آزمون مرورگری یک پروژه مرجع, D04 — نسخه تحویلی، راهنمای تست و نتیجه پذیرش, I01 — پذیرش MPP، MSP XML و P6 XER, I02 — جریان انتخاب، پیش‌نمایش، تأیید، پیشرفت و نتیجه, I03 — یکسان بودن تفسیر پیش‌نمایش و ثبت, I04 — حفظ کامل داده‌های پشتیبانی‌شده فایل (+49 more)
 
-### Community 799 - "Evidence log"
-Cohesion: 0.15
-Nodes (11): hr_auth_client(), Baseline (T001 / T003), Evidence log, Final API suite (Phase 7), Foundational, Notes, Phase 7 polish, Typecheck (T055) (+3 more)
+### Community 799 - "Implementation Plan: Daily Report Validation Codes and Unset Semantics"
+Cohesion: 0.18
+Nodes (11): Complexity Tracking, Constitution Check, Documentation (this feature), Implementation Plan: Daily Report Validation Codes and Unset Semantics, Phase 0: Research, Phase 1: Design and Contracts, Planning Verification, Project Structure (+3 more)
 
 ### Community 800 - "restore-project-archive/spec.md"
 Cohesion: 0.31
 Nodes (5): Acceptance boundaries, Backend, migrations and real contention, Browser categories, Runtime and isolated data, Validation: Restore Project from Archive
 
-### Community 801 - "Contract: Weekly & monthly project period reports"
-Cohesion: 0.22
-Nodes (9): Contract: Weekly & monthly project period reports, Figure object, GET list / detail, Monthly minimum sections, Permissions, POST `…/figures/{figure_id}/overrides/`, POST generate, SC-004 (+1 more)
+### Community 801 - "Decision: Delete activities row"
+Cohesion: 0.17
+Nodes (12): Component: DailyReportEditPage, Permission: edit_reports, Action Taken, Authorization & Permissions, Context & Screen, Decision: Delete activities row, Desired Result, Outcomes & Guards (+4 more)
 
-### Community 802 - "Decision: View projected cash and suggested net need"
-Cohesion: 0.22
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: View projected cash and suggested net need, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 802 - "procurement/admin.py"
+Cohesion: 0.31
+Nodes (8): ApprovalLogAdmin, ApprovalLogInline, BlockAdmin, InternalTransferAdmin, InventoryAllocationAdmin, RequisitionHeaderAdmin, RequisitionItemAdmin, RequisitionItemInline
 
 ### Community 804 - "Implementation Plan: [FEATURE]"
 Cohesion: 0.33
@@ -5072,49 +5098,49 @@ Nodes (9): workflow.WorkflowActionLog, acted_at (datetime), action (string), act
 Cohesion: 0.04
 Nodes (49): گزارش ممیزی کیفی و ارزیابی کاربر نهایی — بسته B04: فیلترها و جمع کل queryset, ۱. ارزیابی از دیدگاه کاربر نهایی (End-User Persona Perspective), ۱.۱. پرسونای مدیر پروژه / دستگاه نظارت (Project Manager / Supervisor Persona), ۱.۲. پرسونای سرپرست دفتر فنی و برنامه‌ریزی (Technical Office / Planning Engineer), ۱.۳. پرسونای مأمور کنترل کیفیت و داده (QA & Data Auditor), ۲. ارزیابی انطباق فنی و تضمین کیفیت (QA Technical Findings), ۲.۱. بررسی پایداری و در دسترس بودن سرورها (:5173 و :8000), ۲.۲. تحلیل کدهای فرانت‌اند (`apps/web`) (+41 more)
 
-### Community 811 - "Decision: Create contract change order"
+### Community 811 - "Decide: Go, Clarify, or Kill"
 Cohesion: 0.22
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Create contract change order, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+Nodes (9): If needs-clarification, Scorecard, Verdict & Rationale, Decide: Go, Clarify, or Kill, Execution, Guardrails, Prerequisites, If go — Handoff to `__SPECKIT_COMMAND_SPECIFY__` (+1 more)
 
 ### Community 812 - "Decision: Activities"
 Cohesion: 0.25
 Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Activities, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 813 - "Decision: Edit contract"
+### Community 813 - "Intake an Idea"
+Cohesion: 0.25
+Nodes (8): Execution, Guardrails, Intake an Idea, Prerequisites, Safety When Fetching URLs, Slug Resolution, URL Trust Policy, User Input
+
+### Community 814 - "Decision: Sync conflicts"
+Cohesion: 0.04
+Nodes (47): Component: SyncConflictsPage, Permission: IsAuthenticated., Action Taken, Authorization & Permissions, Context & Screen, Decision: Sync conflicts, Desired Result, Outcomes & Guards (+39 more)
+
+### Community 815 - "tests_unit.py"
+Cohesion: 0.09
+Nodes (18): CanAccessStoredFile, _file(), test_active_member_can_access_file(), test_admin_without_membership_cannot_access_file(), test_download_url_allows_with_view_documents(), test_download_url_refuses_without_view_documents(), test_inactive_member_cannot_access_file(), _View (+10 more)
+
+### Community 816 - "ensure_workshop_block"
+Cohesion: 0.09
+Nodes (11): Block, Meta, BlockKind, ensure_workshop_block(), blocks_url(), standard_block(), TestEnsureWorkshopBlock, TestWorkshopBlockAPI (+3 more)
+
+### Community 817 - "Decision: Approve contract change order"
 Cohesion: 0.22
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Edit contract, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
-
-### Community 814 - "Decision: Daily reports"
-Cohesion: 0.02
-Nodes (99): Component: DailyReportsListPage, Component: Redirect →, Permission: `edit_reports` (historical; create control removed from list), Action Taken, Authorization & Permissions, Context & Screen, Decision: Create daily report (superseded), Desired Result (+91 more)
-
-### Community 815 - "CanAccessStoredFile"
-Cohesion: 0.16
-Nodes (3): CanAccessStoredFile, TestCanAccessStoredFile, TestStorageViews
-
-### Community 816 - "User Scenarios & Testing *(mandatory)*"
-Cohesion: 0.22
-Nodes (9): Edge Cases, User Scenarios & Testing *(mandatory)*, User Story 1 - ردیابی کامل الزام‌های غیر اختیاری (Priority: P1), User Story 2 - ماتریس دسترسی همه حوزه‌های موجود (Priority: P1), User Story 3 - مسیر واقعی مدیر مشتری (Priority: P1), User Story 4 - سرویس واقعی، نشست و خطای کنترل‌شده (Priority: P1), User Story 5 - بیست سناریوی مشتری روی نسخه کاندید (Priority: P1), User Story 6 - رفع نقص مسدودکننده و بازآزمایی (Priority: P1) (+1 more)
-
-### Community 817 - "Decision: Filter or change the displayed view"
-Cohesion: 0.22
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Filter or change the displayed view, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Approve contract change order, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
 ### Community 818 - "redis"
 Cohesion: 0.29
 Nodes (10): condition, depends_on, depends_on, api, postgres, redis, depends_on, depends_on (+2 more)
 
-### Community 820 - "Decision: Create schedule baseline"
+### Community 820 - "Decision: Filter or change the displayed view"
 Cohesion: 0.22
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Create schedule baseline, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Filter or change the displayed view, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
 ### Community 821 - "Decision: Overtime requests"
 Cohesion: 0.15
 Nodes (12): 1. Request Correction for Approved Report, 2. Cancel Open Correction, 3. Version History Retrieval, API Contract: Daily Report Correction Lineage and Lossless Cloning, Errors, Errors, Request Payload, Request Payload (+4 more)
 
-### Community 822 - "Decision: Retry failed load"
-Cohesion: 0.22
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Retry failed load, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 822 - "Implementation Plan: [FEATURE]"
+Cohesion: 0.28
+Nodes (8): Complexity Tracking, Constitution Check, Documentation (this feature), Implementation Plan: [FEATURE], Project Structure, Source Code (repository root), Summary, Technical Context
 
 ### Community 823 - "web"
 Cohesion: 0.15
@@ -5128,9 +5154,9 @@ Nodes (12): B01 — قرارداد داده و روز مرجع, B02 — تمام
 Cohesion: 0.40
 Nodes (4): Contract: Mechanical Materials Section API, Endpoints, Quick-Pick Catalog Suggestions (Frontend UI), Request Payload (POST / PATCH)
 
-### Community 826 - "Decision: Edit BoQ items"
-Cohesion: 0.22
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Edit BoQ items, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 826 - "test_member_role_atomicity.py"
+Cohesion: 0.36
+Nodes (6): _error(), members_base(), test_failed_role_update_keeps_previous_roles_and_overrides(), test_mixed_roles_do_not_create_member(), test_unknown_role_does_not_create_member(), test_unknown_role_message_is_persian()
 
 ### Community 827 - "تیم پروژه"
 Cohesion: 0.22
@@ -5160,21 +5186,21 @@ Nodes (13): Assumptions, Edge Cases, Feature Specification: Shiraz Excel Forms P
 Cohesion: 0.15
 Nodes (12): B01 — قرارداد داده و روز مرجع, B02 — یکپارچگی نسخه، قفل مشتقات و lineage, B03 — parity خروجی با فرم مرجع, B04 — فیلتر، queryset و aggregate, B05 — تطبیق مستقل عدد، فرمول و چاپ, B06 — بسته تحویل و پذیرش اولیه, Stage 1.1 — کشف نیازمندی‌های فاز A.1, بسته‌های اجرایی برای fan-out QA (+4 more)
 
-### Community 834 - "Decision: View daily report"
-Cohesion: 0.02
-Nodes (106): Component: DailyReportViewPage, Permission: approve_reports, Action Taken, Authorization & Permissions, Context & Screen, Decision: Approve daily report, Desired Result, Outcomes & Guards (+98 more)
-
-### Community 835 - "Schedule Endpoints"
+### Community 834 - "Decision: Edit activities row"
 Cohesion: 0.17
-Nodes (11): Activities, Activity validation error codes, Baselines, Frontend routes, Gantt (Sprint 9), Operational notes, Permissions, Schedule change requests (+3 more)
+Nodes (12): Component: DailyReportEditPage, Permission: edit_reports, Action Taken, Authorization & Permissions, Context & Screen, Decision: Edit activities row, Desired Result, Outcomes & Guards (+4 more)
 
-### Community 836 - "Decision: Export Gantt PDF"
-Cohesion: 0.22
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Export Gantt PDF, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 835 - "Decision: Edit concrete row"
+Cohesion: 0.17
+Nodes (12): Component: DailyReportEditPage, Permission: edit_reports, Action Taken, Authorization & Permissions, Context & Screen, Decision: Edit concrete row, Desired Result, Outcomes & Guards (+4 more)
 
-### Community 837 - "Decision: Filter or change the displayed view"
-Cohesion: 0.22
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Filter or change the displayed view, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 836 - "[open-electrical-department]/README.md"
+Cohesion: 0.03
+Nodes (61): BusinessElectricalRoute(), Action Taken, Authorization & Permissions, Context & Screen, Decision: Create department activity record, Desired Result, Outcomes & Guards, Source Evidence (+53 more)
+
+### Community 837 - "Decision: Add equipment row"
+Cohesion: 0.17
+Nodes (12): Component: DailyReportEditPage, Permission: edit_reports, Action Taken, Authorization & Permissions, Context & Screen, Decision: Add equipment row, Desired Result, Outcomes & Guards (+4 more)
 
 ### Community 838 - "deploy.yml"
 Cohesion: 0.20
@@ -5196,29 +5222,37 @@ Nodes (8): POSTGRES_DB, POSTGRES_PASSWORD, POSTGRES_USER, environment, image, po
 Cohesion: 0.57
 Nodes (8): interval, retries, test, timeout, healthcheck, healthcheck, healthcheck, healthcheck
 
-### Community 843 - "Decision: Create department activity record"
-Cohesion: 0.25
-Nodes (7): Action Taken, Authorization & Permissions, Decision: Create department activity record, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 843 - "Contract: Daily Report Summary API"
+Cohesion: 0.20
+Nodes (10): 1. Ensure / open summary by date, 2. List (unchanged path, semantic shift), 3. Disable blank create, 4. Retrieve / patch summary metadata, 5. Derived child collections — read-only, 6. Aggregation metadata (detail + by-date), 7. Specialty hooks (sub_reports), 8. Permissions (+2 more)
 
 ### Community 844 - "Implementation Plan: آزمون مستقل، راهنمای مدیر و پذیرش کارفرما (A6-P6)"
 Cohesion: 0.20
 Nodes (10): Complexity Tracking, Constitution Check, Documentation (this feature), Execution order, Implementation Plan: آزمون مستقل، راهنمای مدیر و پذیرش کارفرما (A6-P6), Migration, compatibility, and rollback, Project Structure, Source Code (repository root) (+2 more)
 
-### Community 845 - "API Contract: Standardized Daily Weather and Temperature"
-Cohesion: 0.15
-Nodes (13): 1. Scope and conventions, 2. Shared weather values, 3. Read daily-report detail, 4. Update daily-report header, 5. Validation errors, 6. Derived summary weather, 7. Shared compatibility surfaces, 8. Corrections, sync, and offline replay (+5 more)
-
-### Community 848 - "Data Model: Undo Project Status"
+### Community 845 - "Research: Import Fidelity"
 Cohesion: 0.22
-Nodes (9): AuditLog — typed original event, not a new ledger, Data Model: Undo Project Status, Database invariants, Ephemeral confirmation and client state, Migration and reversal, Project — exact source references, ProjectChangeRequest — narrowly bind completed remediation, ProjectStatusUndo — durable immutable committed result (+1 more)
+Nodes (8): Blocking and warnings, Downstream screens, Duration, lag, and slack units, Milestone and calendar, Parent identity, Research: Import Fidelity, Rows with no parent, Summary predecessors
 
-### Community 849 - "۳. نقشه راه و مراحل گام‌به‌گام پیاده‌سازی (Implementation Steps)"
+### Community 846 - "Contract: A6-P3 account and team lifecycle"
+Cohesion: 0.18
+Nodes (11): Account status, Contract: A6-P3 account and team lifecycle, Delivery guide fields, Errors, History, Invitation, Membership status and roles, Screens (+3 more)
+
+### Community 848 - "Implementation Plan: Automated Project Daily Report Summary"
 Cohesion: 0.22
-Nodes (8): سند نهایی گزارش شکاف‌ها و برنامه اقدام فنی: هدر گزارش روزانه و شرایط جوی, گام ۱: مدل داده و مایگریشن دیتابیس (Django Models & Schema), گام ۲: سریالایزرها و منطق اعتبارسنجی (Serializers & API Validation), گام ۳: سرویس‌های تجمیع، خروجی PDF و سطوح دسترسی ویوها, گام ۵: آزمون‌های یکپارچه‌سازی و رگرسیون (Pytest), ۱. خلاصه‌ی تصمیمات کلیدی مصوب (Approved Architecture Decisions), ۲. ماتریس تطبیق نهایی مشخصات فنی و وضعیت فعلی کد, ۳. نقشه راه و مراحل گام‌به‌گام پیاده‌سازی (Implementation Steps)
+Nodes (9): Complexity Tracking, Constitution Check, Documentation (this feature), Implementation Plan: Automated Project Daily Report Summary, Phase 0 — Research outcome, Phase 1 — Design outcome, Project Structure, Summary (+1 more)
+
+### Community 849 - "Decision: Export department activities"
+Cohesion: 0.22
+Nodes (9): Action Taken, Authorization & Permissions, Context & Screen, Decision: Export department activities, Desired Result, Outcomes & Guards, Resulting Route / Screen, Source Evidence (+1 more)
 
 ### Community 850 - "ref_node_fs"
 Cohesion: 0.25
 Nodes (7): entryPoints, priority, rule, service, http, routers, admin
+
+### Community 851 - "test_health.py"
+Cohesion: 0.09
+Nodes (6): dependencies(), test_health_returns_unavailable_when_a_dependency_fails(), Migration, revoke_inserted_delete_activities(), keep_catalog(), Migration
 
 ### Community 852 - "Excel Forms & Grids Documentation"
 Cohesion: 0.06
@@ -5240,65 +5274,53 @@ Nodes (3): Backend, Browser, NEG-03 / NEG-07 verification — 2026-11-15
 Cohesion: 0.22
 Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Create overtime request, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 857 - "unit"
-Cohesion: 0.25
-Nodes (8): Execution, Guardrails, Intake an Idea, Prerequisites, Safety When Fetching URLs, Slug Resolution, URL Trust Policy, User Input
-
-### Community 858 - "seed-project-archive-restore.py"
-Cohesion: 0.28
-Nodes (8): Complexity Tracking, Constitution Check, Documentation (this feature), Implementation Plan: [FEATURE], Project Structure, Source Code (repository root), Summary, Technical Context
-
-### Community 859 - "Implementation Plan: Automated Project Daily Report Summary"
+### Community 857 - "Decision: Import department activities"
 Cohesion: 0.22
-Nodes (9): Complexity Tracking, Constitution Check, Documentation (this feature), Implementation Plan: Automated Project Daily Report Summary, Phase 0 — Research outcome, Phase 1 — Design outcome, Project Structure, Summary (+1 more)
+Nodes (9): Action Taken, Authorization & Permissions, Context & Screen, Decision: Import department activities, Desired Result, Outcomes & Guards, Resulting Route / Screen, Source Evidence (+1 more)
 
-### Community 860 - "Decision: Filter or change the displayed view"
-Cohesion: 0.25
-Nodes (8): Body, Body, Budget / ActualCost extensions, CBS, Commitment, Contract: CBS, Commitment, Payment, Node body, Payment
+### Community 858 - "Quickstart: A6-P6 delivery acceptance"
+Cohesion: 0.17
+Nodes (10): 1. History handoff, 2. Direct-request matrix, 3. Browser path, 4. Live file service, 5. Live invite or recovery send, 6. Blocking defect, 7. Guide and minutes, Expected outcome (+2 more)
 
-### Community 861 - "Decision: Handle invalid reset inputs"
-Cohesion: 0.11
-Nodes (16): Action Taken, Authorization & Permissions, Context & Screen, Decision: Handle invalid reset inputs, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions (+8 more)
+### Community 859 - "Tasks — A.8.01 تطبیق گزارش واحدها با گزارش روزانه و پیشرفت"
+Cohesion: 0.20
+Nodes (10): Dependencies and execution order, Implementation strategy, Parallel examples, Phase 1 — Setup, Phase 2 — Foundation, Phase 3 — US1, trace a unit contribution to the approved physical result (P1, MVP), Phase 4 — US2, retry after interrupted transfer (P1), Phase 5 — US3, recover from changed source or target revision (P1) (+2 more)
 
-### Community 862 - "Decision: Change theme"
-Cohesion: 0.25
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Change theme, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 860 - "Tasks: A.1 B03 Reference-Form Parity"
+Cohesion: 0.18
+Nodes (11): Dependencies and execution order, Implementation strategy, Parallel examples, Phase 1: Setup, Phase 2: Foundation, Phase 3: US1 — Daily header, worked shifts and form profile (P1, MVP), Phase 4: US2 — Operational sections and authorized detail (P1), Phase 5: US3 — A4, signatures and spreadsheet text safety (P1) (+3 more)
 
 ### Community 863 - "شناسه نیازمندی: A.1.04 — ارائه نمونه نهایی و تأیید اولیه گزارش (بسته متناظر: B06)"
 Cohesion: 0.18
 Nodes (10): شناسه نیازمندی: A.1.04 — ارائه نمونه نهایی و تأیید اولیه گزارش (بسته متناظر: B06), گزارش بازبینی و ارزیابی تضمین کیفیت مرحله ۱.۲ برای نیازمندی A.1.04, ۱. مشخصات عمومی ارزیابی (General Assessment Metadata), ۲. بررسی معیار پذیرش مصوب (Acceptance Criteria Evaluation), ۳. ارزیابی از دیدگاه پرسوناها و کاربران نهایی (Personas Evaluation), ۳.۱. پرسونای نماینده عالی کارفرما و دستگاه نظارت (Employer / Client Representative), ۳.۲. پرسونای بازرس مستقل و مهندس کنترل کیفیت (Independent Auditor / QA Engineer), ۳.۳. پرسونای سرپرست کارگاه و مسئول تهیه گزارش (Field Engineer / Report Preparer) (+2 more)
 
-### Community 864 - "Implementation Plan: Verifiable Decision Ranking Reference"
-Cohesion: 0.22
-Nodes (9): Complexity Tracking, Constitution Check, Documentation (this feature), Implementation Plan: Verifiable Decision Ranking Reference, Phase 0: Research decisions, Phase 1: Design and implementation sequence, Project Structure, Source Code (repository root) (+1 more)
+### Community 864 - "Decision: Edit equipment row"
+Cohesion: 0.17
+Nodes (12): Component: DailyReportEditPage, Permission: edit_reports, Action Taken, Authorization & Permissions, Context & Screen, Decision: Edit equipment row, Desired Result, Outcomes & Guards (+4 more)
 
-### Community 865 - "Feature Specification: Site Inactivity Reasons, Conflict Guard, and Daily-Report Access Hardening"
-Cohesion: 0.15
-Nodes (13): Assumptions, Edge Cases, Feature Specification: Site Inactivity Reasons, Conflict Guard, and Daily-Report Access Hardening, Functional Requirements, Interface Compatibility Constraints, Key Entities *(include if feature involves data)*, Measurable Outcomes, Requirements *(mandatory)* (+5 more)
+### Community 865 - "API Contract: Site Inactivity, Conflict Guard, and Access Hardening"
+Cohesion: 0.03
+Nodes (54): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: Site Inactivity Reasons, Conflict Guard, and Daily-Report Access Hardening, 1. Scope and conventions, 2. Read daily-report detail, 3. Update daily-report header (+46 more)
 
-### Community 866 - "Data Model: Daily Report Lifecycle Lock"
-Cohesion: 0.22
-Nodes (9): Child rows copied into a correction, DailyReport, DailyReportCorrectionRequest, Data Model: Daily Report Lifecycle Lock, Entities and relationships, Lifecycle transitions and invariants, Schema impact, Validation rules (+1 more)
+### Community 866 - "Interface & Service Contracts: Phase A.1 / B02 Version Integrity, Derived-Row Lock & Lineage Preservation"
+Cohesion: 0.18
+Nodes (11): 1.1 Open Correction, 1.2 Cancel Correction, 1. Correction Lifecycle Endpoints, 2.1 Child Row Endpoints (Single-Row & Batch), 2.2 Header Partial Update & Legacy Nested Payload, 2.3 Offline Sync Batch Boundary (`X01` Coordination), 2. Derived-Row Ownership Lock Contract (`DEF-B02-02`, `X01`), 3. Provenance Drill-Down Contract (`DEF-B02-03`) (+3 more)
 
 ### Community 867 - "Decision: Save report header"
 Cohesion: 0.17
 Nodes (12): Component: DailyReportEditPage, Permission: edit_reports, Action Taken, Authorization & Permissions, Context & Screen, Decision: Save report header, Desired Result, Outcomes & Guards (+4 more)
 
-### Community 868 - "equipment_utilization.py"
-Cohesion: 0.12
-Nodes (18): EquipmentLog, Meta, BaseEquipmentEntrySerializer, Meta, _collect_daily_report_equipment(), _collect_standalone_logs(), _cost_rollup(), _dedupe_key() (+10 more)
+### Community 868 - "Department"
+Cohesion: 0.13
+Nodes (24): Department, test_import_resolves_exact_contractor_name(), test_import_unknown_contractor_fails_without_create(), _xlsx(), _list_url(), test_create_rejects_missing_inactive_foreign_and_non_contractor(), test_create_requires_active_contractor_ref_and_snapshots_name(), test_filter_by_contractor_ref_and_legacy_name() (+16 more)
 
 ### Community 869 - "Spec 012: Cost Commitment & Payment Gap Closure"
 Cohesion: 0.20
 Nodes (10): Contract Remaining Balance API, Requisition to Commitment Handoff API, Requisition Approved Status Guard, Requisition-Commitment Linkage, Spec 012: Cost Commitment & Payment Gap Closure, FR-CST-001: Purchase Request to Commitment Cycle, FR-CST-002: Commitment Attributes & Payment Terms, FR-CST-003: Actual Cost Dates & Approval Status (+2 more)
 
-### Community 870 - "Implementation Plan: Native Microsoft Project MPP Import"
-Cohesion: 0.22
-Nodes (9): Complexity Tracking, Constitution Check, Documentation (this feature), Implementation Plan: Native Microsoft Project MPP Import, Phase 0 — Research outcome, Phase 1 — Design outcome, Project Structure, Source Code (repository root; proposed touchpoints, not edits) (+1 more)
-
-### Community 871 - "Decision: Adjust monthly forecast"
-Cohesion: 0.22
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Adjust monthly forecast, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 870 - "Decision: Delete incidents row"
+Cohesion: 0.17
+Nodes (12): Component: DailyReportEditPage, Permission: edit_reports, Action Taken, Authorization & Permissions, Context & Screen, Decision: Delete incidents row, Desired Result, Outcomes & Guards (+4 more)
 
 ### Community 872 - "test_offline_correction_transfer.py"
 Cohesion: 0.33
@@ -5312,17 +5334,21 @@ Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision
 Cohesion: 0.17
 Nodes (12): 1. Executive Summary & QA Verdict, 2. Personas & RBAC Live Verification Matrix, 3. Requirement Verification & Acceptance Analysis, 4. Test Suite Execution & Schema Verification Summary, 5. Handoff & Out-of-Scope Boundary Tracking, B01-01: Versioned Contract & Synthetic Reference Day, B01-02: Governance & Anti-Fabrication (`C01`–`C10` + `GOV-01`), B01-03: Zero, Unset, and Not-Measured Semantics (+4 more)
 
+### Community 875 - "Decision: Add labor-camp row"
+Cohesion: 0.17
+Nodes (12): Component: DailyReportEditPage, Permission: edit_reports, Action Taken, Authorization & Permissions, Context & Screen, Decision: Add labor-camp row, Desired Result, Outcomes & Guards (+4 more)
+
 ### Community 876 - "create-project/README.md"
 Cohesion: 0.03
-Nodes (72): Action Taken, Authorization & Permissions, Context & Screen, Decision: Create a project, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions (+64 more)
+Nodes (56): Action Taken, Authorization & Permissions, Context & Screen, Decision: Create a project, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions (+48 more)
 
-### Community 877 - "Quickstart: Validate Daily Report Lifecycle Lock"
-Cohesion: 0.22
-Nodes (9): 1. Schema-drift guard, 2. Focused backend lifecycle checks, 3. Browser lifecycle and quantity checks, 4. Static and regression guards, 5. Manual bilingual/accessibility pass, Evidence boundary, Prerequisites, Quickstart: Validate Daily Report Lifecycle Lock (+1 more)
+### Community 877 - "Implementation Plan: Independent ISM Criterion Layering"
+Cohesion: 0.20
+Nodes (10): Complexity Tracking, Constitution Check, Delivery Sequence and TDD Boundaries, Documentation, Implementation Plan: Independent ISM Criterion Layering, Project Structure, Requirement and Outcome Coverage, Source Code (planned changes, repository root) (+2 more)
 
-### Community 878 - "همه نیازمندی‌های مرتبط و وضعیت فعلی"
-Cohesion: 0.04
-Nodes (46): A6-R01 — پرونده مرکزی شخص و اطلاعات پایه, A6-R02 — ساخت حساب و انتخاب کاربر موجود با مجوز مجاز, A6-R03 — جلوگیری از حساب تکراری و رمز نامعتبر, A6-R04 — ورود معتبر با نام کاربری/موبایل و منع حساب is_active=False, A6-R05 — تمدید نشست و خروج امن, A6-R06 — تغییر رمز و اعتبارسنجی امن توکن بازیابی, A6-R07 — رساندن واقعی بازیابی/دعوت به کاربر, A6-R08 — فعال/غیرفعال/تعلیق حساب سازمانی و حفظ سابقه (+38 more)
+### Community 878 - "Execution Records Implementation Evidence"
+Cohesion: 0.20
+Nodes (9): Browser E2E Execution Evidence (Spec 024), Execution Records Implementation Evidence, Final closure, Final requirement reconciliation, Final verification commands and attribution, Integrated story evidence, Setup, Shared boundary work (+1 more)
 
 ### Community 879 - "Decision: Filter or change the displayed view"
 Cohesion: 0.22
@@ -5336,21 +5362,21 @@ Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision
 Cohesion: 0.22
 Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Open mobile navigation, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 882 - "open-portfolio-liquidity/README.md"
-Cohesion: 0.03
-Nodes (64): Action Taken, Authorization & Permissions, Context & Screen, Decision: Acknowledge overlapping allocation, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions (+56 more)
+### Community 883 - "Decision: Edit labor-camp row"
+Cohesion: 0.17
+Nodes (12): Component: DailyReportEditPage, Permission: edit_reports, Action Taken, Authorization & Permissions, Context & Screen, Decision: Edit labor-camp row, Desired Result, Outcomes & Guards (+4 more)
 
-### Community 884 - "Decision: Change language"
-Cohesion: 0.25
-Nodes (7): Action Taken, Authorization & Permissions, Decision: Change language, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 884 - "Decision: Create liquidity cycle"
+Cohesion: 0.22
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Create liquidity cycle, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
 ### Community 885 - "Decision: Retry failed load"
 Cohesion: 0.22
 Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Retry failed load, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 886 - "test_offline_receipt_service.py"
-Cohesion: 0.21
-Nodes (10): OfflineOperationReceipt, Meta, apply_idempotent_operation(), operation(), service(), test_mutation_failure_rolls_back_receipt_and_business_change(), test_receipt_replay_requires_current_permission(), test_rejected_operation_rolls_back_business_writes() (+2 more)
+### Community 886 - "Decision: Filter or change the displayed view"
+Cohesion: 0.25
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Filter or change the displayed view, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
 ### Community 887 - "مشخصات: پیشرفت فیزیکی و گزارش‌های دوره‌ای"
 Cohesion: 0.18
@@ -5380,33 +5406,33 @@ Nodes (9): 1. `GET /api/v1/projects/{project_pk}/activities/{activity_id}/measur
 Cohesion: 0.18
 Nodes (10): 400 Bad Request: Measurement Not Approved (`measurement_not_approved`), 400 Bad Request: Photo Only Claim (`photo_not_technical_approval`), 403 Forbidden: Insufficient Permission, API Contract: Technical Approval Workflow, Endpoint: `POST /api/v1/projects/{project_pk}/progress/{activity_id}/technical-approve/`, Error Responses, Permissions Required, Request Body (+2 more)
 
-### Community 894 - "Decision: Show/hide password"
-Cohesion: 0.25
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Show/hide password, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 894 - "050-a6-p6-delivery-acceptance/evidence/validate_package.py"
+Cohesion: 0.35
+Nodes (8): _cells(), check_markdown_tables(), check_payload(), check_text(), fail(), main(), scan_file(), Phase 12: Convergence
 
-### Community 895 - "Decision: Submit recovery phone"
+### Community 895 - "Decision: Import department activity records"
 Cohesion: 0.25
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Submit recovery phone, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+Nodes (7): Action Taken, Authorization & Permissions, Decision: Import department activity records, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 896 - "Decision: Show/hide password"
-Cohesion: 0.22
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Show/hide password, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 896 - "Decision: Security department activity"
+Cohesion: 0.25
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Security department activity, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
 ### Community 897 - "measurement_service.py"
-Cohesion: 0.08
-Nodes (36): approved_measurement(), ActivityQuantityChangeStatus, MeasurementMethod, MeasurementStatus, _apply_basis(), approve_definition(), approve_quantity_change(), build_basis_snapshot() (+28 more)
+Cohesion: 0.02
+Nodes (102): approved_measurement(), recalculate_activity_progress(), TestProgressRecalculation, error_response(), serialize_definition(), serialize_quantity_change(), ActivityMeasurementDefinition, Meta (+94 more)
 
 ### Community 898 - "Phase 4: User Story 2 - Universal project record hygiene (Priority: P1)"
 Cohesion: 0.22
 Nodes (8): Constitution Check, Documentation (this feature), Implementation Plan: Department Activity Reports & Excel Workbooks, Project Structure, Source Code, Summary, Technical Context, Test Strategy
 
 ### Community 899 - "Phase 5: User Story 3 - Currency unit safety (Priority: P1)"
-Cohesion: 0.15
-Nodes (12): 1.1 Excel Generation Engine: `openpyxl`, 1.2 Date & Calendar Calculations (Persian Saturday-to-Friday Work Week), 1. Technology Choices & Libraries, 2.1 Model Migration & `executed_quantity`, 2.2 Department Slug Normalization (`civil` <-> `buildings`), 2.3 Strict Atomic Batch Import & Persian Diagnostics, 2. Architecture & Data Integrity Decisions, 3.1 Single-Day Report (`reports/daily/`) (+4 more)
+Cohesion: 0.22
+Nodes (8): 1.1 Excel Generation Engine: `openpyxl`, 1.2 Date & Calendar Calculations (Persian Saturday-to-Friday Work Week), 1. Technology Choices & Libraries, 3.1 Single-Day Report (`reports/daily/`), 3.2 Weekly Report (`reports/weekly/`), 3. Spreadsheet Design Details, 4. Frontend Integration Decisions, Technical Research: Department Activity Reports & Excel Workbooks
 
-### Community 900 - "Decision: Open registration"
-Cohesion: 0.25
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Open registration, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 900 - "Implementation Plan: Undo Project Suspension and Completion"
+Cohesion: 0.20
+Nodes (10): Constitution Check, Documentation (this feature), Implementation Plan: Undo Project Suspension and Completion, Implementation sequencing and validation gates, Phase 0 — Research outcome, Phase 1 — Design outcome, Project Structure, Source Code (repository root; proposed touchpoints, not edits) (+2 more)
 
 ### Community 901 - "Slides Create"
 Cohesion: 0.25
@@ -5416,45 +5442,45 @@ Nodes (7): Complexity Tracking, Documentation (this feature), Implementation Pla
 Cohesion: 0.29
 Nodes (7): Typography Type Scale, Typography Specifications, Color Scales Primitive, Primitive Tokens, Spacing Scale Primitive, Font Stack Structure, Brand Guidelines Starter Template
 
-### Community 903 - "[open-electrical-department]/README.md"
-Cohesion: 0.18
-Nodes (11): BusinessElectricalRoute(), Context & Screen, Context & Screen, Action Taken, Authorization & Permissions, Context & Screen, Decision: Electrical department activity, Desired Result (+3 more)
+### Community 903 - "[open-mechanical-department]/README.md"
+Cohesion: 0.07
+Nodes (25): BusinessMechanicalRoute(), Action Taken, Authorization & Permissions, Context & Screen, Decision: Create department activity record, Desired Result, Outcomes & Guards, Source Evidence (+17 more)
 
-### Community 904 - "Decision: Add materials row"
-Cohesion: 0.17
-Nodes (12): Component: DailyReportEditPage, Permission: edit_reports, Action Taken, Authorization & Permissions, Context & Screen, Decision: Add materials row, Desired Result, Outcomes & Guards (+4 more)
+### Community 904 - "Decision: Download weekly workbook"
+Cohesion: 0.25
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Download weekly workbook, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
 ### Community 905 - "master_data/tests/conftest.py"
 Cohesion: 0.42
 Nodes (7): business_setup_client(), business_setup_user(), hr_client(), hr_user(), staff_client(), staff_user(), _user_in_group()
 
-### Community 906 - "Decision: Sync conflicts"
+### Community 906 - "Decision: Open project cash flow"
+Cohesion: 0.22
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Open project cash flow, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+
+### Community 907 - "Contract: access history"
+Cohesion: 0.20
+Nodes (7): Contract: access history, Errors, Organization history, Project history, Browser, Quickstart: A6-P5 access history, Scenarios
+
+### Community 908 - "assert_not_self_final_approve"
 Cohesion: 0.03
-Nodes (81): Component: SyncConflictsPage, Component: SyncConflictsPage, Action Taken, Authorization & Permissions, Context & Screen, Decision: Discard failed queued item, Desired Result, Outcomes & Guards (+73 more)
-
-### Community 907 - "ActivityMeasurementVersion"
-Cohesion: 0.06
-Nodes (38): ActivityMeasurementVersion, Meta, ActivityQuantityChange, Meta, D4 — Reject >100% (replace clamp-as-success), 1. Unified Enums, 2. Entity Schemas & Relationships, 3. Derived View Representation: Four-Way Progress + Physical Period Quantity (+30 more)
-
-### Community 908 - "Research: A6-P3 team and account lifecycle"
-Cohesion: 0.10
-Nodes (19): visitor(), Person account, Create a person, Person, Decision: Account administration stays on the current HR/admin gate, Decision: Account status is the visible source, and sign-in follows it, Decision: An invitation is the same membership until it is connected, Decision: Duplicate and concurrent adds leave one membership (+11 more)
+Nodes (68): approve_commitment(), test_approve_commitment_rejects_non_draft(), test_approve_commitment_requires_actor(), test_approve_commitment_superuser_break_glass_self_approve_records_audit(), test_break_glass_records_access_change(), test_creator_cannot_self_approve(), assert_not_self_final_approve(), repair_missing_creator() (+60 more)
 
 ### Community 909 - "Traceability: A.7-P5 Import Operations"
-Cohesion: 0.17
-Nodes (12): Authority and source distinctions, Authorized analysis remediation mapping — 2026-11-12, Current observed evidence, D02 — Delivery environment, I09 — Background job and progress, I19 — Original and derived file lifecycle, I20 — Time and resource bounds, Knowledge retrieval interpretation (+4 more)
-
-### Community 910 - "Decision: Register successfully"
-Cohesion: 0.25
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Register successfully, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
-
-### Community 911 - "Phase 0 Research: Validation Codes and Unset Semantics"
 Cohesion: 0.10
-Nodes (13): Contract: Activity Quantity Cells, Evidence requirements, Quantity rendering, Scoped surfaces, Visual/accessibility requirements, 1. Existing workflow validation and envelope, 2. Persisted quantity and legacy data, 3. Exact read-only display scope (+5 more)
+Nodes (19): Fifth clean run — independent second-operator reproduction on rebuilt candidate image, First clean run — blocked, Fourth clean image — synchronous resource fixture blocked, Implementer rerun — not a second operator, Independent reproduction, Second clean run — blocked, Third clean image — focused taxonomy checks passed, Authority and source distinctions (+11 more)
 
-### Community 912 - "handoff-recheck.md"
-Cohesion: 0.09
-Nodes (19): MPP Compatibility Corpus, MPXJ Java Conversion Bridge, روش اجرای این پرامپت, معیار پایان, هدف و دامنه این مرحله, پرامپت 5 — پایداری پردازش، فایل‌ها و محیط اجرا, Code version, Convergence (+11 more)
+### Community 910 - "Contract: A6-P6 delivery acceptance"
+Cohesion: 0.20
+Nodes (10): Contract: A6-P6 delivery acceptance, File and send evidence, Fix contract, Human decision, Matrix row, Package the customer receives, Scenario row, Secrets (+2 more)
+
+### Community 911 - "Decision: Barriers"
+Cohesion: 0.25
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Barriers, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+
+### Community 912 - "Decision: Delete materials row"
+Cohesion: 0.17
+Nodes (12): Component: DailyReportEditPage, Permission: edit_reports, Action Taken, Authorization & Permissions, Context & Screen, Decision: Delete materials row, Desired Result, Outcomes & Guards (+4 more)
 
 ### Community 913 - "Decision: HR job positions"
 Cohesion: 0.25
@@ -5468,9 +5494,9 @@ Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision
 Cohesion: 0.22
 Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Filter or change the displayed view, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 916 - "Contract: Activity measurement methods"
-Cohesion: 0.06
-Nodes (28): Contract: Activity measurement methods, Errors, GET current definition, Permissions, POST `…/measurement/approve/`, POST `…/measurement/change/`, PUT / PATCH draft basis, Quantity change (exception for >100%) (+20 more)
+### Community 916 - "Quickstart validation: FR-PRG gap closure"
+Cohesion: 0.22
+Nodes (9): Out of scope checks, Prerequisites, Quickstart validation: FR-PRG gap closure, Scenarios, Suggested automated commands (post-implement), US1 — Measurement method + period progress, US2 — Four-way display, US3 — Weekly / monthly reports (+1 more)
 
 ### Community 917 - "Decision: Open HR hub"
 Cohesion: 0.25
@@ -5478,11 +5504,11 @@ Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision
 
 ### Community 918 - "DailyReport"
 Cohesion: 0.01
-Nodes (277): check_and_fire_for_project_task(), CostType, TestActualCostAPI, TestBudgetAPI, TestCostControlPermissions, TestLaborAutoCost, Migration, Command (+269 more)
+Nodes (369): check_and_fire_for_project_task(), TestLaborAutoCost, DailyReportActivityViewSet, DailyReportChildViewSet, DailyReportConcreteLogViewSet, DailyReportEquipmentViewSet, DailyReportIncidentViewSet, DailyReportLaborCampViewSet (+361 more)
 
-### Community 919 - "Decision: Create department activity record"
-Cohesion: 0.25
-Nodes (7): Action Taken, Authorization & Permissions, Decision: Create department activity record, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 919 - "Decision: Download daily activity report"
+Cohesion: 0.22
+Nodes (9): Action Taken, Authorization & Permissions, Context & Screen, Decision: Download daily activity report, Desired Result, Outcomes & Guards, Resulting Route / Screen, Source Evidence (+1 more)
 
 ### Community 920 - "تصمیم‌های باز و تعارض اسناد"
 Cohesion: 0.18
@@ -5504,25 +5530,25 @@ Nodes (8): گزارش ممیزی کیفی و ارزیابی کاربر نهای�
 Cohesion: 0.29
 Nodes (7): Django API Service (Dev Stack), MinIO Storage Service (Dev Stack), PostgreSQL Service (Dev Stack), RabbitMQ Service (Dev Stack), Redis Cache Service (Dev Stack), Traefik Gateway Service (Dev Stack), React Web Service (Dev Stack)
 
-### Community 925 - "Decision: Create commitment"
-Cohesion: 0.25
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Create commitment, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 925 - "Decision: Download weekly activity report"
+Cohesion: 0.22
+Nodes (9): Action Taken, Authorization & Permissions, Context & Screen, Decision: Download weekly activity report, Desired Result, Outcomes & Guards, Resulting Route / Screen, Source Evidence (+1 more)
 
-### Community 926 - "Research: Native Microsoft Project MPP Import"
-Cohesion: 0.17
-Nodes (12): Decision 10 — Compatibility corpus, Decision 11 — Permissions unchanged, Decision 2 — Converter library: MPXJ (Python package + JVM), Decision 3 — Password policy: reject, never bypass, Decision 4 — Content validation before conversion, Decision 5 — API surface: extend MSP import, not a third family, Decision 6 — Error taxonomy (stable codes + localized messages), Decision 7 — Time/resource bounds (+4 more)
+### Community 926 - "Decision: Export department activities"
+Cohesion: 0.22
+Nodes (9): Action Taken, Authorization & Permissions, Context & Screen, Decision: Export department activities, Desired Result, Outcomes & Guards, Resulting Route / Screen, Source Evidence (+1 more)
 
 ### Community 927 - "Stage 1.2 QA Verification Report: Requirement B06 — بسته تحویل و پذیرش اولیه کارفرما"
 Cohesion: 0.22
 Nodes (8): 1. شناسه و مشخصات ارزیابی (Requirement Identity & Assessment Scope), 2. ارزیابی از دیدگاه پرسوناها و کاربران نهایی (End-User Personas & QA Evaluation), 3. ماتریس نقص‌ها و شکاف‌های احراز شده (Identified Defects & QA Gaps), 4. نتیجه نهایی کنترل کیفیت (QA Verdict), Stage 1.2 QA Verification Report: Requirement B06 — بسته تحویل و پذیرش اولیه کارفرما, ۲.۱. پرسونای کارفرما و نماینده عالی پروژه (Employer / Client Representative), ۲.۲. پرسونای بازرس مستقل و مهندس کنترل کیفیت (Independent Auditor / QA Engineer), ۲.۳. پرسونای مهندس اجرا / تهیه‌کننده گزارش کارگاهی (Field Engineer / Report Preparer)
 
-### Community 928 - "[open-machinery-department]/README.md"
-Cohesion: 0.03
-Nodes (61): BusinessMachineryRoute(), Action Taken, Authorization & Permissions, Context & Screen, Decision: Create department activity record, Desired Result, Outcomes & Guards, Source Evidence (+53 more)
+### Community 928 - "Decision: Download weekly activity report"
+Cohesion: 0.22
+Nodes (9): Action Taken, Authorization & Permissions, Context & Screen, Decision: Download weekly activity report, Desired Result, Outcomes & Guards, Resulting Route / Screen, Source Evidence (+1 more)
 
-### Community 929 - "Implementation Plan: Specialty Unit Reporting Source of Truth"
-Cohesion: 0.17
-Nodes (12): Complexity Tracking, Constitution Check, Documentation (this feature), Implementation Plan: Specialty Unit Reporting Source of Truth, Implementation Strategy and Ordering, Phase 0 — Research Outcome, Phase 1 — Design Outcome, Project Structure (+4 more)
+### Community 929 - "Decision: Import department activities"
+Cohesion: 0.22
+Nodes (9): Action Taken, Authorization & Permissions, Context & Screen, Decision: Import department activities, Desired Result, Outcomes & Guards, Resulting Route / Screen, Source Evidence (+1 more)
 
 ### Community 930 - "Decision: Approve submitted IPC"
 Cohesion: 0.22
@@ -5540,9 +5566,9 @@ Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision
 Cohesion: 0.29
 Nodes (6): داستان کاربری US-DR-01: ثبت و پایش شرایط آب‌وهوایی و دما, داستان کاربری US-DR-02: مدیریت شیفت‌های کاری و وضعیت عملیاتی کارگاه, داستان کاربری US-DR-03: اعمال قید یکتایی گزارش جاری (Unique Current Report), سند مشخصات فنی اتمیک: هدر گزارش روزانه، شیفت و شرایط جوی, ۱. هدف و دامنه, ۲. داستان‌های کاربری اتمیک (Atomic User Stories)
 
-### Community 934 - "Implementation Plan: بررسی ذخیره و ارسال اطلاعات پس از قطع اینترنت"
+### Community 934 - "Decision: Create contract change order"
 Cohesion: 0.22
-Nodes (9): Complexity Tracking, Constitution Check, Documentation (this feature), Implementation Plan: بررسی ذخیره و ارسال اطلاعات پس از قطع اینترنت, Implementation Sequence, Project Structure, Source Code (repository root), Summary (+1 more)
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Create contract change order, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
 ### Community 935 - "Decision: Export IPC PDF"
 Cohesion: 0.22
@@ -5564,17 +5590,17 @@ Nodes (6): Expected outcomes, Prerequisites, Purpose, Quickstart Validation: WBS
 Cohesion: 0.22
 Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Mark approved IPC paid, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 940 - "Quickstart: Specialty Unit Reporting Source of Truth"
-Cohesion: 0.17
-Nodes (12): 10. Sanitized dataset rehearsal and rollback, 1. Prerequisites, 2. Establish RED evidence, 3. Migration and schema proof, 4. Model, workflow, permissions, and SoD, 5. Aggregation, completeness, and provenance, 6. Real PostgreSQL concurrency, 7. Focused regression suite (+4 more)
+### Community 940 - "Decision: Filter or change the displayed view"
+Cohesion: 0.22
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Filter or change the displayed view, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
 ### Community 941 - "Decision: Populate draft IPC"
 Cohesion: 0.22
 Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Populate draft IPC, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 942 - "Decision: Open forgot-password"
-Cohesion: 0.25
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Open forgot-password, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 942 - "Decision: Edit materials row"
+Cohesion: 0.17
+Nodes (12): Component: DailyReportEditPage, Permission: edit_reports, Action Taken, Authorization & Permissions, Context & Screen, Decision: Edit materials row, Desired Result, Outcomes & Guards (+4 more)
 
 ### Community 943 - "Remaining Non-Double-Count Rule"
 Cohesion: 0.33
@@ -5628,21 +5654,21 @@ Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision
 Cohesion: 0.22
 Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Filter or change the displayed view, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 956 - "Decision: Filter or change the displayed view"
-Cohesion: 0.25
-Nodes (7): Action Taken, Authorization & Permissions, Decision: Filter or change the displayed view, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 956 - "Decision: Reject daily report"
+Cohesion: 0.17
+Nodes (12): Component: DailyReportEditPage, Permission: approve_reports, Action Taken, Authorization & Permissions, Context & Screen, Decision: Reject daily report, Desired Result, Outcomes & Guards (+4 more)
 
 ### Community 957 - "Decision: Save budget line"
 Cohesion: 0.22
 Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Save budget line, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 958 - "Decision: Open register"
-Cohesion: 0.10
-Nodes (16): Action Taken, Authorization & Permissions, Context & Screen, Decision: Open register, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions (+8 more)
+### Community 958 - "login/README.md"
+Cohesion: 0.02
+Nodes (86): AuthLayout(), Action Taken, Authorization & Permissions, Context & Screen, Decision: Change language, Desired Result, Outcomes & Guards, Source Evidence (+78 more)
 
-### Community 959 - "Decision: Retry with invalid credentials"
-Cohesion: 0.25
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Retry with invalid credentials, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 959 - "Decision: Edit contract"
+Cohesion: 0.22
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Edit contract, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
 ### Community 960 - "Decision: Submit budget version"
 Cohesion: 0.25
@@ -5656,13 +5682,9 @@ Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision
 Cohesion: 0.29
 Nodes (6): 1. Prerequisites & Services, 2. Environment & Database Setup, 3. Running Backend Tests, 4. Running Frontend Verification, 5. End-to-End User Scenario Verification, Quickstart: Feature 039 Auto Daily Rollup & Activity Master Log Sync
 
-### Community 963 - "Routine: `auto_populate_ipc(ipc_id)`"
-Cohesion: 0.25
-Nodes (7): Calculation Rules, Module: `apps/api/core/contracts/services/ipc_service.py`, Preconditions, Progress Query Logic, Routine: `auto_populate_ipc(ipc_id)`, Service Contract: IPC Auto-Population Based on Approved Progress, Warning Logging
-
-### Community 964 - "Decision: Show/hide password"
-Cohesion: 0.22
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Show/hide password, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 964 - "Decision: Submit daily report"
+Cohesion: 0.17
+Nodes (12): Component: DailyReportEditPage, Permission: edit_reports, Action Taken, Authorization & Permissions, Context & Screen, Decision: Submit daily report, Desired Result, Outcomes & Guards (+4 more)
 
 ### Community 965 - "Decision: Add dynamic row"
 Cohesion: 0.25
@@ -5708,9 +5730,9 @@ Nodes (6): HTML Slide Template, Animation Classes, Background Images, Base Struc
 Cohesion: 0.33
 Nodes (6): HTML Slide Template, Animation Classes, Background Images, Base Structure, Chart.js Integration, CSS Variables Reference
 
-### Community 976 - "سند نهایی گزارش شکاف‌ها و برنامه اقدام فنی: چرخه حیات، قفل، بازنگری و اصلاح گزارش روزانه"
-Cohesion: 0.25
-Nodes (7): جدول ماتریس ارزیابی انطباق, سند نهایی گزارش شکاف‌ها و برنامه اقدام فنی: چرخه حیات، قفل، بازنگری و اصلاح گزارش روزانه, فاز ۲: تکمیل قابلیت‌های گردش کار در فرانت‌اند (Workflow UI), فاز ۳: استانداردسازی اعتبارسنجی و رابط کاربری Unset, ۱. خلاصه‌ی اجرایی و ماتریس انطباق (Executive Summary), ۳. جدول تفصیلی ارجاعات کدبیس و شکاف‌ها, ۴. برنامه اقدام و نقشه راه اصلاحات (Action Plan)
+### Community 976 - "BaselineSchedule"
+Cohesion: 0.04
+Nodes (51): ConflictError, TestProjectRegistrationGates, BaselineActivityDetailView, BaselineApproveLockView, BaselineListCreateView, CalendarException, Meta, ScheduleChangeRequest (+43 more)
 
 ### Community 977 - "Decision: Register equipment"
 Cohesion: 0.22
@@ -5721,11 +5743,11 @@ Cohesion: 0.33
 Nodes (6): Resource Allocations (/allocations/), Capacity Exceptions (/exceptions/), HR & Capacity Planning Module, Permission: approve_hr, Permission: edit_hr, Permission: view_wage
 
 ### Community 979 - "category"
-Cohesion: 0.08
-Nodes (23): category(), Approval workflow, Child row endpoints, Daily Reports, Field Reports Endpoints, Frontend routes, Offline sync (`sync-batch`), Operational notes (+15 more)
+Cohesion: 0.25
+Nodes (8): category(), Reference data, 1. Labor-title catalog (draft template), 2. Effective snapshot (read-only), 3. Resolution semantics shared by validators, 4. Permissions, Contract: Reporting Configuration Catalog API (feature 033), Phase 2: Foundational (Blocking Prerequisites)
 
 ### Community 980 - "Decision: Delete dynamic row"
-Cohesion: 0.25
+Cohesion: 0.22
 Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Delete dynamic row, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
 ### Community 981 - "Decide: Go, Clarify, or Kill"
@@ -5792,13 +5814,13 @@ Nodes (5): Contract: Project kickoff charter, Get, Notes, Permissions, Upsert
 Cohesion: 0.20
 Nodes (10): Constitution Check, Documentation (this feature), Implementation Plan: Restore Project from Archive, Implementation sequencing and verification gates, Phase 0 — Research outcome, Phase 1 — Design outcome, Project Structure, Source Code (repository root; proposed implementation touchpoints) (+2 more)
 
-### Community 1001 - "Research: A6-P6 delivery acceptance"
-Cohesion: 0.14
-Nodes (12): email_is_operational(), Live send channel, Decision: A real invite or recovery send uses the existing delivery gate, Decision: Blocking fixes extend current helpers and start from a failing test, Decision: Do not add an API or a screen for the package, Decision: Keep acceptance records in this feature folder, Decision: Live file evidence is the MinIO integration test, or an explicit external block, Decision: Prove the A6-P5 handoff by re-running its quickstart (+4 more)
+### Community 1001 - "Decision: Download daily activity report"
+Cohesion: 0.22
+Nodes (9): Action Taken, Authorization & Permissions, Context & Screen, Decision: Download daily activity report, Desired Result, Outcomes & Guards, Resulting Route / Screen, Source Evidence (+1 more)
 
-### Community 1002 - "Decision: Retry with valid credentials"
-Cohesion: 0.25
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Retry with valid credentials, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 1002 - "Decision: Filter or change the displayed view"
+Cohesion: 0.22
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Filter or change the displayed view, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
 ### Community 1003 - "Quickstart: Multi-Level Budget"
 Cohesion: 0.33
@@ -5808,9 +5830,9 @@ Nodes (5): Happy path (manual / API), Prerequisites, Pytest focus, Quickstart: M
 Cohesion: 0.33
 Nodes (5): API, Contract: Payment Terms, Create / Update Contract, Response, UI
 
-### Community 1005 - "Decision: Change language"
-Cohesion: 0.22
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Change language, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 1005 - "[manage-blocks]/README.md"
+Cohesion: 0.04
+Nodes (48): Action Taken, Authorization & Permissions, Context & Screen, Decision: Create block, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions (+40 more)
 
 ### Community 1006 - "Data Model: Contracts & IPC Gap Closure"
 Cohesion: 0.33
@@ -5844,9 +5866,9 @@ Nodes (30): 18 Broader Daily Sections Disposition Matrix (`broader-daily-section
 Cohesion: 0.33
 Nodes (5): Content Quality, Feature Readiness, Requirement Completeness, Specification Quality Checklist: Decision Support Case Shell (Phase 1), Validation Notes
 
-### Community 1014 - "Decision: Change language"
-Cohesion: 0.22
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Change language, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 1014 - "Decision: Complete basic information"
+Cohesion: 0.05
+Nodes (40): Action Taken, Authorization & Permissions, Context & Screen, Decision: Complete basic information, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions (+32 more)
 
 ### Community 1015 - "Specification Quality Checklist: Project Registration & Kickoff Gap Closure"
 Cohesion: 0.33
@@ -5909,8 +5931,8 @@ Cohesion: 0.22
 Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Export dynamic rows, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
 ### Community 1030 - "Decision: Retry failed load"
-Cohesion: 0.25
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Retry failed load, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+Cohesion: 0.17
+Nodes (11): Component: DailyReportsListPage, Action Taken, Authorization & Permissions, Context & Screen, Decision: Retry failed load, Desired Result, Outcomes & Guards, Source Evidence (+3 more)
 
 ### Community 1031 - "Decision: Security approve leave"
 Cohesion: 0.22
@@ -5920,13 +5942,13 @@ Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision
 Cohesion: 0.22
 Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Security reject leave, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 1033 - "Decision: Change theme"
-Cohesion: 0.22
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Change theme, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 1033 - "Decision: Export daily report PDF"
+Cohesion: 0.17
+Nodes (11): Component: DailyReportViewPage, Permission: `view_reports`, Action Taken, Authorization & Permissions, Context & Screen, Decision: Export daily report PDF, Outcomes & Guards, Source Evidence (+3 more)
 
-### Community 1034 - "Decision: Change language"
+### Community 1034 - "Decision: Import department activities"
 Cohesion: 0.22
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Change language, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+Nodes (9): Action Taken, Authorization & Permissions, Context & Screen, Decision: Import department activities, Desired Result, Outcomes & Guards, Resulting Route / Screen, Source Evidence (+1 more)
 
 ### Community 1035 - "9. سطح‌بندی دسترسی‌ها"
 Cohesion: 0.33
@@ -5972,65 +5994,69 @@ Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision
 Cohesion: 0.40
 Nodes (5): GET / (User Notifications), POST /mark-all-read/, POST /{pk}/mark-read/, In-App Notifications Module, GET /unread-count/
 
-### Community 1046 - "Decision: Cash flow"
-Cohesion: 0.25
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Cash flow, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 1046 - "Stage 1.2 QA Verification Report: Requirement B01-03"
+Cohesion: 0.22
+Nodes (8): 1. Executive Summary, 2. Specification & Governance Verification, 3.2 Aggregation & Derived Summary Behavior, 3.3 Frontend UI & Badge Presentation (`apps/web/`), 3. Codebase & Runtime Implementation Audit, 4. Defect Log & Findings, 5. QA Conclusion & Next Steps, Stage 1.2 QA Verification Report: Requirement B01-03
 
 ### Community 1047 - "Decision: Supervisor reject leave"
 Cohesion: 0.22
 Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Supervisor reject leave, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 1048 - "Decision: Start screen walkthrough"
+### Community 1048 - "Decision: Retry failed load"
 Cohesion: 0.22
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Start screen walkthrough, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Retry failed load, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 1049 - "Tasks: A.1 B03 Reference-Form Parity"
-Cohesion: 0.18
-Nodes (11): Dependencies and execution order, Implementation strategy, Parallel examples, Phase 1: Setup, Phase 2: Foundation, Phase 3: US1 — Daily header, worked shifts and form profile (P1, MVP), Phase 4: US2 — Operational sections and authorized detail (P1), Phase 5: US3 — A4, signatures and spreadsheet text safety (P1) (+3 more)
+### Community 1049 - "Decision: Reject daily report"
+Cohesion: 0.17
+Nodes (12): Component: DailyReportViewPage, Permission: approve_reports, Action Taken, Authorization & Permissions, Context & Screen, Decision: Reject daily report, Desired Result, Outcomes & Guards (+4 more)
+
+### Community 1050 - "Decision: Edit BoQ items"
+Cohesion: 0.22
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Edit BoQ items, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
 ### Community 1051 - "Actions"
 Cohesion: 0.40
 Nodes (5): GET /material-balance/, Materials CRUD (/materials/), Permission: edit_resources, Permission: view_resources, Resources & Materials Ledger
 
-### Community 1052 - "Decision: Save contract"
-Cohesion: 0.25
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Save contract, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 1052 - "Decision: Request correction of locked report"
+Cohesion: 0.17
+Nodes (12): Component: DailyReportViewPage, Permission: edit_reports, Action Taken, Authorization & Permissions, Context & Screen, Decision: Request correction of locked report, Desired Result, Outcomes & Guards (+4 more)
 
 ### Community 1053 - "API"
 Cohesion: 0.50
 Nodes (5): POST /files/{id}/confirm/, GET /files/{id}/download-url/, Permission: CanAccessStoredFile, Presigned Object Storage Module, POST /projects/{pk}/files/upload-url/
 
-### Community 1055 - "login/navigate-register/README.md"
-Cohesion: 0.10
-Nodes (16): Action Taken, Authorization & Permissions, Context & Screen, Decision: Return to login, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions (+8 more)
-
-### Community 1056 - "Decision: Sign out"
+### Community 1055 - "Decision: Assign procurement officers"
 Cohesion: 0.22
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Sign out, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Assign procurement officers, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 1057 - "Decision: Create IPC"
-Cohesion: 0.25
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Create IPC, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 1056 - "Decision: Reject requisition"
+Cohesion: 0.22
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Reject requisition, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 1058 - "Decision: Open contract"
-Cohesion: 0.25
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Open contract, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 1057 - "Decision: Start screen walkthrough"
+Cohesion: 0.22
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Start screen walkthrough, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 1059 - "Decision: Approve and lock baseline"
-Cohesion: 0.25
-Nodes (7): Action Taken, Authorization & Permissions, Decision: Approve and lock baseline, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 1058 - "Decision: Submit requisition"
+Cohesion: 0.22
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Submit requisition, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 1060 - "exportOfflineBackup"
-Cohesion: 0.24
-Nodes (9): exportOfflineBackup(), restoreOfflineBackup(), Acceptance checklist for evidence, Local backup and server rollback, Prerequisites and isolation, Quickstart: validation and evidence, Required test runs and expected evidence, IndexedDB Migration Evidence (+1 more)
+### Community 1059 - "Decision: Review daily report"
+Cohesion: 0.17
+Nodes (12): Component: DailyReportViewPage, Permission: approve_reports, Action Taken, Authorization & Permissions, Context & Screen, Decision: Review daily report, Desired Result, Outcomes & Guards (+4 more)
 
 ### Community 1061 - "Decision: Approve schedule change request"
 Cohesion: 0.25
 Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Approve schedule change request, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 1062 - "Decision: Manage schedule change requests"
-Cohesion: 0.25
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Manage schedule change requests, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 1062 - "Decision: Submit daily report"
+Cohesion: 0.17
+Nodes (12): Component: DailyReportViewPage, Permission: edit_reports, Action Taken, Authorization & Permissions, Context & Screen, Decision: Submit daily report, Desired Result, Outcomes & Guards (+4 more)
+
+### Community 1063 - "Decision: Merge versions"
+Cohesion: 0.17
+Nodes (12): Component: SyncConflictsPage, Permission: Original endpoint write permission, Action Taken, Authorization & Permissions, Context & Screen, Decision: Merge versions, Desired Result, Outcomes & Guards (+4 more)
 
 ### Community 1064 - "Decision: Export personnel summary"
 Cohesion: 0.22
@@ -6044,25 +6070,25 @@ Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision
 Cohesion: 0.22
 Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Change theme, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 1067 - "Decision: Assign procurement officers"
-Cohesion: 0.22
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Assign procurement officers, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 1067 - "Decision: Retry a failed queued item"
+Cohesion: 0.17
+Nodes (11): Component: SyncConflictsPage, Action Taken, Authorization & Permissions, Context & Screen, Decision: Retry a failed queued item, Desired Result, Outcomes & Guards, Source Evidence (+3 more)
 
-### Community 1068 - "Decision: Reject schedule change request"
-Cohesion: 0.25
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Reject schedule change request, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 1068 - "path"
+Cohesion: 0.05
+Nodes (40): path(), Contract: Shared Decision Input Validation, Error envelope (O03 interim), Modes, Name policy (O04 interim), Non-goals, Ranking rules (structural), Weight normalization (helper) (+32 more)
 
-### Community 1069 - "Research: Core Domain Principles & Glossary"
-Cohesion: 0.10
-Nodes (10): TestNotificationsApi, R2 — Project currency & rial/toman, R3 — Unset vs zero, R4 — Actionable notifications, R5 — Project capability toggles, R6 — Fiscal period lock, R7 — Duplicate document warning, R8 — Glossary alignment (+2 more)
+### Community 1069 - "Entities"
+Cohesion: 0.17
+Nodes (11): DailyReport (existing — extend), DailyReportActivity (existing — extend), DailyReportCorrectionRequest (new), DailyReportIncident / Site event (existing — extend), DailyReportLabor (existing — extend), DailyReportMaterial (existing — extend), Data Model: Daily Site Report Gap Closure, Entities (+3 more)
 
 ### Community 1070 - "Decision: Filter or change the displayed view"
 Cohesion: 0.25
 Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Filter or change the displayed view, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 1071 - "[open-requisition]/README.md"
-Cohesion: 0.07
-Nodes (24): Action Taken, Authorization & Permissions, Context & Screen, Decision: Hold requisition item, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions (+16 more)
+### Community 1071 - "Contract: Project Status Undo API"
+Cohesion: 0.22
+Nodes (9): Authority and compatibility, Bounded history, Completed remediation through existing CR interfaces, Confirmed mutations, Contract: Project Status Undo API, Owned attempt lookup, Project detail additions — server computed, Read-only previews (+1 more)
 
 ### Community 1072 - "[open-stock-transfers]/README.md"
 Cohesion: 0.04
@@ -6072,17 +6098,13 @@ Nodes (41): Start screen walkthrough (Procurement Transfers), Action Taken, Auth
 Cohesion: 0.22
 Nodes (9): APIs, Barriers, Contract: Risk & Issue Register, Create/update body (risk/issue extras), List / create risk events, Matrix, Query (GET), Response extras (+1 more)
 
-### Community 1074 - "Decision: Schedule Gantt"
-Cohesion: 0.25
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Schedule Gantt, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 1074 - "۲. یافته‌های تفصیلی و شواهد کد (Detailed Findings & Code Evidence)"
+Cohesion: 0.17
+Nodes (11): G01 — P1 — نقض صریح حاکمیت مالی در صورت‌وضعیت‌ها (`IPC`): محاسبه مبالغ بر پایه پیشرفت ادعایی به جای پیشرفت تأییدشده ناظر, G02 — P1 — عدم اعتبارسنجی روش اندازه‌گیری هنگام ثبت پیشرفت روزانه و نادیده‌گرفتن خاموش در تسک Celery, G03 — P1 — نشت پیشرفت بالای ۱۰۰٪ در گزارش‌های روزانه و عدم صدور خطای سنکرون `400 progress_exceeds_100` با پیام مصوب, G04 — P1 — فقدان اکشن تعاملی تأیید فنی ناظر (`technicalApproveProgress`) در رابط کاربری کلاینت, G05 — P1 — نقصان شدید ویرایشگر روش اندازه‌گیری (`MeasurementEditor.tsx`) در پشتیبانی از مایلستون‌ها و مستندات, G06 — P2 — مغایرت در نام‌گذاری Enum روش‌ها و غیبت روش مایلستون در گزارش روزانه, G07 — P2 — عدم محاسبه و ارائه حجم فیزیکی دوره (`period_quantity`) در تفکیک ۴ گانه, سند نهایی ارزیابی شکاف‌ها و تحلیل انطباق: روش‌های اندازه‌گیری و پیشرفت فیزیکی ۴ گانه (+3 more)
 
-### Community 1075 - "test_spec_01_daily_header_weather.py"
-Cohesion: 0.04
-Nodes (47): SiteStatus, WeatherCondition, WeatherLog, Meta, WeatherLogCreateSerializer, Meta, WeatherLogSerializer, Meta (+39 more)
-
-### Community 1076 - "Contract: Daily Report Summary UI"
-Cohesion: 0.25
-Nodes (8): 1. Project daily reports list (`/projects/:projectId/daily-reports`), 2. Open by date, 3. Summary view layout (Excel sectional parity), 4. Retire blank create / free-form edit of derived data, 5. Specialty entry (`/projects/:projectId/sub-reports` and related), 6. Localization, 7. Accessibility, Contract: Daily Report Summary UI
+### Community 1075 - "serializers/__init__.py"
+Cohesion: 0.06
+Nodes (16): ApprovalActionSerializer, AssignItemsSerializer, AssignmentSerializer, GRNSerializer, InternalTransferSerializer, Meta, InventoryAllocationSerializer, Meta (+8 more)
 
 ### Community 1077 - "Contractor-Select-Api.Md"
 Cohesion: 0.67
@@ -6100,57 +6122,57 @@ Nodes (5): storage, entryPoints, priority, rule, service
 Cohesion: 0.40
 Nodes (5): web-http, entryPoints, priority, rule, service
 
-### Community 1081 - "Decision: Filter or change the displayed view"
+### Community 1081 - "Decision: Specialty unit daily report & activity export"
 Cohesion: 0.25
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Filter or change the displayed view, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+Nodes (7): Action Taken, Authorization & Permissions, Decision: Specialty unit daily report & activity export, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
 ### Community 1082 - "Daily-Report-Header-Weather-Api.Md"
 Cohesion: 0.40
 Nodes (4): hooks, installed, settings, auto_execute_hooks
 
-### Community 1083 - "Decision: Import department activity records"
-Cohesion: 0.25
-Nodes (7): Action Taken, Authorization & Permissions, Decision: Import department activity records, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 1083 - "test_period_reports.py"
+Cohesion: 0.36
+Nodes (8): FigureValueStatus, PeriodReportFigure, Meta, PeriodReportStatus, apply_figure_override(), approve_period_report(), _contains_negative_number(), generate_period_report()
 
 ### Community 1084 - "Implementation Plan: ثبت آفلاین و همگام‌سازی مطمئن گزارش واحد"
 Cohesion: 0.22
 Nodes (9): Complexity Tracking, Constitution Check, Documentation (this feature), Implementation Plan: ثبت آفلاین و همگام‌سازی مطمئن گزارش واحد, Implementation strategy and dependencies, Project Structure, Source Code (repository root), Summary (+1 more)
 
-### Community 1085 - "Decision: Security department activity"
-Cohesion: 0.25
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Security department activity, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 1085 - "Implementation Plan: WBS Structure"
+Cohesion: 0.22
+Nodes (8): Complexity Tracking, Constitution Check, Documentation (this feature), Implementation Plan: WBS Structure, Project Structure, Source Code (repository root), Summary, Technical Context
 
-### Community 1086 - "pytest"
-Cohesion: 0.01
-Nodes (245): api_client(), test_user(), create_assignment_for_user(), Command, run_seed(), assign_project_role(), Command, ensure_reference_projects() (+237 more)
+### Community 1086 - "🏗️ نقشه پیاده‌سازی: سیستم تدارکات و لجستیک هوشمند (Block-Based Traceability)"
+Cohesion: 0.20
+Nodes (10): آنچه باید ساخته شود (Gaps), آنچه هست (Existing), 🔄 ارتباط با مدل‌های موجود, اپ جدید: `procurement`, 📊 تحلیل وضعیت موجود (Gap Analysis), 📅 تخمین زمانی, 🏛️ معماری پیشنهادی, 🏗️ نقشه پیاده‌سازی: سیستم تدارکات و لجستیک هوشمند (Block-Based Traceability) (+2 more)
 
 ### Community 1087 - ".test_validate_config_empty_theme"
 Cohesion: 0.40
 Nodes (5): Physical Progress & Periodic Reports Checklist, Physical Progress Implementation Plan, Physical Progress Quickstart Validation, Physical Progress & Periodic Reports Feature Spec, Physical Progress Tasks Workdown
 
-### Community 1088 - "Decision: Download weekly workbook"
-Cohesion: 0.25
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Download weekly workbook, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 1088 - "2. Multi-Persona End-User Evaluation"
+Cohesion: 0.22
+Nodes (8): 1. Executive Summary, 2. Multi-Persona End-User Evaluation, 3. Historical Defect Audit Status, 4. Verification Evidence & Artifact References, Persona 2: Project Approver / Consultant, Persona 3: Project Auditor / Financial Controller, Persona 4: Read-Only Viewer & Unauthorized User, Stage 1.2 QA Verification: Phase A.1 / B02 Version Integrity, Derived Locks, and Preservation
 
-### Community 1089 - "Decision: Partially approve items"
-Cohesion: 0.25
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Partially approve items, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 1089 - "speckit-specify/SKILL.md"
+Cohesion: 0.18
+Nodes (10): Completion Report, Done When, For AI Generation, Mandatory Post-Execution Hooks, Outline, Pre-Execution Checks, Quick Guidelines, Section Requirements (+2 more)
 
 ### Community 1090 - "Ipc-Calculation.Md"
 Cohesion: 0.40
 Nodes (5): Alternatives considered, Decisions, Existing coverage (keep), Findings, Gaps to close
 
-### Community 1091 - "Implementation Plan: Site Inactivity Reasons, Conflict Guard, and Daily-Report Access Hardening"
-Cohesion: 0.20
-Nodes (10): Complexity Tracking, Constitution Check, Documentation (this feature), Implementation Plan: Site Inactivity Reasons, Conflict Guard, and Daily-Report Access Hardening, Phase 0 — Research Outcome, Phase 1 — Design Outcome, Project Structure, Source Code (repository root; planned touchpoints) (+2 more)
+### Community 1091 - "Validation Guide: Undo Project Status"
+Cohesion: 0.22
+Nodes (9): Acceptance coverage — no checklist markers are execution evidence, Browser gates, Convergence follow-up T088–T092, Isolated database setup, Local evidence and repeatability, Prerequisites and proof categories, Storage and environment limits, TDD and backend gates (+1 more)
 
 ### Community 1092 - "Resolve a synchronization conflict"
 Cohesion: 0.33
 Nodes (5): APIs, Contract: KPI Drill-Through, Drill list, Enriched project KPIs, Rules
 
-### Community 1093 - "Decision: Retry failed load"
-Cohesion: 0.25
-Nodes (7): Action Taken, Authorization & Permissions, Decision: Retry failed load, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 1093 - "Stage 5 End-to-End QA Verification Report: Phase A.1 (B01–B06)"
+Cohesion: 0.22
+Nodes (8): 1. Executive Summary & Verdict, 2. Multi-Persona End-User Evaluation, 3. Comprehensive Defect Register (Stage 5 End-User Verification), 4. Conclusion & Next Steps, Persona 1: Field Engineer / Site Technician (ثبت و تنظیم گزارش روزانه کارگاه), Persona 2: Supervising Engineer / Technical Reviewer (بررسی، تأیید و نسخه‌گذاری گزارش), Persona 3: Client Representative / Employer (پذیرش و تحویل‌گیری رسمی خروجی اکسل/PDF), Stage 5 End-to-End QA Verification Report: Phase A.1 (B01–B06)
 
 ### Community 1094 - "Specification Quality Checklist: Decision Support SAW Ranking (Phase 2)"
 Cohesion: 0.33
@@ -6160,9 +6182,9 @@ Nodes (5): Content Quality, Feature Readiness, Requirement Completeness, Specifi
 Cohesion: 0.33
 Nodes (5): Content Quality, Feature Readiness, Requirement Completeness, Specification Quality Checklist: Decision Support TOPSIS Ranking (Phase 3), Validation Notes (2026-10-10)
 
-### Community 1096 - "Decision: Reject requisition"
-Cohesion: 0.22
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Reject requisition, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 1096 - "Decision: Retry row synchronization"
+Cohesion: 0.18
+Nodes (11): Component: DailyReportEditPage, Action Taken, Authorization & Permissions, Context & Screen, Decision: Retry row synchronization, Desired Result, Outcomes & Guards, Source Evidence (+3 more)
 
 ### Community 1097 - "Specification Quality Checklist: Independent DEMATEL Criterion Influence Analysis"
 Cohesion: 0.33
@@ -6172,9 +6194,9 @@ Nodes (5): Content Quality, Feature Readiness, Notes, Requirement Completeness, 
 Cohesion: 0.33
 Nodes (5): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: Independent ISM Criterion Layering
 
-### Community 1099 - "Decision: Manpower"
-Cohesion: 0.25
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Manpower, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 1099 - "Tasks: بررسی ذخیره و ارسال اطلاعات پس از قطع اینترنت"
+Cohesion: 0.18
+Nodes (11): Dependencies & Execution Order, Implementation Strategy, Parallel Examples, Phase 1 — Setup, Phase 2 — Foundational, Phase 3 — US1 ادامه ثبت و ارسال خودکار (P1، MVP), Phase 4 — US2 ارسال دوباره ردیف ناموفق (P1), Phase 5 — US3 تعارض با گزارش مصوب (P1) (+3 more)
 
 ### Community 1100 - "Browser evidence: A.7-P4 import experience"
 Cohesion: 0.22
@@ -6196,21 +6218,17 @@ Nodes (8): MINIO_ROOT_PASSWORD, MINIO_ROOT_USER, command, environment, image, po
 Cohesion: 0.25
 Nodes (8): POSTGRES_DB, POSTGRES_PASSWORD, POSTGRES_USER, environment, image, ports, volumes, postgres-test
 
-### Community 1105 - "Data model: offline operations and recovery"
-Cohesion: 0.25
-Nodes (8): Concurrency token, Correction transfer intent, Data model: offline operations and recovery, Local entities, Migration and rollback, Operation receipt, Server additions (logical model; migration must expand safely), State transitions and invariants
-
 ### Community 1106 - "healthcheck"
 Cohesion: 0.57
 Nodes (8): interval, retries, test, timeout, healthcheck, healthcheck, healthcheck, healthcheck
 
-### Community 1107 - "Decision: Submit requisition"
-Cohesion: 0.22
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Submit requisition, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 1107 - "اجرای دسترسی"
+Cohesion: 0.20
+Nodes (10): A6-R30 — محدود کردن پروژه‌های قابل مشاهده به عضویت فعال/اختیار سازمانی, A6-R31 — قطع دسترسی عضو غیرفعال در همه مسیرها, A6-R32 — مشاهده‌گر/بازدیدکننده فقط‌خواندنی در سراسر محصول, A6-R33 — رد پیوند به شیء پروژه دیگر و جلوگیری از دورزدن شناسه, A6-R34 — هم‌راستایی منو/دکمه با مجوز مؤثر و کنترل مستقل سرور, A6-R35 — اعمال لغو مجوز و تغییر نقش در درخواست و صف بعدی, A6-R36 — تفکیک مشاهده/ثبت/ویرایش/حذف/تأیید/خروجی در حد مورد نیاز, A6-R37 — قاعده روشن برای admin/staff و دسترسی کامل (+2 more)
 
-### Community 1108 - "Decision: Save daily manpower"
+### Community 1108 - "Data model: A6-P2"
 Cohesion: 0.25
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Save daily manpower, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+Nodes (7): Base history, Data model: A6-P2, Job title, Permission result, Role, Role assignment, State transitions
 
 ### Community 1109 - "Approve Schedule Change Request"
 Cohesion: 0.33
@@ -6220,33 +6238,29 @@ Nodes (5): Implementation covered by those tests, Reinspection, 2026-10-27, T025
 Cohesion: 0.33
 Nodes (5): Environment Setup & Prerequisites, Quickstart: Discipline Sub-Reports Lifecycle and Validation, Running Automated Backend Tests, Running Backend Migrations & Verification, Running Frontend Verification
 
-### Community 1111 - "Decision: Start screen walkthrough"
-Cohesion: 0.25
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Start screen walkthrough, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 1111 - "Decisions"
+Cohesion: 0.20
+Nodes (9): D1 — Additive fields on `WBS` (not a parallel entity), D2 — Work package = leaf (default) with optional future `node_kind`, D3 — Delete dependency matrix, D4 — Cycle guard on move, D5 — Templates remain copy-on-write; harden force-replace, D6 — Progress detection, Decisions, Open points resolved by assumption (+1 more)
 
-### Community 1112 - "API Contract: Site Inactivity, Conflict Guard, and Access Hardening"
-Cohesion: 0.08
-Nodes (21): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: Site Inactivity Reasons, Conflict Guard, and Daily-Report Access Hardening, 1. Scope and conventions, 2. Read daily-report detail, 3. Update daily-report header (+13 more)
+### Community 1112 - "Contract: baselines_and_change_requests"
+Cohesion: 0.20
+Nodes (10): Contract: baselines_and_change_requests, GET .../baselines/, PATCH .../activities/{id}/, PATCH .../schedule-change-requests/{id}/, POST .../baselines/, POST .../baselines/{baseline_id}/approve-lock/, POST .../schedule-change-requests/, POST .../schedule-change-requests/{id}/approve/ (+2 more)
 
 ### Community 1113 - "Findings"
 Cohesion: 0.33
 Nodes (5): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: Department Activity Reports & Excel Workbooks
 
-### Community 1114 - "Decision: Issue block stock"
-Cohesion: 0.25
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Issue block stock, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 1114 - "[open-block-inventory]/README.md"
+Cohesion: 0.04
+Nodes (48): Action Taken, Authorization & Permissions, Context & Screen, Decision: Filter or change the displayed view, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions (+40 more)
 
 ### Community 1115 - "Decision: Create budget change request"
 Cohesion: 0.07
 Nodes (24): Action Taken, Authorization & Permissions, Context & Screen, Decision: Create budget change request, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions (+16 more)
 
-### Community 1116 - "Decision: Block inventory"
-Cohesion: 0.25
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Block inventory, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
-
-### Community 1117 - "Research: A6-P2 project roles"
-Cohesion: 0.25
-Nodes (7): Decision: Assigned custom roles cannot be deleted, Decision: Base history is a dedicated record, not the full audit page, Decision: Important edits show impact first, Decision: Local role is the same Role row with a project, Decision: Permission origin is explicit, Decision: Several job titles, without replacing roles, Research: A6-P2 project roles
+### Community 1116 - "Research: A6-P6 delivery acceptance"
+Cohesion: 0.20
+Nodes (9): Decision: Blocking fixes extend current helpers and start from a failing test, Decision: Do not add an API or a screen for the package, Decision: Keep acceptance records in this feature folder, Decision: Live file evidence is the MinIO integration test, or an explicit external block, Decision: Prove the A6-P5 handoff by re-running its quickstart, Decision: Reuse the A6-P4 operation inventory, then re-execute it, Decision: Separate the five evidence channels, Decision: Version identity is the git commit plus a dirty-tree flag (+1 more)
 
 ### Community 1118 - "Quickstart: Stakeholders, Documents, Decisions & Workflow"
 Cohesion: 0.50
@@ -6260,13 +6274,13 @@ Nodes (4): CIP Deliverables Catalog, Corporate Identity Program System, CIP Mock
 Cohesion: 0.50
 Nodes (3): Gemini 3.1 Pro Preview SVG Icon Generation, Icon Design Reference, Icon Styles System (15 Styles)
 
-### Community 1121 - "[navigate-material-balance]/README.md"
-Cohesion: 0.04
-Nodes (48): Action Taken, Authorization & Permissions, Context & Screen, Decision: Create legacy material request, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions (+40 more)
+### Community 1121 - "Data Model: Daily Report Lifecycle Lock"
+Cohesion: 0.22
+Nodes (9): Child rows copied into a correction, DailyReport, DailyReportCorrectionRequest, Data Model: Daily Report Lifecycle Lock, Entities and relationships, Lifecycle transitions and invariants, Schema impact, Validation rules (+1 more)
 
-### Community 1122 - "Decision: Receive requisition stock"
-Cohesion: 0.25
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Receive requisition stock, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 1122 - "Quickstart: Validate Daily Report Lifecycle Lock"
+Cohesion: 0.22
+Nodes (9): 1. Schema-drift guard, 2. Focused backend lifecycle checks, 3. Browser lifecycle and quantity checks, 4. Static and regression guards, 5. Manual bilingual/accessibility pass, Evidence boundary, Prerequisites, Quickstart: Validate Daily Report Lifecycle Lock (+1 more)
 
 ### Community 1123 - "Research: Decision Support SAW Ranking (Phase 2)"
 Cohesion: 0.50
@@ -6288,17 +6302,17 @@ Nodes (4): Risk Barriers (/barriers/), Quality & Safety Inspections (/inspection
 Cohesion: 0.67
 Nodes (3): currencyLabel(), formatMoney(), ProjectCurrency
 
-### Community 1129 - "Decision: Retry failed load"
-Cohesion: 0.25
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Retry failed load, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 1129 - "Specification Quality Checklist: آزمون مستقل، راهنمای مدیر و پذیرش کارفرما (A6-P6)"
+Cohesion: 0.22
+Nodes (5): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: آزمون مستقل، راهنمای مدیر و پذیرش کارفرما (A6-P6)
 
 ### Community 1130 - "Daily Activities Table"
 Cohesion: 0.50
 Nodes (4): Civil Daily Sub-Report, Daily Activities Table, Daily Reports Table, Electrical Daily Sub-Report
 
-### Community 1131 - "Decision: Approve requisition"
-Cohesion: 0.25
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Approve requisition, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 1131 - "speckit-implement"
+Cohesion: 0.29
+Nodes (7): speckit-implement, Completion Report, Done When, Mandatory Post-Execution Hooks, Outline, Pre-Execution Checks, User Input
 
 ### Community 1132 - "skip_ci_gate"
 Cohesion: 0.22
@@ -6308,17 +6322,17 @@ Nodes (9): skip_ci_gate, target_sha, default, description, required, type, descr
 Cohesion: 0.25
 Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Executive portfolio dashboard, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 1134 - "Decision: Start screen walkthrough"
-Cohesion: 0.25
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Start screen walkthrough, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 1134 - "Feature Specification: آزمون مستقل، راهنمای مدیر و پذیرش کارفرما (A6-P6)"
+Cohesion: 0.22
+Nodes (9): Assumptions, Feature Specification: آزمون مستقل، راهنمای مدیر و پذیرش کارفرما (A6-P6), Functional Requirements, Key Entities, Measurable Outcomes, Phase Traceability, Requirement Mapping, Requirements *(mandatory)* (+1 more)
 
 ### Community 1135 - "Decision: Create dynamic table"
 Cohesion: 0.22
 Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Create dynamic table, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 1136 - "Decision: Download daily activity report"
+### Community 1136 - "User Scenarios & Testing *(mandatory)*"
 Cohesion: 0.22
-Nodes (9): Action Taken, Authorization & Permissions, Context & Screen, Decision: Download daily activity report, Desired Result, Outcomes & Guards, Resulting Route / Screen, Source Evidence (+1 more)
+Nodes (9): Edge Cases, User Scenarios & Testing *(mandatory)*, User Story 1 - ردیابی کامل الزام‌های غیر اختیاری (Priority: P1), User Story 2 - ماتریس دسترسی همه حوزه‌های موجود (Priority: P1), User Story 3 - مسیر واقعی مدیر مشتری (Priority: P1), User Story 4 - سرویس واقعی، نشست و خطای کنترل‌شده (Priority: P1), User Story 5 - بیست سناریوی مشتری روی نسخه کاندید (Priority: P1), User Story 6 - رفع نقص مسدودکننده و بازآزمایی (Priority: P1) (+1 more)
 
 ### Community 1137 - "Decision: Open Budget tab"
 Cohesion: 0.25
@@ -6328,9 +6342,9 @@ Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision
 Cohesion: 0.25
 Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Legacy project members, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 1139 - "Decision: Specialty unit daily report & activity export"
+### Community 1139 - "Decision: Save contract"
 Cohesion: 0.25
-Nodes (7): Action Taken, Authorization & Permissions, Decision: Specialty unit daily report & activity export, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Save contract, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
 ### Community 1140 - "Contract: Resource Allocations"
 Cohesion: 0.83
@@ -6348,37 +6362,37 @@ Nodes (3): فهرست مرجع و ماتریس ردیابی مشخصات و دا
 Cohesion: 0.33
 Nodes (6): API, Contract: EVM by Phase, Response, Rules, Test anchor, UI
 
-### Community 1144 - "Specification Quality Checklist: آزمون مستقل، راهنمای مدیر و پذیرش کارفرما (A6-P6)"
-Cohesion: 0.22
-Nodes (5): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: آزمون مستقل، راهنمای مدیر و پذیرش کارفرما (A6-P6)
+### Community 1144 - "Decision: Create IPC"
+Cohesion: 0.25
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Create IPC, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 1145 - "Decision: Download weekly activity report"
-Cohesion: 0.22
-Nodes (9): Action Taken, Authorization & Permissions, Context & Screen, Decision: Download weekly activity report, Desired Result, Outcomes & Guards, Resulting Route / Screen, Source Evidence (+1 more)
+### Community 1145 - "test_core_principles_currency_api.py"
+Cohesion: 0.43
+Nodes (4): ProjectCurrency, test_create_project_with_currency(), test_project_accepts_irt_currency(), test_project_default_currency_irr()
 
 ### Community 1146 - "مرجع نمونه کد رتبه‌بندی"
 Cohesion: 0.50
 Nodes (3): Soft-delete / force replace, UI polish (gap plan), Verification: WBS Structure (FR-WBS)
 
-### Community 1147 - "Feature Specification: آزمون مستقل، راهنمای مدیر و پذیرش کارفرما (A6-P6)"
-Cohesion: 0.22
-Nodes (9): Assumptions, Feature Specification: آزمون مستقل، راهنمای مدیر و پذیرش کارفرما (A6-P6), Functional Requirements, Key Entities, Measurable Outcomes, Phase Traceability, Requirement Mapping, Requirements *(mandatory)* (+1 more)
+### Community 1147 - "Data model: offline operations and recovery"
+Cohesion: 0.25
+Nodes (8): Concurrency token, Correction transfer intent, Data model: offline operations and recovery, Local entities, Migration and rollback, Operation receipt, Server additions (logical model; migration must expand safely), State transitions and invariants
 
 ### Community 1148 - "Decision: Open legacy project area"
 Cohesion: 0.25
 Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Open legacy project area, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 1149 - "Decision: Export department activities"
-Cohesion: 0.22
-Nodes (9): Action Taken, Authorization & Permissions, Context & Screen, Decision: Export department activities, Desired Result, Outcomes & Guards, Resulting Route / Screen, Source Evidence (+1 more)
+### Community 1149 - "xlsx_export.py"
+Cohesion: 0.42
+Nodes (6): build_rows(), _excel_decimal(), _format_date(), _money_cell(), render_workbook(), _score_cell()
 
 ### Community 1150 - "Decision: Open a notification"
 Cohesion: 0.25
 Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Open a notification, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 1151 - "Decision: Import department activities"
+### Community 1151 - "Decision: Change theme"
 Cohesion: 0.22
-Nodes (9): Action Taken, Authorization & Permissions, Context & Screen, Decision: Import department activities, Desired Result, Outcomes & Guards, Resulting Route / Screen, Source Evidence (+1 more)
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Change theme, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
 ### Community 1152 - "3. Detailed Deliverables & Requirement Parity Analysis"
 Cohesion: 0.22
@@ -6404,9 +6418,9 @@ Nodes (3): Tailwind CSS @theme Directive, Tailwind Mobile-First Responsive Desig
 Cohesion: 0.25
 Nodes (7): عنوان نیازمندی: ارائه نمونه نهایی و تأیید اولیه گزارش, گزارش ارزیابی مرحله ۱.۲ برای نیازمندی A.1.04, ۱. متن معیار پذیرش مصوب, ۲. شواهد آزمون زنده (Live Test Evidence), ۳. ارزیابی از دیدگاه پرسوناها, ۴. جدول نقص‌های شناسایی‌شده (Defects), ۵. جمع‌بندی
 
-### Community 1161 - "test_ratelimit.py"
-Cohesion: 0.33
-Nodes (3): clear_ratelimit_cache(), test_forgot_password_rate_limit_returns_429(), test_login_rate_limit_returns_429()
+### Community 1161 - "ProjectPosition"
+Cohesion: 0.07
+Nodes (20): ProjectMemberCreateSerializer, ProjectMemberWriteSerializer, Meta, position(), _rows(), test_inactive_member_cannot_read_direct_helper_callers(), test_inactive_member_cannot_read_positions_but_active_member_can(), test_allocation_does_not_change_activity_progress() (+12 more)
 
 ### Community 1162 - "check-delivery.sh"
 Cohesion: 0.22
@@ -6420,17 +6434,17 @@ Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision
 Cohesion: 0.15
 Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Create activity, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 1165 - "Decision: Download daily activity report"
+### Community 1165 - "Decision: Show/hide password"
 Cohesion: 0.22
-Nodes (9): Action Taken, Authorization & Permissions, Context & Screen, Decision: Download daily activity report, Desired Result, Outcomes & Guards, Resulting Route / Screen, Source Evidence (+1 more)
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Show/hide password, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
 ### Community 1166 - "Verification-Report.Md"
 Cohesion: 0.67
 Nodes (3): Economic & Feasibility Engine, POST /economic/monte-carlo/, GET /economic/snapshot/
 
-### Community 1167 - "Implementation Plan: Multi-Level Budget Gap Closure"
-Cohesion: 0.15
-Nodes (13): Specification Quality Checklist: Multi-Level Budget, Assumptions, Feature Specification: Multi-Level Budget Gap Closure, Functional Requirements, Gap Analysis (current vs FR-BUD), Key Entities, Measurable Outcomes, Requirements *(mandatory)* (+5 more)
+### Community 1167 - "Decision: Create department activity record"
+Cohesion: 0.29
+Nodes (7): Action Taken, Authorization & Permissions, Decision: Create department activity record, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
 ### Community 1168 - "Entities"
 Cohesion: 0.67
@@ -6460,13 +6474,13 @@ Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision
 Cohesion: 0.25
 Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Activity bank, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 1175 - "Decision: Download weekly activity report"
+### Community 1175 - "Decision: Sign out"
 Cohesion: 0.22
-Nodes (9): Action Taken, Authorization & Permissions, Context & Screen, Decision: Download weekly activity report, Desired Result, Outcomes & Guards, Resulting Route / Screen, Source Evidence (+1 more)
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Sign out, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 1176 - "path"
-Cohesion: 0.05
-Nodes (40): path(), Contract: Shared Decision Input Validation, Error envelope (O03 interim), Modes, Name policy (O04 interim), Non-goals, Ranking rules (structural), Weight normalization (helper) (+32 more)
+### Community 1176 - "Decision: Download export workbook"
+Cohesion: 0.29
+Nodes (7): Action Taken, Authorization & Permissions, Decision: Download export workbook, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
 ### Community 1177 - "Decision: Filter or change the displayed view"
 Cohesion: 0.25
@@ -6484,17 +6498,17 @@ Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision
 Cohesion: 0.22
 Nodes (9): Action Taken, Authorization & Permissions, Context & Screen, Decision: Export department activities, Desired Result, Outcomes & Guards, Resulting Route / Screen, Source Evidence (+1 more)
 
-### Community 1181 - "Quickstart Validation: Core Domain Principles & Glossary"
+### Community 1181 - "Decision: Open contract"
 Cohesion: 0.25
-Nodes (8): Expected outcomes, Prerequisites, Purpose, Quickstart Validation: Core Domain Principles & Glossary, References, Smoke commands (after implement), Suggested verification map, TDD loop (per story)
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Open contract, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 1182 - "Entities"
-Cohesion: 0.12
-Nodes (15): ActivityMeasurementDefinition, ActivityMeasurementVersion, ActivityProgress (extended), ActivityQuantityChange (lightweight exception for >100%), Data Model: Physical Progress & Periodic Reports (FR-PRG), Entities, Measurement definition / version, Period report (+7 more)
+### Community 1182 - "Implementation Plan: بررسی ذخیره و ارسال اطلاعات پس از قطع اینترنت"
+Cohesion: 0.22
+Nodes (9): Complexity Tracking, Constitution Check, Documentation (this feature), Implementation Plan: بررسی ذخیره و ارسال اطلاعات پس از قطع اینترنت, Implementation Sequence, Project Structure, Source Code (repository root), Summary (+1 more)
 
-### Community 1183 - "Data Model: Automated Project Daily Report Summary"
-Cohesion: 0.29
-Nodes (7): DailyReport (summary shell), Data Model: Automated Project Daily Report Summary, DisciplineSubReport, Identity & tenancy, Incompleteness projection (API-computed, not necessarily stored), State transitions, Validation rules
+### Community 1183 - "Feature Specification: Resolve Resource Discrepancies, Duplicate Records, Zero-vs-Unknown Semantics, and Changed-Source Integrity (`A.8.03`)"
+Cohesion: 0.09
+Nodes (23): Assumptions, Authorization, Isolation & Bilingual Accessibility, Changed-Source Integrity, Lineage & Discrepancy Refresh, Duplicate Prevention, Idempotency & Derived-Row Protection, Edge Cases, Feature Specification: Resolve Resource Discrepancies, Duplicate Records, Zero-vs-Unknown Semantics, and Changed-Source Integrity (`A.8.03`), Functional Requirements, In Scope (`A.8.03`) (+15 more)
 
 ### Community 1184 - "Decision: Open IPC"
 Cohesion: 0.25
@@ -6516,13 +6530,13 @@ Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision
 Cohesion: 0.22
 Nodes (8): 1. شناسه و عنوان نیازمندی (Requirement Identity), 2. ارزیابی از دیدگاه پرسوناها و کاربران واقعی (End-User Personas & QA Evaluation), 3. نقص‌ها و شکاف‌های احراز شده (Identified Defects & Gaps), 4. وضعیت کنترل کیفیت و نتیجه نهایی (QA Verdict), Stage 1.2 QA Verification Report: Requirement B06 — بسته تحویل و پذیرش اولیه کارفرما, ۲.۱. پرسونای کارفرما و نماینده عالی پروژه (Client / Owner Representative), ۲.۲. پرسونای ناظر پروژه و بازرس دفتر فنی (Project Supervisor / Technical Inspector), ۲.۳. پرسونای مهندس اجرا / تهیه‌کننده گزارش و کاربر موبایل (Field Engineer / Report Preparer)
 
-### Community 1193 - "Decision: Import department activities"
+### Community 1193 - "Decision: Download weekly activity report"
 Cohesion: 0.22
-Nodes (9): Action Taken, Authorization & Permissions, Context & Screen, Decision: Import department activities, Desired Result, Outcomes & Guards, Resulting Route / Screen, Source Evidence (+1 more)
+Nodes (9): Action Taken, Authorization & Permissions, Context & Screen, Decision: Download weekly activity report, Desired Result, Outcomes & Guards, Resulting Route / Screen, Source Evidence (+1 more)
 
-### Community 1194 - "Contract: working_calendars"
-Cohesion: 0.25
-Nodes (8): Contract: working_calendars, DELETE .../working-calendars/{calendar_id}/, DELETE .../working-calendars/{calendar_id}/exceptions/{exception_id}/, GET .../working-calendars/, POST .../working-calendars/, POST .../working-calendars/{calendar_id}/exceptions/, Error: calendar_in_use, Error: validation_error
+### Community 1194 - "Decision: Retry failed load"
+Cohesion: 0.22
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Retry failed load, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
 ### Community 1195 - "Decision: Save WBS budget grid"
 Cohesion: 0.22
@@ -6530,23 +6544,19 @@ Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision
 
 ### Community 1196 - "WBS Node Model"
 Cohesion: 0.05
-Nodes (36): Soft-Delete and Audit Universality, WBS Soft-Delete Hardening, Behavior, Contract: WBS delete dependency guards, Dependency checks (any match → reject), Success, Tests (implement time), WBS Delete Dependency Guards (+28 more)
+Nodes (35): Behavior when disabled, Contract: Project Capability Settings, Endpoints, Errors, Resource schema, ProjectCapabilitySetting, Soft-Delete and Audit Universality, WBS Soft-Delete Hardening (+27 more)
 
-### Community 1197 - "Feature: `specs/040-physical-progress-measurement`"
-Cohesion: 0.29
-Nodes (6): Feature: `specs/040-physical-progress-measurement`, Research & Technical Decisions: Physical Progress Measurement, Financial Governance & Technical Approval, Research Topic 1: Unified Enum Alignment (`quantity_based`, `weighted_milestones`, `evidence_based`), Research Topic 2: Strict Financial Governance in Interim Payment Certificates (IPC), Research Topic 5: Supervisor Technical Approval Workflow & Photo-Only Rejection, Research Topic 6: Four-Way Progress & `period_quantity` Calculation
+### Community 1197 - "Research: Central Data Model"
+Cohesion: 0.22
+Nodes (8): R1 — CBS storage pattern, R3 — Partial IPC collections, R4 — Portfolio aggregation, R5 — Managed references, R6 — OrganizationUnit & Stakeholder, R7 — Navigation ≤3 steps, R8 — Dependency on 002, Research: Central Data Model
 
-### Community 1198 - "Decision: Filter or change the displayed view"
-Cohesion: 0.25
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Filter or change the displayed view, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 1198 - "Data Model: WBS Structure"
+Cohesion: 0.22
+Nodes (8): Data Model: WBS Structure, Entities, ProjectTemplate / ProjectTemplateWBS (existing), Relationships, State transitions (status), Validation rules, WBS (existing — extend), Work package (logical)
 
 ### Community 1199 - "Specification Quality Checklist: Independent ISM Criterion Layering"
 Cohesion: 1.00
 Nodes (3): ActualCost Model (Extended), Commitment Model (Extended), Payment Model (Extended)
-
-### Community 1200 - "Research: Dashboards, Roles & Reports"
-Cohesion: 0.25
-Nodes (7): Alternatives considered, Decisions, Existing coverage (keep), Findings, Gaps to close, NEEDS CLARIFICATION, Research: Dashboards, Roles & Reports
 
 ### Community 1201 - "Decision: Role dashboard"
 Cohesion: 0.25
@@ -6560,17 +6570,21 @@ Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision
 Cohesion: 0.22
 Nodes (9): B03 Implementation Evidence, Execution status, Foundation and US1, Initial baseline attempts (2026-11-20), Stage 4.2 execution, Stage 4.2 recheck (2026-11-21), US2, US3 and US4 (+1 more)
 
-### Community 1204 - "Implementation Plan: Phase A.1 Daily Report Version Integrity, Derived-Row Lock & Lineage Preservation (B02)"
-Cohesion: 0.29
-Nodes (6): Complexity Tracking, Documentation (this feature), Implementation Plan: Phase A.1 Daily Report Version Integrity, Derived-Row Lock & Lineage Preservation (B02), Project Structure, Source Code (repository root), Technical Context
+### Community 1204 - "Decision: Approve budget change request"
+Cohesion: 0.25
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Approve budget change request, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+
+### Community 1205 - "Decision: Create commitment"
+Cohesion: 0.25
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Create commitment, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
 ### Community 1206 - "projects.CommunicationPlan"
 Cohesion: 0.25
 Nodes (8): projects.CommunicationPlan, audience (text), channel_type (enum/text), frequency (text), message (text), project (FK Project), stakeholder (FK Stakeholder \), status (active \)
 
-### Community 1207 - "login/README.md"
-Cohesion: 0.15
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Return to login, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 1207 - "Contract: resource_allocations"
+Cohesion: 0.22
+Nodes (9): Contract: resource_allocations, DELETE .../resource-allocations/{allocation_id}/, GET .../resource-allocations/, GET .../resource-allocations/capacity-preview/?person_id=&from=&to=&capacity_percent=, POST .../resource-allocations/, Error: capacity_conflict, Error: exception_not_approved, Error: person_inactive (+1 more)
 
 ### Community 1208 - "Entrypoints"
 Cohesion: 0.50
@@ -6588,57 +6602,61 @@ Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision
 Cohesion: 0.25
 Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Leave requests, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 1377 - "Decision: Open reset link"
-Cohesion: 0.25
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Open reset link, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
-
 ### Community 1378 - "Implementation Plan: Daily Report Auto-Rollup & Activity Master Log Sync"
 Cohesion: 0.25
 Nodes (7): Complexity Tracking, Documentation (this feature), Implementation Plan: Daily Report Auto-Rollup & Activity Master Log Sync, Project Structure, Source Code, Summary, Technical Context
 
-### Community 1379 - "Implementation Plan: Undo Project Suspension and Completion"
-Cohesion: 0.20
-Nodes (10): Constitution Check, Documentation (this feature), Implementation Plan: Undo Project Suspension and Completion, Implementation sequencing and validation gates, Phase 0 — Research outcome, Phase 1 — Design outcome, Project Structure, Source Code (repository root; proposed touchpoints, not edits) (+2 more)
+### Community 1379 - "Contract: Status Undo UI"
+Cohesion: 0.24
+Nodes (8): Bilingual meaning requirements, Contract: Status Undo UI, Overview entry and fixed destination, Preview and confirmation, Preview failures are read failures, Query refresh and safe history, Readiness/remediation journey, Sent request state and recovery
 
-### Community 1380 - "UI Contract: MSP/P6 Import Wizard (MPP support)"
-Cohesion: 0.25
-Nodes (8): 1. Accepted formats, 2. Steps (unchanged structure), 3. Processing state (MPP and slow previews), 4. Warnings vs errors, 5. Permissions, 6. Accessibility, 7. Empty / rejection client pre-check, UI Contract: MSP/P6 Import Wizard (MPP support)
+### Community 1380 - "Contract: A6-P2 roles, titles, and permission origin"
+Cohesion: 0.29
+Nodes (6): Contract: A6-P2 roles, titles, and permission origin, Errors, Forms, Local roles, Members, Recent changes
 
-### Community 1517 - "Implementation Plan: Daily Report Correction Lineage and Lossless Cloning"
-Cohesion: 0.25
-Nodes (8): Complexity Tracking, Constitution Check, Documentation (this feature), Implementation Plan: Daily Report Correction Lineage and Lossless Cloning, Project Structure, Source Code Layout, Summary, Technical Context
+### Community 1506 - "ViewsTests"
+Cohesion: 0.12
+Nodes (10): SpaceMaterialRequest, Meta, ViewsTests, 1. Schema strategy: extend shared record vs new model, 2. Field storage and nullability, 4. API shape, 7. Legacy data migration, 8. TDD approach (+2 more)
 
-### Community 1533 - "Phase A.1 Requirement B01 End-User & QA Verification Report"
-Cohesion: 0.33
-Nodes (5): 1. Executive Summary & Verification Verdict, 2. Scope Decisions Verification Matrix (`C01`–`C08` + `GOV-01`), 3. End-User Persona & RBAC Verification Matrix, 5. Downstream Handoff Status, Phase A.1 Requirement B01 End-User & QA Verification Report
+### Community 1517 - "Decision: Acknowledge overlapping allocation"
+Cohesion: 0.22
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Acknowledge overlapping allocation, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+
+### Community 1532 - "Implementation Plan: Multi-Level Budget Gap Closure"
+Cohesion: 0.22
+Nodes (9): Complexity Tracking, Constitution Check, Documentation (this feature), Implementation Plan: Multi-Level Budget Gap Closure, Project Structure, Source Code (repository root), Summary, Quickstart: Multi-Level Budget Verification Guide (+1 more)
+
+### Community 1533 - "Implementation Plan: Native Microsoft Project MPP Import"
+Cohesion: 0.22
+Nodes (9): Complexity Tracking, Constitution Check, Documentation (this feature), Implementation Plan: Native Microsoft Project MPP Import, Phase 0 — Research outcome, Phase 1 — Design outcome, Project Structure, Source Code (repository root; proposed touchpoints, not edits) (+1 more)
 
 ### Community 1534 - "Decision: Personnel summary"
 Cohesion: 0.25
 Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Personnel summary, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 1535 - "Decision: Create block"
-Cohesion: 0.25
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Create block, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 1535 - "2. Decision Log & Alternatives Considered"
+Cohesion: 0.22
+Nodes (8): 1. Architectural Context & Problem Statement, 2. Decision Log & Alternatives Considered, 3. Technology Stack & Dependencies, Decision 1: Aggregation Architecture for Daily Reports in Weekly Progress Reports, Decision 2: Approval Gate & Header Warning Mechanism, Decision 4: Controlled Figure Override Audit Workflow, Decision 5: Monthly Comprehensive Chapters, SPI/CPI, and Serialized Release, Research & Architectural Decisions: Automated Periodic Reports Rollup, Figure Provenance, and Controlled Override Audit
 
-### Community 1536 - "Core Principles"
+### Community 1536 - "Decision: Manpower"
 Cohesion: 0.25
-Nodes (8): Core Principles, I. Server-Enforced Authorization and Tenant/Project Isolation, II. Data Integrity and End-to-End Domain Consistency, III. Bilingual and Locale-Correct Experience, IV. Explicit, Safe Business Mutations, V. Minimal Coherent Changes, VI. Evidence-Based Verification, VII. Accessible, Practical Construction-Management UX
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Manpower, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 1537 - "Implementation Plan: Physical Progress Measurement, Strict Financial Governance, and Technical Approval Workflow"
+### Community 1537 - "Decision: Approve requisition"
 Cohesion: 0.25
-Nodes (7): Constitution Check, Documentation (`specs/040-physical-progress-measurement/`), Implementation Plan: Physical Progress Measurement, Strict Financial Governance, and Technical Approval Workflow, Project Structure, Source Code, Summary, Technical Context
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Approve requisition, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
 ### Community 1538 - "Decision: Filter or change the displayed view"
 Cohesion: 0.22
 Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Filter or change the displayed view, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 1539 - "AuthLayout"
-Cohesion: 0.10
-Nodes (19): AuthLayout(), Context & Screen, Action Taken, Authorization & Permissions, Context & Screen, Decision: Open the application, Desired Result, Outcomes & Guards (+11 more)
+### Community 1539 - "Decision: Save daily manpower"
+Cohesion: 0.25
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Save daily manpower, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 1540 - "test_core_principles_currency_api.py"
-Cohesion: 0.43
-Nodes (4): ProjectCurrency, test_create_project_with_currency(), test_project_accepts_irt_currency(), test_project_default_currency_irr()
+### Community 1540 - "Decision: Start screen walkthrough"
+Cohesion: 0.25
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Start screen walkthrough, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
 ### Community 1541 - "Decision: Manager approve overtime"
 Cohesion: 0.22
@@ -6656,21 +6674,21 @@ Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision
 Cohesion: 0.25
 Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Quality and HSE, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 1551 - "Decision: Edit barriers record"
-Cohesion: 0.22
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Edit barriers record, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 1551 - "[navigate-procurement]/README.md"
+Cohesion: 0.04
+Nodes (51): Filter or change view (Procurement), Retry failed load (Procurement), Start screen walkthrough (Procurement List), Action Taken, Authorization & Permissions, Context & Screen, Decision: Cancel requisition, Desired Result (+43 more)
 
 ### Community 1552 - "9. سطح‌بندی دسترسی‌ها"
 Cohesion: 0.25
 Nodes (8): 9.1. دسترسی‌های برنامه‌ریزی, 9.2. دسترسی‌های مالی و هزینه, 9.3. دسترسی‌های قرارداد و صورت‌وضعیت, 9.4. دسترسی‌های اسناد, 9.5. دسترسی‌های خرید و تدارکات, 9.6. دسترسی‌های منابع انسانی پروژه, 9.7. دسترسی‌های مدیریتی, 9. سطح‌بندی دسترسی‌ها
 
-### Community 1553 - "Research: Daily Report Correction Lineage and Lossless Cloning"
+### Community 1553 - "Decision: Partially approve items"
 Cohesion: 0.25
-Nodes (7): Alternatives Considered, Decision 2: Concurrency Control & HTTP Status for Duplicate Corrections, Decision, Overview, Problem, Rationale, Research: Daily Report Correction Lineage and Lossless Cloning
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Partially approve items, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 1554 - "Decision: Filter or change the displayed view"
+### Community 1554 - "Tasks: Automated Periodic Reports Rollup, Figure Provenance, and Controlled Override Audit"
 Cohesion: 0.22
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Filter or change the displayed view, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+Nodes (8): Format: `[ID] [P?] [Story] Description`, Phase 10: Convergence, Phase 2: Foundational Safety & Test Harness, Phase 4: User Story 2 - Strict Daily Report Approval Gate and Header Warnings (Priority: P1), Phase 7: User Story 5 - Comprehensive Monthly Status Report, SPI/CPI Performance Indices, and Serialized Release (Priority: P2), Phase 8: User Story 6 - Solar Hijri (Jalali) Workweek Scheduling and Structured Presentation (Priority: P2), Phase 9: Polish & Cross-Cutting Verification, Tasks: Automated Periodic Reports Rollup, Figure Provenance, and Controlled Override Audit
 
 ### Community 1555 - "check-host.sh"
 Cohesion: 0.25
@@ -6692,9 +6710,9 @@ Nodes (8): APIs, Contract: Quality & HSE Records, Corrective actions, HSE events
 Cohesion: 0.25
 Nodes (8): AC16 Sample, Acceptance Sample (AC15), Computation Summary (from [04-topsis.md](../../../docs/decision-support/04-topsis.md)), Contract: TOPSIS Ranking Row, Numeric Properties, Open Items, Relationship to SAW Row Shape, Row Schema
 
-### Community 1560 - "Decision: Resolve a barrier"
-Cohesion: 0.22
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Resolve a barrier, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 1560 - "ممیزی نیازمندی‌ها و باقیمانده تحویل A.1 ولورا"
+Cohesion: 0.25
+Nodes (8): آنچه پیاده‌سازی آن در مسیر فعلی مشاهده نشد, ادامه کار و مراجع مکمل, حدود این نتیجه, دامنه و روش, ممیزی نیازمندی‌ها و باقیمانده تحویل A.1 ولورا, نتیجه قابل اتکا, نقص‌های اجرایی بازتولیدشده, چگونه وضعیت‌ها خوانده شوند
 
 ### Community 1561 - "گزارش ارزیابی و راستی‌آزمایی تضمین کیفیت (QA Verification Report) - نیازمندی A.1.01"
 Cohesion: 0.29
@@ -6704,37 +6722,33 @@ Nodes (6): گزارش ارزیابی و راستی‌آزمایی تضمین ک�
 Cohesion: 0.22
 Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Retry failed load, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 1564 - "Decision: Create department activity record"
-Cohesion: 0.29
-Nodes (7): Action Taken, Authorization & Permissions, Decision: Create department activity record, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
-
-### Community 1567 - "Decision: Download export workbook"
-Cohesion: 0.29
-Nodes (7): Action Taken, Authorization & Permissions, Decision: Download export workbook, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
-
-### Community 1568 - "Data model: A6-P2"
+### Community 1563 - "Core Principles"
 Cohesion: 0.25
-Nodes (7): Base history, Data model: A6-P2, Job title, Permission result, Role, Role assignment, State transitions
+Nodes (8): Core Principles, I. Server-Enforced Authorization and Tenant/Project Isolation, II. Data Integrity and End-to-End Domain Consistency, III. Bilingual and Locale-Correct Experience, IV. Explicit, Safe Business Mutations, V. Minimal Coherent Changes, VI. Evidence-Based Verification, VII. Accessible, Practical Construction-Management UX
 
-### Community 1569 - "Contract: Project Status Undo API"
-Cohesion: 0.22
-Nodes (9): Authority and compatibility, Bounded history, Completed remediation through existing CR interfaces, Confirmed mutations, Contract: Project Status Undo API, Owned attempt lookup, Project detail additions — server computed, Read-only previews (+1 more)
+### Community 1564 - "Contract: Project lifecycle"
+Cohesion: 0.25
+Nodes (7): Contract: Project lifecycle, Create, Detail / list, Errors, Patch rules, Permissions, Status actions
 
-### Community 1570 - "Decision: Approve contract change order"
-Cohesion: 0.22
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Approve contract change order, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 1567 - "ci.yml"
+Cohesion: 0.07
+Nodes (29): API Requirements, API Dev Python Requirements, steps, jobs, web, name, on, pull_request (+21 more)
 
-### Community 1582 - "Workflow & management decisions"
-Cohesion: 0.29
-Nodes (6): Consumer attachment (domains 09–11 / 14), Management decisions, Sample: `budget_change`, Workflow definitions, Workflow instances, Workflow & management decisions
+### Community 1582 - "Contract: Daily Report Summary UI"
+Cohesion: 0.25
+Nodes (8): 1. Project daily reports list (`/projects/:projectId/daily-reports`), 2. Open by date, 3. Summary view layout (Excel sectional parity), 4. Retire blank create / free-form edit of derived data, 5. Specialty entry (`/projects/:projectId/sub-reports` and related), 6. Localization, 7. Accessibility, Contract: Daily Report Summary UI
 
-### Community 1610 - "Contract: Budget change requests"
-Cohesion: 0.29
-Nodes (6): Contract: Budget change requests, Create, Interaction with direct edits, Budget Change Request Approval & Version Spawning, Permissions, Budget Change Request State Machine
+### Community 1610 - "Decision: Show/hide password"
+Cohesion: 0.25
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Show/hide password, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 1620 - "speckit-implement"
-Cohesion: 0.29
-Nodes (7): speckit-implement, Completion Report, Done When, Mandatory Post-Execution Hooks, Outline, Pre-Execution Checks, User Input
+### Community 1615 - "Quickstart: Specialty Unit Reporting Source of Truth"
+Cohesion: 0.03
+Nodes (59): Aggregation metadata, Contract: Canonical Unit Aggregation and Provenance, Eligible inputs, Provenance projection, Rebuild behavior, Source navigation authorization, Summary-owned data, Authorization and safety (+51 more)
+
+### Community 1620 - "Research: Risk, Quality & Safety"
+Cohesion: 0.25
+Nodes (7): Alternatives considered, Decisions, Existing coverage (keep), Findings, Gaps to close, NEEDS CLARIFICATION, Research: Risk, Quality & Safety
 
 ### Community 1625 - "rabbitmq-test"
 Cohesion: 0.29
@@ -6748,9 +6762,9 @@ Nodes (7): انتخاب روش, ثبت و نمایش نتیجه, شواهد پذ
 Cohesion: 0.22
 Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Submit overtime request, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 1637 - "Specification Quality Checklist: Automated Project Daily Report Summary"
-Cohesion: 0.33
-Nodes (5): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: Automated Project Daily Report Summary
+### Community 1637 - "Decision: Filter or change the displayed view"
+Cohesion: 0.25
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Filter or change the displayed view, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
 ### Community 1638 - "Decision: Decision support"
 Cohesion: 0.29
@@ -6760,17 +6774,17 @@ Nodes (7): Action Taken, Authorization & Permissions, Context & Screen, Decision
 Cohesion: 0.29
 Nodes (7): Action Taken, Authorization & Permissions, Context & Screen, Decision: Decisions and workflow, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 1640 - "Validation Guide: Undo Project Status"
-Cohesion: 0.22
-Nodes (9): Acceptance coverage — no checklist markers are execution evidence, Browser gates, Convergence follow-up T088–T092, Isolated database setup, Local evidence and repeatability, Prerequisites and proof categories, Storage and environment limits, TDD and backend gates (+1 more)
+### Community 1640 - "Phase 0 Research: Validation Codes and Unset Semantics"
+Cohesion: 0.25
+Nodes (8): 1. Existing workflow validation and envelope, 2. Persisted quantity and legacy data, 3. Exact read-only display scope, 4. Label, border and accessibility, 5. Client validation-code localization, 6. Verification strategy and fixture compatibility, Phase 0 Research: Validation Codes and Unset Semantics, Resolved unknowns
 
 ### Community 1641 - "ActivityProgress"
 Cohesion: 0.03
-Nodes (51): cache_key(), get_cached_or_compute(), params_fingerprint(), compute_economic_forecast(), capability_enabled(), _build_kpi_figures(), add(), build_project_kpis() (+43 more)
+Nodes (72): make_drill_row(), _drill_cash_net_balance(), _drill_critical_activities(), _drill_evm_cpi(), _drill_evm_spi(), _drill_finance_actual_cost(), _drill_finance_budget(), _drill_progress_plan_vs_actual() (+64 more)
 
-### Community 1642 - "Contract: Canonical Unit Aggregation and Provenance"
-Cohesion: 0.29
-Nodes (7): Aggregation metadata, Contract: Canonical Unit Aggregation and Provenance, Eligible inputs, Provenance projection, Rebuild behavior, Source navigation authorization, Summary-owned data
+### Community 1642 - "Decision: Filter or change the displayed view"
+Cohesion: 0.25
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Filter or change the displayed view, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
 ### Community 1643 - "Decision: Supervisor approve overtime"
 Cohesion: 0.22
@@ -6828,45 +6842,61 @@ Nodes (6): راهنمای پرامپت‌های مهندسی‌شده برای �
 Cohesion: 0.29
 Nodes (6): Backend verify, Expected outcomes, Manual API smoke, Prerequisites, Quickstart: Cash Flow & Liquidity Allocation Gap Closure, UI
 
-### Community 1657 - "Contract: Specialty Unit Reporting UI"
-Cohesion: 0.29
-Nodes (7): Authoring location, Contract: Specialty Unit Reporting UI, Existing activity log transition, Retired experience, Summary completeness and provenance, Unit report panel, Workflow behavior
+### Community 1657 - "Decision: Generate allocation proposal"
+Cohesion: 0.25
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Generate allocation proposal, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
 ### Community 1658 - "Decision: Supervisor reject overtime"
 Cohesion: 0.22
 Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Supervisor reject overtime, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 1659 - "HasProjectPermission"
-Cohesion: 0.03
-Nodes (73): IsHrOrAdminOrReadOnly, ConcreteOperationsReportView, totals(), IPCCollectionDetailView, BudgetRemainingView, LaborJobTitleListView, EquipmentUtilizationSummaryView, EquipmentUtilizationView (+65 more)
+### Community 1659 - ".get_queryset"
+Cohesion: 0.07
+Nodes (6): EquipmentViewSet, BlockViewSet, StakeholderViewSet, InventoryTransactionViewSet, _closed_like(), normalize_status()
 
-### Community 1660 - "Specification Quality Checklist: Specialty Unit Daily Sections and Structured Aggregation"
-Cohesion: 0.29
-Nodes (6): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: Specialty Unit Daily Sections and Structured Aggregation, Validation Notes
+### Community 1660 - "Contract: Activity measurement methods"
+Cohesion: 0.25
+Nodes (8): Contract: Activity measurement methods, Errors, GET current definition, Permissions, POST `…/measurement/approve/`, POST `…/measurement/change/`, PUT / PATCH draft basis, Quantity change (exception for >100%)
 
-### Community 1661 - "Contract: resource_allocations"
+### Community 1661 - "Contract: Weekly & monthly project period reports"
 Cohesion: 0.22
-Nodes (9): Contract: resource_allocations, DELETE .../resource-allocations/{allocation_id}/, GET .../resource-allocations/, GET .../resource-allocations/capacity-preview/?person_id=&from=&to=&capacity_percent=, POST .../resource-allocations/, Error: capacity_conflict, Error: exception_not_approved, Error: person_inactive (+1 more)
+Nodes (9): Contract: Weekly & monthly project period reports, Figure object, GET list / detail, Monthly minimum sections, Permissions, POST `…/figures/{figure_id}/overrides/`, POST generate, SC-004 (+1 more)
 
-### Community 1662 - "a1-requirements-2026-11-18/requirements-and-delivery.md"
-Cohesion: 0.03
-Nodes (56): Outline, Post-Execution Checks, Pre-Execution Checks, User Input, فهرست نیازمندی‌ها و کار باقی‌مانده A.1, پوشش ۱۸ بخش طرح جامع گزارش روزانه, آنچه در تحویل بعدی A.1 باید دریافت و آزموده شود, آنچه قبلاً پیاده شده و می‌توان برای بازآزمایی نشان داد (+48 more)
+### Community 1662 - "Entities"
+Cohesion: 0.25
+Nodes (8): ActivityMeasurementDefinition, ActivityMeasurementVersion, ActivityProgress (extended), ActivityQuantityChange (lightweight exception for >100%), Entities, PeriodReportFigure, PeriodReportFigureOverride, ProjectPeriodReport
+
+### Community 1663 - "Decision: Portfolio liquidity allocation"
+Cohesion: 0.25
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Portfolio liquidity allocation, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
 ### Community 1664 - "کار باقی‌مانده برای تکمیل و پذیرش A.1"
 Cohesion: 0.25
 Nodes (8): B01 — بستن قرارداد داده و نمونه آزمون, B02 — اصلاح نسخه‌بندی، قفل مشتقات و حفظ داده, B03 — رفع اختلاف خروجی با فرم مرجع, B04 — فیلترها، مجموعه نتیجه و جمع قابل اتکا, B05 — تطبیق مستقل عدد، فرمول و چاپ, B06 — بسته تحویل قابل آزمون و پذیرش اولیه کارفرما, چه چیزهایی فعلاً بازنویسی نمی‌شوند, کار باقی‌مانده برای تکمیل و پذیرش A.1
 
 ### Community 1665 - "Verification report — feature 033 remaining stories"
-Cohesion: 0.29
-Nodes (6): Boundaries, Evidence (2026-10-25), Evidence update (2026-10-26), Evidence update — Phase 13 Convergence (2026-10-27), Verification report — feature 033 remaining stories, What was implemented
+Cohesion: 0.33
+Nodes (5): Boundaries, Evidence (2026-10-25), Evidence update (2026-10-26), Verification report — feature 033 remaining stories, What was implemented
 
-### Community 1666 - "Contract: A6-P2 roles, titles, and permission origin"
-Cohesion: 0.29
-Nodes (6): Contract: A6-P2 roles, titles, and permission origin, Errors, Forms, Local roles, Members, Recent changes
+### Community 1666 - "Decision: Record allocation decision"
+Cohesion: 0.25
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Record allocation decision, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+
+### Community 1667 - "Decision: Compare allocation simulation"
+Cohesion: 0.25
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Compare allocation simulation, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
 ### Community 1668 - "راهنمای مدیر / Manager guide"
 Cohesion: 0.29
 Nodes (6): آنچه این راهنما انجام نمی‌دهد / What this guide does not do, بازیابی ورود / Recover sign-in, تخصیص نقش و استثنا / Assign a role or an exception, راهنمای مدیر / Manager guide, ساخت حساب یا عضویت / Create an account or membership, لغو دسترسی و تاریخچه / Revoke access and read history
+
+### Community 1669 - "Data model: A6-P1 access policy"
+Cohesion: 0.13
+Nodes (15): visitor(), Access role, Activity, Data model: A6-P1 access policy, Job title (project position), Legacy item, Permission codename, Person account (+7 more)
+
+### Community 1670 - "Implementation Plan: A.1 B03 Reference-Form Parity"
+Cohesion: 0.25
+Nodes (8): Constitution Check, Dependencies, Design sequence and traceability, Implementation Plan: A.1 B03 Reference-Form Parity, Planning artifacts, Project Structure, Summary, Technical Context
 
 ### Community 1671 - "observed"
 Cohesion: 0.29
@@ -6876,13 +6906,17 @@ Nodes (7): observed, status, admission_closed, n, reason, status, maintenance_bu
 Cohesion: 0.29
 Nodes (7): later_removed, quarantined_token, slot_kept, unfinished, scratch_quarantine, observed, status
 
-### Community 1674 - "Quickstart: Validate Daily Report Correction Lineage and Lossless Cloning"
-Cohesion: 0.29
-Nodes (7): 1. Schema-Drift Guard, 2. Backend Unit & Integration Tests, 3. Playwright Browser E2E Tests, 4. Static Quality Checks, 5. Manual Visual & Accessibility Pass, Prerequisites, Quickstart: Validate Daily Report Correction Lineage and Lossless Cloning
+### Community 1673 - "Decision: Import HR users"
+Cohesion: 0.25
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Import HR users, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+
+### Community 1674 - "Decision: Approve and lock baseline"
+Cohesion: 0.25
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Approve and lock baseline, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
 ### Community 1675 - "Contract: SAW Execution via Decision Runs"
-Cohesion: 0.22
-Nodes (9): Behavior, Contract: SAW Execution via Decision Runs, Create SAW run, Errors, Immutability (AC23–AC24), List / retrieve, Non-goals, Other methods (+1 more)
+Cohesion: 0.25
+Nodes (8): Behavior, Contract: SAW Execution via Decision Runs, Create SAW run, Errors, Immutability (AC23–AC24), Non-goals, Other methods, Success response (excerpt)
 
 ### Community 1676 - "minio-test-init"
 Cohesion: 0.33
@@ -6916,13 +6950,13 @@ Nodes (6): 17.1. صفحه پروژه‌ها, 17.2. صفحه تنظیمات پر�
 Cohesion: 0.33
 Nodes (5): basis_commit, prepared_on, prompts, retrieval, scope
 
-### Community 1684 - "Contract: Daily-Report Workflow Validation"
-Cohesion: 0.29
-Nodes (7): Authorization and lookup, Contract: Daily-Report Workflow Validation, Locale and client feedback, POST /reject/, POST /submit/, Regression invariants, Stable codes and exact feedback
+### Community 1684 - "Decision: Create schedule baseline"
+Cohesion: 0.25
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Create schedule baseline, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 1685 - "Data Model: Existing State and Presentation Rules"
-Cohesion: 0.29
-Nodes (7): DailyReport, DailyReportActivity / Activity Quantity State, Data Model: Existing State and Presentation Rules, GeneralActivityRow, Rejection Reason, Unset Quantity Presentation, Validation Outcome
+### Community 1685 - "compute_topsis"
+Cohesion: 0.05
+Nodes (42): compute_saw(), _check_topsis_denominators(), compute_topsis(), validate_ranking_inputs(), normalize_weights(), test_ac02_no_saw_or_topsis_in_module(), _issues(), test_ac01_no_topsis_in_output_or_module() (+34 more)
 
 ### Community 1686 - "17. ساختار پیشنهادی صفحات نرم‌افزار"
 Cohesion: 0.33
@@ -6940,41 +6974,37 @@ Nodes (5): جریان کاربری و درخت تصمیم ساب‌ریپورت�
 Cohesion: 0.33
 Nodes (5): API, Contract: Projected Cash Series, Response, Test anchor, UI
 
-### Community 1690 - "021-decision-ahp/tasks.md"
-Cohesion: 0.29
-Nodes (5): Accessibility and bilingual behavior, Contract: AHP Workspace and History, Independent history, Owned matrix state, Save/run and result lifecycle
+### Community 1690 - "Decision: Export Gantt PDF"
+Cohesion: 0.25
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Export Gantt PDF, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 1691 - "Data Model: AHP Criteria Weighting"
-Cohesion: 0.29
-Nodes (5): Data Model: AHP Criteria Weighting, Immutable Execution Snapshot Integrity, Migration and compatibility, Transient state transitions, Validated input and output
+### Community 1691 - "Decision: Inspect user assignments"
+Cohesion: 0.25
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Inspect user assignments, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 1692 - "Validation Guide: Feature 036"
-Cohesion: 0.29
-Nodes (6): Backend regression, Browser acceptance, Completion evidence, Prerequisites and safe setup, Typecheck, Validation Guide: Feature 036
+### Community 1692 - "Implementation Plan: Daily Report Correction Lineage and Lossless Cloning"
+Cohesion: 0.25
+Nodes (8): Complexity Tracking, Constitution Check, Documentation (this feature), Implementation Plan: Daily Report Correction Lineage and Lossless Cloning, Project Structure, Source Code Layout, Summary, Technical Context
 
-### Community 1693 - "Feature Specification: Project Registration & Kickoff Gap Closure"
-Cohesion: 0.14
-Nodes (14): Assumptions, Edge Cases, Feature Specification: Project Registration & Kickoff Gap Closure, Functional Requirements, Gap Analysis (current vs FR-PRJ), Key Entities, Measurable Outcomes, Requirements *(mandatory)* (+6 more)
+### Community 1693 - "008-project-registration/spec.md"
+Cohesion: 0.06
+Nodes (32): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: Project Registration & Kickoff Gap Closure, Complexity Tracking, Constitution Check, Documentation (this feature) (+24 more)
 
 ### Community 1694 - "Implementation Plan: Schedule Import Experience"
 Cohesion: 0.06
 Nodes (28): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: Schedule Import Experience, Complexity Tracking, Constitution Check, Documentation (this feature) (+20 more)
 
-### Community 1695 - "Contract: Unit Daily Report API"
-Cohesion: 0.22
-Nodes (9): Contract: Unit Daily Report API, Detail response, Endpoints, History response, Legacy retirement, Open/current semantics, Permission matrix, Report-owned activity records (+1 more)
+### Community 1695 - "Research: A6-P2 project roles"
+Cohesion: 0.25
+Nodes (7): Decision: Assigned custom roles cannot be deleted, Decision: Base history is a dedicated record, not the full audit page, Decision: Important edits show impact first, Decision: Local role is the same Role row with a project, Decision: Permission origin is explicit, Decision: Several job titles, without replacing roles, Research: A6-P2 project roles
 
-### Community 1696 - "PeriodReportFigureOverride"
-Cohesion: 0.06
-Nodes (37): section(), PeriodReportFigureOverride, Meta, PeriodReportFigureSourceItem, Meta, figure(), G02 — P1 — عدم اعتبارسنجی گزارش‌های روزانه پیش‌نویس (`draft`) و فقدان اخطار در هدر گزارش هفتگی, G03 — P1 — فقدان ریز ردپای ارقام (Figure Provenance Breakdown) و عدم ممانعت دیتابیس از حذف رکوردهای منبع (Protected FK) (+29 more)
+### Community 1696 - "Decision: HR users"
+Cohesion: 0.25
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: HR users, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 1697 - "Data model: A6-P6 delivery records"
-Cohesion: 0.22
-Nodes (9): AcceptanceMinutes, Data model: A6-P6 delivery records, Defect, DeliveryPackage, GuideCheckpoint, MatrixCell, Product data this phase must not reshape, ScenarioResult (+1 more)
-
-### Community 1698 - "Verification: Automated Project Daily Report Summary"
-Cohesion: 0.33
-Nodes (5): Baseline (T001), Phase 8 (T063–T072) — 2026-10-18, Run log, Test modules, Verification: Automated Project Daily Report Summary
+### Community 1697 - "Implementation Plan: Phase A.1 Daily Report Data Contract & Reference-Day Fixture (B01)"
+Cohesion: 0.25
+Nodes (8): Complexity Tracking, Documentation (this feature), Implementation Plan: Phase A.1 Daily Report Data Contract & Reference-Day Fixture (B01), Migration, Uniqueness & Legacy Compatibility Strategy, Project Structure, Source Code (repository root), Summary, Technical Context
 
 ### Community 1699 - "راهنمای تحویل و آزمون کارفرما — A.7"
 Cohesion: 0.29
@@ -6984,13 +7014,17 @@ Nodes (6): ارقام کنترل و محدودیت‌های مصوب, بازاج
 Cohesion: 0.33
 Nodes (6): API, Contract: Project EVM Report, Response (extended), Rules, Test anchor, UI
 
-### Community 1701 - "DecisionRun"
-Cohesion: 0.05
-Nodes (63): DecisionCase, Meta, DecisionRun, Meta, DecisionCaseListSerializer, Meta, DecisionCaseSerializer, Meta (+55 more)
+### Community 1701 - "create_run"
+Cohesion: 0.10
+Nodes (25): create_case(), create_run(), _snapshot_from_case(), payload(), test_real_access_nested_scope_immutable_and_revocation(), test_actual_postgres_parent_wait(), work(), test_execute_waits_then_rejects_released_ineligible_state() (+17 more)
 
-### Community 1702 - "Handoff: A.7-P4 Schedule Import Experience"
-Cohesion: 0.40
-Nodes (5): Baseline handed forward, Evidence supporting this handoff, Handoff: A.7-P4 Schedule Import Experience, Limits carried forward, Next step
+### Community 1702 - "Decision: Manage schedule change requests"
+Cohesion: 0.25
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Manage schedule change requests, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+
+### Community 1703 - "Decision: Reject schedule change request"
+Cohesion: 0.25
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Reject schedule change request, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
 ### Community 1704 - "Contract: Organization reference catalog"
 Cohesion: 0.33
@@ -7008,13 +7042,21 @@ Nodes (5): Browser, Commands, Outcomes to confirm, Prerequisites, Quickstart: Im
 Cohesion: 0.33
 Nodes (5): Browser, Commands, Outcomes to confirm, Prerequisites, Quickstart: Schedule Import Experience
 
-### Community 1708 - "Independent reproduction"
-Cohesion: 0.29
-Nodes (7): Fifth clean run — independent second-operator reproduction on rebuilt candidate image, First clean run — blocked, Fourth clean image — synchronous resource fixture blocked, Implementer rerun — not a second operator, Independent reproduction, Second clean run — blocked, Third clean image — focused taxonomy checks passed
+### Community 1708 - "Decision: Submit schedule change request"
+Cohesion: 0.25
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Submit schedule change request, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 1709 - "test_department_activity_contractor_import.py"
-Cohesion: 0.53
-Nodes (3): test_import_resolves_exact_contractor_name(), test_import_unknown_contractor_fails_without_create(), _xlsx()
+### Community 1709 - "Decision: Schedule Gantt"
+Cohesion: 0.25
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Schedule Gantt, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+
+### Community 1710 - "Decision: Retry failed load"
+Cohesion: 0.25
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Retry failed load, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+
+### Community 1711 - "Decision: Filter or change the displayed view"
+Cohesion: 0.25
+Nodes (7): Action Taken, Authorization & Permissions, Decision: Filter or change the displayed view, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
 ### Community 1712 - "رتبه‌بندی گزینه‌ها با SAW"
 Cohesion: 0.40
@@ -7032,9 +7074,13 @@ Nodes (5): اسناد مرتبط, تحلیل اثر معیارها با DEMATEL,
 Cohesion: 0.40
 Nodes (5): جریان اجرای یک روش, داده همراه نتیجه, مسئولیت اتصال به محصول, نمایش خروجی, چرخه اجرای تحلیل و ثبت نتیجه
 
-### Community 1716 - "po_views.py"
-Cohesion: 0.02
-Nodes (45): ApprovalLog, Meta, ApprovalActionSerializer, ApprovalLogSerializer, Meta, AssignItemsSerializer, AssignmentSerializer, GRNSerializer (+37 more)
+### Community 1716 - "Research: Stakeholders, Documents, Decisions & Workflow"
+Cohesion: 0.29
+Nodes (6): Alternatives considered, Decisions, Findings, Gaps to close, NEEDS CLARIFICATION, Research: Stakeholders, Documents, Decisions & Workflow
+
+### Community 1717 - "Decision: Download weekly activity report"
+Cohesion: 0.25
+Nodes (8): Action Taken, Context & Screen, Decision: Download weekly activity report, Desired Result, Outcomes & Guards, Resulting Route / Screen, Source Evidence, Subsequent Decisions
 
 ### Community 1718 - "Research: A.7-P2 Import Safety"
 Cohesion: 0.25
@@ -7068,6 +7114,10 @@ Nodes (5): 3.1. شخص یا کاربر, 3.2. پروژه, 3.3. سمت یا نقش
 Cohesion: 0.40
 Nodes (5): 3.1. ناقص بودن داده‌های تاریخی, 3.2. وجود اعداد سرجمع در حسابداری, 3.3. نبود ارتباط مستقیم بین حسابداری و WBS, 3.4. خطر تصمیم‌گیری بر اساس داده‌های نادرست, 3. چالش‌های اصلی در پیاده‌سازی سیستم در میانه پروژه
 
+### Community 1726 - "Decision: Refresh material reconciliation snapshot"
+Cohesion: 0.25
+Nodes (7): Action Taken, Authorization & Permissions, Context & Screen, Decision: Refresh material reconciliation snapshot, Outcomes & Guards, Source Evidence, Subsequent Decisions
+
 ### Community 1727 - "10. ثبت هزینه‌های سرجمع به‌عنوان Cost Pool"
 Cohesion: 0.40
 Nodes (5): 10.1. تعریف Cost Pool, 10.2. نمونه Cost Poolها, 10.3. وضعیت تخصیص Cost Pool, 10.4. مثال, 10. ثبت هزینه‌های سرجمع به‌عنوان Cost Pool
@@ -7096,13 +7146,25 @@ Nodes (4): Evidence categories, Smoke command (backend), Success criteria → ev
 Cohesion: 0.40
 Nodes (4): Automated / UI evidence, Smoke command, Spec Kit deferred (out of polish plan), Verification stub: Daily Report Gaps (007)
 
-### Community 1735 - "Tasks — A.8.01 تطبیق گزارش واحدها با گزارش روزانه و پیشرفت"
-Cohesion: 0.05
-Nodes (41): Conflicts and recovery, Existing interfaces, Successful transfer and replay, Unit, Daily and Offline Journey Contract — A.8.01, Compatibility checks, Existing entry point and proposed extension, Official Progress and Provenance Contract — A.8.01, Project coefficient edit (+33 more)
+### Community 1734 - "a8-01-reconciliation.ts"
+Cohesion: 0.18
+Nodes (22): A801_API_BASE, A8_01_FIXTURE, A8AuthSession, A8UserKey, addUnitActivityViaApi(), cleanupA801TestDates(), getA8UserAuth(), loginAsA8User() (+14 more)
 
-### Community 1737 - "Component inventory — Decision Support (تصمیم‌یار)"
-Cohesion: 0.33
-Nodes (6): Capability map (docs → UI surface), Component inventory — Decision Support (تصمیم‌یار), Design principles (prevent repetition), Explicit non-goals / anti-patterns, Implementation checklist (for `/speckit-*` or tickets), Suggested composition (no duplication)
+### Community 1735 - "speckit-taskstoissues/SKILL.md"
+Cohesion: 0.09
+Nodes (18): Outline, Post-Execution Checks, Pre-Execution Checks, User Input, آنچه در تحویل بعدی A.1 باید دریافت و آزموده شود, آنچه قبلاً پیاده شده و می‌توان برای بازآزمایی نشان داد, شواهد این بررسی, مواردی که پیش از نهایی‌کردن نمونه باید روشن شوند (+10 more)
+
+### Community 1736 - "Decision: Manage inflation mappings"
+Cohesion: 0.25
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Manage inflation mappings, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+
+### Community 1737 - "Decision: Economic analysis"
+Cohesion: 0.25
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Economic analysis, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+
+### Community 1738 - "Decision: Retry failed load"
+Cohesion: 0.25
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Retry failed load, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
 ### Community 1739 - "ردیابی و بازبینی سند تصمیم‌یار"
 Cohesion: 0.50
@@ -7470,7 +7532,7 @@ Nodes (4): 7.1. تعریف Opening Balance, 7.2. اجزای اصلی Opening Bal
 
 ### Community 1830 - "066-a2-contractor-management/spec.md"
 Cohesion: 0.07
-Nodes (27): A6-P1: isolated real-service acceptance checks, Run, Scenario mapping, Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: Contractor Stakeholder Select (+19 more)
+Nodes (29): Acceptance result, Automated checks and CI enforcement, Formal R.0 disposition and handoff, Live smoke coverage, R.0.04 — Gate failure/success control and smoke verification, Recorded gate evidence, Reproduction, A6-P1: isolated real-service acceptance checks (+21 more)
 
 ### Community 1831 - "حدود شواهد این بررسی"
 Cohesion: 0.50
@@ -7520,13 +7582,17 @@ Nodes (3): ساختار پوشه و دسته‌بندی اسناد, ماتریس
 Cohesion: 0.50
 Nodes (4): Contract: Liquidity Allocation, Project Priority Score API, AllocationDecision & Lines, ProjectPriorityScore Model
 
+### Community 1843 - "Quickstart Validation: Central Data Model"
+Cohesion: 0.29
+Nodes (7): Expected outcomes, Prerequisites, Purpose, Quickstart Validation: Central Data Model, References, Smoke commands (after implement), Suggested test map
+
 ### Community 1844 - "Tasks: Contractor Stakeholder Select — TDD"
 Cohesion: 0.07
 Nodes (29): Dependencies & Execution Order, Format: `[ID] [P?] [Story] Description`, Implementation, Implementation, Implementation, Implementation Strategy, Incremental, MVP (US1 only) (+21 more)
 
-### Community 1845 - "a6-p1-real.e2e.spec.ts"
-Cohesion: 0.40
-Nodes (4): api, f, hdr(), memberList()
+### Community 1845 - "۲. یافته‌های تفصیلی و شواهد کد (Detailed Findings & Code Evidence)"
+Cohesion: 0.18
+Nodes (10): G01 — P1 — بازگرداندن خطای ۴۰۴ در متد `GET /daily-reports/by-date/` و نادیده گرفتن پارامتر `shift`, G02 — P1 — عدم تجمیع کلیدمحور نیروی انسانی بر مبنای `(job_title, contractor)` و فقدان فیلد پیمانکار در `DailyReportLabor`, G03 — P1 — مغایرت کد خطای رد ردیف مشتق‌شده و نشت گرید ویرایش در `DailyReportForm.tsx`, G05 — P2 — عدم نمایش بنر سبز «تکمیل و تجمیع موفق تمام دیسیپلین‌ها» در فرانت‌اند, G06 — P2 — مغایرت در ثبت برچسب بازنویسی شرایط جوی (`overridden_by_manager`), G07 — P2 — عدم ارائه تاریخ شمسی تجمیع در متادیتا و فقدان خلاصه‌سازی مصالح به تفکیک جنس, سند نهایی ارزیابی شکاف‌ها و تحلیل انطباق: موتور تجمیع خودکار ساب‌ریپورت‌ها در گزارش جامع روزانه, ۲. یافته‌های تفصیلی و شواهد کد (Detailed Findings & Code Evidence) (+2 more)
 
 ### Community 1846 - "A7-delivery-plan-status-review-2026-11-18.md"
 Cohesion: 0.06
@@ -7600,41 +7666,45 @@ Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision
 Cohesion: 0.25
 Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Edit dynamic field, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 1871 - "Stage 1.2 QA Verification Report: Requirement B01-03"
-Cohesion: 0.22
-Nodes (8): 1. Executive Summary, 2. Specification & Governance Verification, 3.2 Aggregation & Derived Summary Behavior, 3.3 Frontend UI & Badge Presentation (`apps/web/`), 3. Codebase & Runtime Implementation Audit, 4. Defect Log & Findings, 5. QA Conclusion & Next Steps, Stage 1.2 QA Verification Report: Requirement B01-03
+### Community 1871 - "Decision: Run Monte Carlo simulation"
+Cohesion: 0.25
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Run Monte Carlo simulation, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 1874 - "Stage 5 End-to-End QA Verification Report: Phase A.1 (B01–B06)"
-Cohesion: 0.22
-Nodes (8): 1. Executive Summary & Verdict, 2. Multi-Persona End-User Evaluation, 3. Comprehensive Defect Register (Stage 5 End-User Verification), 4. Conclusion & Next Steps, Persona 1: Field Engineer / Site Technician (ثبت و تنظیم گزارش روزانه کارگاه), Persona 2: Supervising Engineer / Technical Reviewer (بررسی، تأیید و نسخه‌گذاری گزارش), Persona 3: Client Representative / Employer (پذیرش و تحویل‌گیری رسمی خروجی اکسل/PDF), Stage 5 End-to-End QA Verification Report: Phase A.1 (B01–B06)
+### Community 1874 - "Decision: Create legacy material request"
+Cohesion: 0.25
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Create legacy material request, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 1875 - "شواهد ممیزی SPEC-04"
-Cohesion: 0.33
-Nodes (6): بازاجرای probe بک‌اند, بازاجرای probe فرانت‌اند, بازاجرای تست موجود, شواهد ممیزی SPEC-04, موارد اجرا نشده, نتایج
+### Community 1875 - "Contract: Project Archive Restoration API"
+Cohesion: 0.29
+Nodes (7): Authority and shared conventions, Contract: Project Archive Restoration API, Existing archive, PATCH and CR integration, GET restore-attempts/{request_id}/, GET restore-history/?page=1&page_size=50, GET restore-preview/, POST restore/
 
 ### Community 1876 - "User Scenarios & Testing *(mandatory)*"
 Cohesion: 0.33
 Nodes (5): Edge Cases, User Scenarios & Testing *(mandatory)*, User Story 2 - Reject invalid shared inputs with locatable errors (Priority: P1), User Story 3 - Immutable execution history shell (Priority: P1), User Story 4 - Minimal bilingual project UI shell (Priority: P2)
 
-### Community 1878 - "Decision: Return to login"
+### Community 1878 - "021-decision-ahp/tasks.md"
+Cohesion: 0.29
+Nodes (5): Accessibility and bilingual behavior, Contract: AHP Workspace and History, Independent history, Owned matrix state, Save/run and result lifecycle
+
+### Community 1879 - "Data Model: AHP Criteria Weighting"
+Cohesion: 0.29
+Nodes (5): Data Model: AHP Criteria Weighting, Immutable Execution Snapshot Integrity, Migration and compatibility, Transient state transitions, Validated input and output
+
+### Community 1945 - "055-a7-p5-import-operations/traceability.md"
+Cohesion: 0.06
+Nodes (31): MPP Compatibility Corpus, MPXJ Java Conversion Bridge, روش اجرای این پرامپت, معیار پایان, هدف و دامنه این مرحله, پرامپت 5 — پایداری پردازش، فایل‌ها و محیط اجرا, Existing browser evidence carried forward, Fresh verification (+23 more)
+
+### Community 1946 - "Decision: Discipline subreports"
 Cohesion: 0.25
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Return to login, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Discipline subreports, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 1945 - "Contract: Contained Import Preparation and Runtime Profile"
-Cohesion: 0.33
-Nodes (6): Contract: Contained Import Preparation and Runtime Profile, Finite-cohort maintenance and verifiable bounds, Initial isolated acceptance profile, Launcher protocol, Parent loss and restart, Required evidence
+### Community 1947 - "api"
+Cohesion: 0.05
+Nodes (38): env, if, runs-on, services, ALLOWED_HOSTS, AUDIT_LOG_ASYNC, AWS_ACCESS_KEY_ID, AWS_S3_ENDPOINT_URL (+30 more)
 
-### Community 1947 - "Decision: Request password recovery"
+### Community 1948 - "Decision: Open low-stock alerts"
 Cohesion: 0.25
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Request password recovery, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
-
-### Community 1948 - "Specification Quality Checklist: Central Data Model"
-Cohesion: 0.33
-Nodes (5): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: Central Data Model
-
-### Community 1949 - "Decision: Submit schedule change request"
-Cohesion: 0.18
-Nodes (7): Action Taken, Authorization & Permissions, Decision: Submit schedule change request, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Open low-stock alerts, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
 ### Community 1950 - "check-delivery-browser.sh"
 Cohesion: 0.33
@@ -7644,21 +7714,21 @@ Nodes (5): A7P5_BROWSER_FIXTURES, A7P6_API_ORIGIN, A7P6_BROWSER_FIXTURES, A7P6_W
 Cohesion: 0.25
 Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Edit dynamic table, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 1952 - "Specification Quality Checklist: بازگردانی تعلیق و خاتمهٔ اشتباهی پروژه"
-Cohesion: 0.33
-Nodes (5): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: بازگردانی تعلیق و خاتمهٔ اشتباهی پروژه
+### Community 1952 - "Contract: Daily-Report Workflow Validation"
+Cohesion: 0.25
+Nodes (7): Authorization and lookup, Contract: Daily-Report Workflow Validation, Locale and client feedback, POST /reject/, POST /submit/, Regression invariants, Stable codes and exact feedback
 
-### Community 1953 - "Specification Quality Checklist: Standardized Daily Weather and Temperature"
-Cohesion: 0.33
-Nodes (5): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: Standardized Daily Weather and Temperature
+### Community 1953 - "Decision: Material balance"
+Cohesion: 0.25
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Material balance, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 1954 - "Implementation Plan: Project Registration & Kickoff Gap Closure"
-Cohesion: 0.22
-Nodes (8): Complexity Tracking, Constitution Check, Documentation (this feature), Implementation Plan: Project Registration & Kickoff Gap Closure, Project Structure, Source Code (repository root), Summary, Technical Context
+### Community 1954 - "Data Model: Existing State and Presentation Rules"
+Cohesion: 0.25
+Nodes (7): DailyReport, DailyReportActivity / Activity Quantity State, Data Model: Existing State and Presentation Rules, GeneralActivityRow, Rejection Reason, Unset Quantity Presentation, Validation Outcome
 
-### Community 1955 - "UI Contract: Site Inactivity, Conflict Guard, and Access Hardening"
-Cohesion: 0.33
-Nodes (6): 2. Dynamic reason selector, 3. Inactive-day activity confirmation dialog (residual alignment scope), 4. Accessibility, 5. Localization keys (all exist; the warning copy wording is the only text change), 6. Acceptance scenarios, UI Contract: Site Inactivity, Conflict Guard, and Access Hardening
+### Community 1956 - "Contract: CBS, Commitment, Payment"
+Cohesion: 0.25
+Nodes (8): Body, Body, Budget / ActualCost extensions, CBS, Commitment, Contract: CBS, Commitment, Payment, Node body, Payment
 
 ### Community 1957 - "Contract: Segregation of Duties & Roles"
 Cohesion: 0.29
@@ -7668,237 +7738,357 @@ Nodes (6): Apply on final approve, Contract: Segregation of Duties & Roles, Resp
 Cohesion: 0.25
 Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Legacy table/field schema setup, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 1960 - "Decision: Filter or change the displayed view"
+### Community 1959 - "Contract: Navigation & Portfolio"
 Cohesion: 0.25
-Nodes (7): Action Taken, Authorization & Permissions, Decision: Filter or change the displayed view, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+Nodes (7): Activity detail embeds, Contract: Navigation & Portfolio, Drill-up from daily report, Errors, Portfolio summary, Response 200, Response 200
 
-### Community 1961 - "Contract: Required Unit Templates and Project Activation"
-Cohesion: 0.33
-Nodes (6): Authorization and safety, Contract: Required Unit Templates and Project Activation, Errors, No-configuration response, Project reporting configuration endpoints, Template contract
+### Community 1960 - "Data model: A6-P5 access history"
+Cohesion: 0.29
+Nodes (7): Action vocabulary, Data model: A6-P5 access history, Read scopes, Redaction, RoleAccessChange, Transaction, What is not stored
 
-### Community 1962 - "Contract: Daily Report Lifecycle API"
-Cohesion: 0.33
-Nodes (6): Cancel correction, Contract: Daily Report Lifecycle API, List correction requests, Open correction, Version history, Workflow error contract
+### Community 1961 - "pytest"
+Cohesion: 0.01
+Nodes (168): _resolve_recipients(), test_fire_alert_notifies_project_manager_fk(), create_assignment_for_user(), projects_visible_for_cashflow(), test_report_excludes_non_member_project(), test_creator_with_pm_sees_own_project(), test_user_without_membership_does_not_see_other_project(), viewer_member() (+160 more)
 
-### Community 1963 - "[navigate-procurement]/README.md"
-Cohesion: 0.04
-Nodes (51): Filter or change view (Procurement), Retry failed load (Procurement), Start screen walkthrough (Procurement List), Action Taken, Authorization & Permissions, Context & Screen, Decision: Cancel requisition, Desired Result (+43 more)
-
-### Community 1964 - "Contract: Daily Report Lifecycle UI"
-Cohesion: 0.33
-Nodes (5): Browser-test affordances, Contract: Daily Report Lifecycle UI, Correction cancellation, Quantity-state presentation, Version history
-
-### Community 1965 - "Verification: A.7-P4 import experience"
-Cohesion: 0.33
-Nodes (6): Browser, Current downstream handoff recheck, Final-tree recheck in this implementation session, Pytest, Root-cause correction and final acceptance recheck, Verification: A.7-P4 import experience
-
-### Community 1966 - "Quickstart: isolated import operations"
-Cohesion: 0.33
-Nodes (6): Browser, Private environment, Quickstart: isolated import operations, Regression and maintenance, Rollout, rollback and independent reproduction, Runtime checks
-
-### Community 1969 - "3. Domain Rules & Invariants"
-Cohesion: 0.33
-Nodes (6): 3.1 Measured Zero vs. Unset vs. Not-Measured (`C02`, `FR-009`, `FR-010`), 3.2 Canonical Shifts & Actual Person-Hours (`C03`, `FR-011`, `FR-012`), 3.3 Labor Metric Labeling Guard (`D07`, `FR-013`), 3.4 Form Presentation Profile & Appendix Partitioning (`C04`, `FR-014`, `FR-015`), 3.5 Weather & MET Norway 3-Day Forecast (`X07`, `C08`, `FR-017`), 3. Domain Rules & Invariants
-
-### Community 1970 - "test_offline_target_isolation.py"
-Cohesion: 0.27
-Nodes (9): activity_op(), enable_v2_sync(), endpoint(), header(), post(), test_explicit_update_keeps_other_rows_and_ids(), test_stale_revision_does_not_change_the_row(), US-DR-16 (+1 more)
-
-### Community 1971 - "BusinessSecurityRoute"
+### Community 1962 - "BusinessSecurityRoute"
 Cohesion: 0.40
 Nodes (5): BusinessSecurityRoute(), Context & Screen, Context & Screen, Context & Screen, Context & Screen
 
+### Community 1963 - "Decision: Record inventory transaction"
+Cohesion: 0.25
+Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Record inventory transaction, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+
+### Community 1965 - "سند نهایی گزارش شکاف‌ها و برنامه اقدام فنی: چرخه حیات، قفل، بازنگری و اصلاح گزارش روزانه"
+Cohesion: 0.25
+Nodes (7): جدول ماتریس ارزیابی انطباق, سند نهایی گزارش شکاف‌ها و برنامه اقدام فنی: چرخه حیات، قفل، بازنگری و اصلاح گزارش روزانه, فاز ۲: تکمیل قابلیت‌های گردش کار در فرانت‌اند (Workflow UI), فاز ۳: استانداردسازی اعتبارسنجی و رابط کاربری Unset, ۱. خلاصه‌ی اجرایی و ماتریس انطباق (Executive Summary), ۳. جدول تفصیلی ارجاعات کدبیس و شکاف‌ها, ۴. برنامه اقدام و نقشه راه اصلاحات (Action Plan)
+
+### Community 1966 - "ElevationAndMotion.stories.tsx"
+Cohesion: 0.29
+Nodes (5): meta, Overview, RADII, SHADOWS, SPACING
+
+### Community 1967 - "test_api.py"
+Cohesion: 0.29
+Nodes (6): batch_payload(), supplier(), urls(), Documentation (this feature), Project Structure, Source Code (touched)
+
+### Community 1968 - "Routine: `auto_populate_ipc(ipc_id)`"
+Cohesion: 0.25
+Nodes (7): Calculation Rules, Module: `apps/api/core/contracts/services/ipc_service.py`, Preconditions, Progress Query Logic, Routine: `auto_populate_ipc(ipc_id)`, Service Contract: IPC Auto-Population Based on Approved Progress, Warning Logging
+
+### Community 1969 - "Data Model: Automated Project Daily Report Summary"
+Cohesion: 0.29
+Nodes (7): DailyReport (summary shell), Data Model: Automated Project Daily Report Summary, DisciplineSubReport, Identity & tenancy, Incompleteness projection (API-computed, not necessarily stored), State transitions, Validation rules
+
+### Community 1970 - "Contract: working_calendars"
+Cohesion: 0.25
+Nodes (8): Contract: working_calendars, DELETE .../working-calendars/{calendar_id}/, DELETE .../working-calendars/{calendar_id}/exceptions/{exception_id}/, GET .../working-calendars/, POST .../working-calendars/, POST .../working-calendars/{calendar_id}/exceptions/, Error: calendar_in_use, Error: validation_error
+
+### Community 1971 - "Contract: Four-way progress display"
+Cohesion: 0.33
+Nodes (6): Contract: Four-way progress display, GET progress snapshot / activities list (additive fields), Permissions, POST `progress/{activity_id}/technical-approve/` (new), POST `progress/manual/` (behavior change), Regression
+
+### Community 1972 - "Contract: Decision Runs (Execution Records)"
+Cohesion: 0.25
+Nodes (8): Contract: Decision Runs (Execution Records), Create (Phase 1 stub execution), Errors, Immutable Execution Snapshot Integrity, List, Mutation rejection, Non-goals, Retrieve
+
+### Community 1973 - "Data Model: Decision Support Case Shell (Phase 1)"
+Cohesion: 0.25
+Nodes (8): Data Model: Decision Support Case Shell (Phase 1), DecisionCase, DecisionRun, Entities, Indexes / constraints, Out of model (later phases), Permission codes (catalog), State transitions
+
+### Community 1974 - "Research: Daily Report Correction Lineage and Lossless Cloning"
+Cohesion: 0.25
+Nodes (7): Alternatives Considered, Decision 2: Concurrency Control & HTTP Status for Duplicate Corrections, Decision, Overview, Problem, Rationale, Research: Daily Report Correction Lineage and Lossless Cloning
+
+### Community 1975 - "Implementation Plan: Discipline Sub-Reports Lifecycle and Validation"
+Cohesion: 0.25
+Nodes (7): Complexity Tracking, Documentation (this feature), Implementation Plan: Discipline Sub-Reports Lifecycle and Validation, Project Structure, Source Code Impact, Summary, Technical Context
+
+### Community 1976 - "Workflow & management decisions"
+Cohesion: 0.29
+Nodes (6): Consumer attachment (domains 09–11 / 14), Management decisions, Sample: `budget_change`, Workflow definitions, Workflow instances, Workflow & management decisions
+
 ### Community 1977 - "User Scenarios & Testing *(mandatory)*"
-Cohesion: 0.15
-Nodes (13): Assumptions, Edge Cases, Feature Specification: Daily Report Correction Lineage and Lossless Cloning, Functional Requirements, Key Entities, Measurable Outcomes, Requirements *(mandatory)*, Success Criteria *(mandatory)* (+5 more)
+Cohesion: 0.29
+Nodes (7): Assumptions, Feature Specification: Daily Report Correction Lineage and Lossless Cloning, Functional Requirements, Key Entities, Measurable Outcomes, Requirements *(mandatory)*, Success Criteria *(mandatory)*
+
+### Community 1978 - "hashlib"
+Cohesion: 0.16
+Nodes (7): backfill_import_operations(), Migration, reverse_import_operations(), _project(), test_actual_schema_roundtrip_preserves_originals_and_history(), test_slot_is_seeded_and_backfill_preserves_bytes(), digest()
 
 ### Community 1980 - "Decision: Overtime requests"
 Cohesion: 0.25
 Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Overtime requests, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+
+### Community 1981 - "Implementation Plan: Physical Progress Measurement, Strict Financial Governance, and Technical Approval Workflow"
+Cohesion: 0.25
+Nodes (7): Constitution Check, Documentation (`specs/040-physical-progress-measurement/`), Implementation Plan: Physical Progress Measurement, Strict Financial Governance, and Technical Approval Workflow, Project Structure, Source Code, Summary, Technical Context
+
+### Community 1982 - "Research: A.7-P1 Reference Project"
+Cohesion: 0.25
+Nodes (7): Decision 2 — Project contract type uses the catalog, Decision 3 — Measurement units gain the same steward path, Decision 4 — Project status stays the life cycle, Decision 5 — Dynamic tables stay out of this journey, Decision 6 — Schedule contract without importer changes, Decision 7 — Preserve existing project and work-breakdown behavior, Research: A.7-P1 Reference Project
 
 ### Community 1984 - "Sprint 6 Security Audit Report"
 Cohesion: 0.33
 Nodes (5): Authentication Tier Rate Limiting, Central File Upload Validation Architecture, Sprint 6 Security Audit Report, ORM-Enforced SQL Injection Prevention, Schedule Activity & Relationship Logic (FR-SCH-001)
 
 ### Community 1985 - "فهرست و نقشه وابستگی‌ها — راهنمای پیاده‌سازی Velora"
-Cohesion: 0.25
-Nodes (8): Suite progress / gaps, فازبندی پیشنهادی توسعه, فهرست مشخصات, فهرست و نقشه وابستگی‌ها — راهنمای پیاده‌سازی Velora, قواعد خواندن مشخصات, معیار پذیرش کلی مجموعه, نقشه وابستگی, هدف این مجموعه
+Cohesion: 0.22
+Nodes (9): Spec 08 (FR-PRG) — closed by 009, Suite progress / gaps, فازبندی پیشنهادی توسعه, فهرست مشخصات, فهرست و نقشه وابستگی‌ها — راهنمای پیاده‌سازی Velora, قواعد خواندن مشخصات, معیار پذیرش کلی مجموعه, نقشه وابستگی (+1 more)
+
+### Community 1986 - "055-a7-p5-import-operations/plan.md"
+Cohesion: 0.06
+Nodes (30): A.7-P5 isolated import runtime, Host preparation and build, Maintenance and teardown, Real browser retry, Real execution and evidence, Contract: Schedule Import Operations, Dispatch and execution, Existing interface compatibility (+22 more)
 
 ### Community 1988 - "Implementation Plan: Central Data Model"
 Cohesion: 0.25
 Nodes (8): Complexity Tracking, Constitution Check, Documentation (this feature), Implementation Plan: Central Data Model, Project Structure, Source Code (repository root), Summary, Technical Context
 
+### Community 1989 - "بررسی کاربر نهایی فاز A6-P2 — ۱۶ آبان ۱۴۰۵"
+Cohesion: 0.29
+Nodes (6): آزمون‌های فنی, بررسی کاربر نهایی فاز A6-P2 — ۱۶ آبان ۱۴۰۵, محیط و حدود, مشاهده‌های مرورگری, موارد باقی‌مانده برای تکمیل بررسی, نتیجه
+
 ### Community 1990 - "Feature Specification: Phase A.1 Daily Report Version Integrity, Derived-Row Lock & Lineage Preservation (B02)"
 Cohesion: 0.18
 Nodes (11): 1. Prerequisites, 2. Automated Pytest Verification (B02 + Regression Suite), 3. End-to-End Validation Scenarios, 4. Live bilingual walkthrough, 5. Governance Note, Quickstart Validation Guide: Phase A.1 / B02 Version Integrity, Derived-Row Lock & Lineage Preservation, Scenario A — Full Revision Lifecycle & Multi-Source Lineage (`SC-001`, `SC-003`, `DEF-B02-01`..`04`), Scenario B — Official Activity Master Log Current-Version Policy (`SC-004`, `DEF-B02-05`) (+3 more)
 
-### Community 1992 - "CostBreakdownNode"
+### Community 1991 - "Data Model: Import Fidelity"
+Cohesion: 0.29
+Nodes (6): Activity fields written by import, Activity link, Data Model: Import Fidelity, Resolved plan, Validation states, Work package
+
+### Community 1992 - "Field Reports Endpoints"
+Cohesion: 0.20
+Nodes (9): Approval workflow, Child row endpoints, Daily Reports, Field Reports Endpoints, Frontend routes, Offline sync (`sync-batch`), Operational notes, Permissions (+1 more)
+
+### Community 1994 - "pathlib"
+Cohesion: 0.02
+Nodes (66): test_sync_parses_bundled_starter_template(), main(), _run(), test_flags_hardcoded_hex_sharing_line_with_token(), test_token_only_line_reports_no_violation(), django.sh script, test_sync_parses_bundled_starter_template(), main() (+58 more)
+
+### Community 1995 - "Verification: A.7-P1"
+Cohesion: 0.40
+Nodes (4): Backend, Browser, Not claimed, Verification: A.7-P1
+
+### Community 1996 - "003-central-data-model/spec.md"
 Cohesion: 0.07
-Nodes (26): create_cbs_node(), CostBreakdownNode, Meta, test_actual_cost_accepts_optional_cbs(), test_budget_accepts_optional_cbs(), test_cannot_delete_cbs_with_child(), test_create_cbs_node(), test_list_cbs() (+18 more)
+Nodes (30): Core Domain Glossary Keys, FiscalPeriodLock, Money Helper Value Object, Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: Central Data Model (+22 more)
 
-### Community 1995 - "0002_seed_system_templates.py"
-Cohesion: 0.50
-Nodes (3): _create_wbs(), Migration, seed_templates()
+### Community 1997 - "Specification Quality Checklist: بازگردانی پروژه از بایگانی"
+Cohesion: 0.33
+Nodes (5): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: بازگردانی پروژه از بایگانی
 
-### Community 1996 - "execution_service.py"
-Cohesion: 0.04
-Nodes (67): _normalize_case_fields(), compute_ism(), _extract_layers(), compute_saw(), _check_topsis_denominators(), compute_topsis(), _is_non_finite(), _is_number() (+59 more)
+### Community 1998 - "Contract: Restore Action and History in Project Overview"
+Cohesion: 0.33
+Nodes (6): Client operation states and recovery, Contract: Restore Action and History in Project Overview, Dialog and confirmation, Localized message requirements, Missing activation information, Placement and authority
 
-### Community 1997 - "Contract: Status Undo UI"
-Cohesion: 0.25
-Nodes (8): Bilingual meaning requirements, Contract: Status Undo UI, Overview entry and fixed destination, Preview and confirmation, Preview failures are read failures, Query refresh and safe history, Readiness/remediation journey, Sent request state and recovery
+### Community 1999 - "1. Specialty Unit Section Forms (`apps/web/src/components/department/`)"
+Cohesion: 0.15
+Nodes (12): 1.1 Online Submission Idempotency (`section-activities.tsx`, `section-labor.tsx`, `section-machinery.tsx`, `section-materials.tsx`), 1.2 Materials Section (`section-materials.tsx`), 1.3 Machinery Section (`section-machinery.tsx`), 1.4 Activities & Labor Sections (`section-activities.tsx`, `section-labor.tsx`), 1. Specialty Unit Section Forms (`apps/web/src/components/department/`), 2.1 Changed-Source / Drift Warning Banner (`IncompletenessBanner.tsx`), 2.2 Materials Table & Reconciliation Details (`DailyReportSummaryView.tsx`), 2.3 Machinery Summary Table (`DailyReportSummaryView.tsx`) (+4 more)
 
-### Community 1998 - "Decision: Delete block"
-Cohesion: 0.25
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Delete block, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 2000 - "067-a8-resource-discrepancies/tasks.md"
+Cohesion: 0.10
+Nodes (17): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: Resolve Resource Discrepancies, Duplicate Records, Zero-vs-Unknown Semantics, and Changed-Source Integrity (`A.8.03`), Complexity Tracking, Documentation (this feature), Implementation Plan: Resolve Resource Discrepancies, Duplicate Records, Zero-vs-Unknown Semantics, and Changed-Source Integrity (`A.8.03`) (+9 more)
 
-### Community 1999 - "Decision: Edit block"
-Cohesion: 0.25
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Edit block, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 2001 - "گزارش شکاف‌های ثبت آفلاین، همگام‌سازی دسته‌ای و رفع تعارض"
+Cohesion: 0.29
+Nodes (7): گزارش شکاف‌های ثبت آفلاین، همگام‌سازی دسته‌ای و رفع تعارض, ۱. نتیجه ارزیابی, ۲. روش بررسی و مرز شواهد, ۳. پوشش معیارهای پذیرش, ۵. اجزای موجود که نباید به اشتباه «پیاده‌نشده» نامیده شوند, ۶. ترتیب پیشنهادی رفع شکاف‌ها و معیار پایان, ۷. شواهد و بازاجرای بررسی
 
-### Community 2001 - "Research: Risk, Quality & Safety"
-Cohesion: 0.25
-Nodes (7): Alternatives considered, Decisions, Existing coverage (keep), Findings, Gaps to close, NEEDS CLARIFICATION, Research: Risk, Quality & Safety
+### Community 2002 - "Contract: Fiscal Period Lock"
+Cohesion: 0.29
+Nodes (6): Contract: Fiscal Period Lock, Create body, Duplicate document warning (related FR-013), Endpoints, Errors, Mutation gate (in-scope financial writes)
 
-### Community 2002 - "AHP implementation evidence"
-Cohesion: 0.40
-Nodes (4): AHP implementation evidence, Convergence implementation (2026-10-11), Final convergence verification, Final verification
+### Community 2003 - "Contract: Daily Report Lifecycle API"
+Cohesion: 0.33
+Nodes (6): Cancel correction, Contract: Daily Report Lifecycle API, List correction requests, Open correction, Version history, Workflow error contract
 
-### Community 2004 - "Decision: Procurement blocks"
-Cohesion: 0.25
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Procurement blocks, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 2004 - "Contract: Daily Report Lifecycle UI"
+Cohesion: 0.33
+Nodes (5): Browser-test affordances, Contract: Daily Report Lifecycle UI, Correction cancellation, Quantity-state presentation, Version history
 
-### Community 2006 - "Decision: Filter or change the displayed view"
-Cohesion: 0.40
-Nodes (5): Decision: Filter or change the displayed view, Permission Gate: None beyond the parent screen authorization., Procurement Management: Filter or change the displayed view, Route: /projects/:projectId/procurement, Transition: Filter or change the displayed view (GET)
+### Community 2005 - "Contract: Activity Quantity Cells"
+Cohesion: 0.33
+Nodes (5): Contract: Activity Quantity Cells, Evidence requirements, Quantity rendering, Scoped surfaces, Visual/accessibility requirements
 
 ### Community 2007 - "بسته تحویل فنی A.7 — ۲۰۲۶/۱۱/۱۶"
 Cohesion: 0.50
 Nodes (3): بازبینی و آزمون, بسته تحویل فنی A.7 — ۲۰۲۶/۱۱/۱۶, کنترل و راه‌اندازی بدون دانلود وابستگی
 
-### Community 2008 - "Decision: Start screen walkthrough"
-Cohesion: 0.25
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Start screen walkthrough, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 2008 - "شواهد ممیزی SPEC-04"
+Cohesion: 0.33
+Nodes (6): بازاجرای probe بک‌اند, بازاجرای probe فرانت‌اند, بازاجرای تست موجود, شواهد ممیزی SPEC-04, موارد اجرا نشده, نتایج
 
-### Community 2010 - "Research: Import Operations"
-Cohesion: 0.25
-Nodes (8): R1 — Durable business outcome and delivery repeats, R2 — Dispatch, lost workers and retry, R3 — Killable conversion across every entry path, R4 — Effective containment and deadlines, R5 — File lifecycle and historical rows, R6 — Actual environment and evidence, Research: Import Operations, Resolved unknowns and remaining gates
+### Community 2009 - "Implementation Plan: Stakeholders, Documents, Decisions & Workflow"
+Cohesion: 0.29
+Nodes (7): Complexity Tracking, Documentation (this feature), Implementation Phases, Implementation Plan: Stakeholders, Documents, Decisions & Workflow, Project Structure, Source Code (touched), Summary
 
-### Community 2011 - "گزارش ارزیابی کیفیت و آزمون کاربر نهایی: نیازمندی A.1.03 (فاز A.1)"
-Cohesion: 0.40
-Nodes (4): گزارش ارزیابی کیفیت و آزمون کاربر نهایی: نیازمندی A.1.03 (فاز A.1), ۱. شناسنامه نیازمندی, ۳. بررسی رگرسیون نواقص تاریخی بسته B03, ۴. نتیجه‌گیری ارزیابی
+### Community 2010 - "Validation Guide: Feature 036"
+Cohesion: 0.29
+Nodes (6): Backend regression, Browser acceptance, Completion evidence, Prerequisites and safe setup, Typecheck, Validation Guide: Feature 036
 
-### Community 2014 - "Dependencies & Execution Order"
-Cohesion: 0.40
-Nodes (5): Dependencies & Execution Order, Parallel Opportunities, Phase Dependencies, User Story Dependencies, Within Each User Story
+### Community 2011 - "Verification: A.7-P4 import experience"
+Cohesion: 0.33
+Nodes (6): Browser, Current downstream handoff recheck, Final-tree recheck in this implementation session, Pytest, Root-cause correction and final acceptance recheck, Verification: A.7-P4 import experience
 
-### Community 2016 - "Decision: Registration validation fails"
-Cohesion: 0.22
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Registration validation fails, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 2012 - "Research: Integrated Acceptance and Employer Delivery Package (A.7-P6)"
+Cohesion: 0.29
+Nodes (6): R1 — Keep Acceptance Records as Versioned Files in `specs/056-a7-p6-delivery-acceptance/`, R2 — Verify Predecessor Handoffs (`051`–`055`) via Live Execution and Backfill Missing Standalone Traceability Files, R3 — Separate Evidence Channels (API/DB Integration, Real Worker Runtime, Real Browser E2E, and Employer Sign-Off), R4 — Reference Schedule Reconciliation Contract (`real-data/plan.mpp` and XML/XER Fixtures), R5 — Defect Triage and Predecessor Convergence Protocol, Research: Integrated Acceptance and Employer Delivery Package (A.7-P6)
 
-### Community 2018 - "Decision 3: Cancellation Workflow and Lifecycle Pattern"
-Cohesion: 0.40
-Nodes (5): Alternatives Considered, Decision 3: Cancellation Workflow and Lifecycle Pattern, Decision, Problem, Rationale
+### Community 2014 - "Quickstart: Dashboards, Roles & Reports"
+Cohesion: 0.29
+Nodes (6): Backend verify, Expected outcomes, Manual API smoke, Prerequisites, Quickstart: Dashboards, Roles & Reports, UI
 
-### Community 2022 - "Specification Quality Checklist: Daily Report Validation Codes and Unset Semantics"
-Cohesion: 0.40
-Nodes (5): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: Daily Report Validation Codes and Unset Semantics
+### Community 2015 - "Baseline Evidence — Feature 033 (Phase 1, T002)"
+Cohesion: 0.33
+Nodes (5): 032 state note, Backend pytest baseline (scope: `sub_reports/tests`, `field_reports/tests`), Baseline Evidence — Feature 033 (Phase 1, T002), Environment caveat (T002 evidence-bounds note), Frontend typecheck baseline
+
+### Community 2016 - "Specification Quality Checklist: Specialty Unit Daily Sections and Structured Aggregation"
+Cohesion: 0.29
+Nodes (6): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: Specialty Unit Daily Sections and Structured Aggregation, Validation Notes
+
+### Community 2017 - "Specification Quality Checklist: Daily Report Lifecycle Lock"
+Cohesion: 0.33
+Nodes (5): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: Daily Report Lifecycle Lock
+
+### Community 2018 - "Quickstart: Validate Daily Report Correction Lineage and Lossless Cloning"
+Cohesion: 0.29
+Nodes (7): 1. Schema-Drift Guard, 2. Backend Unit & Integration Tests, 3. Playwright Browser E2E Tests, 4. Static Quality Checks, 5. Manual Visual & Accessibility Pass, Prerequisites, Quickstart: Validate Daily Report Correction Lineage and Lossless Cloning
+
+### Community 2019 - "Contract: Unit Report Submission & Approval API"
+Cohesion: 0.29
+Nodes (6): Approval Endpoint, Contract: Unit Report Submission & Approval API, Empty Sub-Report Submission Rejection (400 Bad Request), Submission Endpoint, Successful Approval (200 OK), Successful Submission (200 OK)
+
+### Community 2020 - "Data Model: Integrated Acceptance and Employer Delivery Package (A.7-P6)"
+Cohesion: 0.29
+Nodes (6): 1. `AuditDispositionRecord` (`رکورد وضعیت ممیزی ۵۶گانه`), 2. `AcceptanceScenarioRecord` (`رکورد اجرای سناریوی پذیرش`), 3. `ReferenceScheduleReconciliationRecord` (`جدول تطبیق فایل مرجع زمان‌بندی`), 4. `EmployerDeliveryPackage` & `DefectRecord` (`بسته تحویل کارفرما و رکورد نقص`), Data Model: Integrated Acceptance and Employer Delivery Package (A.7-P6), State Transitions
+
+### Community 2021 - "Research for A.1.02 and A.1.04 Candidate Evidence"
+Cohesion: 0.29
+Nodes (7): R1 — Pin the running release and selected version (FR-001), R2 — Verify the downloaded bytes per locale (FR-001), R3 — Reuse historical findings within their verified scope (FR-002, FR-007), R4 — Recalculate a copy and use a separate independent reference (FR-003, FR-005, FR-006), R5 — Time completed downloads on the real journey (FR-004), R6 — Reconcile the controlled lifecycle on existing report surfaces (FR-008), Research for A.1.02 and A.1.04 Candidate Evidence
 
 ### Community 2023 - "test_ipc_amounts.py"
 Cohesion: 0.48
 Nodes (5): test_approve_cannot_exceed_submitted(), test_approve_reduced_requires_variance_note(), test_approve_sets_approved_amount_default(), test_submit_freezes_submitted_amount(), test_submit_requires_positive_gross()
 
-### Community 2024 - "Contract: Schedule Import Operations"
+### Community 2024 - "Specification Quality Checklist: Automated Project Daily Report Summary"
+Cohesion: 0.33
+Nodes (5): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: Automated Project Daily Report Summary
+
+### Community 2025 - "Dependencies & Execution Order"
+Cohesion: 0.33
+Nodes (6): Dependencies & Execution Order, Parallel Example: User Story 1, Parallel Opportunities, Phase Dependencies, User Story Dependencies, Within Each User Story
+
+### Community 2026 - "Typography.stories.tsx"
+Cohesion: 0.33
+Nodes (4): meta, Specimens, TYPE_SCALE, WEIGHTS
+
+### Community 2027 - "Contract: Progress validation rules"
 Cohesion: 0.40
-Nodes (5): Contract: Schedule Import Operations, Dispatch and execution, Existing interface compatibility, Failure vocabulary and privacy, Maintenance and seven-day retention
+Nodes (5): >100% with approved quantity change, Compatibility, Contract: Progress validation rules, Daily-report recalculation, Rules
 
-### Community 2025 - "compare"
-Cohesion: 0.50
-Nodes (4): compare(), test_absolute_tolerance_boundary(), test_bad_result_rejected(), test_tie_order_is_exact()
+### Community 2028 - "AHP implementation evidence"
+Cohesion: 0.40
+Nodes (4): AHP implementation evidence, Convergence implementation (2026-10-11), Final convergence verification, Final verification
 
-### Community 2026 - "منابع علمی و فنی تصمیم‌یار"
-Cohesion: 0.67
-Nodes (3): حدود استفاده, منابع سند اصلی, منابع علمی و فنی تصمیم‌یار
+### Community 2029 - "Phase 10: Convergence"
+Cohesion: 0.47
+Nodes (3): _serializer_language(), _validate_score_range(), Phase 10: Convergence
 
-### Community 2027 - "Requirements *(mandatory)*"
-Cohesion: 0.67
-Nodes (3): Functional Requirements, Key Entities *(include if feature involves data)*, Requirements *(mandatory)*
+### Community 2030 - "Dependencies & Execution Order"
+Cohesion: 0.40
+Nodes (5): Dependencies & Execution Order, Parallel Opportunities, Phase Dependencies, User Story Dependencies, Within Each User Story
 
-### Community 2029 - "R.0.04 — Gate failure/success control and smoke verification"
-Cohesion: 0.29
-Nodes (7): Acceptance result, Automated checks and CI enforcement, Formal R.0 disposition and handoff, Live smoke coverage, R.0.04 — Gate failure/success control and smoke verification, Recorded gate evidence, Reproduction
-
-### Community 2031 - "Quickstart: Dashboards, Roles & Reports"
-Cohesion: 0.29
-Nodes (6): Backend verify, Expected outcomes, Manual API smoke, Prerequisites, Quickstart: Dashboards, Roles & Reports, UI
+### Community 2031 - "SprintButton.stories.tsx"
+Cohesion: 0.33
+Nodes (5): AllVariants, Default, LoadingState, meta, Story
 
 ### Community 2032 - "Decision: Add dependency"
 Cohesion: 0.25
 Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Add dependency, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 2033 - "Quickstart: Decision Support SAW Ranking (Phase 2)"
+### Community 2034 - "Phase A.1 Package B03 End-User QA Verification & Requirement Parity Report"
 Cohesion: 0.33
-Nodes (6): Automated checks (primary evidence), Evidence categories (constitution VI), Manual API smoke (optional), Out of scope for this quickstart, Prerequisites, Quickstart: Decision Support SAW Ranking (Phase 2)
+Nodes (5): 1. Executive Summary & QA Verdict, 2. End-User Persona Evaluation Matrix, 3. Defects Resolution Audit Register, 4. Acceptance Criteria & Delivery Boundary Note, Phase A.1 Package B03 End-User QA Verification & Requirement Parity Report
 
 ### Community 2035 - "Decision: Manage activity dependencies"
 Cohesion: 0.18
 Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Manage activity dependencies, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
 
-### Community 2036 - "Data Model: Specialty Unit Reporting Source of Truth"
-Cohesion: 0.29
-Nodes (7): Aggregation Eligibility and Completeness, Data Model: Specialty Unit Reporting Source of Truth, Design Principles, Deterministic Rebuild Rules, Migration and Rollback Invariants, Relationships, State Transitions
+### Community 2036 - "Phase A.1 Requirement B03 End-User & QA Verification Evidence Report"
+Cohesion: 0.33
+Nodes (5): 1. Executive Summary & QA Verdict, 2. End-User Persona Evaluation Matrix, 3. Defects Resolution Audit Register, 4. Acceptance Criteria & Downstream Handoff, Phase A.1 Requirement B03 End-User & QA Verification Evidence Report
 
-### Community 2037 - "Decision: Barriers"
-Cohesion: 0.25
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Barriers, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 2037 - "core/conftest.py"
+Cohesion: 0.09
+Nodes (32): api_client(), auth_client(), _ensure_role_permissions(), finance_manager_role(), member(), other_user(), project(), project_approver_client() (+24 more)
 
-### Community 2038 - "Data model: A6-P5 access history"
-Cohesion: 0.29
-Nodes (7): Action vocabulary, Data model: A6-P5 access history, Read scopes, Redaction, RoleAccessChange, Transaction, What is not stored
+### Community 2038 - "A.1.04 Stage 6 handoff to Stage 5 QA"
+Cohesion: 0.33
+Nodes (6): 062 results, A.1.04 Stage 6 handoff to Stage 5 QA, Continuation for Retry of run-mwv2e7li-wxccws, Evidence, Stage 6 retry evidence for independent Stage 5 review, T008 recomputation receipt
 
-### Community 2040 - "ProjectScheduleGanttPage"
-Cohesion: 0.50
-Nodes (4): ProjectScheduleGanttPage(), Context & Screen, Context & Screen, Context & Screen
+### Community 2039 - "کشف شکاف فاز A.8 — تسک A.8.02"
+Cohesion: 0.33
+Nodes (5): blocker / open question, انتخاب, شواهد و شکاف مشاهده‌شده, نیازمندی و معیار پذیرش, کشف شکاف فاز A.8 — تسک A.8.02
 
-### Community 2041 - "Phase A.1 Requirement B02 End-User & QA Verification Evidence Report"
-Cohesion: 0.50
-Nodes (3): 2. End-User Persona & RBAC Verification Matrix, 5. Scope Governance & Downstream Readiness, Phase A.1 Requirement B02 End-User & QA Verification Evidence Report
+### Community 2040 - "QA Verification Report: A.8.02 بررسی ذخیره و ارسال اطلاعات پس از قطع اینترنت"
+Cohesion: 0.33
+Nodes (6): 2.2 Frontend Typecheck, 2.3 Browser E2E Tests (Playwright Chromium Desktop), 2. Technical Verification Evidence, 3. Discovered Defects & Gaps, 4. Conclusion & Next Steps, QA Verification Report: A.8.02 بررسی ذخیره و ارسال اطلاعات پس از قطع اینترنت
+
+### Community 2041 - "Specification Quality Checklist — A.2 تکمیل مدیریت پیمانکاران"
+Cohesion: 0.33
+Nodes (5): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist — A.2 تکمیل مدیریت پیمانکاران
 
 ### Community 2042 - "Measure (PV / EV / AC)"
 Cohesion: 0.50
 Nodes (4): Measure (PV / EV / AC), amount (decimal \), currency (char(3) \), status (enum)
 
-### Community 2043 - "inventory/admin.py"
-Cohesion: 0.53
-Nodes (4): CategoryAdmin, DepartmentActivityRecordAdmin, ItemAdmin, SpaceMaterialRequestAdmin
+### Community 2043 - "Quickstart — آزمون پذیرش A.2 پیمانکاران"
+Cohesion: 0.33
+Nodes (6): Quickstart — آزمون پذیرش A.2 پیمانکاران, ثبت مدرک و پذیرش, داده و نقش‌های نمونه, ماتریس اعتبارسنجی, پیش‌نیاز و اجرا, کنترل مسیرهای مجاور
+
+### Community 2044 - "جریان کاربری و درخت تصمیم گزارشات روزانه (Daily Reports User Flow)"
+Cohesion: 0.33
+Nodes (5): جریان کاربری و درخت تصمیم گزارشات روزانه (Daily Reports User Flow), عملیات‌های چرخه وضعیت:, ۲. چرخه حیات و ماشین وضعیت گزارش روزانه (Lifecycle State Machine), ۳. سکشن‌های فرم گزارش روزانه (Report Sections Grid Pattern), ۴. الگوی عملیات ردیف‌های درون‌جدولی و همگام‌سازی آفلاین
+
+### Community 2045 - "Data Model: Ranking Reference Verification"
+Cohesion: 0.33
+Nodes (6): ComparisonCase, Data Model: Ranking Reference Verification, DifferenceRecord / ReusedEvidence, Observation, PreservedRankingReference, VerificationCheck / EvidenceRun
 
 ### Community 2047 - "documents.MeetingMinutes"
 Cohesion: 0.50
 Nodes (4): documents.MeetingMinutes, action_items (text), decisions (text), topic / title (CharField)
 
 ### Community 2050 - "scripts"
-Cohesion: 0.33
-Nodes (6): scripts, build, dev, start, test:e2e, typecheck
+Cohesion: 0.25
+Nodes (8): scripts, build, build-storybook, dev, start, storybook, test:e2e, typecheck
 
-### Community 2051 - "A.7-P5 isolated import runtime"
-Cohesion: 0.33
-Nodes (5): A.7-P5 isolated import runtime, Host preparation and build, Maintenance and teardown, Real browser retry, Real execution and evidence
-
-### Community 2060 - "Data Model: Import Operations"
+### Community 2051 - "Implementation Strategy"
 Cohesion: 0.50
-Nodes (4): Data Model: Import Operations, Derived workspace manifest, Migration and rollout, Processing capacity lease — proposed small model
+Nodes (4): Coverage and Acceptance Trace, Implementation Strategy, Incremental Delivery, MVP First
 
-### Community 2064 - "پرامپت‌های Spec Kit برای A.2 ولورا"
+### Community 2053 - "Specification Quality Checklist: Specialty Unit Reporting Source of Truth"
 Cohesion: 0.33
-Nodes (6): پرامپت‌های Spec Kit برای A.2 ولورا, ۱. تعریف فاز, ۲. شفاف‌سازی قرارداد محصول, ۳. برنامهٔ فنی, ۴. وظایف و بازبینی پوشش, ۵. پیاده‌سازی و شواهد پذیرش
+Nodes (5): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: Specialty Unit Reporting Source of Truth
+
+### Community 2055 - "assert_same_currency"
+Cohesion: 0.67
+Nodes (3): Implementation, Phase 2: Foundational (Blocking Prerequisites), Tests first
+
+### Community 2063 - "test_fast_track_notify.py"
+Cohesion: 0.10
+Nodes (19): RequisitionHeaderCreateSerializer, Meta, fast_track_link(), fast_track_message(), fast_track_trigger_ref(), notify_fast_track_requisition(), block(), _make_requisition() (+11 more)
+
+### Community 2064 - "منابع علمی و فنی تصمیم‌یار"
+Cohesion: 0.67
+Nodes (3): حدود استفاده, منابع سند اصلی, منابع علمی و فنی تصمیم‌یار
 
 ### Community 2065 - "deploy"
 Cohesion: 0.29
 Nodes (7): cancel-in-progress, group, concurrency, name, needs, runs-on, deploy
 
-### Community 2067 - "آزمون تحویل A.1 در محیط کارفرما"
-Cohesion: 0.29
-Nodes (5): راهنمای بررسی گزارش روزانهٔ ولورا, آزمون تحویل A.1 در محیط کارفرما, نقص‌های برطرف‌شده, پوشش, پیگیری ۲ دسامبر ۲۰۲۶
+### Community 2067 - "Specification Quality Checklist: Daily Report Correction Lineage and Lossless Cloning"
+Cohesion: 0.33
+Nodes (5): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: Daily Report Correction Lineage and Lossless Cloning
+
+### Community 2070 - "Verification: Automated Project Daily Report Summary"
+Cohesion: 0.33
+Nodes (5): Baseline (T001), Phase 8 (T063–T072) — 2026-10-18, Run log, Test modules, Verification: Automated Project Daily Report Summary
 
 ### Community 2071 - "Stage 5 End-User QA Verification: Phase A.1 (Candidate `a104-day12-71dd8cfe`)"
 Cohesion: 0.40
@@ -7908,117 +8098,161 @@ Nodes (4): 1. Executive Summary & Verdict, 2. Delivery Plan Status, 3. Closed De
 Cohesion: 0.40
 Nodes (4): Evidence and boundaries, Remaining requirements, Selection, Stage 1.1 Discovery — Phase A.1
 
-### Community 2077 - "Implementation Strategy"
+### Community 2073 - "Phase 5: User Story 3 - Currency unit safety (Priority: P1)"
 Cohesion: 0.67
-Nodes (3): Implementation Strategy, Incremental Delivery, MVP First (User Story 1 Only)
+Nodes (3): Implementation for User Story 3, Phase 5: User Story 3 - Currency unit safety (Priority: P1), Tests for User Story 3 ⚠️
 
-### Community 2078 - "Research: Integrated Acceptance and Employer Delivery Package (A.7-P6)"
+### Community 2074 - "گزارش ارزیابی کیفیت و آزمون کاربر نهایی: نیازمندی A.1.03 (فاز A.1)"
+Cohesion: 0.40
+Nodes (4): گزارش ارزیابی کیفیت و آزمون کاربر نهایی: نیازمندی A.1.03 (فاز A.1), ۱. شناسنامه نیازمندی, ۳. بررسی رگرسیون نواقص تاریخی بسته B03, ۴. نتیجه‌گیری ارزیابی
+
+### Community 2075 - "Requirements *(mandatory)*"
+Cohesion: 0.67
+Nodes (3): Functional Requirements, Key Entities, Requirements *(mandatory)*
+
+### Community 2076 - "Dependencies & Execution Order"
+Cohesion: 0.40
+Nodes (5): Dependencies & Execution Order, Parallel Opportunities, Phase Dependencies, User Story Dependencies, Within Each User Story
+
+### Community 2077 - "Requirements *(mandatory)*"
+Cohesion: 0.67
+Nodes (3): Functional Requirements, Key Entities, Requirements *(mandatory)*
+
+### Community 2078 - "Requirements *(mandatory)*"
+Cohesion: 0.67
+Nodes (3): Functional Requirements, Key Entities, Requirements *(mandatory)*
+
+### Community 2079 - "Requirements *(mandatory)*"
+Cohesion: 0.67
+Nodes (3): Functional Requirements, Key Entities *(include if feature involves data)*, Requirements *(mandatory)*
+
+### Community 2080 - "User Scenarios & Testing *(mandatory)*"
 Cohesion: 0.33
-Nodes (5): R1 — Keep Acceptance Records as Versioned Files in `specs/056-a7-p6-delivery-acceptance/`, R2 — Verify Predecessor Handoffs (`051`–`055`) via Live Execution and Backfill Missing Standalone Traceability Files, R4 — Reference Schedule Reconciliation Contract (`real-data/plan.mpp` and XML/XER Fixtures), R5 — Defect Triage and Predecessor Convergence Protocol, Research: Integrated Acceptance and Employer Delivery Package (A.7-P6)
+Nodes (6): Edge Cases, User Scenarios & Testing *(mandatory)*, User Story 1 - Lossless Preservation of All Work Details during Correction (Priority: P1), User Story 2 - Safe and Traceable Cancellation of an Open Correction (Priority: P1), User Story 3 - Full Provenance and Clarity in Version Lineage (Priority: P2), User Story 4 - Deterministic Protection against Concurrent Corrections (Priority: P2)
 
-### Community 2079 - "Specification Quality Checklist: Reliable Schedule Import Operations"
+### Community 2083 - "Specification Quality Checklist: Daily Report Validation Codes and Unset Semantics"
 Cohesion: 0.33
-Nodes (5): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: Reliable Schedule Import Operations
-
-### Community 2080 - "Phase 5: User Story 4 - Deterministic Protection against Concurrent Corrections (Priority: P2)"
-Cohesion: 0.67
-Nodes (3): Implementation for User Story 4, Phase 5: User Story 4 - Deterministic Protection against Concurrent Corrections (Priority: P2), Tests for User Story 4
-
-### Community 2081 - "Implementation Strategy"
-Cohesion: 0.67
-Nodes (3): Implementation Strategy, Incremental Delivery, MVP First (User Story 1 Only)
-
-### Community 2083 - "ممیزی نیازمندی‌ها و باقیمانده تحویل A.1 ولورا"
-Cohesion: 0.25
-Nodes (8): آنچه پیاده‌سازی آن در مسیر فعلی مشاهده نشد, ادامه کار و مراجع مکمل, حدود این نتیجه, دامنه و روش, ممیزی نیازمندی‌ها و باقیمانده تحویل A.1 ولورا, نتیجه قابل اتکا, نقص‌های اجرایی بازتولیدشده, چگونه وضعیت‌ها خوانده شوند
+Nodes (5): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: Daily Report Validation Codes and Unset Semantics
 
 ### Community 2084 - "models/__init__.py"
-Cohesion: 0.03
-Nodes (49): ApprovalLogAdmin, ApprovalLogInline, BlockAdmin, InternalTransferAdmin, InventoryAllocationAdmin, RequisitionHeaderAdmin, RequisitionItemAdmin, RequisitionItemInline (+41 more)
+Cohesion: 0.08
+Nodes (19): ApprovalAction, ApprovalLog, Meta, ItemStatus, RequisitionHeader, Meta, RequisitionItem, Meta (+11 more)
 
-### Community 2092 - "Decision: Discipline subreports"
-Cohesion: 0.25
-Nodes (8): Action Taken, Authorization & Permissions, Context & Screen, Decision: Discipline subreports, Desired Result, Outcomes & Guards, Source Evidence, Subsequent Decisions
+### Community 2085 - "Specification Quality Checklist: ثبت آفلاین و همگام‌سازی مطمئن گزارش واحد"
+Cohesion: 0.33
+Nodes (5): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: ثبت آفلاین و همگام‌سازی مطمئن گزارش واحد
+
+### Community 2086 - "Implementation Strategy"
+Cohesion: 0.50
+Nodes (4): Implementation Strategy, Incremental Delivery, MVP First (US1 + US2 + US3), TDD reminder
+
+### Community 2087 - "Specification Quality Checklist: Discipline Sub-Reports Lifecycle and Validation"
+Cohesion: 0.33
+Nodes (5): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: Discipline Sub-Reports Lifecycle and Validation
+
+### Community 2088 - "Specification Quality Checklist: 039-auto-daily-rollup"
+Cohesion: 0.33
+Nodes (5): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: 039-auto-daily-rollup
+
+### Community 2089 - "Specification Quality Checklist: Shiraz Excel Forms Parity & Official PDF Standardization"
+Cohesion: 0.33
+Nodes (5): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: Shiraz Excel Forms Parity & Official PDF Standardization
+
+### Community 2090 - "Handoff: A.7-P1 Reference Project"
+Cohesion: 0.33
+Nodes (5): Code version, Convergence, Handoff: A.7-P1 Reference Project, Open limits, What changed
+
+### Community 2091 - "Interface & API Contracts: Phase A.1 Daily Report Data Contract & Reference-Day Fixture (B01)"
+Cohesion: 0.33
+Nodes (6): 1.1 `GET /api/v1/projects/{project_id}/daily-reports/contract/`, 1. Read-Only HTTP API Contracts (DRF), 2. Internal Python Service Contracts (Consumed by B02–B05), 3. CLI / Management Command Contract, Interface & API Contracts: Phase A.1 Daily Report Data Contract & Reference-Day Fixture (B01), `python manage.py seed_a1_reference_fixture [--reset]`
+
+### Community 2092 - "3. Domain Rules & Invariants"
+Cohesion: 0.33
+Nodes (6): 3.1 Measured Zero vs. Unset vs. Not-Measured (`C02`, `FR-009`, `FR-010`), 3.2 Canonical Shifts & Actual Person-Hours (`C03`, `FR-011`, `FR-012`), 3.3 Labor Metric Labeling Guard (`D07`, `FR-013`), 3.4 Form Presentation Profile & Appendix Partitioning (`C04`, `FR-014`, `FR-015`), 3.5 Weather & MET Norway 3-Day Forecast (`X07`, `C08`, `FR-017`), 3. Domain Rules & Invariants
 
 ### Community 2093 - "گزارش ارزیابی کیفی و آزمون کاربری مرحله ۱.۲ (QA Findings) — نیازمندی A.8.01"
-Cohesion: 0.25
-Nodes (8): گزارش ارزیابی کیفی و آزمون کاربری مرحله ۱.۲ (QA Findings) — نیازمندی A.8.01, ۱. آزمون مرورگر احرازشده (Authenticated Browser UAT), ۲. ارزیابی از دیدگاه پرسوناها (Persona Evaluations), ۲.۱. سرپرست واحد اجرایی (Site Unit Supervisor Persona), ۲.۲. سرپرست دفتر فنی و برنامه‌ریزی (Technical Office & Planning Engineer Persona), ۲.۳. ممیز کنترل کیفیت و داده (QA & Data Auditor Persona), ۳. اشکالات و نواقص شناسایی‌شده (Defects & Gaps), ۴. نتیجه‌گیری و گام بعدی
-
-### Community 2094 - "Contract: Project lifecycle"
-Cohesion: 0.25
-Nodes (7): Contract: Project lifecycle, Create, Detail / list, Errors, Patch rules, Permissions, Status actions
+Cohesion: 0.13
+Nodes (13): گزارش ارزیابی کیفی و آزمون کاربری مرحله ۱.۲ (QA Findings) — نیازمندی A.8.01, ۱. آزمون مرورگر احرازشده (Authenticated Browser UAT), ۲. ارزیابی از دیدگاه پرسوناها (Persona Evaluations), ۲.۱. سرپرست واحد اجرایی (Site Unit Supervisor Persona), ۲.۲. سرپرست دفتر فنی و برنامه‌ریزی (Technical Office & Planning Engineer Persona), ۲.۳. ممیز کنترل کیفیت و داده (QA & Data Auditor Persona), ۳. اشکالات و نواقص شناسایی‌شده (Defects & Gaps), ۴. نتیجه‌گیری و گام بعدی (+5 more)
 
 ### Community 2095 - "steps"
 Cohesion: 0.40
 Nodes (6): steps, if, name, run, uses, steps
 
-### Community 2096 - "Phase A.1 Package B03 End-User QA Verification & Requirement Parity Report"
+### Community 2096 - "Specification Quality Checklist: Phase A.1 Daily Report Version Integrity, Derived-Row Lock & Lineage Preservation (B02)"
 Cohesion: 0.33
-Nodes (5): 1. Executive Summary & QA Verdict, 2. End-User Persona Evaluation Matrix, 3. Defects Resolution Audit Register, 4. Acceptance Criteria & Delivery Boundary Note, Phase A.1 Package B03 End-User QA Verification & Requirement Parity Report
+Nodes (5): Content Quality, Feature Readiness, Requirement Completeness, Specification Quality Checklist: Phase A.1 Daily Report Version Integrity, Derived-Row Lock & Lineage Preservation (B02), Validation Notes
 
-### Community 2097 - "Quickstart validation: A6-P4 module access"
-Cohesion: 0.22
-Nodes (8): Browser spot checks, Execution record (2026-11-06), Expected outcomes, Package 2 — finance, contracts, resources, Package 3 — documents, collaboration, management outputs, Prerequisites, Quickstart validation: A6-P4 module access, Shared commands
+### Community 2097 - "B03 Download and Presentation Contract"
+Cohesion: 0.33
+Nodes (6): Authorization and read behavior, B03 Download and Presentation Contract, Downloads, Linked attachments and concrete evidence, Presentation, Range input and errors
 
-### Community 2099 - "Implementation Plan: Phase A.1 Daily Report Data Contract & Reference-Day Fixture (B01)"
-Cohesion: 0.25
-Nodes (8): Complexity Tracking, Documentation (this feature), Implementation Plan: Phase A.1 Daily Report Data Contract & Reference-Day Fixture (B01), Migration, Uniqueness & Legacy Compatibility Strategy, Project Structure, Source Code (repository root), Summary, Technical Context
+### Community 2098 - "Data Model: B03 Export Projections"
+Cohesion: 0.33
+Nodes (6): Daily report version, Data Model: B03 Export Projections, Operational rows and source details, Workbook selection and compatibility, Worked shift and manpower, Workflow attribution and fingerprint
+
+### Community 2099 - "Research: B03 Reference-Form Parity"
+Cohesion: 0.33
+Nodes (6): R1. Version selection and authorization, R2. One FILE 4 layout for one day and ranges, R3. Header and operational semantics, R4. Attribution and pagination, R5. Discipline parity and workbook safety, Research: B03 Reference-Form Parity
 
 ### Community 2100 - "Quickstart: Contractor Stakeholder Select"
 Cohesion: 0.07
 Nodes (30): 1. List contractors (options), 2. Create / update contractor on ذینفعان, 3. Department activity write, 4. Department activity import, 5. Daily report activity / labor camp, 6. Project settings, 7. Cross-project isolation, API Contract: Contractor Stakeholder Select (+22 more)
 
-### Community 2103 - "Research: Stakeholders, Documents, Decisions & Workflow"
+### Community 2101 - "Specification Quality Checklist: A.1 / B04 Filters, Result Sets, and Totals"
 Cohesion: 0.33
-Nodes (5): Alternatives considered, Findings, Gaps to close, NEEDS CLARIFICATION, Research: Stakeholders, Documents, Decisions & Workflow
+Nodes (5): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: A.1 / B04 Filters, Result Sets, and Totals
 
-### Community 2104 - "Stage 1.2 QA Verification Report: Requirement B01-06"
-Cohesion: 0.29
-Nodes (6): 1. Executive Summary, 3. Detailed Defect & Gap Register, 4. Environment & Services Status, 5. QA Conclusion & Next Steps, Audit Result, Stage 1.2 QA Verification Report: Requirement B01-06
+### Community 2102 - "Data Model for A.1.02 and A.1.04 Candidate Evidence"
+Cohesion: 0.33
+Nodes (6): B05 finding disposition, Candidate manifest, Data Model for A.1.02 and A.1.04 Candidate Evidence, Downstream verification and acceptance references, Section reconciliation, Transitions and validation
 
-### Community 2105 - "بررسی کاربر نهایی فاز A6-P2 — ۱۶ آبان ۱۴۰۵"
-Cohesion: 0.29
-Nodes (6): آزمون‌های فنی, بررسی کاربر نهایی فاز A6-P2 — ۱۶ آبان ۱۴۰۵, محیط و حدود, مشاهده‌های مرورگری, موارد باقی‌مانده برای تکمیل بررسی, نتیجه
+### Community 2103 - "Validation Guide for A.1.02 and A.1.04 Candidate Evidence"
+Cohesion: 0.33
+Nodes (6): 1. Establish candidate identity, 2. Capture section and lifecycle evidence, 3. Download and verify original files, 4. Collect proof for the five B05 findings, 5. Validate the handoff, Validation Guide for A.1.02 and A.1.04 Candidate Evidence
 
-### Community 2106 - "Requirements *(mandatory)*"
-Cohesion: 0.67
-Nodes (3): Functional Requirements, Key Entities, Requirements *(mandatory)*
+### Community 2104 - "Specification Quality Checklist for Initial Employer Acceptance"
+Cohesion: 0.33
+Nodes (5): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist for Initial Employer Acceptance
 
-### Community 2113 - "Phase 8: Convergence"
+### Community 2114 - "Contract: Ranking Inputs (SAW Phase 2)"
 Cohesion: 0.40
-Nodes (5): test_reference_database_is_blocked(), test_registry_requires_uncollected_falsifications(), test_fixture_invariants(), Phase 8 completion, Phase 8: Convergence
+Nodes (5): Contract: Ranking Inputs (SAW Phase 2), Non-goals, Persistence (case), Structural rules, UI contract (product surface)
 
-### Community 2119 - "Traceability: A.7-P4 downstream handoff"
-Cohesion: 0.29
-Nodes (7): Combined handoff evidence, I02 — Existing file-to-result journey, I10 — Reconcilable figures and warnings, I15 — Active language and recoverable error, I16 — Busy state and second submission prevention, I17 — Keyboard, RTL/LTR and phone width, Traceability: A.7-P4 downstream handoff
+### Community 2115 - "Decision 3: Cancellation Workflow and Lifecycle Pattern"
+Cohesion: 0.40
+Nodes (5): Alternatives Considered, Decision 3: Cancellation Workflow and Lifecycle Pattern, Decision, Problem, Rationale
 
-### Community 2122 - "Phase A.1 Requirement B01 End-User & QA Verification Report"
-Cohesion: 0.33
-Nodes (5): 1. Executive Summary & Verification Verdict, 2. Scope Decisions Verification (`C01`–`C08` + `GOV-01`), 3. End-User Persona & RBAC Verification Matrix, 5. Downstream Handoff Status, Phase A.1 Requirement B01 End-User & QA Verification Report
+### Community 2117 - "Phase 4: User Story 2 - Universal project record hygiene (Priority: P1)"
+Cohesion: 0.67
+Nodes (3): Implementation for User Story 2, Phase 4: User Story 2 - Universal project record hygiene (Priority: P1), Tests for User Story 2 ⚠️
 
-### Community 2133 - "Phase A.1 Requirement B03 End-User & QA Verification Evidence Report"
-Cohesion: 0.33
-Nodes (5): 1. Executive Summary & QA Verdict, 2. End-User Persona Evaluation Matrix, 3. Defects Resolution Audit Register, 4. Acceptance Criteria & Downstream Handoff, Phase A.1 Requirement B03 End-User & QA Verification Evidence Report
+### Community 2118 - "Phase 7: User Story 5 - Actionable notifications (Priority: P2)"
+Cohesion: 0.67
+Nodes (3): Implementation for User Story 5, Phase 7: User Story 5 - Actionable notifications (Priority: P2), Tests for User Story 5 ⚠️
 
-### Community 2136 - "گزارش بازبینی تضمین کیفیت (QA Verification Report) - نیازمندی A.1.01"
-Cohesion: 0.33
-Nodes (5): گزارش بازبینی تضمین کیفیت (QA Verification Report) - نیازمندی A.1.01, ۱. ارزیابی قواعد داده (Data Contract Rules), ۲. راستی‌آزمایی روز مرجع مصنوعی (Synthetic Reference Day Fixture), ۳. نتایج آزمون‌های خودکار (Automated Test Execution), ۴. جمع‌بندی نهایی
+### Community 2119 - "Phase 8: User Story 6 - Optional capability toggles per project (Priority: P2)"
+Cohesion: 0.67
+Nodes (3): Implementation for User Story 6, Phase 8: User Story 6 - Optional capability toggles per project (Priority: P2), Tests for User Story 6 ⚠️
+
+### Community 2133 - "۲. بررسی معیارهای پذیرش و آزمون کاربری (UAT)"
+Cohesion: 0.67
+Nodes (3): ۲. بررسی معیارهای پذیرش و آزمون کاربری (UAT), ۲.۱. تفکیک ساعت نامعلوم از صفر قطعی در ماشین‌آلات, ۲.۲. تست‌های دقیق افزوده شده (Automated Test Suite)
+
+### Community 2137 - "Phase 3: User Story 1 — View auto-aggregated daily report for a date (Priority: P1) 🎯 MVP"
+Cohesion: 0.67
+Nodes (3): Implementation, Phase 3: User Story 1 — View auto-aggregated daily report for a date (Priority: P1) 🎯 MVP, Tests (RED first)
 
 ### Community 2146 - "3. Required Acceptance Scenario Catalog (`D03` — 28 Scenarios)"
-Cohesion: 0.29
-Nodes (6): 1. Scope & Non-Mutation Contract, 2. Deliverable Package Layout (`D04`), 3.1 Positive Reference Project Journey (`POS-01`–`POS-10`, `US2`), 3.2 Independent Negative, Adverse, Concurrency & Access-Boundary Scenarios (`NEG-01`–`NEG-14`, `US3`), 3. Required Acceptance Scenario Catalog (`D03` — 28 Scenarios), Contract: Integrated Acceptance and Employer Delivery Package (A.7-P6)
+Cohesion: 0.25
+Nodes (7): 1. Scope & Non-Mutation Contract, 2. Deliverable Package Layout (`D04`), 3.1 Positive Reference Project Journey (`POS-01`–`POS-10`, `US2`), 3.2 Independent Negative, Adverse, Concurrency & Access-Boundary Scenarios (`NEG-01`–`NEG-14`, `US3`), 3.3 Bilingual, Responsive, Keyboard & Operational Continuity Scenarios (`OPS-01`–`OPS-04`, `US4`), 3. Required Acceptance Scenario Catalog (`D03` — 28 Scenarios), Contract: Integrated Acceptance and Employer Delivery Package (A.7-P6)
 
 ### Community 2148 - "on"
 Cohesion: 0.40
 Nodes (5): on, push, workflow_dispatch, branches, paths
 
-### Community 2153 - "Dependencies & Execution Order"
-Cohesion: 0.40
-Nodes (5): Dependencies & Execution Order, Parallel Opportunities, Phase Dependencies, User Story Dependencies, Within Each User Story
-
-### Community 2154 - "Contract: Project Archive Restoration API"
-Cohesion: 0.29
-Nodes (7): Authority and shared conventions, Contract: Project Archive Restoration API, Existing archive, PATCH and CR integration, GET restore-attempts/{request_id}/, GET restore-history/?page=1&page_size=50, GET restore-preview/, POST restore/
+### Community 2150 - "Dependencies & Execution Order"
+Cohesion: 0.67
+Nodes (3): Dependencies & Execution Order, Phase Dependencies, User Story Dependencies
 
 ### Community 2159 - "celery-worker"
 Cohesion: 0.50
@@ -8028,73 +8262,61 @@ Nodes (4): build, command, restart, celery-worker
 Cohesion: 0.50
 Nodes (4): COMMIT_SHA, GITHUB_TOKEN, REPO, env
 
-### Community 2162 - "Implementation Strategy"
-Cohesion: 0.50
-Nodes (4): Implementation Strategy, Incremental Delivery, MVP First (US1 + US2 + US3), TDD reminder
-
-### Community 2165 - "Specification Quality Checklist: بازگردانی پروژه از بایگانی"
-Cohesion: 0.33
-Nodes (5): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: بازگردانی پروژه از بایگانی
-
-### Community 2166 - "Contract: Restore Action and History in Project Overview"
-Cohesion: 0.33
-Nodes (6): Client operation states and recovery, Contract: Restore Action and History in Project Overview, Dialog and confirmation, Localized message requirements, Missing activation information, Placement and authority
+### Community 2170 - "Implementation for User Story 2"
+Cohesion: 0.67
+Nodes (3): Implementation for User Story 2, Phase 4: User Story 2 - Cancel a correction safely (Priority: P1), Tests for User Story 2
 
 ### Community 2172 - "Baseline Evidence — A.8.01 Reconciliation"
 Cohesion: 0.33
 Nodes (5): 1. Blueprint Schema Verification, 2. Quickstart Pytest Baseline, 3. Typecheck Baseline, 4. Delivery Plan Status, Baseline Evidence — A.8.01 Reconciliation
 
-### Community 2173 - "recalculate_activity_progress"
-Cohesion: 0.18
-Nodes (7): recalculate_activity_progress(), TestProgressRecalculation, Error codes, Four-way progress, Measurement methods, Physical progress & periodic reports (FR-PRG, spec 009), Weekly / monthly period reports
-
-### Community 2184 - "Verification: A.7-P1"
-Cohesion: 0.40
-Nodes (4): Backend, Browser, Not claimed, Verification: A.7-P1
-
-### Community 2190 - "Implementation"
+### Community 2173 - "Implementation for User Story 2"
 Cohesion: 0.67
-Nodes (3): Implementation, Phase 2: Foundational (Blocking Prerequisites), Tests first
+Nodes (3): Implementation for User Story 2, Phase 4: User Story 2 - Safe and Traceable Cancellation of an Open Correction (Priority: P1), Tests for User Story 2
 
-### Community 2191 - "Phase 4: User Story 2 - Universal project record hygiene (Priority: P1)"
+### Community 2174 - "Phase 6: User Story 4 - Repeated and concurrent adds (Priority: P1)"
 Cohesion: 0.67
-Nodes (3): Implementation for User Story 2, Phase 4: User Story 2 - Universal project record hygiene (Priority: P1), Tests for User Story 2 ⚠️
+Nodes (3): Implementation for User Story 4, Phase 6: User Story 4 - Repeated and concurrent adds (Priority: P1), Tests for User Story 4
 
-### Community 2192 - "Phase 5: User Story 3 - Currency unit safety (Priority: P1)"
+### Community 2175 - "Project Structure"
 Cohesion: 0.67
-Nodes (3): Implementation for User Story 3, Phase 5: User Story 3 - Currency unit safety (Priority: P1), Tests for User Story 3 ⚠️
+Nodes (3): Documentation (this feature), Project Structure, Source Code (repository root)
 
-### Community 2193 - "Phase 7: User Story 5 - Actionable notifications (Priority: P2)"
+### Community 2176 - "Project Structure"
 Cohesion: 0.67
-Nodes (3): Implementation for User Story 5, Phase 7: User Story 5 - Actionable notifications (Priority: P2), Tests for User Story 5 ⚠️
+Nodes (3): Documentation (this feature), Project Structure, Source Code (repository root)
 
-### Community 2194 - "Phase 8: User Story 6 - Optional capability toggles per project (Priority: P2)"
+### Community 2177 - "Dependencies & Execution Order"
 Cohesion: 0.67
-Nodes (3): Implementation for User Story 6, Phase 8: User Story 6 - Optional capability toggles per project (Priority: P2), Tests for User Story 6 ⚠️
+Nodes (3): Dependencies & Execution Order, Parallel Opportunities, Phase Dependencies
 
 ### Community 2196 - "Implementation Plan: Integrated Acceptance and Employer Delivery Package (A.7-P6)"
-Cohesion: 0.07
-Nodes (24): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: Integrated Acceptance and Employer Delivery Package (A.7-P6), Complexity Tracking, Documentation (this feature), Implementation Plan: Integrated Acceptance and Employer Delivery Package (A.7-P6) (+16 more)
+Cohesion: 0.09
+Nodes (19): Content Quality, Feature Readiness, Notes, Requirement Completeness, Specification Quality Checklist: Integrated Acceptance and Employer Delivery Package (A.7-P6), Assumptions, Clarifications, Edge Cases (+11 more)
+
+### Community 2197 - "064-a8-unit-report-reconciliation/evidence/acceptance.md"
+Cohesion: 0.10
+Nodes (15): Caveats & External Gate Note, Defect Reconciliation Against Success Criteria (`SC-001`–`SC-005`), Final Acceptance Evidence Reconciliation — A.8.01, Linked Evidence Records, 1. Core A.8.01 reconciliation, lineage, permissions, version integrity & offline sync v2 suites, 2. Project migration & status-undo suite (isolated invocation), Backend Regression Evidence — A.8.01 Reconciliation, Commands & Results (+7 more)
 
 ## Knowledge Gaps
 - **2849 isolated node(s):** `ADMIN`, `MANAGER`, `ENGINEER`, `ACCOUNTANT`, `HR` (+2844 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 19154 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **653 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 19510 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **609 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `برنامه تحویل ولورا — بازبینی دوم (نسخه ۲)` connect `برنامه تحویل ولورا — بازبینی دوم (نسخه ۲)` to `066-a2-contractor-management/spec.md`, `SC-005 / 037 related (T019) — 2026-11-30 session`, `delivery-plan-status-review-2026-11-11.md`, `io`, `handoff-recheck.md`, `a1-requirements-2026-11-18/requirements-and-delivery.md`?**
-  _High betweenness centrality (0.069) - this node is a cross-community bridge._
+- **Why does `برنامه تحویل ولورا — بازبینی دوم (نسخه ۲)` connect `برنامه تحویل ولورا — بازبینی دوم (نسخه ۲)` to `066-a2-contractor-management/spec.md`, `SC-005 / 037 related (T019) — 2026-11-30 session`, `delivery-plan-status-review-2026-11-11.md`, `io`, `055-a7-p5-import-operations/traceability.md`, `37 Atomic User Stories Traceability Matrix`?**
+  _High betweenness centrality (0.071) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `apiJson()` (e.g. with `R5 — Separate new-response validation from historical compatibility` and `Phase 12: Convergence`) actually correct?**
   _`apiJson()` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `ADMIN`, `MANAGER`, `ENGINEER` to the rest of the system?**
   _2849 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `daily-reports.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.025195358749704 - nodes in this community are weakly interconnected._
-- **Why does `apiJson()` connect `apiJson` to `daily-reports.ts`, `projects.ts`, `react`, `react-i18next`, `offlineDB.ts`, `project-concrete-operations.tsx`, `project-progress.tsx`, `project-resource-allocations.tsx`, `project-documents.tsx`, `central-data.ts`, `useNavigation.ts`, `cashflow.ts`, `cn`, `project-risk-register.tsx`, `project-decision-support.tsx`, `schedule.ts`, `authentication/views.py`, `project-decisions-workflow.tsx`, `Research: Traceable Decision Execution Records`, `useToast`, `project-subcontractor-detail.tsx`?**
-  _High betweenness centrality (0.045) - this node is a cross-community bridge._
-- **Are the 243 inferred relationships involving `Project` (e.g. with `_resolve_recipients()` and `run_daily_alert_checks()`) actually correct?**
-  _`Project` has 243 INFERRED edges - model-reasoned connections that need verification._
-- **Should `IPC` be split into smaller, more focused modules?**
-  _Cohesion score 0.03445684843280378 - nodes in this community are weakly interconnected._
+- **Should `central-data.ts` be split into smaller, more focused modules?**
+  _Cohesion score 0.09019607843137255 - nodes in this community are weakly interconnected._
+- **Why does `Existing coverage to reuse` connect `react-i18next` to `HasProjectPermission`, `lifecycle_service.py`, `path`, `Phase 13: Convergence`, `projects/models.py`?**
+  _High betweenness centrality (0.061) - this node is a cross-community bridge._
+- **Are the 250 inferred relationships involving `Project` (e.g. with `_resolve_recipients()` and `run_daily_alert_checks()`) actually correct?**
+  _`Project` has 250 INFERRED edges - model-reasoned connections that need verification._
+- **Should `projects.ts` be split into smaller, more focused modules?**
+  _Cohesion score 0.03608880491261219 - nodes in this community are weakly interconnected._

@@ -53,6 +53,8 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--success);
@@ -105,19 +107,6 @@
   --color-safety-800: var(--palette-accent-800);
   --color-safety-900: var(--palette-accent-900);
   --color-safety-950: var(--palette-accent-950);
-
-  /* Alias kept for gradual migration */
-  --color-gold-50: var(--palette-accent-50);
-  --color-gold-100: var(--palette-accent-100);
-  --color-gold-200: var(--palette-accent-200);
-  --color-gold-300: var(--palette-accent-300);
-  --color-gold-400: var(--palette-accent-400);
-  --color-gold-500: var(--palette-accent-500);
-  --color-gold-600: var(--palette-accent-600);
-  --color-gold-700: var(--palette-accent-700);
-  --color-gold-800: var(--palette-accent-800);
-  --color-gold-900: var(--palette-accent-900);
-  --color-gold-950: var(--palette-accent-950);
 
   --color-neutral-0: var(--palette-neutral-0);
   --color-neutral-50: var(--palette-neutral-50);
@@ -284,8 +273,11 @@
   --muted: var(--palette-neutral-100);
   --muted-foreground: var(--palette-neutral-600);
 
-  --accent: var(--palette-accent-600);
-  --accent-foreground: var(--palette-neutral-0);
+  --accent: var(--palette-neutral-100);
+  --accent-foreground: var(--palette-neutral-900);
+
+  --highlight: var(--palette-accent-600);
+  --highlight-foreground: var(--palette-neutral-0);
 
   --destructive: var(--palette-danger-500);
   --destructive-foreground: var(--palette-neutral-0);
@@ -344,8 +336,11 @@
   --muted: var(--palette-neutral-800);
   --muted-foreground: var(--palette-neutral-400);
 
-  --accent: var(--palette-accent-600);
+  --accent: var(--palette-neutral-800);
   --accent-foreground: var(--palette-neutral-50);
+
+  --highlight: var(--palette-accent-500);
+  --highlight-foreground: var(--palette-neutral-950);
 
   --destructive: var(--palette-danger-400);
   --destructive-foreground: var(--palette-neutral-50);
@@ -406,6 +401,7 @@
   html:lang(fa) {
     font-family: var(--font-persian);
     --driver-popover-font-family: var(--font-persian);
+    --tracking-tight: 0em;
   }
 
   html:lang(en) {
@@ -496,6 +492,21 @@
     font-size: var(--text-caption);
     line-height: var(--leading-normal);
     @apply text-muted-foreground;
+  }
+
+  .text-kpi {
+    font-size: var(--text-kpi);
+    font-weight: 700;
+    letter-spacing: var(--tracking-tight);
+    line-height: var(--leading-tight);
+    font-variant-numeric: tabular-nums;
+    @apply text-foreground;
+  }
+
+  .text-table {
+    font-size: var(--text-table);
+    line-height: var(--leading-normal);
+    font-variant-numeric: tabular-nums;
   }
 
   .card-interactive {

@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { E2E_USERS, loginAs } from "../helpers/auth";
 import { createProjectViaApi } from "../helpers/project";
+import { markToursSeen } from "../helpers/tour";
 
 const API_BASE = "http://127.0.0.1:8000/api";
 
@@ -17,6 +18,12 @@ test.describe("US8 — interrupted sync (T062)", () => {
     const profileDir = mkdtempSync(join(tmpdir(), "velora-us8-"));
     const context = await chromium.launchPersistentContext(profileDir, { baseURL: "http://127.0.0.1:5173" });
     const page = context.pages()[0] ?? (await context.newPage());
+    await markToursSeen(
+      page,
+      "department-electrical",
+      "unit-report-activities",
+      "unit-report-measurement-error",
+    );
     await loginAs(page, E2E_USERS.admin);
     const projectBase = await createProjectViaApi(page);
     const projectId = projectBase.split("/").pop() ?? "";
@@ -82,6 +89,12 @@ test.describe("US8 — interrupted sync (T062)", () => {
   });
 
   test("two tabs recover the same operation after a committed response is lost", async ({ page, context }) => {
+    await markToursSeen(
+      page,
+      "department-electrical",
+      "unit-report-activities",
+      "unit-report-measurement-error",
+    );
     await loginAs(page, E2E_USERS.admin);
     const projectBase = await createProjectViaApi(page);
     const projectId = projectBase.split("/").at(-1)!;

@@ -1051,22 +1051,22 @@ export function SectionMachinery({
                       )}
                     </td>
                     <td className="px-3 py-2.5 tabular-nums font-medium">{row.status_total}</td>
-                    <td className="px-3 py-2.5 tabular-nums font-medium text-emerald-700 dark:text-emerald-400">{row.status_active}</td>
+                    <td className="px-3 py-2.5 tabular-nums font-medium text-success-700 dark:text-success-400">{row.status_active}</td>
                     <td className="px-3 py-2.5 tabular-nums text-muted-foreground">{row.status_ready}</td>
                     <td className="px-3 py-2.5 tabular-nums text-muted-foreground">{row.status_inactive}</td>
                     <td className="px-3 py-2.5 tabular-nums text-muted-foreground">{row.status_under_repair}</td>
                     <td className="px-3 py-2.5 tabular-nums font-semibold text-foreground">
                       <UnsetQuantityBadge quantity={row.operating_hours} />
                     </td>
-                    <td className={`px-3 py-2.5 tabular-nums ${Number(row.stoppage_hours || 0) > 0 ? "font-semibold text-amber-700 dark:text-amber-400" : "text-muted-foreground"}`}>
+                    <td className={`px-3 py-2.5 tabular-nums ${Number(row.stoppage_hours || 0) > 0 ? "font-semibold text-warning-700 dark:text-warning-400" : "text-muted-foreground"}`}>
                       <UnsetQuantityBadge quantity={row.stoppage_hours} />
                     </td>
-                    <td className={`px-3 py-2.5 tabular-nums ${Number(row.repair_hours || 0) > 0 ? "font-semibold text-rose-700 dark:text-rose-400" : "text-muted-foreground"}`}>
+                    <td className={`px-3 py-2.5 tabular-nums ${Number(row.repair_hours || 0) > 0 ? "font-semibold text-danger-700 dark:text-danger-400" : "text-muted-foreground"}`}>
                       <UnsetQuantityBadge quantity={row.repair_hours} />
                     </td>
                     <td className="px-3 py-2.5 text-xs" dir="auto">
                       {reasonText !== "—" ? (
-                        <span className="inline-flex rounded-md border border-amber-500/25 bg-amber-500/10 px-2 py-0.5 text-xs font-medium text-amber-800 dark:text-amber-300">
+                        <span className="inline-flex rounded-md border border-warning-500/25 bg-warning-500/10 px-2 py-0.5 text-xs font-medium text-warning-800 dark:text-warning-300">
                           {reasonText}
                         </span>
                       ) : (

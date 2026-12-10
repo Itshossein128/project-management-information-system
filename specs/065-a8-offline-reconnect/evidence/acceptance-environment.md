@@ -137,3 +137,21 @@ The origin replay of labor operation `a46712e2-f323-42ca-93c8-1d051bee3270` retu
 - **SC-004 remains open for transfer of local notes.** Explicit correction created draft `4b629761-8638-4a48-8d6c-cee425aa0f4a` from the final approved report, which stayed approved. The independent database read found zero copies of the selected offline note in the correction. The current transfer request carries the correction reason and omits the selected operation payload.
 
 T010 is complete. T023 and the delivery disposition remain open for the two verified persistence gaps.
+
+## Phase 7 convergence verification — 2026-12-07 (local release-profile candidate)
+
+Re-verified on `develop` (`40a463f3` + working tree including post-Dec-5 UI/tour refactor `468ebbb2` and Dec-7 `A.8.01` updates) in the isolated local release-like SSR profile (`http://127.0.0.1:55173`, API `http://127.0.0.1:58000` with `V2_OFFLINE_SYNC_ENABLED=true`, PostgreSQL 16 `:5433`, Redis `:6379`). Temporary servers were stopped cleanly after verification.
+
+| Criterion | 2026-12-02 hosted (`234b7c55`) | 2026-12-07 local release-profile (`40a463f3` + working tree) | Notes |
+|-----------|-------------------------------|--------------------------------------------------------------|-------|
+| SC-001 (v2 enabled + valid receipt) | **passed** (`toop-e-ghelgheli-2.ir`) | **local pass** (`127.0.0.1:58000`) | Fresh hosted staging proof requires deploying the post-Dec-5/Dec-7 candidate to `https://www.toop-e-ghelgheli-2.ir` |
+| SC-002 (US1 ≥10 form ops + notes + reload) | **passed** (`e8f95927-...`) | **local pass** (`a8020000-...-0100`, 10.0s) | Auto-sync without reload/manual action; post-reload persistence verified |
+| SC-003 (US2 9+1 isolated row retry + reload) | **passed** (`72dcb9eb-...`) | **local pass** (`a8020000-...-0101`, 8.4s) | Same-content keeps `operation_id`, fix creates superseding ID, zero success resend, post-reload verified |
+| SC-004 (US3 approved conflict + FA/EN keyboard + unauthorized + transfer + reload) | **passed** (`6bef68fc-...`) | **local pass** (`a8020000-...-0102`, 9.2s) | Zero auto-correction on reconnect, unauthorized denied, explicit transfer persists v2 notes while v1 stays approved across reload |
+| SC-005 (037 cross-cutting + idempotency + derived read-only) | **passed** (13 browser + 37 backend) | **local pass** (14/14 037 Playwright + 15/15 frontend unit incl. 6/6 `syncOperations` + 16/16 backend pytest) | Refresh/restart recovery, two-tab lost-response replay, concurrent replay, FA/EN status accessibility, zero derived shells |
+
+### External gate & delivery status
+
+- All 5 local verification categories are green on the current post-Dec-5/Dec-7 tree: [browser.md](browser.md), [backend.md](backend.md), [backend-frontend-unit.md](backend-frontend-unit.md), [migration.md](migration.md), [typecheck.md](typecheck.md).
+- Remote hosted staging (`https://www.toop-e-ghelgheli-2.ir`) was last proven on `234b7c55` (2026-12-02, [acceptance-2026-12-02.md](acceptance-2026-12-02.md)). Re-deployment of the post-Dec-5/Dec-7 candidate to `https://www.toop-e-ghelgheli-2.ir` is still required for fresh remote staging proof on the current tree.
+- Per T024 and the delivery gate policy, `A.8.02` in `apps/web/src/app/data/delivery-plan.ts` remains unchanged (`remaining`) for the separate delivery gate decision.

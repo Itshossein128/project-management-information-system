@@ -1,0 +1,56 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Foundation/Overview" />
+
+# Velora Design System
+
+**Velora** is an Integrated Project Control Automation System for civil and construction projects.
+This Storybook is the live **Source of Truth** for Velora's visual language, design tokens, typography, RTL/LTR layout rules, and reusable UI components.
+
+---
+
+## Core Design Principles
+
+- **Product Category:** Construction / project-control enterprise dashboard
+- **Design Dials:** Variance `4/10` (Balanced) · Motion `3/10` (Subtle) · Density `8/10` (Dense)
+- **Soft UI Evolution:** Subtle depth, clear contrast (WCAG AA), compact tables and KPI grids
+- **Bilingual & Bidirectional:** Persian (`fa`, RTL, `Vazirmatn`) by default with full English (`en`, LTR, `Inter`) support — switchable from the Storybook toolbar above.
+- **Light & Dark Modes:** Semantic OKLCH tokens automatically adapt between Light and `.dark` themes — switchable from the Storybook toolbar above.
+
+---
+
+## Token & Style Architecture
+
+| Layer | Purpose | Source File |
+|-------|---------|-------------|
+| **Primitives** | Raw OKLCH color scales (`brand`, `accent`, `neutral`, `success`, `warning`, `danger`, `info`) | `apps/web/src/design/tokens/palette.css` |
+| **Elevation & Motion** | Shadows, easing curves, durations, scrollbar tokens | `apps/web/src/design/tokens/effects.css` |
+| **Typography Scale** | Font sizes, line heights, letter spacing | `apps/web/src/design/tokens/typography.css` |
+| **Date Picker Theme** | `react-multi-date-picker` semantic overrides (`.rmdp-velora`) | `apps/web/src/design/tokens/date-picker.css` |
+| **Semantic & Tailwind** | `:root` & `.dark` semantic mappings, `@theme inline` Tailwind utilities, layout patterns | `apps/web/src/app/app.css` |
+| **TS Token Helpers** | Programmatic `palette`, `semantic`, `chartColor()`, `chartPalette()` | `apps/web/src/design/tokens/` |
+
+---
+
+## Color Guidelines (Do / Don't)
+
+| Signal | Color | Meaning |
+|--------|-------|---------|
+| **Structure** | Steel Slate (`brand-*`) | Concrete, rebar, engineering drawings, control-room chrome |
+| **Attention** | Safety Orange (`accent-*` / `safety-*`) | Construction site PPE / hazard marking; CTAs & highlights |
+| **On Track** | Operational Green (`success-*`) | Progress, approvals, cash inflow |
+| **Caution** | Amber (`warning-*`) | Delays, pending review, budget near limit |
+| **Critical** | Safety Red (`danger-*` / `destructive`) | Overdue, overruns, risk flags, cash outflow |
+| **In Progress** | Steel Blue (`info-*`) | Informational / active work |
+
+**Do:**
+- Use semantic Tailwind utilities: `bg-primary`, `bg-highlight` (safety orange CTA), `text-success-700`, `bg-danger-50`, `border-warning-300`, `bg-brand-*`, `bg-safety-*`.
+- Use `bg-accent` / `text-accent-foreground` for neutral hover/selected surfaces (menus, toggles).
+- Use `Alert` (`default | info | success | warning | destructive`), `Button` (`loading`, `safety`, `success`, `destructive`), and `WorkflowStepper` instead of raw HTML `<button>` or ad-hoc color classes.
+- Use `chartColor("success" | "danger" | ...)` or `var(--chart-N)` in Recharts and data visualizations.
+- Use logical directional CSS properties (`ms-*`, `me-*`, `ps-*`, `pe-*`, `start-*`, `end-*`, `text-start`) so RTL/LTR flips seamlessly; keep `letter-spacing: 0` on Persian headings (`html:lang(fa)`).
+
+**Don't:**
+- Hardcode raw Tailwind default hues (`emerald-*`, `blue-*`, `red-*`) or `#hex` values in components or charts.
+- Introduce off-palette purple/pink decorative gradients or neon glows.
+- Use emoji as UI icons (use `lucide-react` or `@/components/icons`).

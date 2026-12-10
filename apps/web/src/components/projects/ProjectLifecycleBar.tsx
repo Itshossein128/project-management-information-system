@@ -14,6 +14,7 @@ import {
   submitProject,
   suspendProject,
 } from "@/app/lib/api/projects";
+import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
 
 type LifecycleAction =
@@ -118,15 +119,16 @@ export function ProjectLifecycleBar({ project }: Props) {
         </div>
       ) : null}
       {canEdit && status === "draft" ? (
-        <button
+        <Button
           type="button"
+          size="sm"
+          variant="default"
           disabled={busy}
           data-testid="project-submit-btn"
-          className="rounded-md bg-primary px-3 py-1.5 text-sm text-primary-foreground disabled:opacity-50"
           onClick={() => run.mutate("submit")}
         >
           {t("project.submitForApproval", "ارسال برای تصویب")}
-        </button>
+        </Button>
       ) : null}
       {canApprove && status === "pending_approval" ? (
         isSubmitter ? (
@@ -138,56 +140,61 @@ export function ProjectLifecycleBar({ project }: Props) {
           </span>
         ) : (
         <>
-          <button
+          <Button
             type="button"
+            size="sm"
+            variant="success"
             disabled={busy}
             data-testid="project-approve-btn"
-            className="rounded-md bg-success-600 px-3 py-1.5 text-sm text-white disabled:opacity-50"
             onClick={() => run.mutate("approve")}
           >
             {t("project.approve", "تصویب و فعال‌سازی")}
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            size="sm"
+            variant="destructive"
             disabled={busy}
             data-testid="project-reject-btn"
-            className="rounded-md bg-danger-600 px-3 py-1.5 text-sm text-white disabled:opacity-50"
             onClick={() => run.mutate("reject")}
           >
             {t("project.reject", "رد")}
-          </button>
+          </Button>
         </>
         )
       ) : null}
       {canEdit && status === "active" ? (
         <>
-          <button
+          <Button
             type="button"
+            size="sm"
+            variant="outline"
             disabled={busy}
-            className="rounded-md border border-border px-3 py-1.5 text-sm"
             onClick={() => run.mutate("suspend")}
           >
             {t("project.suspend", "تعلیق")}
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            size="sm"
+            variant="outline"
             disabled={busy}
-            className="rounded-md border border-border px-3 py-1.5 text-sm"
             onClick={() => run.mutate("complete")}
           >
             {t("project.complete", "خاتمه")}
-          </button>
+          </Button>
         </>
       ) : null}
       {canEdit && (status === "completed" || status === "active" || status === "suspended") ? (
-        <button
+        <Button
           type="button"
+          size="sm"
+          variant="outline"
           disabled={busy}
-          className="rounded-md border border-border px-3 py-1.5 text-sm"
           onClick={() => run.mutate("archive")}
         >
           {t("project.archive", "بایگانی")}
-        </button>
+        </Button>
       ) : null}
     </div>
   );

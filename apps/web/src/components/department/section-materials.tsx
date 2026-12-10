@@ -456,9 +456,11 @@ export function SectionMaterials({
                   )}
                 </span>
                 {MECHANICAL_MATERIAL_TEMPLATES.map((tmpl) => (
-                  <button
+                  <Button
                     key={tmpl.description}
                     type="button"
+                    variant="outline"
+                    size="xs"
                     onClick={() => {
                       clearErrorsForField("material_description");
                       clearErrorsForField("unit");
@@ -468,10 +470,10 @@ export function SectionMaterials({
                         unit: tmpl.unit,
                       }));
                     }}
-                    className="rounded border border-border bg-background hover:bg-primary/10 hover:border-primary/50 px-2 py-0.5 text-xs text-foreground transition-colors"
+                    className="h-auto rounded border-border bg-background px-2 py-0.5 text-xs font-normal text-foreground shadow-none hover:border-primary/50 hover:bg-primary/10 hover:text-foreground"
                   >
                     {tmpl.description} ({tmpl.unit})
-                  </button>
+                  </Button>
                 ))}
               </div>
             ) : null}
@@ -844,8 +846,8 @@ export function SectionMaterials({
                         data-testid={`unit-material-tx-badge-${row.id}`}
                         className={
                           isReceipt
-                            ? "inline-flex items-center rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-300"
-                            : "inline-flex items-center rounded-md border border-sky-500/30 bg-sky-500/10 px-2 py-0.5 text-[11px] font-medium text-sky-700 dark:text-sky-300"
+                            ? "inline-flex items-center rounded-md border border-success-500/30 bg-success-500/10 px-2 py-0.5 text-[11px] font-medium text-success-700 dark:text-success-300"
+                            : "inline-flex items-center rounded-md border border-info-500/30 bg-info-500/10 px-2 py-0.5 text-[11px] font-medium text-info-700 dark:text-info-300"
                         }
                       >
                         {t(
@@ -880,7 +882,7 @@ export function SectionMaterials({
                         <span
                           data-testid={`unit-material-evidence-${row.id}`}
                           data-evidence="resolved"
-                          className="inline-flex items-center rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-300"
+                          className="inline-flex items-center rounded-md border border-success-500/30 bg-success-500/10 px-2 py-0.5 text-[11px] font-medium text-success-700 dark:text-success-300"
                         >
                           {t(
                             "businessDepartment.unitReport.sections.materials.evidence.resolved",
@@ -890,7 +892,7 @@ export function SectionMaterials({
                         <span
                           data-testid={`unit-material-evidence-${row.id}`}
                           data-evidence="unresolved_reference"
-                          className="inline-flex items-center rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-300"
+                          className="inline-flex items-center rounded-md border border-warning-500/30 bg-warning-500/10 px-2 py-0.5 text-[11px] font-medium text-warning-700 dark:text-warning-300"
                         >
                           {t(
                             "businessDepartment.unitReport.sections.materials.evidence.unresolved_reference",

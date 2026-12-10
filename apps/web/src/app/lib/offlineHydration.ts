@@ -50,6 +50,17 @@ export function reconcileServerWithLocalSnapshot<
   const tombstones = new Set(snapshot.tombstones?.[sectionKey] ?? []);
   const overlayRows = (snapshot.overlay_rows?.[sectionKey] ?? []) as Record<string, unknown>[];
 
+  const clientIdToServerId = new Map<string, string>();
+  for (const op of operations) {
+    if (op.target_type !== sectionKey || op.status !== "synced") continue;
+    const mapping = op.result as { clientId?: string | null; serverId?: string | null } | null | undefined;
+    const cid = mapping?.clientId || op.client_id;
+    const sid = mapping?.serverId || op.target_server_id;
+    if (cid && sid) {
+      clientIdToServerId.set(String(cid), String(sid));
+    }
+  }
+
   const matchedOverlayIndices = new Set<number>();
   const reconciledRows: Record<string, unknown>[] = [];
 
@@ -61,22 +72,34 @@ export function reconcileServerWithLocalSnapshot<
       continue;
     }
 
-    const overlayIdx = overlayRows.findIndex(
-      (oRow) =>
+    const overlayIdx = overlayRows.findIndex((oRow) => {
+      const oCId = String(oRow.client_id ?? "");
+      const mappedServerId = oCId ? clientIdToServerId.get(oCId) : undefined;
+      return (
         (sId && String(oRow.id ?? "") === sId) ||
-        (cId && String(oRow.client_id ?? "") === cId) ||
-        (sId && String(oRow.client_id ?? "") === sId),
-    );
+        (cId && oCId === cId) ||
+        (sId && oCId === sId) ||
+        (sId && mappedServerId === sId)
+      );
+    });
 
     if (overlayIdx >= 0) {
       matchedOverlayIndices.add(overlayIdx);
-      reconciledRows.push({
-        ...sRow,
-        ...overlayRows[overlayIdx],
-        ...fieldErrorFor(snapshot, overlayRows[overlayIdx]),
-        sync_status: rowStatus(overlayRows[overlayIdx], sectionKey, operations),
-        _offline: true,
-      });
+      const status = rowStatus(overlayRows[overlayIdx], sectionKey, operations);
+      if (status === "synced") {
+        reconciledRows.push({
+          ...sRow,
+          sync_status: "synced",
+        });
+      } else {
+        reconciledRows.push({
+          ...sRow,
+          ...overlayRows[overlayIdx],
+          ...fieldErrorFor(snapshot, overlayRows[overlayIdx]),
+          sync_status: status,
+          _offline: true,
+        });
+      }
     } else {
       reconciledRows.push({
         ...sRow,

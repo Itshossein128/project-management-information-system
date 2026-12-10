@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
 import { X } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { cn } from "src/app/lib/utils";
 
 type ToastVariant = "success" | "error" | "warning";
@@ -96,6 +97,7 @@ function UndoCountdownButton({
 }
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
+  const { t } = useTranslation();
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
   const dismiss = useCallback((id: number) => {
@@ -136,34 +138,34 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         aria-live="polite"
         aria-relevant="additions text"
       >
-        {toasts.map((t) => {
-          const isAlert = t.variant === "error" || Boolean(t.action);
+        {toasts.map((item) => {
+          const isAlert = item.variant === "error" || Boolean(item.action);
           return (
             <div
-              key={t.id}
+              key={item.id}
               className={cn(
                 "pointer-events-auto flex items-start gap-2 rounded-lg border px-4 py-3 text-sm shadow-lg",
-                variantClass[t.variant],
+                variantClass[item.variant],
               )}
               role="alert"
               aria-live={isAlert ? "assertive" : "polite"}
             >
-              <p className="flex-1">{t.message}</p>
-              {t.action ? (
+              <p className="flex-1">{item.message}</p>
+              {item.action ? (
                 <UndoCountdownButton
-                  label={t.action.label}
-                  durationMs={t.duration}
+                  label={item.action.label}
+                  durationMs={item.duration}
                   onClick={() => {
-                    dismiss(t.id);
-                    t.action?.onClick();
+                    dismiss(item.id);
+                    item.action?.onClick();
                   }}
                 />
               ) : null}
               <button
                 type="button"
                 className="shrink-0 rounded p-0.5 opacity-70 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                aria-label="بستن"
-                onClick={() => dismiss(t.id)}
+                aria-label={t("common.close", "بستن")}
+                onClick={() => dismiss(item.id)}
               >
                 <X className="size-4" aria-hidden />
               </button>

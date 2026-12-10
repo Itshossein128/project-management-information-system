@@ -171,3 +171,31 @@ Source `52da52493e8efa4a8f4772d79d6fb2b1e5410c97` plus the working changes. The 
 - **Focused frontend and backend.** Five frontend files passed 14 tests. The focused backend matrix passed 10 tests, and concurrent replay and offline migration coverage passed 4 tests. Both pytest invocations used distinct test database names. [Backend](backend.md) · [Migration check](migration.md) · [Typecheck](typecheck.md)
 
 T019 is complete for the local candidate. T010 and T023 need receipts and scenario results from the designated employer-facing environment.
+
+## Phase 7 convergence verification — 2026-12-07
+
+Re-verified on `develop` (`40a463f3` + working tree including post-Dec-5 specialty-units/product-tours UI refactor `468ebbb2` and Dec-7 `A.8.01` updates). Local release-profile SSR build used `VITE_API_BASE_URL=http://127.0.0.1:58000/api`:
+
+- SSR server entry SHA-256 (`apps/web/build/server/index.js`): `7bb4c36ef7e310c98b4cbd35456371c5167678217236d8bcca81343cffdf6e5b`
+- PWA service worker SHA-256 (`apps/web/build/client/sw.js`): `9469d43a052c5719cb37c90cbd5b5b757f32ee3af447cc375f3fd0ebe15da1ef`
+- Dedicated isolated API: `http://127.0.0.1:58000` (`V2_OFFLINE_SYNC_ENABLED=true`, `CORS_ALLOWED_ORIGINS=http://127.0.0.1:55173`, `CELERY_TASK_ALWAYS_EAGER=true`, `AUDIT_LOG_ASYNC=false`; `/api/health/` → 200)
+- Dedicated SSR web server: `http://127.0.0.1:55173` (`/login` → 200)
+- Seed: `migrate --noinput`, `seed_a1_reference_fixture`, `seed_a8_02_offline_reconnect_fixture --reset --local-dev-passwords`
+
+### Post-Dec-5 test/fixture adjustments (T025 / T027)
+
+1. Suppressed the Dec-5 auto-starting department product tour (`department-mechanical` in the 3 A.8.02 specs; `department-electrical`, `department-buildings`, `department-machinery` in the 037 offline specs) via `markToursSeen(...)`.
+2. Updated `setCreatableValue` in `a8-02-offline-reconnect.spec.ts` and `a8-02-offline-row-retry.spec.ts` to support the Dec-5 `SectionLabor` free-text fallback (`#input-unitLaborJobTitle`) rendered when a project has no labor catalog (`titleOptions.length === 0`), while preserving `#select-unitLaborJobTitle` when catalog options are present.
+3. Added explicit post-`page.reload()` persistence assertions in US1 (`a8-02-offline-reconnect.spec.ts`), US2 (`a8-02-offline-row-retry.spec.ts`), and US3 (`a8-02-offline-approved-conflict.spec.ts`) confirming synced notes/rows, retried corrected row, and both approved v1 + explicitly transferred v2 correction draft persist cleanly without duplication.
+4. Hardened `seed_a8_02_offline_reconnect_fixture --reset` to cleanly remove prior non-canonical reports/versions, receipts, status events, and non-control rows on the synthetic dates so repeated runs are idempotent.
+
+### Results — 2026-12-07
+
+- **A.8.02 release-profile Playwright (`apps/web/e2e/playwright.a8-02.config.ts`)**: **3 passed (29.4s), exit 0**
+  - `a8-02-offline-approved-conflict.spec.ts` (US3 + post-reload persistence): **passed** (9.2s)
+  - `a8-02-offline-reconnect.spec.ts` (US1 ≥10 form ops + notes + post-reload persistence): **passed** (10.0s)
+  - `a8-02-offline-row-retry.spec.ts` (US2 9+1 isolated retry + superseding ID + post-reload persistence): **passed** (8.4s)
+  - Report: `apps/web/e2e/reports/a8-02`
+- **037 cross-cutting offline Playwright (`apps/web/e2e/playwright.config.ts`)**: **14 passed (1.0m), exit 0** across all 8 specs (`unit-offline-entry`, `unit-offline-recovery`, `unit-offline-ten-operations`, `unit-offline-row-retry`, `unit-offline-interruption`, `unit-offline-conflict`, `unit-offline-status`, `unit-offline-legacy-upgrade`).
+- **Offline frontend unit suite (`node --experimental-strip-types --test`)**: **15 passed / 5 suites, exit 0** (including `syncOperations.test.ts` **6/6 passed**).
+- Note: These 2026-12-07 browser runs prove the current post-Dec-5/Dec-7 tree in the local release-like SSR profile (`127.0.0.1:55173` / `58000`). Remote hosted staging (`https://www.toop-e-ghelgheli-2.ir`) still reflects the earlier 2026-12-02 deployment (`234b7c55`) until the new candidate is deployed there.

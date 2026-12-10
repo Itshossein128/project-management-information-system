@@ -369,11 +369,13 @@ export function SectionActivities({
     businessId,
     unit,
     report.id,
+    normalizedReportDate,
   );
   const deleteMutation = useDeleteUnitReportActivity(
     businessId,
     unit,
     report.id,
+    normalizedReportDate,
   );
 
   // Project WBS activities for searchable creatable select
@@ -1006,7 +1008,7 @@ export function SectionActivities({
       {canEdit ? (
         <aside
           data-tour="unit-activities-prerequisite"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300/60 bg-amber-50/70 px-3.5 py-2.5 text-xs text-amber-950 dark:border-amber-500/35 dark:bg-amber-950/25 dark:text-amber-100"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warning-300/60 bg-warning-50/70 px-3.5 py-2.5 text-xs text-warning-950 dark:border-warning-500/35 dark:bg-warning-950/25 dark:text-warning-100"
         >
           <div className="min-w-0 flex-1">
             <span className="font-semibold">
@@ -1019,7 +1021,7 @@ export function SectionActivities({
           <Link
             to={measurementGuideHref}
             data-tour="unit-activities-measurement-cta"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-amber-400/50 bg-white/70 px-2.5 py-1 text-xs font-semibold text-amber-900 transition-colors hover:bg-white dark:bg-amber-950/60 dark:text-amber-50"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-warning-400/50 bg-white/70 px-2.5 py-1 text-xs font-semibold text-warning-900 transition-colors hover:bg-white dark:bg-warning-950/60 dark:text-warning-50"
           >
             <HelpCircle className="size-3.5" aria-hidden="true" />
             {t("tour.unitReportActivities.openMeasurementGuide")}
@@ -1050,14 +1052,16 @@ export function SectionActivities({
               <p className="font-semibold leading-snug">{bannerError.message}</p>
               {bannerError.code === "measurement_not_approved" ? (
                 <div className="flex flex-wrap items-center gap-2">
-                  <button
+                  <Button
                     type="button"
+                    variant="outline"
+                    size="xs"
                     onClick={() => startMeasurementErrorTour()}
-                    className="inline-flex items-center gap-1 rounded-md border border-danger-200 bg-card px-2.5 py-1 text-xs font-medium text-danger-700 shadow-2xs transition-colors hover:bg-danger-100/60 dark:border-danger-500/35 dark:text-danger-200"
+                    className="h-auto gap-1 border-danger-200 bg-card px-2.5 py-1 text-xs font-medium text-danger-700 shadow-2xs hover:bg-danger-100/60 hover:text-danger-800 dark:border-danger-500/35 dark:text-danger-200 dark:hover:bg-danger-900/50"
                   >
                     <HelpCircle className="size-3.5" aria-hidden="true" />
                     {t("tour.unitReportMeasurementError.showGuide")}
-                  </button>
+                  </Button>
                   <Link
                     to={measurementGuideHref}
                     className="inline-flex items-center gap-1 rounded-md border border-danger-200 bg-card px-2.5 py-1 text-xs font-semibold text-danger-800 shadow-2xs hover:bg-danger-100/60 dark:border-danger-500/35 dark:text-danger-100"
@@ -1077,14 +1081,16 @@ export function SectionActivities({
                     );
                     return (
                       <li key={field}>
-                        <button
+                        <Button
                           type="button"
+                          variant="outline"
+                          size="xs"
                           onClick={() => focusFieldControl(field)}
-                          className="inline-flex items-center gap-1 rounded-md border border-danger-200 bg-card px-2.5 py-1 text-xs font-medium text-danger-700 shadow-2xs transition-colors hover:border-danger-300 hover:bg-danger-100/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger-500/40 dark:border-danger-500/35 dark:bg-card/80 dark:text-danger-200 dark:hover:bg-danger-900/50"
+                          className="h-auto gap-1 border-danger-200 bg-card px-2.5 py-1 text-xs font-medium text-danger-700 shadow-2xs hover:border-danger-300 hover:bg-danger-100/60 hover:text-danger-800 focus-visible:ring-2 focus-visible:ring-danger-500/40 dark:border-danger-500/35 dark:bg-card/80 dark:text-danger-200 dark:hover:bg-danger-900/50"
                         >
                           <span className="font-semibold">{fieldLabel}:</span>
                           <span>{errText}</span>
-                        </button>
+                        </Button>
                       </li>
                     );
                   })}
@@ -1541,18 +1547,16 @@ export function SectionActivities({
                     )}
                   </span>
                   {ELECTRICAL_MEASUREMENT_UNITS.map((u) => (
-                    <button
+                    <Button
                       key={u}
                       type="button"
+                      size="xs"
+                      variant={form.unit === u ? "default" : "outline"}
                       onClick={() => setFieldValue("unit", u)}
-                      className={`rounded-md border px-2.5 py-0.5 text-xs font-medium transition-colors ${
-                        form.unit === u
-                          ? "border-primary bg-primary text-primary-foreground"
-                          : "border-border bg-background hover:bg-muted"
-                      }`}
+                      className="h-auto px-2.5 py-0.5 text-xs font-medium"
                     >
                       {u}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               ) : null}

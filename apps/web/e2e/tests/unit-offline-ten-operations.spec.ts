@@ -4,6 +4,7 @@
 import { expect, test } from "@playwright/test";
 import { E2E_USERS, loginAs } from "../helpers/auth";
 import { createActivityViaApi, createProjectViaApi, createRootWbs } from "../helpers/project";
+import { markToursSeen } from "../helpers/tour";
 
 const API_BASE = "http://127.0.0.1:8000/api";
 
@@ -11,6 +12,12 @@ test.describe("US3 — ten operations (T034)", () => {
   test.setTimeout(180_000);
 
   test("reconnect sends ten activity, labor, and material operations once", async ({ page }) => {
+    await markToursSeen(
+      page,
+      "department-buildings",
+      "unit-report-activities",
+      "unit-report-measurement-error",
+    );
     await loginAs(page, E2E_USERS.admin);
     const projectBase = await createProjectViaApi(page);
     const projectId = projectBase.split("/").pop() ?? "";

@@ -34,9 +34,44 @@ export async function session(page: Page, roles = ["admin"], language = "en") {
   });
 }
 
+export async function selectHeaderLanguage(page: Page, language: string) {
+  await expect(page.locator("#text-appHeaderTitle")).toBeVisible({ timeout: 20_000 });
+  const userMenuTrigger = page.locator("#button-appHeaderUserMenu");
+  if (await userMenuTrigger.isVisible()) {
+    const popover = page.locator("#container-appHeaderUserMenu");
+    const wasOpen = (await userMenuTrigger.getAttribute("data-state")) === "open";
+    if (!wasOpen) {
+      await userMenuTrigger.click();
+      await expect(popover).toBeVisible();
+    }
+    await popover.locator(`#button-language-${language}`).click();
+    if (!wasOpen) {
+      await userMenuTrigger.click();
+      await expect(popover).toBeHidden();
+    }
+    return;
+  }
+  await page.locator(`#button-language-${language}`).click();
+}
+
+export async function signOutFromHeader(page: Page) {
+  await expect(page.locator("#text-appHeaderTitle")).toBeVisible({ timeout: 20_000 });
+  const userMenuTrigger = page.locator("#button-appHeaderUserMenu");
+  if (await userMenuTrigger.isVisible()) {
+    const popover = page.locator("#container-appHeaderUserMenu");
+    if ((await userMenuTrigger.getAttribute("data-state")) !== "open") {
+      await userMenuTrigger.click();
+      await expect(popover).toBeVisible();
+    }
+    await popover.locator("#button-appHeaderSignOut").click();
+    return;
+  }
+  await page.locator("#button-appHeaderSignOut").click();
+}
+
 export async function visit(page: Page, path: string, language = "en") {
   await page.goto(path);
-  await page.locator(`#button-language-${language}`).click();
+  await selectHeaderLanguage(page, language);
   await expect(page.locator("html")).toHaveAttribute("dir", language === "fa" ? "rtl" : "ltr");
 }
 

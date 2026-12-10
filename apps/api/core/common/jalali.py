@@ -32,11 +32,14 @@ def jalali_to_gregorian(value: str) -> datetime.date:
 
 
 def parse_jalali_or_gregorian(value: str) -> datetime.date:
-    """Accept Jalali ``1403/07/15`` or ISO Gregorian ``2024-10-06``."""
+    """Accept Jalali ``1403/07/15`` or ``1403-07-15``, or ISO Gregorian ``2024-10-06``."""
     text = value.strip()
     if not text:
         raise ValueError('Date is required.')
     if '/' in text:
+        return jalali_to_gregorian(text)
+    parts = text.split('-')
+    if len(parts) == 3 and parts[0].isdigit() and 1200 <= int(parts[0]) <= 1600:
         return jalali_to_gregorian(text)
     parsed = parse_date(text)
     if parsed is None:

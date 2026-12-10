@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { session, visit } from "../helpers/navigation";
+import { selectHeaderLanguage, session, visit } from "../helpers/navigation";
 
 // Real UI/router/API client, intercepted API traffic: never mutates live projects.
 const projectId = "11111111-1111-4111-8111-111111111111";
@@ -139,7 +139,7 @@ test("language switching translates the existing error without another request",
   await approve(page);
   await expect(feedback(page)).toBeVisible();
   for (const language of ["en", "fa"] as const) {
-    await page.locator(`#button-language-${language}`).click();
+    await selectHeaderLanguage(page, language);
     await expect(feedback(page, language).getByRole("listitem")).toHaveText(copy[language].requirements);
     await expect(feedback(page, language).getByRole("link", { name: copy[language].link })).toBeVisible();
   }

@@ -180,6 +180,7 @@ class Project(UUIDModel, TimeStampedModel):
                         & models.Q(progress_time_weight_override__lte=100)
                         & models.Q(progress_cost_weight_override__gte=0)
                         & models.Q(progress_cost_weight_override__lte=100)
+                        & models.Q(progress_time_weight_override=100 - models.F('progress_cost_weight_override'))
                     )
                 ),
             ),

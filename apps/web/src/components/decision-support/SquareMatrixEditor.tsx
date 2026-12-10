@@ -55,7 +55,7 @@ export function SquareMatrixEditor({ criteria, matrix, onChange, mode = "pairwis
                 {presets.map((preset, k) => <option key={k} value={preset}>{k < 9 ? String(preset) : "1/" + (k - 7)}</option>)}
               </select>}
               {cellIssue && <p id={errorId} className="text-xs text-destructive">{localizeIssueMessage(cellIssue, t)}</p>}
-              {advisory && <p className="text-xs text-amber-700">{t("decisionSupport.scaleAdvisory")}</p>}
+              {advisory && <p className="text-xs text-warning-700">{t("decisionSupport.scaleAdvisory")}</p>}
             </td>;
           })}
         </tr>)}</tbody>
