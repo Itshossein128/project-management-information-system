@@ -419,13 +419,12 @@ class TestOverridePreservation:
         summary = rebuild_daily_report_summary(project.id, SUMMARY_DATE, user=user)
         act_count = summary.activities.filter(is_derived=True).count()
         assert act_count == 1
-        summary.labor_entries.filter(is_derived=True).delete()
-        DailyReportDerivedSource.objects.filter(daily_report=summary, derived_kind='labor').delete()
+        add_activity(r_b, description='فعالیت جدید در بازسازی ناموفق', workers=3)
 
-        def poisoned_create(*args, **kwargs):
+        def poisoned_save(*args, **kwargs):
             raise RuntimeError('simulated mid-rebuild failure')
 
-        monkeypatch.setattr(DailyReportLabor.objects, 'create', poisoned_create)
+        monkeypatch.setattr(DailyReportLabor, 'save', poisoned_save)
         summary.aggregation_fingerprint = 'force-rebuild'
         summary.save(update_fields=['aggregation_fingerprint'])
 

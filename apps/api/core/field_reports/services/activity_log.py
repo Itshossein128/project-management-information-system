@@ -93,8 +93,7 @@ def activity_log_selection(project_id, params):
             report__status=ReportStatus.APPROVED,
             report__is_deleted=False,
             is_deleted=False,
-            **filters,
-        ).select_related('report', 'activity_ref', 'contractor_ref')
+        ).filter(**filters).select_related('report', 'activity_ref', 'contractor_ref')
     else:
         qs = DailyReportActivity.objects.filter(
             report__project_id=project_id, report__is_current=True, report__is_deleted=False, is_deleted=False,

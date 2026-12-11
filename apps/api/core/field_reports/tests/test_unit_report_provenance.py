@@ -80,7 +80,8 @@ def test_multi_source_labor_totals_retain_all_contributing_sources(project, user
 
     summary = rebuild_daily_report_summary(project.id, SUMMARY_DATE, user=user)
     labor_row = summary.labor_entries.get(is_derived=True, job_title='کارگر ساده')
-    assert labor_row.shift_1_count == 5
+    assert labor_row.total_count == 5
+    assert (labor_row.shift_1_count, labor_row.shift_2_count, labor_row.shift_3_count) == (0, 0, 0)
     assert labor_row.absence_count == 1
 
     sources = list(

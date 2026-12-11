@@ -315,7 +315,7 @@ class TestSubcontractorLaborRollup:
         assert res.data[0]['contractor_ref'] is None
 
     def test_labor_ledger_entry_generated_on_approval(
-        self, auth_client, other_user, project, mechanical_sub_report, project_activity, contractor, user
+        self, auth_client, project_approver_client, project, mechanical_sub_report, project_activity, contractor
     ):
         # Preparer creates row with 2 foremen and 6 workers, shift 8h
         act = DisciplineSubReportActivity.objects.create(
@@ -337,11 +337,9 @@ class TestSubcontractorLaborRollup:
         res_sub = auth_client.post(url_submit, format='json')
         assert res_sub.status_code == status.HTTP_200_OK
 
-        # Approver (superuser or different role user) approves
-        user.is_superuser = True
-        user.save()
+        # A separate approver must approve the preparer's submission.
         url_approve = f'/api/v1/projects/{project.id}/units/mechanical/daily-reports/{mechanical_sub_report.id}/approve/'
-        res_app = auth_client.post(url_approve, format='json')
+        res_app = project_approver_client.post(url_approve, format='json')
         assert res_app.status_code == status.HTTP_200_OK
 
         ledger_entry = SubcontractorLaborLedgerEntry.objects.filter(

@@ -313,7 +313,9 @@ def test_inactivity_reason_validation_and_clearing(auth_client, by_date_url, det
 
 
 @pytest.mark.django_db
-def test_lifecycle_transitions_reject_inactive_without_reason(auth_client, project, by_date_url):
+def test_lifecycle_transitions_reject_inactive_without_reason(
+    auth_client, project_approver_client, project, by_date_url,
+):
     res = auth_client.post(by_date_url, {'date': '2026-09-06'}, format='json')
     report_id = res.data['report_id']
 
@@ -345,8 +347,8 @@ def test_lifecycle_transitions_reject_inactive_without_reason(auth_client, proje
     details = review_res.data.get('details') or err.get('details', {})
     assert code == 'inactivity_reason_required' or 'inactivity_reason' in details
 
-    # Approve fails
-    approve_res = auth_client.post(f'{base}/approve/', format='json')
+    # The independent approver must reach the inactivity rule.
+    approve_res = project_approver_client.post(f'{base}/approve/', format='json')
     assert approve_res.status_code == status.HTTP_400_BAD_REQUEST
     err = approve_res.data.get('error', {})
     code = approve_res.data.get('code') or err.get('code')

@@ -77,7 +77,9 @@ class TestDailyReportGapsStatusUnset:
             },
             format='json',
         )
-        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert response.status_code == status.HTTP_201_CREATED
+        assert response.data['quantity'] is None
+        assert report.material_entries.get().quantity is None
 
     def test_activity_measured_false_clears_quantity(self, auth_client, reports_url, project, user):
         report = DailyReport.objects.create(

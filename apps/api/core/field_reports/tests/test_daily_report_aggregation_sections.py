@@ -26,7 +26,8 @@ def test_labor_sums_across_disciplines(project, user):
 
     report = ensure_daily_report_summary(project.id, SUMMARY_DATE, user=user)
     row = report.labor_entries.filter(is_deleted=False, job_title='کارگر ساده').get()
-    assert row.shift_1_count == 5
+    assert row.total_count == 5
+    assert (row.shift_1_count, row.shift_2_count, row.shift_3_count) == (0, 0, 0)
     assert row.absence_count == 1
     assert row.labor_category == LaborCategory.DIRECT
     assert row.is_derived is True

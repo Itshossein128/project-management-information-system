@@ -315,7 +315,9 @@ def test_official_cache_follows_correction_and_cancellation(
         assert cache.get(version) == before
     revised = cache.get(version)
     assert revised != before
-    assert auth_client.get(url).data['count'] == 0
+    during_correction = auth_client.get(url).data
+    assert during_correction['count'] == initial['count']
+    assert during_correction['aggregates'] == initial['aggregates']
 
     with django_capture_on_commit_callbacks(execute=True):
         cancel_correction(correction=correction, user=user)
