@@ -450,6 +450,16 @@ export async function queueUnitReportOperation(
       ...snapshot.overlay_rows,
       [targetType]: list,
     };
+    const latestCreate = existingOps.filter((op) =>
+      op.operation_kind === "create" && op.target_type === targetType && op.client_id === clientId,
+    ).at(-1);
+    if (latestCreate?.status === "failed") {
+      // The row has no server identity yet. Keep the corrected values locally
+      // so its retry can supersede the unsuccessful create.
+      snapshot.updated_at = now;
+      await saveLocalSnapshot(snapshot);
+      return { operation: latestCreate, snapshot };
+    }
   } else if (operationKind === "delete") {
     const list = (snapshot.overlay_rows[targetType] ?? []).filter(
       (r: any) =>

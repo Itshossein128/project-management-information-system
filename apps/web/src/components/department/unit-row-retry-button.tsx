@@ -21,10 +21,16 @@ export function UnitRowRetryButton({
   const toast = useToast();
 
   const onRetry = async () => {
-    const ops = await getOperationsForReport(localReportId);
-    const failed = ops
-      .filter((op) => op.client_id === clientId && (op.status === "failed" || op.status === "conflict"))
-      .sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
+    const actorId = getStoredActorId();
+    if (!actorId) return;
+    const rowOps = (await getOperationsForReport(localReportId))
+      .filter((op) => op.actor_id === actorId && op.client_id === clientId);
+    const latestCreate = rowOps.filter((op) => op.operation_kind === "create").at(-1);
+    let failed = rowOps.filter((op) => op.status === "failed" || op.status === "conflict").at(-1);
+    // Older clients could queue an update using the local id of a failed create.
+    if (latestCreate?.status === "failed" && failed?.operation_kind === "update" && failed.target_server_id === clientId) {
+      failed = latestCreate;
+    }
     if (!failed) {
       toast.error(t("offline.retryMissing", "عملیات ناموفق برای این ردیف یافت نشد"));
       return;
@@ -35,8 +41,6 @@ export function UnitRowRetryButton({
         ? failed.payload
         : correctedPayload,
     );
-    const actorId = getStoredActorId();
-    if (!actorId) return;
     const ids = operationsForRetry(await getOperationsForReport(localReportId), retry);
     const result = await syncSelectedUnitOperations(actorId, ids.length ? ids : [retry.operation_id]);
     if (result.synced > 0) {

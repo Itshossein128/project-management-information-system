@@ -185,8 +185,10 @@ test.describe("A.8.02 US2 — offline row retry", () => {
     await page.getByTestId("save-unit-material-row").click();
     await expect(page.getByTestId("unit-material-row-form")).toHaveCount(0);
 
-    const retryBtn = page.getByTestId("unit-row-retry-btn").first();
+    const retryBtn = badRow.getByTestId("unit-row-retry-btn");
     await expect(retryBtn).toBeVisible({ timeout: 15_000 });
+    expect((await readQueueEvidence(page)).filter((op) => op.client_id === rowId))
+      .toEqual([expect.objectContaining({ operation_id: badOperationId, status: "failed" })]);
 
     await context.setOffline(false);
     const trafficBeforeFix = traffic.entries.length;
