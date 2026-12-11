@@ -13,7 +13,8 @@ export function LaborCampTab({
 }: DailyTabProps) {
   const contractorsQuery = useQuery({
     queryKey: ["project-contractors", projectId],
-    queryFn: async () => asList(await fetchProjectContractors(projectId)),
+    queryFn: () => fetchProjectContractors(projectId),
+    select: asList,
     enabled: Boolean(projectId),
   });
   const contractorOptions = (contractorsQuery.data ?? []).map((c) => ({

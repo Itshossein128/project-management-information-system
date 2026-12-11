@@ -10,7 +10,7 @@ import { type DBSchema, type IDBPDatabase, openDB } from "idb";
 
 // Keep the historical IndexedDB name so existing offline caches stay readable.
 export const OFFLINE_DB_NAME = "ipcas-offline";
-export const OFFLINE_DB_VERSION = 2;
+export const OFFLINE_DB_VERSION = 3;
 
 export type EntityType =
   | "daily_report"
@@ -185,7 +185,7 @@ export function initDB(): Promise<IDBPDatabase<VeloraDB>> {
   }
   if (!dbPromise) {
     dbPromise = openDB<VeloraDB>(OFFLINE_DB_NAME, OFFLINE_DB_VERSION, {
-      upgrade(db, oldVersion) {
+      upgrade(db, oldVersion, _newVersion, tx) {
         if (oldVersion < 1) {
           const queue = db.createObjectStore("offline_queue", { keyPath: "queue_id" });
           queue.createIndex("entity_type", "entity_type");
@@ -227,6 +227,10 @@ export function initDB(): Promise<IDBPDatabase<VeloraDB>> {
         }
         if (oldVersion < 2 && !db.objectStoreNames.contains("pending_photos")) {
           db.createObjectStore("pending_photos", { keyPath: "photo_id" });
+        }
+        // Old rows were contract IDs, not stakeholder IDs accepted by report pickers.
+        if (oldVersion > 0 && oldVersion < 3) {
+          void tx.objectStore("cached_subcontractors").clear();
         }
       },
     });
@@ -395,6 +399,8 @@ export async function cacheSubcontractors(
 ): Promise<void> {
   const db = await getDB();
   const tx = db.transaction("cached_subcontractors", "readwrite");
+  const previous = await tx.store.index("project_id").getAllKeys(projectId);
+  await Promise.all(previous.map((id) => tx.store.delete(id)));
   await Promise.all(subs.map((sub) => tx.store.put({ ...sub, project_id: projectId })));
   await tx.done;
 }

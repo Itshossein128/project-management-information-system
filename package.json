@@ -12,7 +12,8 @@
     "typecheck": "pnpm --filter web typecheck",
     "e2e": "playwright test",
     "e2e:ui": "playwright test --ui",
-    "test:project-activation": "playwright test --config=e2e/playwright.activation.config.ts"
+    "test:project-activation": "playwright test --config=e2e/playwright.activation.config.ts",
+    "test:daily-report": "playwright test --config=e2e/playwright.daily-report.config.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.63.0",

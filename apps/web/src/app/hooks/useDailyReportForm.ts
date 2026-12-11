@@ -2,6 +2,7 @@ import { useCallback } from "react";
 import { useOnlineStatus } from "@/app/hooks/useOnlineStatus";
 import {
   createDailyReport,
+  type DailyReportDetail,
   type HeaderPayload,
   updateDailyReport,
 } from "@/app/lib/api/daily-reports";
@@ -11,6 +12,7 @@ import { queueReportHeader } from "@/app/lib/offlineWrite";
 export interface SaveHeaderResult {
   reportId: string;
   offline: boolean;
+  report?: DailyReportDetail;
 }
 
 /**
@@ -34,7 +36,7 @@ export function useDailyReportForm(projectId: string, reportId?: string) {
         const res = reportId
           ? await updateDailyReport(projectId, reportId, payload)
           : await createDailyReport(projectId, payload);
-        return { reportId: res.report_id, offline: false };
+        return { reportId: res.report_id, offline: false, report: res };
       } catch (err) {
         // If we dropped offline mid-request, queue instead of failing.
         if (typeof navigator !== "undefined" && !navigator.onLine && isOfflineDBAvailable()) {

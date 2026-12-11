@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router";
 import { CloudOff, Save } from "lucide-react";
@@ -7,12 +7,12 @@ import { useToast } from "@/components/ui/toast";
 import { useDailyReportForm } from "@/app/hooks/useDailyReportForm";
 import { usePermission } from "@/app/contexts/project-context";
 import { PATHS } from "@/app/routeVars";
-import { apiJson } from "@/app/lib/api-client";
 import { asList, fetchProjectContractors } from "@/app/lib/api/central-data";
 import { fetchActivities } from "@/app/lib/api/activities";
 import {
   approveReport,
   type DailyReportDetail,
+  type HeaderPayload,
   fetchDailyReport,
   rejectReport,
   reviewReport,
@@ -23,6 +23,7 @@ import { warmProjectCache } from "@/app/lib/offlineCache";
 import { isNetworkError } from "@/app/lib/offlineWrite";
 import { isoToJalali, jalaliToIso } from "@/app/lib/jalali-utils";
 import { Breadcrumb, LoadingSkeleton } from "@/components/layout/page-header";
+import { QueryErrorState } from "@/components/layout/query-error-state";
 import { Tabs, TabsContent as ShadcnTabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ProductTourButton } from "@/components/tour/ProductTourButton";
 import { useProductTour } from "@/components/tour/useProductTour";
@@ -95,8 +96,14 @@ export function DailyReportForm({
   const [header, setHeader] = useState<HeaderState>(emptyHeaderState());
   const [activeTab, setActiveTab] = useState<TabKey>("activities");
   const { saveHeader: saveHeaderOffline, isOnline } = useDailyReportForm(projectId, reportId);
-  const lastSavedHeaderRef = useRef(JSON.stringify(headerToPayload(emptyHeaderState())));
-  const headerAutosaveTimerRef = useRef<number | null>(null);
+  const lastSavedHeaderRef = useRef<string | null>(null);
+  const localHeaderRef = useRef<string | null>(null);
+  const activeHeaderSaveRef = useRef(false);
+
+  const updateHeader = (next: HeaderState) => {
+    localHeaderRef.current = JSON.stringify(headerToPayload(next));
+    setHeader(next);
+  };
 
   const reportQuery = useQuery({
     queryKey: ["daily-report", projectId, reportId],
@@ -107,9 +114,16 @@ export function DailyReportForm({
 
   useEffect(() => {
     if (report) {
+      // A refetch must not replace edits made since the last successful save.
+      if (
+        activeHeaderSaveRef.current ||
+        (localHeaderRef.current !== null && localHeaderRef.current !== lastSavedHeaderRef.current)
+      ) return;
       const nextHeader = headerFromDetail(report);
+      const key = JSON.stringify(headerToPayload(nextHeader));
+      lastSavedHeaderRef.current = key;
+      localHeaderRef.current = key;
       setHeader(nextHeader);
-      lastSavedHeaderRef.current = JSON.stringify(headerToPayload(nextHeader));
     }
   }, [report]);
 
@@ -134,17 +148,20 @@ export function DailyReportForm({
     },
   });
   const contractorsQuery = useQuery({
+    // Keep the canonical API shape in the shared key used by ContractorSelect.
     queryKey: ["project-contractors", projectId],
-    queryFn: async () => {
-      if (isNetworkError()) {
-        return getCachedSubcontractors(projectId);
-      }
-      try {
-        return asList(await fetchProjectContractors(projectId));
-      } catch {
-        return [];
-      }
-    },
+    queryFn: () => fetchProjectContractors(projectId),
+    select: (data) => asList(data).map(({ id, name }) => ({ value: id, label: name })),
+    enabled: isOnline && Boolean(projectId),
+  });
+  const offlineContractorsQuery = useQuery({
+    queryKey: ["offline-project-contractors", projectId],
+    queryFn: async () => (await getCachedSubcontractors(projectId)).map((row) => ({
+      value: row.id,
+      label: typeof row.name === "string" ? row.name : "",
+    })),
+    enabled: !isOnline && Boolean(projectId),
+    networkMode: "always",
   });
 
   const activityOptions = useMemo(
@@ -155,16 +172,8 @@ export function DailyReportForm({
       })),
     [activitiesQuery.data],
   );
-  const subcontractorOptions = useMemo(
-    () =>
-      (Array.isArray(contractorsQuery.data) ? contractorsQuery.data : []).map(
-        (c: { id?: string; name?: string }) => ({
-          value: String(c.id ?? ""),
-          label: String(c.name ?? ""),
-        }),
-      ),
-    [contractorsQuery.data],
-  );
+  const subcontractorOptions = (isOnline ? contractorsQuery.data : offlineContractorsQuery.data)
+    ?? contractorsQuery.data ?? [];
 
   const editable = !report || report.status === "draft" || report.status === "rejected";
 
@@ -173,54 +182,51 @@ export function DailyReportForm({
   };
 
   const saveHeader = useMutation({
-    mutationFn: () => saveHeaderOffline(headerToPayload(header)),
-    onSuccess: ({ reportId: savedId, offline }) => {
-      toast.success(offline ? "به صورت آفلاین ذخیره شد" : "هدر گزارش ذخیره شد");
+    mutationFn: ({ payload }: { payload: HeaderPayload; manual: boolean }) =>
+      saveHeaderOffline(payload),
+    onSuccess: async ({ reportId: savedId, offline, report: savedReport }, { payload, manual }) => {
+      if (savedReport) {
+        const queryKey = ["daily-report", projectId, savedId];
+        await queryClient.cancelQueries({ queryKey, exact: true });
+        queryClient.setQueryData(queryKey, savedReport);
+      }
+      lastSavedHeaderRef.current = JSON.stringify(payload);
+      if (manual) {
+        toast.success(offline ? "به صورت آفلاین ذخیره شد" : "هدر گزارش ذخیره شد");
+      }
       if (!reportId) {
         setReportId(savedId);
         navigate(
           `/${PATHS.PROJECT}/${projectId}/${PATHS.PROJECT_DAILY_REPORTS}/${savedId}/edit`,
           { replace: true },
         );
-      } else if (!offline) {
-        refetch();
       }
     },
-    onError: (e) => toast.error((e as Error).message),
+    onError: (e, { manual }) => {
+      if (manual) toast.error(e.message);
+    },
+    onSettled: () => {
+      activeHeaderSaveRef.current = false;
+    },
   });
+  const { mutate: mutateHeader, isPending: headerSaving, variables: lastSave } = saveHeader;
+  const save = useCallback((payload: HeaderPayload, manual: boolean) => {
+    if (activeHeaderSaveRef.current) return;
+    activeHeaderSaveRef.current = true;
+    mutateHeader({ payload, manual });
+  }, [mutateHeader]);
 
   useEffect(() => {
-    if (!editable || saveHeader.isPending || !header.report_date) return;
+    // Creating a new report is explicit. Autosave applies only to existing reports.
+    if (!reportId || !editable || headerSaving || !header.report_date) return;
     const payload = headerToPayload(header);
-    const payloadKey = JSON.stringify(payload);
-    if (payloadKey === lastSavedHeaderRef.current) return;
-    if (headerAutosaveTimerRef.current) {
-      window.clearTimeout(headerAutosaveTimerRef.current);
-    }
-    headerAutosaveTimerRef.current = window.setTimeout(async () => {
-      try {
-        const { reportId: savedId, offline } = await saveHeaderOffline(payload);
-        lastSavedHeaderRef.current = payloadKey;
-        if (!reportId) {
-          setReportId(savedId);
-          navigate(`/${PATHS.PROJECT}/${projectId}/${PATHS.PROJECT_DAILY_REPORTS}/${savedId}/edit`, {
-            replace: true,
-          });
-          return;
-        }
-        if (!offline) {
-          refetch();
-        }
-      } catch {
-        // Keep autosave silent; manual save button still surfaces explicit errors.
-      }
-    }, 900);
-    return () => {
-      if (headerAutosaveTimerRef.current) {
-        window.clearTimeout(headerAutosaveTimerRef.current);
-      }
-    };
-  }, [editable, header, navigate, projectId, refetch, reportId, saveHeader.isPending, saveHeaderOffline]);
+    const key = JSON.stringify(payload);
+    if (localHeaderRef.current !== key || key === lastSavedHeaderRef.current) return;
+    // Leave a failed payload available for a manual retry; don't loop on it.
+    if (lastSave && key === JSON.stringify(lastSave.payload)) return;
+    const timer = window.setTimeout(() => save(payload, false), 900);
+    return () => window.clearTimeout(timer);
+  }, [editable, header, headerSaving, lastSave, reportId, save]);
 
   const workflow = useMutation({
     mutationFn: async (action: { type: "submit" | "review" | "approve" | "reject"; reason?: string }) => {
@@ -299,6 +305,9 @@ export function DailyReportForm({
   });
 
   if (reportId && reportQuery.isLoading) return <LoadingSkeleton rows={8} />;
+  if (reportId && isOnline && reportQuery.isError && !report) {
+    return <QueryErrorState onRetry={() => void reportQuery.refetch()} />;
+  }
 
   const listHref = `/${PATHS.PROJECT}/${projectId}/${PATHS.PROJECT_DAILY_REPORTS}`;
 
@@ -328,7 +337,7 @@ export function DailyReportForm({
             report={report}
             canApprove={canApprove}
             canEdit={has("edit_reports")}
-            busy={workflow.isPending}
+            busy={workflow.isPending || headerSaving || localHeaderRef.current !== lastSavedHeaderRef.current}
             onSubmit={() => workflow.mutate({ type: "submit" })}
             onReview={() => workflow.mutate({ type: "review" })}
             onApprove={() => workflow.mutate({ type: "approve" })}
@@ -338,15 +347,15 @@ export function DailyReportForm({
       ) : null}
 
       <div data-tour="daily-report-header">
-        <ReportHeader value={header} onChange={setHeader} readOnly={!editable} />
+        <ReportHeader value={header} onChange={updateHeader} readOnly={!editable || (!reportId && headerSaving)} />
       </div>
 
       {editable ? (
         <div className="flex justify-end" data-tour="daily-report-save-header">
           <button
             type="button"
-            onClick={() => saveHeader.mutate()}
-            disabled={saveHeader.isPending || !header.report_date}
+            onClick={() => save(headerToPayload(header), true)}
+            disabled={headerSaving || !header.report_date}
             data-testid="daily-report-save-header"
             className="inline-flex items-center gap-1 rounded-md bg-primary px-5 py-2 text-sm text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
           >
