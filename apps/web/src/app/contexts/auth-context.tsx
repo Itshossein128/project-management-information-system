@@ -9,6 +9,7 @@ import { apiJson, restoreSessionFromServer } from "src/app/lib/api-client";
 import {
   clearStoredAuth,
   getStoredAccessToken,
+  getStoredActorId,
   getStoredRefreshToken,
   hasStoredSession,
   setStoredAuth,
@@ -145,7 +146,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const restoreSession = React.useCallback(async () => {
     const unitRoute = matchPath(`/${PATHS.PROJECT}/:projectId/:unit`, window.location.pathname);
     const isUnitReport = CANONICAL_SPECIALTY_UNITS.some((unit) => unit === unitRoute?.params.unit);
+    const actor = getStoredActorId();
     const profile = await restoreSessionFromServer(isUnitReport);
+    if (actor !== getStoredActorId()) return;
     if (profile) {
       const withRoles: AuthUser = {
         ...profile,

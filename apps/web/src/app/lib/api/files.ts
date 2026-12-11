@@ -12,7 +12,7 @@ export async function requestUploadUrl(
   contentType: string,
 ): Promise<UploadUrlResponse> {
   return apiJson<UploadUrlResponse>(
-    `/api/v1/projects/${projectId}/files/upload-url/`,
+    `/v1/projects/${projectId}/files/upload-url/`,
     {
       method: "POST",
       body: JSON.stringify({ filename, content_type: contentType }),
@@ -24,7 +24,7 @@ export async function confirmUpload(
   fileId: string,
   sizeBytes: number,
 ): Promise<{ id: string; confirmed: boolean }> {
-  return apiJson(`/api/v1/files/${fileId}/confirm/`, {
+  return apiJson(`/v1/files/${fileId}/confirm/`, {
     method: "POST",
     body: JSON.stringify({ size_bytes: sizeBytes }),
   });
@@ -54,5 +54,5 @@ export async function uploadProjectFile(
 export async function getDownloadUrl(
   fileId: string,
 ): Promise<{ download_url: string; filename: string }> {
-  return apiJson(`/api/v1/files/${fileId}/download-url/`);
+  return apiJson(`/v1/files/${fileId}/download-url/`);
 }

@@ -10,11 +10,11 @@ import { syncBatch, type SyncBatchResult } from "@/app/lib/api/daily-reports";
 import { syncOperationsV2 } from "@/app/lib/api/unit-reports";
 import {
   addConflict,
-  addToQueue,
   clearSyncedItems,
   deletePendingPhoto,
   generateUUID,
-  getOfflineReportsByProject,
+  getOfflineReport,
+  savePendingPhoto,
   getOperationsForReport,
   getPendingPhoto,
   getLocalSnapshot,
@@ -77,17 +77,19 @@ function extractConflict(body: Record<string, unknown>): ConflictPayload {
 }
 
 function parseChildEndpoint(endpoint: string): { resource: string; rowId: string | null } | null {
-  const match = endpoint.match(/\/daily-reports\/[^/]+\/([^/]+)(?:\/([^/]+)\/)?$/);
+  const match = endpoint.match(/\/daily-reports\/[^/]+\/([^/]+)(?:\/([^/]+))?\/?$/);
   if (!match) return null;
   return { resource: match[1], rowId: match[2] ?? null };
 }
 
-async function updateChildEndpoints(localReportId: string, serverReportId: string): Promise<void> {
+async function updateChildEndpoints(projectId: string, actor: string, localReportId: string, serverReportId: string): Promise<void> {
   const pending = await getPendingQueue();
   for (const entry of pending) {
-    if (entry.endpoint.includes(localReportId)) {
+    const segment = `/daily-reports/${localReportId}/`;
+    if (entry.actor_id === actor && entry.project_id === projectId && entry.local_id === localReportId
+        && entry.entity_type !== "daily_report" && entry.endpoint.includes(segment)) {
       await updateQueueItem(entry.queue_id, {
-        endpoint: entry.endpoint.replace(localReportId, serverReportId),
+        endpoint: entry.endpoint.replace(segment, `/daily-reports/${serverReportId}/`),
         local_id: serverReportId,
         server_id: serverReportId,
       });
@@ -102,6 +104,8 @@ function groupProjects(items: QueueItem[]): string[] {
 async function resolvePendingPhotoRefs(
   projectId: string,
   payload: Record<string, unknown>,
+  photoIds: Set<string>,
+  actor: string,
 ): Promise<Record<string, unknown>> {
   const clone = structuredClone(payload);
   for (const sectionKey of Object.values(CHILD_RESOURCE_MAP)) {
@@ -112,7 +116,14 @@ async function resolvePendingPhotoRefs(
       if (!photoRef || !String(photoRef).startsWith("pending:")) continue;
       const photoId = String(photoRef).slice("pending:".length);
       const pending = await getPendingPhoto(photoId);
-      if (!pending) continue;
+      if (!pending || pending.project_id !== projectId || actor !== getStoredActorId()) {
+        throw new Error("Pending photo unavailable");
+      }
+      photoIds.add(photoId);
+      if (pending.uploaded_file_id) {
+        row.photo_file = pending.uploaded_file_id;
+        continue;
+      }
       const { file_id, upload_url } = await requestUploadUrl(
         projectId,
         pending.filename,
@@ -124,9 +135,11 @@ async function resolvePendingPhotoRefs(
         headers: { "Content-Type": pending.content_type },
       });
       if (!put.ok) throw new Error("photo upload failed");
-      await confirmUpload(file_id, pending.data.byteLength);
-      (row as { photo_file?: string }).photo_file = file_id;
-      await deletePendingPhoto(photoId);
+      if (actor !== getStoredActorId()) throw new Error("Session changed");
+      const confirmation = await confirmUpload(file_id, pending.data.byteLength);
+      if (!confirmation.confirmed || confirmation.id !== file_id) throw new Error("Upload not confirmed");
+      await savePendingPhoto({ ...pending, uploaded_file_id: file_id });
+      row.photo_file = file_id;
     }
   }
   return clone;
@@ -138,15 +151,18 @@ async function buildReportBatchPayload(
   headerItems: QueueItem[],
   childItems: QueueItem[],
 ): Promise<Record<string, unknown>> {
-  const offlineReports = await getOfflineReportsByProject(projectId);
-  const offline = offlineReports.find((r) => r.local_id === localId);
-
-  const headerItem = headerItems.find((i) => i.local_id === localId);
+  const headers = headerItems.filter((item) => item.local_id === localId);
+  const header = headers[0];
+  const stored = await getOfflineReport(localId);
+  const offline = stored && stored.project_id === projectId && stored.actor_id === header?.actor_id
+    && (stored.unit ?? stored.canonical_unit) === (header?.unit ?? header?.canonical_unit)
+    ? stored : undefined;
   const payload: Record<string, unknown> = {
+    ...Object.assign({}, ...headers.map((item) => item.payload)),
+    ...offline,
     local_id: localId,
-    ...(headerItem?.payload as Record<string, unknown>),
-    ...(offline ?? {}),
   };
+  delete payload.actor_id;
 
   for (const key of Object.values(CHILD_RESOURCE_MAP)) {
     if (Array.isArray(payload[key])) continue;
@@ -158,10 +174,17 @@ async function buildReportBatchPayload(
 
   for (const item of childItems.filter((i) => i.local_id === localId)) {
     const parsed = parseChildEndpoint(item.endpoint);
-    if (!parsed) continue;
+    if (!parsed || !Object.hasOwn(CHILD_RESOURCE_MAP, parsed.resource)) {
+      throw new Error("Unrecognized report section");
+    }
     const sectionKey = CHILD_RESOURCE_MAP[parsed.resource];
-    if (!sectionKey) continue;
-    const rows = (payload[sectionKey] as unknown[]) ?? [];
+    const rows = payload[sectionKey];
+    // The batch API replaces the whole section. Never infer an empty list
+    // from a missing snapshot or apply a patch to a row we cannot identify.
+    if (!Array.isArray(rows) || (item.method !== "POST" &&
+        (!parsed.rowId || !rows.some((row) => row?.id === parsed.rowId)))) {
+      throw new Error("Incomplete offline section");
+    }
     if (item.method === "DELETE" && parsed.rowId) {
       payload[sectionKey] = rows.filter(
         (r) => String((r as { id?: string }).id) !== parsed.rowId,
@@ -180,6 +203,9 @@ async function buildReportBatchPayload(
     }
   }
 
+  for (const section of Object.values(CHILD_RESOURCE_MAP)) {
+    if (section in payload && !Array.isArray(payload[section])) throw new Error("Invalid report section");
+  }
   delete payload._offline;
   delete payload._dirty;
   delete payload.updated_at;
@@ -200,33 +226,30 @@ async function syncProjectBatch(
   const headerItems = projectPending.filter((i) => i.entity_type === "daily_report");
   const childItems = projectPending.filter((i) => i.entity_type !== "daily_report");
 
-  const localIds = new Set<string>();
-  for (const item of headerItems) localIds.add(item.local_id);
-  for (const item of childItems) localIds.add(item.local_id);
-  const offlineReports = await getOfflineReportsByProject(projectId);
-  for (const report of offlineReports) {
-    if (report._dirty) localIds.add(report.local_id);
-  }
-
-  if (localIds.size === 0) return { synced, failed, conflicts };
-
+  const localIds = new Set(headerItems.map((item) => item.local_id));
+  const actor = getStoredActorId();
+  if (!actor || projectPending.some((item) => item.actor_id !== actor)) return { synced, failed, conflicts };
   const batchPayloads: Record<string, unknown>[] = [];
   const batchQueueIds: string[][] = [];
+  const photos: Set<string>[] = [];
 
+  // Never discover extra work by scanning dirty snapshots across all accounts.
   for (const localId of localIds) {
-    const relatedIds = projectPending
-      .filter((i) => i.local_id === localId)
-      .map((i) => i.queue_id);
-    if (relatedIds.length === 0 && !offlineReports.some((r) => r.local_id === localId && r._dirty)) {
-      continue;
+    const related = projectPending.filter((item) => item.local_id === localId);
+    const photoIds = new Set<string>();
+    try {
+      const units = new Set(related.map((item) => item.unit ?? item.canonical_unit));
+      if (!localId || units.size !== 1 || units.has(undefined)) throw new Error("Ambiguous report scope");
+      const payload = await buildReportBatchPayload(projectId, localId, headerItems, childItems);
+      batchPayloads.push(await resolvePendingPhotoRefs(projectId, payload, photoIds, actor));
+      photos.push(photoIds);
+      batchQueueIds.push(related.map((item) => item.queue_id));
+    } catch {
+      for (const item of related) {
+        await updateQueueItem(item.queue_id, { status: "failed", error_message: i18n.t("errors.sync_offline_error") });
+      }
+      failed += related.length;
     }
-    batchPayloads.push(
-      await resolvePendingPhotoRefs(
-        projectId,
-        await buildReportBatchPayload(projectId, localId, headerItems, childItems),
-      ),
-    );
-    batchQueueIds.push(relatedIds.length ? relatedIds : []);
   }
 
   if (batchPayloads.length === 0) return { synced, failed, conflicts };
@@ -237,6 +260,7 @@ async function syncProjectBatch(
 
   let result: SyncBatchResult;
   try {
+    if (actor !== getStoredActorId()) throw new Error("Session changed");
     result = await syncBatch(projectId, batchPayloads);
   } catch {
     for (const ids of batchQueueIds) {
@@ -247,53 +271,42 @@ async function syncProjectBatch(
         });
       }
     }
-    return { synced: 0, failed: batchQueueIds.flat().length, conflicts: 0 };
+    return { synced: 0, failed: failed + batchQueueIds.flat().length, conflicts: 0 };
   }
 
-  for (let i = 0; i < result.results.length; i++) {
-    const row = result.results[i];
-    const localId = batchPayloads[i]?.local_id as string;
-    const queueIds = batchQueueIds[i] ?? [];
-
-    const childErrors = Array.isArray(row.child_errors) ? row.child_errors : [];
-    const syncSucceeded =
-      (row.status === "created" || row.status === "merged") && childErrors.length === 0;
+  type Receipt = SyncBatchResult["results"][number];
+  const receipts = new Map<string, Receipt | null>();
+  for (const row of Array.isArray(result?.results) ? result.results : []) {
+    if (row?.local_id) receipts.set(row.local_id, receipts.has(row.local_id) ? null : row);
+  }
+  for (const [i, payload] of batchPayloads.entries()) {
+    const localId = payload.local_id as string;
+    const queueIds = batchQueueIds[i];
+    const row = receipts.get(localId);
+    const syncSucceeded = row && (row.status === "created" || row.status === "merged")
+      && typeof row.server_id === "string" && row.server_id.trim() !== ""
+      && (row.child_errors === undefined || (Array.isArray(row.child_errors) && !row.child_errors.length));
 
     if (syncSucceeded) {
       for (const id of queueIds) {
         await updateQueueItem(id, { status: "synced", server_id: row.server_id });
       }
       if (row.server_id && localId) {
-        await updateChildEndpoints(localId, row.server_id);
-        await updateOfflineReport(localId, { _dirty: false, _offline: false });
+        await updateChildEndpoints(projectId, actor, localId, row.server_id);
+        const stored = await getOfflineReport(localId);
+        if (stored?.actor_id === actor && stored.project_id === projectId) {
+          await updateOfflineReport(localId, { _dirty: false, _offline: false });
+        }
+        for (const photoId of photos[i]) await deletePendingPhoto(photoId);
       }
-      synced += Math.max(queueIds.length, 1);
-    } else if (row.status === "conflict") {
-      let ids = queueIds;
-      if (ids.length === 0 && localId) {
-        const orphanId = generateUUID();
-        await addToQueue({
-          queue_id: orphanId,
-          entity_type: "daily_report",
-          project_id: projectId,
-          method: "POST",
-          endpoint: `/v1/projects/${projectId}/daily-reports/by-date/`,
-          payload: batchPayloads[i],
-          created_at: new Date().toISOString(),
-          status: "failed",
-          retry_count: 0,
-          error_message: row.conflict_reason ?? i18n.t("errors.sync_offline_conflict"),
-          local_id: localId,
-          server_id: row.server_id,
-        });
-        ids = [orphanId];
-      }
+      synced += queueIds.length;
+    } else if (row?.status === "conflict") {
       const serverPayload =
         row.server_payload && typeof row.server_payload === "object"
           ? row.server_payload
           : { server_id: row.server_id, reason: row.conflict_reason };
       const conflictFields = row.conflict_fields ?? [];
-      for (const id of ids) {
+      for (const id of queueIds) {
         await addConflict({
           conflict_id: generateUUID(),
           queue_id: id,
@@ -311,17 +324,17 @@ async function syncProjectBatch(
           error_message: row.conflict_reason ?? i18n.t("errors.sync_offline_conflict"),
         });
       }
-      conflicts += Math.max(ids.length, 1);
-    } else if (row.status === "error" || row.status === "skipped" || !syncSucceeded) {
+      conflicts += queueIds.length;
+    } else {
       // Partial sync (e.g. non-empty child_errors with created/merged) must not
       // clear the offline dirty flag — recovery requires a retry.
       for (const id of queueIds) {
         await updateQueueItem(id, {
           status: "failed",
-          error_message: row.conflict_reason ?? i18n.t("errors.sync_offline_error"),
+          error_message: row?.conflict_reason ?? i18n.t("errors.sync_offline_error"),
         });
       }
-      failed += Math.max(queueIds.length, 1);
+      failed += queueIds.length;
     }
   }
 
@@ -336,6 +349,7 @@ async function syncRemainingItems(pending: QueueItem[]): Promise<SyncResult> {
   for (const entry of pending) {
     await updateQueueItem(entry.queue_id, { status: "syncing" });
     try {
+      if (entry.actor_id !== getStoredActorId()) throw new Error("Session changed");
       const res = await apiFetch(entry.endpoint, {
         method: entry.method,
         body: entry.method === "DELETE" ? undefined : JSON.stringify(entry.payload),
@@ -443,7 +457,8 @@ function getSyncOwnerTab(): string {
 async function claimProject(actorId: string, projectId: string, ownerTab: string) {
   const db = await initDB();
   const claimId = `${actorId}:${projectId}`;
-  const existing = await db.get("offline_claims", claimId);
+  const tx = db.transaction("offline_claims", "readwrite");
+  const existing = await tx.store.get(claimId);
   const now = Date.now();
   const decision = decideClaim(existing, {
     claim_id: claimId,
@@ -455,7 +470,8 @@ async function claimProject(actorId: string, projectId: string, ownerTab: string
     expires_at: new Date(now + CLAIM_LEASE_MS).toISOString(),
   }, now);
   if (!decision.acquired) return null;
-  await db.put("offline_claims", decision.claim);
+  await tx.store.put(decision.claim);
+  await tx.done;
   return decision.claim.fencing_token;
 }
 
@@ -474,7 +490,7 @@ export async function syncSelectedUnitOperations(
   actorId: string,
   operationIds: string[],
 ): Promise<SyncResult> {
-  if (!getStoredAccessToken() || operationIds.length === 0) {
+  if (!actorId || actorId !== getStoredActorId() || !getStoredAccessToken() || operationIds.length === 0) {
     return { synced: 0, failed: 0, conflicts: 0 };
   }
   const selected = new Set(operationIds);
@@ -485,7 +501,7 @@ export async function syncSelectedUnitOperations(
 }
 
 export async function syncPendingUnitOperations(actorId: string): Promise<SyncResult> {
-  if (!getStoredAccessToken()) return { synced: 0, failed: 0, conflicts: 0 };
+  if (!actorId || actorId !== getStoredActorId() || !getStoredAccessToken()) return { synced: 0, failed: 0, conflicts: 0 };
   await recoverOwnSyncing(actorId);
   const pending = await getPendingOperations(actorId);
   return syncUnitOperationBatch(actorId, pending);
@@ -514,7 +530,7 @@ async function syncUnitOperationBatch(
     const ready = [];
     for (const operation of operations) {
       const snapshot = await getLocalSnapshot(operation.local_report_id);
-      if (!snapshot) {
+      if (!snapshot || snapshot.actor_id !== actorId || snapshot.project_id !== projectId || snapshot.unit !== operation.unit) {
         failed += 1;
         continue;
       }
@@ -524,12 +540,14 @@ async function syncUnitOperationBatch(
       ready.push(operationToV2(operation, snapshot.report_date, legacyLocalReference ? null : snapshot.server_report_id));
     }
     if (ready.length === 0) continue;
+    if (actorId !== getStoredActorId()) break;
     let response: Awaited<ReturnType<typeof syncOperationsV2>>;
     try {
       response = await syncOperationsV2(projectId, buildSyncRequest(ready));
     } catch (err) {
+      if (actorId !== getStoredActorId()) break;
       if (err instanceof ApiRequestError && err.status === 403) {
-        for (const operation of operations) {
+        for (const operation of ready) {
           await updateOperation(operation.operation_id, {
             status: "failed",
             error_code: "permission_denied",
@@ -543,7 +561,7 @@ async function syncUnitOperationBatch(
     }
     const db = await initDB();
     const currentClaim = await db.get("offline_claims", `${actorId}:${projectId}`);
-    if (!currentClaim || !ackAllowed(currentClaim, fencingToken)) continue;
+    if (actorId !== getStoredActorId() || !currentClaim || !ackAllowed(currentClaim, fencingToken)) continue;
     const decision = reconcileOperationAcks(
       ready.map((item) => item.operation_id),
       response,
@@ -573,7 +591,10 @@ async function syncUnitOperationBatch(
       synced += 1;
     }
     for (const operationId of decision.retained) {
-      const match = response.results.find((item) => item.operation_id === operationId);
+      const matches = Array.isArray(response?.results)
+        ? response.results.filter((item) => item?.operation_id === operationId) : [];
+      if (matches.length !== 1) continue;
+      const [match] = matches;
       if (match?.outcome === "conflict") {
         conflicts += 1;
         await updateOperation(operationId, { status: "conflict", error_code: match.error?.code ?? null, result: ready.find((item) => item.operation_id === operationId) });
@@ -628,7 +649,10 @@ export async function syncPendingQueue(): Promise<SyncResult> {
     conflicts += batchResult.conflicts;
   }
 
-  const remaining = await getPendingQueue();
+  // Only child-only writes from this run may go directly to their endpoints.
+  const reportKey = (entry: QueueItem) => `${entry.project_id}:${entry.local_id}`;
+  const batched = new Set(pending.filter((item) => item.entity_type === "daily_report").map(reportKey));
+  const remaining = pending.filter((entry) => !batched.has(reportKey(entry)));
   if (remaining.length > 0) {
     const rest = await syncRemainingItems(remaining);
     synced += rest.synced;

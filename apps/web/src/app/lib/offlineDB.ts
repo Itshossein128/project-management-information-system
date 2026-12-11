@@ -127,6 +127,7 @@ export interface QueueStats {
 }
 
 export interface PendingPhoto {
+  uploaded_file_id?: string;
   photo_id: string;
   project_id: string;
   filename: string;
