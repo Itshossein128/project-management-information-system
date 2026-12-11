@@ -1,5 +1,7 @@
 # Acceptance environment — A.8.02
 
+[بازآزمایی و نتیجهٔ تحویل، ۱۱ دسامبر ۲۰۲۶](#بازآزمایی-پذیرش-2026-12-11)
+
 [شواهد نامزد نهایی تحویل، ۲ دسامبر ۲۰۲۶](acceptance-2026-12-02.md)
 
 See the [latest candidate and open acceptance checks](#latest-candidate-and-open-acceptance-checks--2026-12-01). The earlier sections preserve the local baseline and the first hosted acceptance run.
@@ -155,3 +157,17 @@ Re-verified on `develop` (`40a463f3` + working tree including post-Dec-5 UI/tour
 - All 5 local verification categories are green on the current post-Dec-5/Dec-7 tree: [browser.md](browser.md), [backend.md](backend.md), [backend-frontend-unit.md](backend-frontend-unit.md), [migration.md](migration.md), [typecheck.md](typecheck.md).
 - Remote hosted staging (`https://www.toop-e-ghelgheli-2.ir`) was last proven on `234b7c55` (2026-12-02, [acceptance-2026-12-02.md](acceptance-2026-12-02.md)). Re-deployment of the post-Dec-5/Dec-7 candidate to `https://www.toop-e-ghelgheli-2.ir` is still required for fresh remote staging proof on the current tree.
 - Per T024 and the delivery gate policy, `A.8.02` in `apps/web/src/app/data/delivery-plan.ts` remains unchanged (`remaining`) for the separate delivery gate decision.
+
+## بازآزمایی پذیرش 2026-12-11
+
+نسخهٔ `5ddbcdadac6960793f3834ff127bc90cbbbbec92` پس از موفقیت آزمون‌های وب و API در GitHub Actions مستقر شد. شناسهٔ هر دو تصویر فعال API و وب با همین نسخه تطبیق داشت و هر دو سالم بودند. همگام‌سازی v2 در فرایند Django فعال بود. مسیرهای ورود، سلامت و OpenAPI در مبدأ HTTPS هر سه پاسخ ۲۰۰ دادند. [CI](https://github.com/Itshossein128/project-management-information-system/actions/runs/48808216994) · [استقرار](https://github.com/Itshossein128/project-management-information-system/actions/runs/48808216972)
+
+اجرای نخست روی `b56f793d` در US2 نشان داد اصلاح آفلاین یک ردیفِ ایجادنشده می‌تواند به‌صورت ویرایش با شناسهٔ محلی ارسال شود و پاسخ `target_not_found` بگیرد. آزمون متمرکز پیش از اصلاح، ورود همان ویرایش به صف را بازتولید کرد. نسخهٔ اصلاح‌شده مقادیر تازه را محلی نگه می‌دارد تا انتخاب «تلاش مجدد» یک عملیات ایجاد با شناسهٔ جدید و ارجاع به عملیات ناموفق بسازد. بررسی TypeScript و هر سه سناریوی نسخهٔ محلی مشابه انتشار هم با این تغییر گذشتند.
+
+Chromium با Playwright 1.63.0 هر سه سناریو را در ۲٫۱ دقیقه روی مبدأ HTTPS محیط پذیرش و پروژهٔ آزمایشی مستقل `SIM-A8-02-3075f6` اجرا کرد. گزارش‌های آزمایشی تازه بودند و داده‌های اجرای قبلی حفظ شدند.
+
+- **US1 و SC-001/002** در گزارش `18fa2875-3ab8-4619-9fa0-c464c333e998`، دست‌کم ۱۰ عملیات فرم پس از اتصال بدون بازخوانی یا اقدام دستی ارسال شدند. آزمون رسید v2، وضعیت صف، ردیف‌های کنترل و مقادیر پایدار سرور از جمله یادداشت را پس از بازخوانی تطبیق داد.
+- **US2 و SC-003** در گزارش `10444a69-d214-4681-98c5-8627e5e14955`، عملیات‌های موفق حفظ شدند. ارسال دوبارهٔ محتوای ثابت همان شناسه را داشت. اصلاح مقادیر در حالت قطع، ویرایش سروری تازه‌ای در صف نساخت. تلاش بعدی فقط عملیات جایگزین را فرستاد و دادهٔ اصلاح‌شده پس از بازخوانی باقی ماند.
+- **US3 و SC-004** در گزارش `9547a6b0-3532-49b3-8869-acb45a1364a4`، اتصال مجدد تعارض را نشان داد و اصلاحیهٔ خودکار نساخت. نقش فاقد مجوز رد شد. کنترل‌های بازیابی در فارسی و انگلیسی بررسی شدند. انتقال صریح، یادداشت را در اصلاحیهٔ مجاز ذخیره کرد و نسخهٔ مصوب حفظ شد.
+
+نتیجهٔ پذیرش فنی **۳ از ۳** است. به‌استناد این اجرا، وضعیت A.8.02 در برنامهٔ تحویل به `implemented` تغییر کرد. ردهای خام مرورگر که اطلاعات نشست دارند در محیط خصوصی پذیرش نگهداری می‌شوند.

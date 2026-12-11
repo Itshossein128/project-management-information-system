@@ -9,7 +9,7 @@ export type DeliveryPhase = { id: string; title: string; start: string; finish: 
 export const deliveryPlan: { baselineStart: string; finish: string; updatedAt: string; phases: DeliveryPhase[] } = {
   "baselineStart": "2026-11-04",
   "finish": "2027-03-10",
-  "updatedAt": "2026-11-29",
+  "updatedAt": "2026-12-11",
   "phases": [
     {
       "id": "R.0",
@@ -237,7 +237,8 @@ export const deliveryPlan: { baselineStart: string; finish: string; updatedAt: s
         {
           "id": "A.8.02",
           "title": "بررسی ذخیره و ارسال اطلاعات پس از قطع اینترنت",
-          "status": "remaining",
+          "status": "implemented",
+          "note": "پذیرش فنی در ۱۱ دسامبر ۲۰۲۶ روی نسخهٔ 5ddbcdad تأیید شد. آزمون‌های ارسال خودکار پس از اتصال، ارسال مجدد فقط ردیف ناموفق و بازیابی تعارض گزارش مصوب هر سه گذشتند. مرجع specs/065-a8-offline-reconnect/evidence/acceptance-environment.md.",
           "start": "2026-11-29",
           "finish": "2026-12-01"
         },
