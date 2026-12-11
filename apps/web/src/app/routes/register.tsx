@@ -4,17 +4,15 @@ import { Loader2 } from "lucide-react";
 import { Link, useNavigate } from "react-router";
 import {
   Button,
-  Card,
   CardContent,
   CardDescription,
   CardFooter,
   CardHeader,
-  CardTitle,
   Input,
   Label,
   PasswordInput,
 } from "@/components/form";
-import { AppPreferencesBar } from "@/components/AppPreferencesBar";
+import { AuthPage } from "@/components/layout/auth-page";
 import { apiFetch } from "~/lib/api-client";
 import { useAuth } from "src/app/contexts/auth-context";
 import type { AuthUser } from "src/app/lib/auth-types";
@@ -85,134 +83,140 @@ export default function Register() {
   }
 
   return (
-    <div className='flex min-h-svh items-center justify-center p-4'>
-      <div className='absolute left-3 top-3 z-10 sm:left-4 sm:top-4'>
-        <AppPreferencesBar />
-      </div>
-      <Card className='w-full max-w-sm'>
-        <CardHeader>
-          <CardTitle>{t("register.title")}</CardTitle>
-          <CardDescription>{t("register.description")}</CardDescription>
-        </CardHeader>
-        <form onSubmit={handleSubmit}>
-          <CardContent className='flex flex-col gap-4'>
-            {error && (
-              <p className='text-sm text-destructive' role='alert'>
-                {error}
+    <AuthPage>
+      <CardHeader>
+        <h1 className="text-2xl font-bold tracking-tight">{t("register.title")}</h1>
+        <CardDescription>{t("register.description")}</CardDescription>
+      </CardHeader>
+      <form onSubmit={handleSubmit}>
+        <CardContent className='flex flex-col gap-4'>
+          {error && (
+            <p className='text-sm text-destructive' role='alert'>
+              {error}
+            </p>
+          )}
+          <div className='grid gap-2'>
+            <Label htmlFor='reg-phone'>{t("common.phoneNumber")}</Label>
+            <Input
+              id='reg-phone'
+              name='phone_number'
+              aria-invalid={Boolean(fieldErrors.phone_number)}
+              aria-describedby={fieldErrors.phone_number ? "error-phone_number" : undefined}
+              type='tel'
+              dir='ltr'
+              autoComplete='tel'
+              placeholder='+989123456789'
+              value={form.phone_number}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, phone_number: e.target.value }))
+              }
+              required
+            />
+            {fieldErrors.phone_number && (
+              <p id="error-phone_number" role="alert" className='text-sm text-destructive'>
+                {fieldErrors.phone_number}
               </p>
             )}
+          </div>
+          <div className='grid grid-cols-1 gap-2 sm:grid-cols-2'>
             <div className='grid gap-2'>
-              <Label htmlFor='reg-phone'>{t("common.phoneNumber")}</Label>
+              <Label htmlFor='reg-first'>{t("common.firstName")}</Label>
               <Input
-                id='reg-phone'
-                name='phone_number'
-                type='tel'
-                autoComplete='tel'
-                placeholder='+989123456789'
-                value={form.phone_number}
+                id='reg-first'
+                name='first_name'
+                aria-invalid={Boolean(fieldErrors.first_name)}
+                aria-describedby={fieldErrors.first_name ? "error-first_name" : undefined}
+                autoComplete='given-name'
+                value={form.first_name}
                 onChange={(e) =>
-                  setForm((f) => ({ ...f, phone_number: e.target.value }))
+                  setForm((f) => ({ ...f, first_name: e.target.value }))
                 }
                 required
               />
-              {fieldErrors.phone_number && (
-                <p className='text-sm text-destructive'>
-                  {fieldErrors.phone_number}
-                </p>
-              )}
-            </div>
-            <div className='grid grid-cols-1 gap-2 sm:grid-cols-2'>
-              <div className='grid gap-2'>
-                <Label htmlFor='reg-first'>{t("common.firstName")}</Label>
-                <Input
-                  id='reg-first'
-                  name='first_name'
-                  autoComplete='given-name'
-                  value={form.first_name}
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, first_name: e.target.value }))
-                  }
-                  required
-                />
-                {fieldErrors.first_name && (
-                  <p className='text-sm text-destructive'>
-                    {fieldErrors.first_name}
-                  </p>
-                )}
-              </div>
-              <div className='grid gap-2'>
-                <Label htmlFor='reg-last'>{t("common.lastName")}</Label>
-                <Input
-                  id='reg-last'
-                  name='last_name'
-                  autoComplete='family-name'
-                  value={form.last_name}
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, last_name: e.target.value }))
-                  }
-                  required
-                />
-                {fieldErrors.last_name && (
-                  <p className='text-sm text-destructive'>
-                    {fieldErrors.last_name}
-                  </p>
-                )}
-              </div>
-            </div>
-            <div className='grid gap-2'>
-              <Label htmlFor='reg-password'>{t("common.password")}</Label>
-              <PasswordInput
-                id='reg-password'
-                name='password'
-                autoComplete='new-password'
-                value={form.password}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, password: e.target.value }))
-                }
-                required
-              />
-              {fieldErrors.password && (
-                <p className='text-sm text-destructive'>
-                  {fieldErrors.password}
+              {fieldErrors.first_name && (
+                <p id="error-first_name" role="alert" className='text-sm text-destructive'>
+                  {fieldErrors.first_name}
                 </p>
               )}
             </div>
             <div className='grid gap-2'>
-              <Label htmlFor='reg-password-confirm'>
-                {t("common.confirmPassword")}
-              </Label>
-              <PasswordInput
-                id='reg-password-confirm'
-                name='password_confirm'
-                autoComplete='new-password'
-                value={form.password_confirm}
+              <Label htmlFor='reg-last'>{t("common.lastName")}</Label>
+              <Input
+                id='reg-last'
+                name='last_name'
+                aria-invalid={Boolean(fieldErrors.last_name)}
+                aria-describedby={fieldErrors.last_name ? "error-last_name" : undefined}
+                autoComplete='family-name'
+                value={form.last_name}
                 onChange={(e) =>
-                  setForm((f) => ({ ...f, password_confirm: e.target.value }))
+                  setForm((f) => ({ ...f, last_name: e.target.value }))
                 }
                 required
               />
-              {fieldErrors.password_confirm && (
-                <p className='text-sm text-destructive'>
-                  {fieldErrors.password_confirm}
+              {fieldErrors.last_name && (
+                <p id="error-last_name" role="alert" className='text-sm text-destructive'>
+                  {fieldErrors.last_name}
                 </p>
               )}
             </div>
-          </CardContent>
-          <CardFooter className='flex flex-col gap-2'>
-            <Button type='submit' className='w-full' disabled={submitting}>
-              {submitting && (
-                <Loader2 className='h-4 w-4 animate-spin' aria-hidden='true' />
-              )}
-              {submitting ? t("register.creating") : t("common.register")}
-            </Button>
-            <Button type='button' variant='link' asChild>
-              <Link to='/login'>
-                {t("register.hasAccount")} {t("register.signInLink")}
-              </Link>
-            </Button>
-          </CardFooter>
-        </form>
-      </Card>
-    </div>
+          </div>
+          <div className='grid gap-2'>
+            <Label htmlFor='reg-password'>{t("common.password")}</Label>
+            <PasswordInput
+              id='reg-password'
+              name='password'
+              aria-invalid={Boolean(fieldErrors.password)}
+              aria-describedby={fieldErrors.password ? "error-password" : undefined}
+              autoComplete='new-password'
+              value={form.password}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, password: e.target.value }))
+              }
+              required
+            />
+            {fieldErrors.password && (
+              <p id="error-password" role="alert" className='text-sm text-destructive'>
+                {fieldErrors.password}
+              </p>
+            )}
+          </div>
+          <div className='grid gap-2'>
+            <Label htmlFor='reg-password-confirm'>
+              {t("common.confirmPassword")}
+            </Label>
+            <PasswordInput
+              id='reg-password-confirm'
+              name='password_confirm'
+              aria-invalid={Boolean(fieldErrors.password_confirm)}
+              aria-describedby={fieldErrors.password_confirm ? "error-password_confirm" : undefined}
+              autoComplete='new-password'
+              value={form.password_confirm}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, password_confirm: e.target.value }))
+              }
+              required
+            />
+            {fieldErrors.password_confirm && (
+              <p id="error-password_confirm" role="alert" className='text-sm text-destructive'>
+                {fieldErrors.password_confirm}
+              </p>
+            )}
+          </div>
+        </CardContent>
+        <CardFooter className='flex flex-col gap-2'>
+          <Button type='submit' className='w-full' disabled={submitting}>
+            {submitting && (
+              <Loader2 className='h-4 w-4 animate-spin' aria-hidden='true' />
+            )}
+            {submitting ? t("register.creating") : t("common.register")}
+          </Button>
+          <Button type='button' variant='link' asChild>
+            <Link to='/login'>
+              {t("register.hasAccount")} {t("register.signInLink")}
+            </Link>
+          </Button>
+        </CardFooter>
+      </form>
+    </AuthPage>
   );
 }

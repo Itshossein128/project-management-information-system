@@ -1,15 +1,13 @@
 import {
     Button,
-    Card,
-    CardContent,
+      CardContent,
     CardDescription,
     CardFooter,
     CardHeader,
-    CardTitle,
-    Input,
+      Input,
     Label,
 } from "@/components/form";
-import { AppPreferencesBar } from "@/components/AppPreferencesBar";
+import { AuthPage } from "@/components/layout/auth-page";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Loader2 } from "lucide-react";
@@ -50,81 +48,72 @@ export default function ForgotPassword() {
 
   if (sent) {
     return (
-      <div className='flex min-h-svh items-center justify-center p-4'>
-        <div className='absolute left-3 top-3 z-10 sm:left-4 sm:top-4'>
-          <AppPreferencesBar />
-        </div>
-        <Card className='w-full max-w-sm'>
-          <CardHeader>
-            <CardTitle>{t("forgotPassword.checkEmail")}</CardTitle>
-            <CardDescription>
-              {t("forgotPassword.emailSent", { email: phoneNumber })}
-            </CardDescription>
-          </CardHeader>
-          <CardFooter className='flex flex-col gap-2'>
-            <Button asChild>
-              <Link to='/reset-password'>{t("forgotPassword.enterCode")}</Link>
-            </Button>
-            <Button variant='link' asChild>
-              <Link to='/login'>{t("forgotPassword.backToSignIn")}</Link>
-            </Button>
-          </CardFooter>
-        </Card>
-      </div>
+      <AuthPage>
+        <CardHeader>
+          <h1 className="text-2xl font-bold tracking-tight">{t("forgotPassword.checkEmail")}</h1>
+          <CardDescription>
+            {t("forgotPassword.emailSent", { email: phoneNumber })}
+          </CardDescription>
+        </CardHeader>
+        <CardFooter className='flex flex-col gap-2'>
+          <Button asChild>
+            <Link to='/reset-password'>{t("forgotPassword.enterCode")}</Link>
+          </Button>
+          <Button variant='link' asChild>
+            <Link to='/login'>{t("forgotPassword.backToSignIn")}</Link>
+          </Button>
+        </CardFooter>
+      </AuthPage>
     );
   }
 
   return (
-    <div className='flex min-h-svh items-center justify-center p-4'>
-      <div className='absolute left-3 top-3 z-10 sm:left-4 sm:top-4'>
-        <AppPreferencesBar />
-      </div>
-      <Card className='w-full max-w-sm'>
-        <CardHeader>
-          <CardTitle>{t("forgotPassword.title")}</CardTitle>
-          <CardDescription>{t("forgotPassword.description")}</CardDescription>
-        </CardHeader>
-        <form onSubmit={handleSubmit}>
-          <CardContent className='flex flex-col gap-4'>
-            {error && (
-              <p className='text-sm text-destructive' role='alert'>
-                {error}
-              </p>
+    <AuthPage>
+      <CardHeader>
+        <h1 className="text-2xl font-bold tracking-tight">{t("forgotPassword.title")}</h1>
+        <CardDescription>{t("forgotPassword.description")}</CardDescription>
+      </CardHeader>
+      <form onSubmit={handleSubmit}>
+        <CardContent className='flex flex-col gap-4'>
+          {error && (
+            <p className='text-sm text-destructive' role='alert'>
+              {error}
+            </p>
+          )}
+          {notice && (
+            <p className='text-sm text-muted-foreground' role='status'>
+              {notice}
+            </p>
+          )}
+          <div className='grid gap-2'>
+            <Label htmlFor='forgot-phone'>{t("common.phoneNumber")}</Label>
+            <Input
+              id='forgot-phone'
+              name='phone_number'
+              type='tel'
+              dir='ltr'
+              autoComplete='tel'
+              placeholder='+989123456789'
+              value={phoneNumber}
+              onChange={(e) => setPhoneNumber(e.target.value)}
+              required
+            />
+          </div>
+        </CardContent>
+        <CardFooter className='flex flex-col gap-2'>
+          <Button type='submit' className='w-full' disabled={submitting}>
+            {submitting && (
+              <Loader2 className='h-4 w-4 animate-spin' aria-hidden='true' />
             )}
-            {notice && (
-              <p className='text-sm text-muted-foreground' role='status'>
-                {notice}
-              </p>
-            )}
-            <div className='grid gap-2'>
-              <Label htmlFor='forgot-phone'>{t("common.phoneNumber")}</Label>
-              <Input
-                id='forgot-phone'
-                name='phone_number'
-                type='tel'
-                autoComplete='tel'
-                placeholder='+989123456789'
-                value={phoneNumber}
-                onChange={(e) => setPhoneNumber(e.target.value)}
-                required
-              />
-            </div>
-          </CardContent>
-          <CardFooter className='flex flex-col gap-2'>
-            <Button type='submit' className='w-full' disabled={submitting}>
-              {submitting && (
-                <Loader2 className='h-4 w-4 animate-spin' aria-hidden='true' />
-              )}
-              {submitting
-                ? t("forgotPassword.sending")
-                : t("forgotPassword.sendLink")}
-            </Button>
-            <Button type='button' variant='link' asChild>
-              <Link to='/login'>{t("forgotPassword.backToSignIn")}</Link>
-            </Button>
-          </CardFooter>
-        </form>
-      </Card>
-    </div>
+            {submitting
+              ? t("forgotPassword.sending")
+              : t("forgotPassword.sendLink")}
+          </Button>
+          <Button type='button' variant='link' asChild>
+            <Link to='/login'>{t("forgotPassword.backToSignIn")}</Link>
+          </Button>
+        </CardFooter>
+      </form>
+    </AuthPage>
   );
 }

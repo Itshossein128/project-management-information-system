@@ -26,7 +26,7 @@ function PasswordInput({
     : t("common.showPassword");
 
   return (
-    <div className="relative">
+    <div className="relative" dir="ltr">
       <Input
         dir="ltr"
         type={visible ? "text" : "password"}
@@ -42,7 +42,9 @@ function PasswordInput({
             variant="ghost"
             size="icon"
             aria-label={toggleLabel}
-            className="absolute end-1 top-1/2 -translate-y-1/2 h-7 w-7 text-muted-foreground hover:text-foreground"
+            disabled={props.disabled}
+            aria-pressed={visible}
+            className="absolute end-1 top-1/2 -translate-y-1/2 size-9 text-muted-foreground hover:text-foreground"
             onClick={() => setVisible((v) => !v)}
             onPointerDown={(e) => e.preventDefault()}
           >

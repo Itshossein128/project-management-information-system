@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
-import { useDebounce } from "@/app/utils/useDebounce";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { downloadCsv } from "@/app/lib/download-csv";
 import { useQuery } from "@tanstack/react-query";
 import {
   ArrowUpRight,
   ChevronLeft,
   ChevronRight,
+  Download,
   FolderKanban,
   LayoutDashboard,
   Plus,
@@ -31,7 +32,7 @@ import { Select } from "@/components/form/Select";
 import { DataTable } from "@/components/ui/data-table";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/layout/empty-state";
-import { Breadcrumb, PageHeader } from "@/components/layout/page-header";
+import { PageHeader } from "@/components/layout/page-header";
 import { QueryErrorState } from "@/components/layout/query-error-state";
 
 const overview = (project: ProjectListItem) =>
@@ -47,23 +48,26 @@ export default function ProjectListPage() {
   const rawSize = Number(searchParams.get("page_size") ?? 20);
   const pageSize = [10, 20, 50].includes(rawSize) ? rawSize : 20;
   const [searchInput, setSearchInput] = useState(search);
-  const debouncedSearch = useDebounce(searchInput, 300);
-
-  // Update URL params when debounced search changes
-  useEffect(() => {
-    updateParams({ search: debouncedSearch.trim() });
-  }, [debouncedSearch]);
+  const searchRef = useRef<HTMLInputElement>(null);
   useEffect(() => setSearchInput(search), [search]);
+  // Only edits should reset pagination. Keep deep links and history intact.
+  useEffect(() => {
+    if (searchInput.trim() === search) return;
+    const timer = window.setTimeout(() => {
+      updateParams({ search: searchInput.trim() }, true);
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [searchInput, search, searchParams]);
   const number = (value: number) => value.toLocaleString(i18n.language);
 
-  const updateParams = (changes: Record<string, string>) => {
+  const updateParams = (changes: Record<string, string>, replace = false) => {
     const next = new URLSearchParams(searchParams);
     next.delete("page");
     for (const [key, value] of Object.entries(changes)) {
       if (value) next.set(key, value);
       else next.delete(key);
     }
-    setSearchParams(next);
+    setSearchParams(next, { replace, preventScrollReset: true });
   };
   const resetFilters = () => {
     setSearchInput("");
@@ -120,6 +124,21 @@ export default function ProjectListPage() {
   const displayProjects = sortedProjects;
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
 
+  useEffect(() => setSelectedIds(new Set()), [search, status, page, pageSize]);
+  const selected = displayProjects.filter(row => selectedIds.has(row.project_id));
+  function exportSelection() {
+    downloadCsv("projects.csv", [
+      ["code", "name", "employer", "status", "startDate", "plannedFinish", "contractAmount", "exportCurrency"]
+        .map(key => t(`project.${key}`)),
+      ...selected.map(row => [
+        row.project_code, row.project_name, row.employer ?? "",
+        t(projectStatusI18nKey[row.status] ?? row.status),
+        formatDisplayDate(row.start_date), formatDisplayDate(row.planned_finish_date),
+        String(row.contract_amount ?? ""), row.currency ?? "",
+      ]),
+    ]);
+  }
+
   const toggleSelect = (id: string) => {
     setSelectedIds((prev) => {
       const newSet = new Set(prev);
@@ -129,23 +148,21 @@ export default function ProjectListPage() {
     });
   };
 
+  const selection = (row: ProjectListItem) => (
+    <Checkbox
+      className="relative size-5 after:absolute after:-inset-2"
+      checked={selectedIds.has(row.project_id)}
+      onCheckedChange={() => toggleSelect(row.project_id)}
+      aria-label={t("project.selectProject", { name: row.project_name })}
+    />
+  );
   const columns = [
-    {
-      key: "select",
-      label: "",
-      render: (row: ProjectListItem) => (
-        <Checkbox
-          checked={selectedIds.has(row.project_id)}
-          onCheckedChange={(checked) => toggleSelect(row.project_id)}
-          aria-label={t("project.name")}
-        />
-      ),
-    },
+    { key: "select", label: "", render: selection },
     {
       key: "project_code",
       label: t("project.code"),
       render: (row: ProjectListItem) => (
-        <bdi className="font-mono text-xs text-muted-foreground">
+        <bdi className="whitespace-nowrap font-mono text-xs text-muted-foreground">
           {row.project_code}
         </bdi>
       ),
@@ -249,39 +266,41 @@ export default function ProjectListPage() {
           total: number(count),
         })}
       </p>
-      <div className="flex items-center gap-2">
-        <Button
-          variant="outline"
-          className="min-h-10"
-          disabled={isLoading || !data?.previous}
-          onClick={() => updateParams({ page: String(page - 1) })}
-        >
-          <ChevronLeft className="size-4 rtl:rotate-180" aria-hidden="true" />
-          {t("project.list.previous")}
-        </Button>
-        <span dir="ltr" className="whitespace-nowrap px-1 text-xs tabular-nums">
-          {t("project.list.page", {
-            page: number(page),
-            total: number(totalPages),
-          })}
-        </span>
-        <Button
-          variant="outline"
-          className="min-h-10"
-          disabled={isLoading || !data?.next}
-          onClick={() => updateParams({ page: String(page + 1) })}
-        >
-          {t("project.list.next")}
-          <ChevronRight className="size-4 rtl:rotate-180" aria-hidden="true" />
-        </Button>
-      </div>
+      {totalPages > 1 && (
+        <div className="flex max-w-full flex-wrap items-center gap-2">
+          <Button
+            variant="outline"
+            className="min-h-10"
+            disabled={isLoading || !data?.previous}
+            onClick={() => updateParams({ page: String(page - 1) })}
+          >
+            <ChevronLeft className="size-4 rtl:rotate-180" aria-hidden="true" />
+            {t("project.list.previous")}
+          </Button>
+          <span dir="ltr" className="whitespace-nowrap px-1 text-xs tabular-nums">
+            {t("project.list.page", {
+              page: number(page),
+              total: number(totalPages),
+            })}
+          </span>
+          <Button
+            variant="outline"
+            className="min-h-10"
+            disabled={isLoading || !data?.next}
+            onClick={() => updateParams({ page: String(page + 1) })}
+          >
+            {t("project.list.next")}
+            <ChevronRight className="size-4 rtl:rotate-180" aria-hidden="true" />
+          </Button>
+        </div>
+      )}
     </nav>
   );
 
   return (
     <main className="page-main page-shell mx-auto px-4 py-8">
-      <Breadcrumb items={[{ label: t("project.title") }]} />
       <PageHeader
+        className="mb-4 items-center gap-2"
         title={t("project.title")}
         subtitle={t("project.subtitle")}
         actions={
@@ -296,85 +315,46 @@ export default function ProjectListPage() {
       />
 
       <section
-        className="mb-6 space-y-3"
+        className="mb-4 space-y-2"
         data-testid="portfolio-summary"
         aria-label={t("project.list.overview")}
         aria-busy={portfolioPending}
       >
-        <dl className="grid gap-3 sm:grid-cols-3">
-          <div className="rounded-xl border border-border/80 bg-card p-4 shadow-sm">
-            <dt className="flex items-center gap-2 text-sm text-muted-foreground">
-              <FolderKanban
-                className="size-4 text-primary"
-                aria-hidden="true"
-              />
-              {t("project.list.portfolioProjects")}
-            </dt>
-            <dd className="mt-3 flex min-h-9 items-center text-3xl font-semibold tabular-nums tracking-tight">
-              {portfolioPending ? (
-                <Skeleton
-                  className="h-9 w-24 bg-muted motion-reduce:animate-none"
-                  aria-hidden="true"
-                />
-              ) : portfolioError ? (
-                <Button
-                  variant="ghost"
-                  className="h-9 px-0"
-                  onClick={() => void refetchPortfolio()}
-                  title={t("common.loadFailed")}
-                >
-                  {t("common.retry")}
-                </Button>
-              ) : (
-                number(portfolio?.totals.project_count ?? 0)
-              )}
-            </dd>
-          </div>
-          {(
-            [
-              {
-                key: "total_budget",
-                label: "centralData.budget",
-                icon: Wallet,
-              },
-              {
-                key: "total_actual",
-                label: "glossary.actualCost",
-                icon: ReceiptText,
-              },
-            ] as const
-          ).map(({ key, label, icon: Icon }) => (
-            <div
-              key={key}
-              className="rounded-xl border border-border/80 bg-card p-4 shadow-sm"
-            >
+        <dl className="grid divide-y divide-border rounded-xl border border-border/80 bg-card px-4 shadow-sm md:grid-cols-[1fr_2fr_2fr] md:divide-x md:divide-y-0 md:px-0">
+          {([
+            { key: "project_count", label: "project.list.portfolioProjects", icon: FolderKanban, color: "bg-muted text-primary" },
+            { key: "total_budget", label: "centralData.budget", icon: Wallet, color: "bg-teal-500/10 text-teal-700 dark:text-teal-300" },
+            { key: "total_actual", label: "glossary.actualCost", icon: ReceiptText, color: "bg-orange-500/10 text-orange-700 dark:text-orange-300" },
+          ] as const).map(({ key, label, icon: Icon, color }) => (
+            <div key={key} className="flex min-w-0 flex-wrap items-center justify-between gap-2 py-2 md:block md:p-4">
               <dt className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Icon className="size-4 text-primary" aria-hidden="true" />
-                {t(label)}
-                <span className="ms-auto rounded bg-muted px-2 py-0.5 text-xs font-medium">
-                  IRR
+                <span className={`grid size-7 shrink-0 place-items-center rounded-lg ${color}`}>
+                  <Icon className="size-4" aria-hidden="true" />
                 </span>
+                {t(label)}
               </dt>
-              <dd className="mt-3 break-words text-3xl font-semibold tabular-nums tracking-tight">
+              <dd className="min-w-0 space-y-1 text-base font-semibold tabular-nums md:mt-2 md:text-xl">
                 {portfolioPending ? (
-                  <Skeleton
-                    className="h-9 w-32 max-w-full bg-muted motion-reduce:animate-none"
-                    aria-hidden="true"
-                  />
+                  <Skeleton className="h-6 w-20 max-w-full motion-reduce:animate-none" />
                 ) : portfolioError ? (
-                  "—"
-                ) : (
-                  <bdi>
-                    {number(
-                      Number(portfolio?.totals_by_currency.IRR?.[key] ?? 0),
-                    )}
-                  </bdi>
-                )}
+                  key === "project_count" ? (
+                    <Button variant="outline" onClick={() => void refetchPortfolio()}>{t("common.retry")}</Button>
+                  ) : "—"
+                ) : key === "project_count" ? (
+                  number(portfolio?.totals.project_count ?? 0)
+                ) : Object.keys(portfolio?.totals_by_currency ?? {}).length ? (
+                  Object.entries(portfolio?.totals_by_currency ?? {}).map(([currency, totals]) => (
+                    <div className="flex flex-wrap items-baseline gap-2" key={currency}>
+                      <bdi className="[overflow-wrap:anywhere]">{number(totals[key])}</bdi>
+                      <bdi className="rounded bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground">{currency}</bdi>
+                    </div>
+                  ))
+                ) : "—"}
               </dd>
             </div>
           ))}
         </dl>
-        <div className="flex flex-wrap gap-x-5 gap-y-2">
+        <div className="flex flex-wrap gap-x-4 gap-y-1">
           <Link
             className="inline-flex min-h-10 items-center gap-2 rounded-md text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
             to={`/${PATHS.EXECUTIVE_DASHBOARD}`}
@@ -411,9 +391,9 @@ export default function ProjectListPage() {
               event.preventDefault();
               updateParams({ search: searchInput.trim() });
             }}
-            className="flex flex-col gap-3 lg:flex-row lg:items-end"
+            className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 lg:flex"
           >
-            <div className="min-w-0 flex-1">
+            <div className="col-span-2 min-w-0 flex-1">
               <label
                 htmlFor="project-search"
                 className="mb-1.5 block text-sm font-medium"
@@ -426,27 +406,32 @@ export default function ProjectListPage() {
                   aria-hidden="true"
                 />
                 <Input
+                  ref={searchRef}
                   id="project-search"
                   type="search"
                   name="search"
                   value={searchInput}
                   onChange={(event) => setSearchInput(event.target.value)}
                   placeholder={t("project.list.searchPlaceholder")}
-                  className="h-10 ps-9"
+                  className="h-10 px-10 [&::-webkit-search-cancel-button]:hidden"
                 />
                 {searchInput && (
                   <button
                     type="button"
-                    onClick={() => setSearchInput("")}
-                    className="absolute inset-y-0 right-2 flex items-center"
-                    aria-label={t("common.close")}
+                    onClick={() => {
+                      setSearchInput("");
+                      updateParams({ search: "" });
+                      searchRef.current?.focus();
+                    }}
+                    className="absolute inset-y-0 end-0 grid size-10 place-items-center rounded-md text-muted-foreground hover:text-foreground focus-visible:outline-ring"
+                    aria-label={t("dashboard.portfolio.clearSearch")}
                   >
                     <X className="size-4" aria-hidden="true" />
                   </button>
                 )}
               </div>
             </div>
-            <div className="w-full lg:w-44">
+            <div className="min-w-0 lg:w-44">
               <Select
                 name="project-status"
                 label={t("project.status")}
@@ -474,7 +459,7 @@ export default function ProjectListPage() {
               <Button
                 type="button"
                 variant="ghost"
-                className="min-h-10"
+                className="col-span-2 min-h-10"
                 onClick={resetFilters}
               >
                 <X className="size-4" aria-hidden="true" />
@@ -514,7 +499,7 @@ export default function ProjectListPage() {
           />
         ) : (
           <>
-            <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 <Select
                   name="project-page-size"
@@ -531,33 +516,23 @@ export default function ProjectListPage() {
                   }))}
                 />
               </div>
-              {selectedIds.size > 0 ? (
-                <div className="mb-4 flex items-center gap-2">
-                  <span className="text-sm font-medium text-muted-foreground">
-                    {t("project.bulkSelected", { count: selectedIds.size })}
-                  </span>
-                  <Button
-                    variant="secondary"
-                    onClick={() =>
-                      console.log("Export CSV", Array.from(selectedIds))
-                    }
-                  >
-                    {t("project.bulkExport")}
-                  </Button>
-                  <Button
-                    variant="destructive"
-                    onClick={() =>
-                      console.log("Delete", Array.from(selectedIds))
-                    }
-                  >
-                    {t("project.bulkDelete")}
-                  </Button>
-                </div>
-              ) : null}
               {data ? pagination("top") : null}
             </div>
+            {selected.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-muted px-3 py-2">
+                <span role="status" className="me-auto text-sm font-medium">
+                  {t("project.bulkSelected", { count: selected.length })}
+                </span>
+                <Button onClick={exportSelection}>
+                  <Download aria-hidden="true" />{t("project.bulkExport")}
+                </Button>
+                <Button variant="ghost" size="icon-lg" aria-label={t("project.clearSelection")} onClick={() => setSelectedIds(new Set())}>
+                  <X aria-hidden="true" />
+                </Button>
+              </div>
+            )}
             <div aria-busy={isLoading} data-testid="project-results">
-              <div className="hidden sm:block">
+              <div className="hidden lg:block">
                 <DataTable
                   columns={columns}
                   data={displayProjects}
@@ -565,32 +540,33 @@ export default function ProjectListPage() {
                   rowKey={(row) => row.project_id}
                 />
               </div>
-              <div className="grid gap-4 sm:hidden">
+              <div className="grid gap-3 sm:grid-cols-2 lg:hidden">
+                {isLoading && [0, 1, 2].map(key => <Skeleton key={key} className="h-56 rounded-xl motion-reduce:animate-none" />)}
                 {displayProjects.map((project) => (
-                  <article key={project.project_id} className="rounded-lg border p-4 shadow-sm hover:shadow-md">
-                    <header className="flex justify-between items-start">
-                      <h3 className="font-medium text-base">
-                        <Link to={overview(project)} className="hover:underline">
-                          {project.project_name}
-                        </Link>
-                      </h3>
-                      <Badge
-                        variant={projectStatusBadge[project.status] ?? "neutral"}
-                        className="whitespace-nowrap"
-                        label={t(projectStatusI18nKey[project.status] ?? project.status)}
-                      />
+                  <article key={project.project_id} className="flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-4 shadow-sm has-[[data-state=checked]]:border-primary">
+                    <header className="flex items-start gap-3">
+                      {selection(project)}
+                      <h2 className="min-w-0 flex-1 font-semibold [overflow-wrap:anywhere]">
+                        <Link to={overview(project)} className="hover:underline">{project.project_name}</Link>
+                      </h2>
+                      <Badge variant={projectStatusBadge[project.status] ?? "neutral"} label={t(projectStatusI18nKey[project.status] ?? project.status)} />
                     </header>
-                    <dl className="mt-2 space-y-1 text-sm text-muted-foreground">
-                      <div><dt>{t("project.code")}</dt> <dd>{project.project_code}</dd></div>
-                      <div><dt>{t("project.employer")}</dt> <dd>{project.employer}</dd></div>
-                      <div><dt>{t("project.startDate")}</dt> <dd>{formatDisplayDate(project.start_date)}</dd></div>
-                      <div><dt>{t("project.plannedFinish")}</dt> <dd>{formatDisplayDate(project.planned_finish_date)}</dd></div>
-                      <div><dt>{t("project.contractAmount")}</dt> <dd>{project.contract_amount == null ? "—" : `${number(Number(project.contract_amount))} ${project.currency ?? ""}`}</dd></div>
+                    <dl className="grid flex-1 content-start gap-2 border-t pt-3 text-sm">
+                      {[
+                        [t("project.code"), project.project_code],
+                        [t("project.employer"), project.employer || "—"],
+                        [t("project.startDate"), formatDisplayDate(project.start_date)],
+                        [t("project.plannedFinish"), formatDisplayDate(project.planned_finish_date)],
+                        [t("project.contractAmount"), project.contract_amount == null ? "—" : `${number(Number(project.contract_amount))} ${project.currency ?? ""}`],
+                      ].map(([label, value]) => (
+                        <div key={label} className="flex items-baseline justify-between gap-3">
+                          <dt className="shrink-0 text-muted-foreground">{label}</dt>
+                          <dd className="min-w-0 text-end font-medium [overflow-wrap:anywhere]"><bdi>{value}</bdi></dd>
+                        </div>
+                      ))}
                     </dl>
-                    <Link
-                      to={overview(project)}
-                      className={buttonVariants({ variant: "ghost", size: "sm" })}
-                    >
+                    <Link to={overview(project)} aria-label={t("project.list.openProject", { name: project.project_name })}
+                      className={buttonVariants({ variant: "outline", size: "lg" })}>
                       {t("project.view")} <ArrowUpRight className="size-4 rtl:-scale-x-100" aria-hidden="true" />
                     </Link>
                   </article>

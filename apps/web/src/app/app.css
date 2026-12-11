@@ -327,7 +327,7 @@
   --popover: var(--palette-neutral-900);
   --popover-foreground: var(--palette-neutral-50);
 
-  --primary: var(--palette-brand-400);
+  --primary: var(--palette-brand-300);
   --primary-foreground: var(--palette-neutral-950);
 
   --secondary: var(--palette-brand-950);
@@ -356,7 +356,7 @@
 
   --border: oklch(1 0 0 / 0.12);
   --input: oklch(1 0 0 / 0.18);
-  --ring: var(--palette-brand-400);
+  --ring: var(--palette-brand-300);
 
   --overlay: oklch(0.05 0 0 / 0.7);
   --surface: oklch(0.2 0.015 250 / 0.45);
