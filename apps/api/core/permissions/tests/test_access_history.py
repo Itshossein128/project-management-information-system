@@ -96,6 +96,7 @@ def test_filters_and_pages_stay_inside_the_query(auth_client, project, user, oth
 
 @pytest.mark.django_db
 def test_nested_password_and_token_are_redacted_on_save_and_read(auth_client, project, user, other_user):
+    refresh_token = 'test-refresh-token-value'
     record_access_change(
         actor=user,
         project=project,
@@ -103,7 +104,7 @@ def test_nested_password_and_token_are_redacted_on_save_and_read(auth_client, pr
         role=None,
         action='account_status_changed',
         before={'nested': {'password': 'secret-value', 'permission': 'edit_costs'}},
-        after={'refresh_token': 'abc', 'effect': 'inactive'},
+        after={'refresh_token': refresh_token, 'effect': 'inactive'},
     )
     stored = RoleAccessChange.objects.filter(action='account_status_changed').latest('created_at')
     assert stored.before['nested']['password'] == REDACTED
@@ -114,7 +115,9 @@ def test_nested_password_and_token_are_redacted_on_save_and_read(auth_client, pr
     row = next(item for item in shown.data['results'] if item['action'] == 'account_status_changed')
     assert row['origin'] == 'account'
     assert 'secret-value' not in str(row)
-    assert 'abc' not in str(row)
+    assert row['before']['nested']['password'] == REDACTED
+    assert row['after']['refresh_token'] == REDACTED
+    assert refresh_token not in str(row)
 
 
 @pytest.mark.django_db
