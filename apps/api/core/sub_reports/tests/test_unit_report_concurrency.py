@@ -405,10 +405,12 @@ class TestUnitReportConcurrency:
         assert daily_reports.count() == 1
         daily_report = daily_reports.first()
 
-        derived_sources = DailyReportDerivedSource.objects.filter(
-            source_report_id_snapshot__in=[bld.id, elec.id]
+        activity_sources = DailyReportDerivedSource.objects.filter(
+            daily_report=daily_report,
+            derived_kind='activity',
         )
-        assert derived_sources.count() == 2
+        source_ids = activity_sources.values_list('source_report_id_snapshot', flat=True)
+        assert sorted(source_ids) == sorted([bld.id, elec.id])
         assert daily_report.activities.count() == 2
 
     def test_rebuild_racing_override_update(self, conc_project, conc_user):
