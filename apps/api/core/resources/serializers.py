@@ -129,7 +129,7 @@ class InventoryTransactionSerializer(serializers.ModelSerializer):
     def get_fields(self):
         fields = super().get_fields()
         view = self.context.get('view')
-        if view is not None:
+        if view is not None and not getattr(view, 'swagger_fake_view', False):
             project_id = view.get_project_id()
             for name in ('material', 'activity', 'supplier'):
                 field = fields[name]
