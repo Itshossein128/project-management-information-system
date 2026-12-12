@@ -11,7 +11,7 @@ on:
       - "pnpm-lock.yaml"
       - ".github/workflows/e2e.yml"
   pull_request:
-    branches: [main]
+    branches: [main, develop]
     paths:
       - "apps/web/**"
       - "apps/api/**"
@@ -38,6 +38,8 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - name: Test project activation messages on desktop and mobile
         run: pnpm test:project-activation
+      - name: Test daily report header saves
+        run: pnpm test:daily-report
       - name: Upload activation test report and failure evidence
         if: always()
         uses: actions/upload-artifact@v7
@@ -47,11 +49,40 @@ jobs:
             playwright-report/project-activation/
             test-results/project-activation.json
             test-results/project-activation/
+            test-results/daily-report-header/
           if-no-files-found: ignore
 
   playwright:
     runs-on: ubuntu-latest
     if: ${{ !github.event.pull_request.draft }}
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: ipcas
+          POSTGRES_PASSWORD: ipcas
+          POSTGRES_DB: ipcas_e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ipcas -d ipcas_e2e"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgres://ipcas:ipcas@127.0.0.1:5432/ipcas_e2e
+      CELERY_TASK_ALWAYS_EAGER: "true"
+      AUDIT_LOG_ASYNC: "false"
+      VITE_API_BASE_URL: http://127.0.0.1:8000/api
     steps:
       - uses: actions/checkout@v7
 
@@ -67,6 +98,16 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: apps/api/requirements.txt
+      - name: Install API dependencies
+        run: |
+          python -m venv apps/api/.venv
+          apps/api/.venv/bin/python -m pip install -r apps/api/requirements.txt
+
       - name: Install Playwright browsers
         run: pnpm --filter web exec playwright install --with-deps chromium
 
@@ -75,7 +116,7 @@ jobs:
 
       - name: Run Playwright smoke tests
         run: >
-          pnpm --filter web exec playwright test
+          pnpm --filter web exec playwright test --config=e2e/playwright.config.ts
           e2e/tests/auth-login.spec.ts
           e2e/tests/projects.spec.ts
           e2e/tests/members-wbs.spec.ts
@@ -85,5 +126,3 @@ jobs:
           e2e/tests/contracts-ipc.spec.ts
         env:
           CI: "true"
-          CELERY_TASK_ALWAYS_EAGER: "true"
-          AUDIT_LOG_ASYNC: "false"

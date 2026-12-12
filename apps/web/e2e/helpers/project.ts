@@ -1,4 +1,7 @@
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import type { Page } from "@playwright/test";
+import { E2E_USERS, getE2ECredentials } from "./auth";
 
 const API_BASE = "http://127.0.0.1:8000/api";
 
@@ -16,6 +19,32 @@ async function authHeaders(page: Page): Promise<Record<string, string>> {
     Authorization: `Bearer ${access}`,
     "Content-Type": "application/json",
   };
+}
+
+/**
+ * Add a distinct, project-scoped approver to a disposable E2E project.
+ * Use real API membership and authentication; never change separation-of-duties rules.
+ */
+export async function reportApproverHeaders(page: Page, projectId: string): Promise<Record<string, string>> {
+  const approver = await getE2ECredentials(page, E2E_USERS.approver);
+  const headers = await authHeaders(page);
+  if (headers.Authorization === `Bearer ${approver.access}`) {
+    throw new Error("Use the preparer session to assign a different report approver");
+  }
+  const roles = await page.request.get(`${API_BASE}/v1/roles/`, { headers });
+  if (!roles.ok()) throw new Error(`List E2E roles: ${roles.status()} ${await roles.text()}`);
+  const manager = ((await roles.json()) as { id: string; role_name: string }[])
+    .find((role) => role.role_name === "project_manager");
+  if (!manager) throw new Error("Missing seeded project_manager role");
+  const member = await page.request.post(`${API_BASE}/v1/projects/${projectId}/members/`, {
+    headers,
+    data: { user_id: approver.user.id, role_ids: [manager.id] },
+  });
+  if (!member.ok() && !(member.status() === 409
+    && (await member.json()).error?.code === "already_member")) {
+    throw new Error(`Assign E2E report approver: ${member.status()} ${await member.text()}`);
+  }
+  return { Authorization: `Bearer ${approver.access}`, "Content-Type": "application/json" };
 }
 
 /** Create a project via API (authenticated) and return its `/projects/{uuid}` base path. */
@@ -305,6 +334,31 @@ export async function createActivityViaApi(
 }
 
 /**
+ * Seed a legacy report for form/validation coverage. The legacy create endpoint
+ * was retired, so this fixture only uses the explicitly selected local test DB.
+ */
+export async function createLegacyReportFixture(page: Page, projectId: string): Promise<string> {
+  const database = new URL(process.env.DATABASE_URL ?? "postgres://localhost/");
+  if (!["127.0.0.1", "localhost"].includes(database.hostname)
+    || !["/ipcas_e2e", "/ipcas_test"].includes(database.pathname)) {
+    throw new Error("Legacy report fixture requires a disposable local E2E database");
+  }
+  const actor = await getE2ECredentials(page, E2E_USERS.admin);
+  const root = fileURLToPath(new URL("../../../..", import.meta.url));
+  return execFileSync("./apps/api/.venv/bin/python", ["apps/api/core/manage.py", "shell", "-c", [
+    "import os",
+    "from datetime import date",
+    "from field_reports.models import DailyReport",
+    "actor = os.environ['E2E_FIXTURE_ACTOR']",
+    "print(DailyReport.objects.create(project_id=os.environ['E2E_FIXTURE_PROJECT'], report_date=date(2025, 7, 17), created_by_id=actor, updated_by_id=actor, weather_condition='clear').pk)",
+  ].join("\n")], {
+    cwd: root,
+    encoding: "utf8",
+    env: { ...process.env, E2E_FIXTURE_PROJECT: projectId, E2E_FIXTURE_ACTOR: String(actor.user.id) },
+  }).trim();
+}
+
+/**
  * Ensure project daily summary for a date (auto-aggregation) and seed via specialty sub-report.
  * Returns the project daily report id. Blank POST /daily-reports/ is retired.
  */
@@ -376,7 +430,7 @@ export async function createDailyReportViaApi(
 
   const approveRes = await page.request.post(
     `${API_BASE}/v1/projects/${projectId}/units/${unit}/daily-reports/${unitReportId}/approve/`,
-    { headers },
+    { headers: await reportApproverHeaders(page, projectId) },
   );
   if (!approveRes.ok()) {
     throw new Error(

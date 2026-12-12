@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import { useOnlineStatus } from "@/app/hooks/useOnlineStatus";
 import {
-  createDailyReport,
+  type DailyReportDetail,
   type HeaderPayload,
   updateDailyReport,
 } from "@/app/lib/api/daily-reports";
@@ -11,6 +11,7 @@ import { queueReportHeader } from "@/app/lib/offlineWrite";
 export interface SaveHeaderResult {
   reportId: string;
   offline: boolean;
+  report?: DailyReportDetail;
 }
 
 /**
@@ -18,12 +19,12 @@ export interface SaveHeaderResult {
  * hits the API directly; when offline (or the request fails while the browser
  * reports offline) it falls back to the IndexedDB queue and returns a local id.
  */
-export function useDailyReportForm(projectId: string, reportId?: string) {
+export function useDailyReportForm(projectId: string, reportId: string) {
   const isOnline = useOnlineStatus();
 
   const saveHeader = useCallback(
     async (payload: HeaderPayload): Promise<SaveHeaderResult> => {
-      const goOffline = () => queueReportHeader(projectId, reportId ?? null, payload);
+      const goOffline = () => queueReportHeader(projectId, reportId, payload);
 
       if (!isOnline && isOfflineDBAvailable()) {
         const localId = await goOffline();
@@ -31,10 +32,8 @@ export function useDailyReportForm(projectId: string, reportId?: string) {
       }
 
       try {
-        const res = reportId
-          ? await updateDailyReport(projectId, reportId, payload)
-          : await createDailyReport(projectId, payload);
-        return { reportId: res.report_id, offline: false };
+        const res = await updateDailyReport(projectId, reportId, payload);
+        return { reportId: res.report_id, offline: false, report: res };
       } catch (err) {
         // If we dropped offline mid-request, queue instead of failing.
         if (typeof navigator !== "undefined" && !navigator.onLine && isOfflineDBAvailable()) {

@@ -6,6 +6,7 @@
  * deployed) never blocks the others.
  */
 import { apiJson } from "@/app/lib/api-client";
+import { asList, fetchProjectContractors } from "@/app/lib/api/central-data";
 import { fetchActivities } from "@/app/lib/api/activities";
 import { fetchProject } from "@/app/lib/api/projects";
 import { fetchWBSFlat } from "@/app/lib/api/wbs";
@@ -38,13 +39,6 @@ interface JobTitleDTO {
   [key: string]: unknown;
 }
 
-interface SubcontractorDTO {
-  id: string;
-  name?: string;
-  counterparty?: string;
-  [key: string]: unknown;
-}
-
 export async function warmProjectCache(projectId: string): Promise<void> {
   if (!isOfflineDBAvailable() || !projectId) return;
 
@@ -64,12 +58,9 @@ export async function warmProjectCache(projectId: string): Promise<void> {
       const rows = Array.isArray(data) ? data : (data.results ?? []);
       cacheManpowerTitles(rows as unknown as CachedManpowerTitle[]);
     }),
-    apiJson<SubcontractorDTO[] | { results: SubcontractorDTO[] }>(
-      `/${PATHS.API_PROJECTS}/${projectId}/contracts/`,
-    ).then((data) => {
-      const rows = Array.isArray(data) ? data : (data.results ?? []);
-      cacheSubcontractors(projectId, rows);
-    }),
+    fetchProjectContractors(projectId).then((data) =>
+      cacheSubcontractors(projectId, asList(data).map(({ id, name }) => ({ id, name }))),
+    ),
   ]);
 }
 

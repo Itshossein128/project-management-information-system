@@ -1,5 +1,3 @@
-import { useQuery } from "@tanstack/react-query";
-import { asList, fetchProjectContractors } from "@/app/lib/api/central-data";
 import type { DailyTabProps } from "./ActivityTab";
 import type { GridColumn, GridRow } from "./EditableGrid";
 import { InlineGridTab } from "./InlineGridTab";
@@ -10,17 +8,8 @@ export function LaborCampTab({
   report,
   readOnly,
   onChanged,
+  subcontractorOptions: contractorOptions,
 }: DailyTabProps) {
-  const contractorsQuery = useQuery({
-    queryKey: ["project-contractors", projectId],
-    queryFn: async () => asList(await fetchProjectContractors(projectId)),
-    enabled: Boolean(projectId),
-  });
-  const contractorOptions = (contractorsQuery.data ?? []).map((c) => ({
-    value: String(c.id),
-    label: c.name,
-  }));
-
   const columns: GridColumn[] = [
     { key: "connex_number", header: "شماره کانکس", width: "120px" },
     {

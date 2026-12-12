@@ -12,12 +12,10 @@ from rest_framework.test import APITestCase
 
 from events.publisher import EventPublisher, declare_topology, get_rabbitmq_url
 from events.topology import TOPIC_QUEUE_MAP
-from master_data.models import ProjectMember
 
 User = get_user_model()
 
 RABBITMQ_URL = os.environ.get('RABBITMQ_URL', '')
-MINIO_CONFIGURED = bool(os.environ.get('AWS_S3_ENDPOINT_URL'))
 
 
 def rabbitmq_available() -> bool:
@@ -69,9 +67,10 @@ class ProjectCreateEventIntegrationTests(APITestCase):
         self.user.groups.add(Group.objects.get(name='business-setup'))
         login = self.client.post(
             reverse('authentication:login'),
-            {'username': 'publisher', 'password': 'secure-pass-123'},
+            {'phone_number': self.user.mobile, 'password': 'secure-pass-123'},
             format='json',
         )
+        self.assertEqual(login.status_code, status.HTTP_200_OK)
         self.client.credentials(HTTP_AUTHORIZATION=f'Bearer {login.data["access"]}')
 
     def test_project_create_publishes_schedule_updated(self):

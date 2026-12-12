@@ -30,7 +30,7 @@ for the interpretation and clarification contract.
 
 Set `AUDIT_LOG_ASYNC=true` (default in Docker) to publish audit entries to RabbitMQ; the `worker` service persists them. Use `AUDIT_LOG_ASYNC=false` for synchronous audit writes (CI tests use this).
 
-Integration tests: `python manage.py test events authentication audit storage` (requires Postgres; RabbitMQ + MinIO for `*_integration` modules).
+Integration tests (from `apps/api/core`): `../.venv/bin/python -m pytest events authentication audit storage` (requires Postgres; RabbitMQ + MinIO for `*_integration` modules).
 
 Smoke test (full stack): `bash scripts/smoke-stack.sh` after `docker compose up`.
 

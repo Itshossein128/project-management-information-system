@@ -10,7 +10,7 @@ import { type DBSchema, type IDBPDatabase, openDB } from "idb";
 
 // Keep the historical IndexedDB name so existing offline caches stay readable.
 export const OFFLINE_DB_NAME = "ipcas-offline";
-export const OFFLINE_DB_VERSION = 4;
+export const OFFLINE_DB_VERSION = 5;
 
 export function normalizeWeatherValue(val: unknown): string {
   if (val === "sunny") return "clear";
@@ -441,6 +441,10 @@ export function initDB(): Promise<IDBPDatabase<VeloraDB>> {
             quarantine.createIndex("quarantined_at", "quarantined_at");
           }
         }
+        // Remove the old reference cache (contract IDs), not reports or queued operations.
+        if (oldVersion > 0 && oldVersion < 5) {
+          void transaction.objectStore("cached_subcontractors").clear();
+        }
       },
     }).catch((err) => {
       dbPromise = null;
@@ -647,6 +651,8 @@ export async function cacheSubcontractors(
 ): Promise<void> {
   const db = await getDB();
   const tx = db.transaction("cached_subcontractors", "readwrite");
+  const previous = await tx.store.index("project_id").getAllKeys(projectId);
+  await Promise.all(previous.map((id) => tx.store.delete(id)));
   await Promise.all(subs.map((sub) => tx.store.put({ ...sub, project_id: projectId })));
   await tx.done;
 }

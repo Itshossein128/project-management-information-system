@@ -19,6 +19,8 @@ export default defineConfig({
   outputDir: `${root}/test-results/project-activation`,
   use: {
     baseURL: "http://localhost:5173",
+    serviceWorkers: "block",
+    launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE },
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },
@@ -26,11 +28,13 @@ export default defineConfig({
     { name: "chromium-desktop", use: { ...devices["Desktop Chrome"] } },
     { name: "mobile-chrome", use: { ...devices["Pixel 5"] } },
   ],
+  // Serve built output; concurrent browser workers must not race Vite dependency optimization.
   webServer: {
-    command: "pnpm dev:web --host 127.0.0.1 --port 5173",
+    command: "pnpm --filter web build && pnpm --filter web start",
+    env: { HOST: "127.0.0.1", PORT: "5173" },
     cwd: root,
     url: "http://localhost:5173",
     reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
+    timeout: 180_000,
   },
 });

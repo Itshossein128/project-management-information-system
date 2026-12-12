@@ -321,7 +321,7 @@ export function ApprovalStatusBar({
                   );
                   toast.success(t("dailyReports.correctionDraftCreated"));
                   if (corr.result_report_id) {
-                    navigate(`/projects/${projectId}/daily-reports/${corr.result_report_id}/edit`);
+                    navigate(`/projects/${projectId}/daily-reports/${corr.result_report_id}/${report.is_auto_summary ? "view" : "edit"}`);
                   }
                 } catch (err) {
                   toast.error(err instanceof Error ? err.message : t("dailyReports.correctionRequestError"));
@@ -471,7 +471,7 @@ export function ApprovalStatusBar({
                         onClick={() =>
                           navigate(
                             `/projects/${projectId}/daily-reports/${v.report_id}/${
-                              v.is_locked || v.status === "approved" ? "view" : "edit"
+                              report.is_auto_summary || v.is_locked || v.status === "approved" ? "view" : "edit"
                             }`,
                           )
                         }
