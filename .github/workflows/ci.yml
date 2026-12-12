@@ -2,8 +2,7 @@ name: CI
 
 on:
   push:
-    # Verification branches run CI without matching the deploy trigger.
-    branches: [main, develop, "verify/**"]
+    branches: [main, develop]
     paths:
       - "apps/**"
       - "infra/**"

@@ -61,9 +61,9 @@ test.describe("Sprint 3 — Activities & Schedule Baseline", () => {
     const childOne = page.getByTestId("wbs-row-1.1");
     await childOne.hover();
     await childOne.getByRole("button", { name: /ویرایش|Edit/i }).click();
-    const renameInput = childOne.locator("input").first();
-    await renameInput.fill("Child One Renamed");
-    await renameInput.press("Enter");
+    const edit = page.getByTestId("wbs-edit-form-1.1");
+    await edit.locator("input[id^=wbs-name-input-]").fill("Child One Renamed");
+    await edit.getByRole("button", { name: /ذخیره|save/i }).click();
     await expect(page.getByText("Child One Renamed")).toBeVisible({
       timeout: 10_000,
     });
@@ -80,7 +80,7 @@ test.describe("Sprint 3 — Activities & Schedule Baseline", () => {
     page,
   }) => {
     const base = await createProjectViaApi(page);
-    await createRootWbs(page, base, { code: "1", name: "Act Root" });
+    const rootId = await createRootWbs(page, base, { code: "1", name: "Act Root" });
 
     await page.goto(`${base}/activities`);
     await expect(page.getByRole("heading", { name: /فعالیت/i }).first()).toBeVisible({
@@ -89,14 +89,13 @@ test.describe("Sprint 3 — Activities & Schedule Baseline", () => {
     await expectAppLoaded(page);
 
     async function createActivity(code: string, name: string) {
-      await page.getByRole("button", { name: /افزودن فعالیت/i }).click();
+      await page.getByTestId("add-activity-btn").click();
       await expect(page.getByText(/افزودن فعالیت/i).first()).toBeVisible();
       await page.locator("#act-code").fill(code);
       await page.locator("#act-name").fill(name);
       // Ensure a WBS option is selected
-      const wbsSelect = page.locator("select").filter({ has: page.locator("option") }).first();
-      const options = await wbsSelect.locator("option").count();
-      expect(options).toBeGreaterThan(0);
+      const wbsSelect = page.locator("select").filter({ has: page.locator(`option[value="${rootId}"]`) });
+      await wbsSelect.selectOption(rootId);
       await page.getByRole("button", { name: /^ذخیره$/i }).click();
       await expect(page.getByRole("button", { name: code })).toBeVisible({
         timeout: 15_000,
@@ -109,8 +108,8 @@ test.describe("Sprint 3 — Activities & Schedule Baseline", () => {
     const a1Row = page.locator("tr", { has: page.getByRole("button", { name: "A1" }) });
     await a1Row.getByRole("button", { name: /ارتباط/i }).click();
     await expect(page.getByText(/افزودن ارتباط/i).first()).toBeVisible();
-    const picker = page.locator("select").filter({ has: page.locator("option", { hasText: "A2" }) });
-    await picker.selectOption({ label: "A2 — Activity Two" });
+    await page.locator("#select-otherId").click();
+    await page.getByRole("option", { name: "A2 — Activity Two" }).click();
     await page.getByRole("button", { name: /^ذخیره$/i }).click();
     await expect(page.getByText(/افزودن ارتباط/i).first()).toBeHidden({
       timeout: 10_000,
@@ -119,8 +118,8 @@ test.describe("Sprint 3 — Activities & Schedule Baseline", () => {
     const a2Row = page.locator("tr", { has: page.getByRole("button", { name: "A2" }) });
     await a2Row.getByRole("button", { name: /ارتباط/i }).click();
     await expect(page.getByText(/افزودن ارتباط/i).first()).toBeVisible();
-    const picker2 = page.locator("select").filter({ has: page.locator("option", { hasText: "A1" }) });
-    await picker2.selectOption({ label: "A1 — Activity One" });
+    await page.locator("#select-otherId").click();
+    await page.getByRole("option", { name: "A1 — Activity One" }).click();
     await page.getByRole("button", { name: /^ذخیره$/i }).click();
     await expect(page.getByText(/حلقه|cycle/i)).toBeVisible({ timeout: 10_000 });
   });
@@ -135,28 +134,28 @@ test.describe("Sprint 3 — Activities & Schedule Baseline", () => {
 
     await page.getByTestId("msp-import-btn").click();
     await expect(
-      page.getByRole("heading", { name: /بارگذاری برنامه زمان‌بندی/i }),
+      page.getByRole("dialog", { name: /وارد کردن برنامه زمان‌بندی/i }),
     ).toBeVisible();
 
     const fixturePath = path.join(FIXTURES_DIR, "sample-msp.xml");
-    await page.locator('input[type="file"]').setInputFiles(fixturePath);
+    await page.getByTestId("msp-import-file").setInputFiles(fixturePath);
     await expect(page.getByText(/sample-msp\.xml/i)).toBeVisible();
 
     const previewResponse = page.waitForResponse(
       (r) => r.url().includes("/import/msp/preview/") && r.request().method() === "POST",
       { timeout: 30_000 },
     );
-    await page.getByRole("button", { name: /پیش‌نمایش/i }).click();
+    await page.getByRole("button", { name: "پیش‌نمایش", exact: true }).click();
     const preview = await previewResponse;
     expect(preview.ok(), `preview status ${preview.status()}`).toBeTruthy();
 
     await expect(page.getByText(/نحوه وارد کردن/i)).toBeVisible({ timeout: 15_000 });
-    await page.getByRole("button", { name: /وارد کردن/i }).click();
+    await page.getByRole("button", { name: "وارد کردن", exact: true }).click();
 
-    await expect(page.getByText(/وارد کردن با موفقیت انجام شد/i)).toBeVisible({
+    await expect(page.getByText("برنامه وارد شد.", { exact: true })).toBeVisible({
       timeout: 60_000,
     });
-    await page.getByRole("button", { name: /مشاهده WBS/i }).click();
+    await page.getByRole("button", { name: "مشاهده ساختار شکست", exact: true }).click();
     await expect(page.getByTestId("wbs-row-1")).toBeVisible({ timeout: 15_000 });
   });
 });

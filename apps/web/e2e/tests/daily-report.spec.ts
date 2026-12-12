@@ -471,7 +471,7 @@ test.describe("Daily reports — auto summary", () => {
     // Edit form badge + keyboard editing regression on numeric inputs.
     await page.goto(`${base}/daily-reports/${reportId}/edit`);
     await expect(page.getByTestId("daily-report-form")).toBeVisible({ timeout: 15_000 });
-    const unsetEditRow = page.locator("tbody tr").first();
+    const unsetEditRow = await activityRowFor("Qty Activity Unset");
     await expect(unsetEditRow.getByTestId("activity-quantity-editable")).toBeVisible();
     await expect(unsetEditRow.getByTestId("activity-quantity-editable").getByTestId("unset-quantity-badge")).toHaveText(UNSET_FA);
 
