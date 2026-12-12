@@ -38,6 +38,7 @@ export default defineConfig({
       cwd: "../../..",
       env: {
         ...process.env,
+        DJANGO_SETTINGS_MODULE: process.env.CI ? "config.settings_e2e" : (process.env.DJANGO_SETTINGS_MODULE ?? "config.settings"),
         CELERY_TASK_ALWAYS_EAGER: "true",
         AUDIT_LOG_ASYNC: "false",
         V2_OFFLINE_SYNC_ENABLED: "true",
