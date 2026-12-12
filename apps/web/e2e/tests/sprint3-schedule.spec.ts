@@ -82,6 +82,13 @@ test.describe("Sprint 3 — Activities & Schedule Baseline", () => {
     const base = await createProjectViaApi(page);
     const rootId = await createRootWbs(page, base, { code: "1", name: "Act Root" });
 
+    let releaseWbs!: () => void;
+    const wbsReady = new Promise<void>((resolve) => { releaseWbs = resolve; });
+    await page.route(/\/wbs\/flat\/(?:\?|$)/, async (route) => {
+      await wbsReady;
+      await route.continue();
+    });
+
     await page.goto(`${base}/activities`);
     await expect(page.getByRole("heading", { name: /فعالیت/i }).first()).toBeVisible({
       timeout: 20_000,
@@ -89,13 +96,18 @@ test.describe("Sprint 3 — Activities & Schedule Baseline", () => {
     await expectAppLoaded(page);
 
     async function createActivity(code: string, name: string) {
-      await page.getByTestId("add-activity-btn").click();
-      await expect(page.getByText(/افزودن فعالیت/i).first()).toBeVisible();
-      await page.locator("#act-code").fill(code);
-      await page.locator("#act-name").fill(name);
+      try {
+        await page.getByTestId("add-activity-btn").click();
+        await page.locator("#act-code").fill(code);
+        await page.locator("#act-name").fill(name);
+      } finally {
+        releaseWbs();
+      }
       // Ensure a WBS option is selected
       const wbsSelect = page.locator("select").filter({ has: page.locator(`option[value="${rootId}"]`) });
       await wbsSelect.selectOption(rootId);
+      await expect(page.locator("#act-code")).toHaveValue(code);
+      await expect(page.locator("#act-name")).toHaveValue(name);
       await page.getByRole("button", { name: /^ذخیره$/i }).click();
       await expect(page.getByRole("button", { name: code })).toBeVisible({
         timeout: 15_000,

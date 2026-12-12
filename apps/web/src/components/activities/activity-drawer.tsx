@@ -158,11 +158,19 @@ export function ActivityDrawer({
       setIsMilestone(false);
       setWorkingCalendarId("");
       setResponsibleId("");
-      setWbsId(wbsFlat[0]?.wbs_id ?? "");
+      setWbsId("");
       setStatus("not_started");
     }
     setWbsSearch("");
-  }, [isOpen, activity, wbsFlat]);
+  }, [isOpen, activity]);
+
+  const defaultWbsId = wbsFlat[0]?.wbs_id;
+  useEffect(() => {
+    // WBS may arrive after the user starts filling the drawer.
+    if (isOpen && !activity && defaultWbsId) {
+      setWbsId((current) => current || defaultWbsId);
+    }
+  }, [isOpen, activity, defaultWbsId]);
 
   const filteredWbs = useMemo(() => {
     const q = wbsSearch.trim().toLowerCase();
