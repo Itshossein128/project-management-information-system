@@ -13,16 +13,20 @@ def clear_ratelimit_cache():
 
 
 @pytest.mark.django_db
-def test_login_rate_limit_returns_429(api_client, user):
+@pytest.mark.parametrize(("language", "expected_detail"), [
+    ("en", "Too many requests. Please try again later."),
+    ("fa", "تعداد درخواست‌ها بیش از حد مجاز است. لطفاً بعداً دوباره تلاش کنید."),
+])
+def test_login_rate_limit_returns_429(api_client, user, language, expected_detail):
     url = reverse('authentication:login')
-    payload = {'phone_number': user.mobile, 'password': 'wrong-password'}
+    payload = {'login': user.mobile, 'password': 'wrong-password'}
 
     for _ in range(10):
-        api_client.post(url, payload, format='json', HTTP_ACCEPT_LANGUAGE='en')
+        api_client.post(url, payload, format='json')
 
-    response = api_client.post(url, payload, format='json', HTTP_ACCEPT_LANGUAGE='en')
+    response = api_client.post(url, payload, format='json', HTTP_ACCEPT_LANGUAGE=language)
     assert response.status_code == status.HTTP_429_TOO_MANY_REQUESTS
-    assert 'Too many requests' in response.json()['detail']
+    assert response.json()['detail'] == expected_detail
 
 
 @pytest.mark.django_db

@@ -79,10 +79,9 @@ Upload paths also reject path traversal in filenames (`..`, `/`, `\`); S3 keys u
 ```bash
 cd apps/api/core
 ../.venv/bin/python -m pytest
-# or: ../.venv/bin/python manage.py test <app>
 ```
 
-Integration tests (`*_integration.py`) need RabbitMQ + MinIO (Docker).
+Integration tests (`tests_integration.py`) need RabbitMQ + MinIO (Docker).
 
 ## References
 

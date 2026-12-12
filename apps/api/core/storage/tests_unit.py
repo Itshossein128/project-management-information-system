@@ -1,4 +1,5 @@
 import pytest
+from types import SimpleNamespace
 from unittest.mock import patch, MagicMock
 from django.urls import reverse
 from rest_framework import status
@@ -6,8 +7,8 @@ from rest_framework.test import APIClient
 
 from authentication.models import User
 from projects.models import Project
-from master_data.models import ProjectMember
-from storage.models import StoredFile
+from master_data.models import ProjectMember, ProjectMemberPermissionOverride
+from storage.models import StoredFile, StoredFileSource
 from storage.permissions import CanAccessStoredFile
 from storage.services import s3_client
 
@@ -41,7 +42,11 @@ def admin_client(api_client, admin_user):
 @pytest.fixture
 def project(db, user):
     proj = Project.objects.create(project_code="P01", project_name="Test Project")
-    ProjectMember.objects.create(project=proj, user=user, status='active')
+    member = ProjectMember.objects.create(project=proj, user=user, status='active')
+    for codename in ('view_documents', 'upload_documents'):
+        ProjectMemberPermissionOverride.objects.create(
+            member=member, permission_codename=codename, is_granted=True,
+        )
     return proj
 
 @pytest.fixture
@@ -52,6 +57,7 @@ def stored_file(db, project, user):
         s3_key="test/key",
         filename="test.txt",
         content_type="text/plain",
+        source=StoredFileSource.DOCUMENTS,
     )
 
 @pytest.mark.django_db
@@ -61,18 +67,20 @@ class TestCanAccessStoredFile:
         request = MagicMock(user=MagicMock(is_authenticated=False))
         assert not permission.has_permission(request, MagicMock())
 
-    def test_superuser(self, admin_user):
+    def test_superuser_without_project_membership_is_denied(self, admin_user, stored_file):
         permission = CanAccessStoredFile()
-        request = MagicMock(user=admin_user)
-        assert permission.has_permission(request, MagicMock())
+        request = SimpleNamespace(user=admin_user)
+        view = SimpleNamespace(kwargs={'file_id': stored_file.pk})
+        assert not permission.has_permission(request, view)
 
-    def test_admin_group(self, user):
+    def test_admin_group_without_project_membership_is_denied(self, other_user, stored_file):
         from django.contrib.auth.models import Group
         admin_group, _ = Group.objects.get_or_create(name='admin')
-        user.groups.add(admin_group)
+        other_user.groups.add(admin_group)
         permission = CanAccessStoredFile()
-        request = MagicMock(user=user)
-        assert permission.has_permission(request, MagicMock())
+        request = SimpleNamespace(user=other_user)
+        view = SimpleNamespace(kwargs={'file_id': stored_file.pk})
+        assert not permission.has_permission(request, view)
 
     def test_missing_file_id(self, user):
         permission = CanAccessStoredFile()

@@ -1,17 +1,15 @@
 import os
 import unittest
-import uuid
 
 import boto3
 from botocore.config import Config
 from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.contrib.auth.models import Group
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from master_data.models import ProjectMember
+from master_data.models import ProjectMember, ProjectMemberPermissionOverride
 from projects.models import Project
 
 User = get_user_model()
@@ -47,12 +45,17 @@ class StorageIntegrationTests(APITestCase):
             full_name='Uploader',
         )
         self.project = Project.objects.create(project_code='stor-001', project_name='Storage Test')
-        ProjectMember.objects.create(project=self.project, user=self.user, status='active')
+        member = ProjectMember.objects.create(project=self.project, user=self.user, status='active')
+        for codename in ('view_documents', 'upload_documents'):
+            ProjectMemberPermissionOverride.objects.create(
+                member=member, permission_codename=codename, is_granted=True,
+            )
         login = self.client.post(
             reverse('authentication:login'),
-            {'username': 'uploader', 'password': 'secure-pass-123'},
+            {'phone_number': self.user.mobile, 'password': 'secure-pass-123'},
             format='json',
         )
+        self.assertEqual(login.status_code, status.HTTP_200_OK)
         self.client.credentials(HTTP_AUTHORIZATION=f'Bearer {login.data["access"]}')
 
     def test_presigned_upload_round_trip(self):
