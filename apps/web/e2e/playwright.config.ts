@@ -13,6 +13,7 @@ export default defineConfig({
   reporter: [["list"], ["html", { outputFolder: "./reports", open: "never" }]],
   use: {
     baseURL: `http://127.0.0.1:${WEB_PORT}`,
+    launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE },
     trace: "on-first-retry",
     screenshot: "only-on-failure",
   },
@@ -43,7 +44,10 @@ export default defineConfig({
       },
     },
     {
-      command: "pnpm --filter web dev --host 127.0.0.1 --port 5173",
+      command: process.env.CI
+        ? "pnpm --filter web start"
+        : "pnpm --filter web dev --host 127.0.0.1 --port 5173",
+      env: { HOST: "127.0.0.1", PORT: String(WEB_PORT) },
       url: "http://127.0.0.1:5173/",
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,

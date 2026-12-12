@@ -53,10 +53,8 @@ jobs:
           if-no-files-found: ignore
 
   playwright:
-    # The legacy smoke suite has its own release/manual cadence. Develop PRs
-    # still run the browser regression job above.
     runs-on: ubuntu-latest
-    if: ${{ !github.event.pull_request.draft && github.base_ref != 'develop' }}
+    if: ${{ !github.event.pull_request.draft }}
     services:
       postgres:
         image: postgres:16-alpine

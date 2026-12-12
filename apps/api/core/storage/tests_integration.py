@@ -1,8 +1,10 @@
+from io import BytesIO
 import os
 import unittest
 
 import boto3
 from botocore.config import Config
+from PIL import Image
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.urls import reverse
@@ -59,9 +61,12 @@ class StorageIntegrationTests(APITestCase):
         self.client.credentials(HTTP_AUTHORIZATION=f'Bearer {login.data["access"]}')
 
     def test_presigned_upload_round_trip(self):
+        buffer = BytesIO()
+        Image.new('RGB', (1, 1), 'white').save(buffer, format='PNG')
+        image = buffer.getvalue()
         upload_response = self.client.post(
             reverse('file-upload-url', kwargs={'project_pk': self.project.id}),
-            {'filename': 'test.txt', 'content_type': 'text/plain'},
+            {'filename': 'test.png', 'content_type': 'image/png'},
             format='json',
         )
         self.assertEqual(upload_response.status_code, status.HTTP_200_OK)
@@ -72,16 +77,16 @@ class StorageIntegrationTests(APITestCase):
 
         request = urllib.request.Request(
             upload_url,
-            data=b'hello storage',
+            data=image,
             method='PUT',
-            headers={'Content-Type': 'text/plain'},
+            headers={'Content-Type': 'image/png'},
         )
         with urllib.request.urlopen(request) as response:
             self.assertIn(response.status, (200, 204))
 
         confirm = self.client.post(
             reverse('file-confirm', kwargs={'file_id': file_id}),
-            {'size_bytes': 13},
+            {'size_bytes': len(image)},
             format='json',
         )
         self.assertEqual(confirm.status_code, status.HTTP_200_OK)
@@ -97,4 +102,4 @@ class StorageIntegrationTests(APITestCase):
         )
         key = upload_response.data['s3_key']
         obj = s3.get_object(Bucket=settings.AWS_STORAGE_BUCKET_NAME, Key=key)
-        self.assertEqual(obj['Body'].read(), b'hello storage')
+        self.assertEqual(obj['Body'].read(), image)

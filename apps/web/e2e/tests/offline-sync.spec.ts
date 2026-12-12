@@ -13,6 +13,7 @@ import {
   createDailyReportViaApi,
   createProjectViaApi,
   createRootWbs,
+  reportApproverHeaders,
 } from "../helpers/project";
 
 test.describe("Offline sync — Sprint 5", () => {
@@ -76,17 +77,20 @@ test.describe("Offline sync — Sprint 5", () => {
       "Content-Type": "application/json",
     };
     const API_BASE = "http://127.0.0.1:8000/api";
-    await page.request.post(
-      `${API_BASE}/v1/projects/${projectId}/daily-reports/${reportId}/status/`,
-      { headers, data: { status: "approved" } },
-    );
+    const reportEndpoint = `${API_BASE}/v1/projects/${projectId}/daily-reports/${reportId}`;
+    const submit = await page.request.post(`${reportEndpoint}/submit/`, { headers });
+    expect(submit.ok(), await submit.text()).toBeTruthy();
+    const approve = await page.request.post(`${reportEndpoint}/approve/`, {
+      headers: await reportApproverHeaders(page, projectId),
+    });
+    expect(approve.ok(), await approve.text()).toBeTruthy();
 
     await page.goto(`${base}/daily-reports/${reportId}/view`);
     await expect(page.getByTestId("daily-report-summary-view")).toBeVisible({
       timeout: 15_000,
     });
 
-    await page.goto(`${base}/daily-reports/sync-conflicts`);
+    await page.goto(`${base}/sync-conflicts`);
     await expect(page.getByTestId("conflict-page-container")).toBeVisible({
       timeout: 15_000,
     });

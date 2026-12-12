@@ -8,8 +8,10 @@ import { E2E_USERS, loginAs } from "../helpers/auth";
 import {
   createActivityViaApi,
   createDailyReportViaApi,
+  createLegacyReportFixture,
   createProjectViaApi,
   createRootWbs,
+  reportApproverHeaders,
 } from "../helpers/project";
 
 const API_BASE = "http://127.0.0.1:8000/api";
@@ -50,6 +52,11 @@ const assertCautionStyle = async (badge: ReturnType<Page["locator"]>, dark: bool
 
 test.describe("Daily reports — auto summary", () => {
   test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      for (const id of ["daily-reports-list", "daily-report-view", "project-daily-report-form"]) {
+        localStorage.setItem(`tour_seen_${id}`, "true");
+      }
+    });
     await loginAs(page, E2E_USERS.admin);
   });
 
@@ -107,6 +114,9 @@ test.describe("Daily reports — auto summary", () => {
       timeout: 15_000,
     });
 
+    const submittedUrl = page.url();
+    await loginAs(page, E2E_USERS.approver);
+    await page.goto(submittedUrl);
     await page.getByTestId("report-approve-btn").click();
     await expect(page.getByTestId("report-status-badge")).toContainText(/قفل|تأیید|approved|locked/i, {
       timeout: 15_000,
@@ -185,7 +195,7 @@ test.describe("Daily reports — auto summary", () => {
 
     const approveSub = await page.request.post(
       `${API_BASE}/v1/projects/${projectId}/units/buildings/daily-reports/${sub.id}/approve/`,
-      { headers },
+      { headers: await reportApproverHeaders(page, projectId) },
     );
     expect(approveSub.ok()).toBeTruthy();
 
@@ -209,7 +219,7 @@ test.describe("Daily reports — auto summary", () => {
     expect(submitRes.ok()).toBeTruthy();
     const approveRes = await page.request.post(
       `${API_BASE}/v1/projects/${projectId}/daily-reports/${reportId}/approve/`,
-      { headers },
+      { headers: await reportApproverHeaders(page, projectId) },
     );
     expect(approveRes.ok()).toBeTruthy();
 
@@ -222,17 +232,22 @@ test.describe("Daily reports — auto summary", () => {
     const versionsPanel = page.getByTestId("report-versions-panel");
     await expect(versionsPanel).toBeVisible();
     await expect(versionsPanel).toContainText(/نسخه|Version/i);
-    await expect(versionsPanel).toContainText("Admin");
+    await expect(versionsPanel).toContainText("User project_manager");
     await expect(versionsPanel).toContainText(/ثبت اولیه|Initial submission/);
     await expect(versionsPanel).toContainText(/تأیید:\s*(?:۱۴۰\d|\d{4})|Approved:/i);
     await page.getByTestId("report-versions-btn").click();
 
     await page.getByTestId("report-correction-btn").click();
     await page.getByTestId("report-correction-reason").fill("اصلاح برای پوشش آزمون چرخه عمر گزارش");
+    const correctionPath = `/daily-reports/${reportId}/correction-requests/`;
+    const cancelCreated = page.waitForResponse((response) =>
+      response.url().endsWith(correctionPath) && response.request().method() === "POST",
+    );
     await page.getByTestId("report-correction-confirm-btn").click();
-    await expect(page).toHaveURL(new RegExp(`/daily-reports/.+/edit`));
-    const cancelDraftUrl = page.url();
-    const cancelDraftId = cancelDraftUrl.match(/daily-reports\/([^/]+)\/edit/)?.[1]!;
+    const cancelResponse = await cancelCreated;
+    expect(cancelResponse.status(), await cancelResponse.text()).toBe(201);
+    const cancelDraftId = (await cancelResponse.json()).result_report_id;
+    await expect(page).toHaveURL(`${base}/daily-reports/${cancelDraftId}/view`);
 
     let cancelledDraftRequested = false;
     const requestListener = (req: import("@playwright/test").Request) => {
@@ -256,10 +271,14 @@ test.describe("Daily reports — auto summary", () => {
     // T038: Full approved correction cycle with enriched version history lineage
     await page.getByTestId("report-correction-btn").click();
     await page.getByTestId("report-correction-reason").fill("اصلاح نهایی برای ثبت نسخه دوم");
+    const v2Created = page.waitForResponse((response) =>
+      response.url().endsWith(correctionPath) && response.request().method() === "POST",
+    );
     await page.getByTestId("report-correction-confirm-btn").click();
-    await expect(page).toHaveURL(new RegExp(`/daily-reports/.+/edit`));
-    const v2EditUrl = page.url();
-    const v2ReportId = v2EditUrl.match(/daily-reports\/([^/]+)\/edit/)?.[1]!;
+    const v2Response = await v2Created;
+    expect(v2Response.status(), await v2Response.text()).toBe(201);
+    const v2ReportId = (await v2Response.json()).result_report_id;
+    await expect(page).toHaveURL(`${base}/daily-reports/${v2ReportId}/view`);
 
     // T036: Assert lineage metadata while v2 is still an unapproved draft
     await page.getByTestId("report-versions-btn").click();
@@ -276,6 +295,9 @@ test.describe("Daily reports — auto summary", () => {
     await page.getByTestId("report-submit-btn").click();
     await expect(page.getByTestId("report-status-badge")).toContainText(/ارسال|submitted/i, { timeout: 15_000 });
 
+    const submittedUrl = page.url();
+    await loginAs(page, E2E_USERS.approver);
+    await page.goto(submittedUrl);
     await page.getByTestId("report-approve-btn").click();
     await expect(page.getByTestId("report-status-badge")).toContainText(/قفل|locked|تأیید|approved/i, { timeout: 15_000 });
 
@@ -283,7 +305,7 @@ test.describe("Daily reports — auto summary", () => {
     const vHistoryPanel = page.getByTestId("report-versions-panel");
     await expect(vHistoryPanel).toBeVisible();
     await expect(vHistoryPanel).toContainText(/نسخه 2|Version 2/i, { timeout: 15_000 });
-    await expect(vHistoryPanel).toContainText("Admin");
+    await expect(vHistoryPanel).toContainText("User project_manager");
     await expect(vHistoryPanel).toContainText("اصلاح نهایی برای ثبت نسخه دوم");
     await expect(vHistoryPanel).toContainText(/ثبت اولیه|Initial submission/);
     await expect(vHistoryPanel).toContainText(/نسخه فعلی|جاری|Current version/);
@@ -311,12 +333,29 @@ test.describe("Daily reports — auto summary", () => {
       quantity: 5,
     });
     await page.goto(`${base}/daily-reports/${reportId}/edit`);
-    await expect(page.getByTestId("daily-report-form")).toBeVisible({ timeout: 15_000 });
+    await expect(page).toHaveURL(`${base}/daily-reports/${reportId}/view`);
+    await expect(page.getByTestId("approval-status-bar")).toBeVisible();
     await expect(page.getByTestId("report-correction-cancel-btn")).toHaveCount(0);
   });
 
-  test("daily report lifecycle: unset and zero quantity presentation", async ({ page }) => {
-    const SCREENS_DIR = "../../specs/036-validation-codes-unset-semantics/screenshots";
+  test("legacy header autosaves and survives reloading the report from the API", async ({ page }) => {
+    const base = await createProjectViaApi(page);
+    const reportId = await createLegacyReportFixture(page, base.split("/").pop()!);
+    await page.goto(`${base}/daily-reports/${reportId}/edit`);
+    const notes = page.locator("textarea[name=general_notes]");
+    await expect(notes).toHaveValue("");
+    const saved = page.waitForResponse((response) =>
+      response.url().endsWith(`/daily-reports/${reportId}/`) && response.request().method() === "PATCH",
+    );
+    await notes.fill("Persisted report header");
+    const result = await saved;
+    expect(result.status(), await result.text()).toBe(200);
+    await page.reload();
+    await expect(notes).toHaveValue("Persisted report header");
+  });
+
+  test("daily report lifecycle: unset and zero quantity presentation", async ({ page }, testInfo) => {
+    const SCREENS_DIR = testInfo.outputPath("screenshots");
     test.setTimeout(120_000);
     const base = await createProjectViaApi(page);
     const projectId = base.split("/").pop()!;
@@ -328,11 +367,7 @@ test.describe("Daily reports — auto summary", () => {
       totalQuantity: 20,
     });
     const headers = await authHeaders(page);
-    const reportId = await createDailyReportViaApi(page, base, {
-      activityId,
-      activityDescription: "Qty Activity",
-      quantity: 0,
-    });
+    const reportId = await createLegacyReportFixture(page, projectId);
 
     // Full coverage of the three-state matrix (spec 036 quantity-ui contract):
     // 1 measured false + null (unset), 2 measured true + zero (numeric),
@@ -394,44 +429,43 @@ test.describe("Daily reports — auto summary", () => {
       },
     });
 
-    const rowFor = (scope: ReturnType<Page["getByTestId"]>, name: string) => scope.locator("tr", { hasText: name });
     // Edit-grid rows carry the description as an input value, not text;
     // match by display value via inputValue() (hasText cannot see input values).
-    const editRowFor = async (name: string): Promise<ReturnType<Page["locator"]>> => {
-      const rows = page.locator("tbody tr");
+    const activityRowFor = async (name: string): Promise<ReturnType<Page["locator"]>> => {
+      const rows = page.locator("tbody tr").filter({ has: page.locator("input[list]") });
+      await expect(rows.first()).toBeVisible();
       const rowCount = await rows.count();
       for (let i = 0; i < rowCount; i++) {
         const row = rows.nth(i);
         if ((await row.locator("input[list]").first().inputValue()) === name) return row;
       }
-      throw new Error(`Edit-grid row not found: ${name}`);
+      throw new Error(`Activity row not found: ${name}`);
     };
     const UNSET_FA = "ثبت‌نشده";
     const UNSET_EN = "Unset";
 
-    const checkSummaryCells = async (scope: ReturnType<Page["locator"]>, unsetText: string) => {
+    const checkReadOnlyCells = async (unsetText: string) => {
       const unsetRows = ["Qty Activity Unset", "Qty Activity Measured Null", "Qty Activity Legacy False Numeric"];
       for (const name of unsetRows) {
-        const row = rowFor(scope, name);
+        const row = await activityRowFor(name);
         await expect(row.getByTestId("unset-quantity-badge")).toBeVisible();
         await expect(row.getByTestId("unset-quantity-badge")).toHaveText(unsetText);
       }
       // Positive numeric: no badge, numeric value retained.
-      const positiveRow = rowFor(scope, "Qty Activity Positive");
+      const positiveRow = await activityRowFor("Qty Activity Positive");
       await expect(positiveRow.getByTestId("unset-quantity-badge")).toHaveCount(0);
-      await expect(positiveRow.locator("td").nth(7)).toHaveText(/^12\.5(?:0+)?$/);
+      await expect(positiveRow.getByTestId("activity-quantity-readonly")).toHaveText(/^12\.5(?:0+)?$/);
       // Explicit zero: no badge, recognizably numeric zero.
-      const zeroRow = rowFor(scope, "Qty Activity Zero");
+      const zeroRow = await activityRowFor("Qty Activity Zero");
       await expect(zeroRow.getByTestId("unset-quantity-badge")).toHaveCount(0);
-      await expect(zeroRow.locator("td").nth(7)).toHaveText(/^0(?:\.0+)?$/);
+      await expect(zeroRow.getByTestId("activity-quantity-readonly")).toHaveText(/^0(?:\.0+)?$/);
     };
 
     // Persian: exact per-cell labels.
     await page.goto(`${base}/daily-reports/${reportId}/view`);
-    await expect(page.getByTestId("daily-report-summary-view")).toBeVisible({ timeout: 15_000 });
-    const summaryView = page.getByTestId("daily-report-summary-view");
-    await checkSummaryCells(summaryView, UNSET_FA);
-    await assertCautionStyle(summaryView.getByTestId("unset-quantity-badge").first(), false);
+    await expect(page.getByTestId("approval-status-bar")).toBeVisible({ timeout: 15_000 });
+    await checkReadOnlyCells(UNSET_FA);
+    await assertCautionStyle(page.getByTestId("unset-quantity-badge").first(), false);
     await page.screenshot({ path: `${SCREENS_DIR}/summary-fa-light.png`, fullPage: true });
 
     // Edit form badge + keyboard editing regression on numeric inputs.
@@ -441,7 +475,7 @@ test.describe("Daily reports — auto summary", () => {
     await expect(unsetEditRow.getByTestId("activity-quantity-editable")).toBeVisible();
     await expect(unsetEditRow.getByTestId("activity-quantity-editable").getByTestId("unset-quantity-badge")).toHaveText(UNSET_FA);
 
-    const zeroEditRow = await editRowFor("Qty Activity Zero");
+    const zeroEditRow = await activityRowFor("Qty Activity Zero");
     await expect(zeroEditRow.getByTestId("activity-quantity-editable")).toHaveCount(0);
     const zeroInput = zeroEditRow.locator('input[type="number"]').last();
     await expect(zeroInput).toHaveValue(/^0(\.0+)?$/);
@@ -459,8 +493,8 @@ test.describe("Daily reports — auto summary", () => {
       localStorage.setItem("i18nextLng", "en");
     });
     await page.goto(`${base}/daily-reports/${reportId}/view`);
-    await expect(page.getByTestId("daily-report-summary-view")).toBeVisible({ timeout: 15_000 });
-    await checkSummaryCells(page.getByTestId("daily-report-summary-view"), UNSET_EN);
+    await expect(page.getByTestId("approval-status-bar")).toBeVisible({ timeout: 15_000 });
+    await checkReadOnlyCells(UNSET_EN);
     await page.screenshot({ path: `${SCREENS_DIR}/summary-en-light.png`, fullPage: true });
 
     // Dark theme check + screenshot.
@@ -471,7 +505,7 @@ test.describe("Daily reports — auto summary", () => {
     });
     await page.goto(`${base}/daily-reports/${reportId}/edit`);
     await expect(page.getByTestId("daily-report-form")).toBeVisible({ timeout: 15_000 });
-    const darkBadge = (await editRowFor("Qty Activity Measured Null")).getByTestId("unset-quantity-badge");
+    const darkBadge = (await activityRowFor("Qty Activity Measured Null")).getByTestId("unset-quantity-badge");
     const darkBadgeStyle = await darkBadge.evaluate((el) => {
       const cs = window.getComputedStyle(el);
       return { boxShadow: cs.boxShadow };
@@ -534,7 +568,7 @@ test.describe("Daily reports — auto summary", () => {
     expect(repairRes.ok()).toBeTruthy();
     const submitRes = await page.request.post(`${API_BASE}/v1/projects/${projectId}/daily-reports/${reportId}/submit/`, { headers });
     expect(submitRes.ok()).toBeTruthy();
-    const approveRes = await page.request.post(`${API_BASE}/v1/projects/${projectId}/daily-reports/${reportId}/approve/`, { headers });
+    const approveRes = await page.request.post(`${API_BASE}/v1/projects/${projectId}/daily-reports/${reportId}/approve/`, { headers: await reportApproverHeaders(page, projectId) });
     expect(approveRes.ok()).toBeTruthy();
 
     // Read-response fixture for the legacy state that supported writes normalize
@@ -586,11 +620,9 @@ test.describe("Daily reports — auto summary", () => {
           const label = locale === "fa" ? UNSET_FA : UNSET_EN;
           for (const surface of ["view", "edit"]) {
             await page.goto(`${base}/daily-reports/${reportId}/${surface}`);
-            await expect(page.getByTestId(surface === "view" ? "daily-report-summary-view" : "daily-report-form")).toBeVisible();
+            await expect(page.getByTestId(surface === "view" ? "approval-status-bar" : "daily-report-form")).toBeVisible();
             for (const item of cases) {
-              const cell = surface === "view"
-                ? page.getByTestId("summary-activities").locator("tr").filter({ has: page.getByRole("cell", { name: new RegExp(`(?:^|— )${item.name}$`) }) }).locator("td").nth(7)
-                : (await editRowFor(item.name)).getByTestId("activity-quantity-readonly");
+              const cell = (await activityRowFor(item.name)).getByTestId("activity-quantity-readonly");
               if (item.unset) {
                 await expect(cell.getByTestId("unset-quantity-badge")).toHaveText(label);
                 await assertCautionStyle(cell.getByTestId("unset-quantity-badge"), theme === "dark");
@@ -599,13 +631,9 @@ test.describe("Daily reports — auto summary", () => {
                 await expect(cell).toHaveText(String(item.quantity));
               }
             }
-            const quantityCell = surface === "view"
-              ? page.getByTestId("summary-activities").locator("tbody tr").first().locator("td").nth(7)
-              : page.getByTestId("activity-quantity-readonly").first();
+            const quantityCell = page.getByTestId("activity-quantity-readonly").first();
             await quantityCell.scrollIntoViewIfNeeded();
-            const table = surface === "view"
-              ? page.getByTestId("summary-activities")
-              : page.locator("table").filter({ has: page.getByTestId("activity-quantity-readonly") }).locator("..");
+            const table = page.locator("table").filter({ has: quantityCell }).locator("..");
             await table.screenshot({ path: `${SCREENS_DIR}/quantity-${surface}-${locale}-${theme}-${width}.png` });
           }
         }
@@ -616,9 +644,9 @@ test.describe("Daily reports — auto summary", () => {
 
   });
 
-  test("daily report summary: general activity quantity unset vs zero (no measured flag)", async ({ page }) => {
+  test("daily report summary: general activity quantity unset vs zero (no measured flag)", async ({ page }, testInfo) => {
     test.setTimeout(90_000);
-    const SCREENS_DIR = "../../specs/036-validation-codes-unset-semantics/screenshots";
+    const SCREENS_DIR = testInfo.outputPath("screenshots");
     const base = await createProjectViaApi(page);
     const projectId = base.split("/").pop()!;
     const wbsId = await createRootWbs(page, base, { code: "1", name: "DR Gen Root" });
@@ -681,7 +709,7 @@ test.describe("Daily reports — auto summary", () => {
       expect(submitRes.ok()).toBeTruthy();
       const approveRes = await page.request.post(
         `${API_BASE}/v1/projects/${projectId}/units/${cfg.unit}/daily-reports/${unitReport.id}/approve/`,
-        { headers },
+        { headers: await reportApproverHeaders(page, projectId) },
       );
       expect(approveRes.ok()).toBeTruthy();
     }
@@ -754,11 +782,7 @@ test.describe("Daily reports — auto summary", () => {
       totalQuantity: 30,
     });
     const headers = await authHeaders(page);
-    const reportId = await createDailyReportViaApi(page, base, {
-      activityId,
-      activityDescription: "Validation Base Row",
-      quantity: 0,
-    });
+    const reportId = await createLegacyReportFixture(page, projectId);
 
     // Two rows: one measured-but-unset (refuses submit), one explicit zero (valid).
     const patchRes = await page.request.patch(`${API_BASE}/v1/projects/${projectId}/daily-reports/${reportId}/`, {
@@ -888,11 +912,7 @@ test.describe("Daily reports — auto summary", () => {
       wbsId,
       totalQuantity: 15,
     });
-    const reportId = await createDailyReportViaApi(page, base, {
-      activityId,
-      activityDescription: "Feedback Base Row",
-      quantity: 0,
-    });
+    const reportId = await createLegacyReportFixture(page, projectId);
     const headers = await authHeaders(page);
 
     // Force the real refusal: measured-but-unset row on a live report.
@@ -941,7 +961,7 @@ test.describe("Daily reports — auto summary", () => {
       localStorage.setItem("i18nextLng", "fa");
     });
     await page.goto(`${base}/daily-reports/${reportId}/view`);
-    await expect(page.getByTestId("daily-report-summary-view")).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByTestId("approval-status-bar")).toBeVisible({ timeout: 15_000 });
     await expect(page.getByTestId("approval-status-bar")).toBeVisible();
     await page.getByTestId("report-submit-btn").click();
     await expect(
@@ -961,11 +981,7 @@ test.describe("Daily reports — auto summary", () => {
       wbsId,
       totalQuantity: 15,
     });
-    const reportId = await createDailyReportViaApi(page, base, {
-      activityId,
-      activityDescription: "UI Feedback Base Row",
-      quantity: 0,
-    });
+    const reportId = await createLegacyReportFixture(page, projectId);
 
     const SERVER_TEXT = "SERVER-ORIGINAL-fallback-proof";
     let currentPayload: { code: string; message: string } | null = null;
@@ -1024,10 +1040,10 @@ test.describe("Daily reports — auto summary", () => {
       ["rejection_reason_min_length_10", "Rejection reason must be at least 10 characters."],
       ["quantity_unset_invalid", "Work quantity must be specified; enter zero if no work was performed."],
     ];
+    await page.reload();
+    await expect(page.getByTestId("daily-report-form")).toBeVisible({ timeout: 15_000 });
     for (const [code, enText] of enExpectations) {
       currentPayload = { code, message: SERVER_TEXT };
-      await page.reload();
-      await expect(page.getByTestId("daily-report-form")).toBeVisible({ timeout: 15_000 });
       await page.getByTestId("report-submit-btn").click();
       await expect(
         page.locator('[role="alert"]').filter({ hasText: enText }),
@@ -1060,6 +1076,12 @@ test.describe("Daily reports — auto summary", () => {
     // Reject callback of the view surface resolves through the same resolver.
     // The report is submitted via the real API; the reject endpoint is mocked.
     const headers = await authHeaders(page);
+    const seed = await page.request.patch(`${API_BASE}/v1/projects/${projectId}/daily-reports/${reportId}/`, {
+      headers,
+      data: { activities: [{ row_number: 1, shift: "shift_1", activity_ref: activityId,
+        activity_description: "UI Feedback Base Row", unit: "m3", quantity: 0, quantity_measured: true }] },
+    });
+    expect(seed.ok(), await seed.text()).toBeTruthy();
     const submitRes = await page.request.post(`${API_BASE}/v1/projects/${projectId}/daily-reports/${reportId}/submit/`, { headers });
     expect(submitRes.ok()).toBeTruthy();
     await page.evaluate(() => {
@@ -1067,7 +1089,7 @@ test.describe("Daily reports — auto summary", () => {
       localStorage.setItem("i18nextLng", "fa");
     });
     await page.goto(`${base}/daily-reports/${reportId}/view`);
-    await expect(page.getByTestId("daily-report-summary-view")).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByTestId("approval-status-bar")).toBeVisible({ timeout: 15_000 });
     await expect(page.getByTestId("report-reject-btn")).toBeVisible();
 
     for (const surface of ["view", "edit"]) {
@@ -1077,11 +1099,11 @@ test.describe("Daily reports — auto summary", () => {
           localStorage.setItem("i18nextLng", locale);
         }, locale);
         const expectations = locale === "fa" ? faExpectations : enExpectations;
+        await page.goto(`${base}/daily-reports/${reportId}/${surface}`);
+        await page.getByTestId("report-reject-btn").click();
+        await page.getByTestId("report-reject-reason").fill("a valid reason for rendering");
         for (const [code, message] of [...expectations, ["unknown_workflow_code", SERVER_TEXT]]) {
           currentPayload = { code, message: SERVER_TEXT };
-          await page.goto(`${base}/daily-reports/${reportId}/${surface}`);
-          await page.getByTestId("report-reject-btn").click();
-          await page.getByTestId("report-reject-reason").fill("a valid reason for rendering");
           await page.getByTestId("report-reject-confirm-btn").click();
           await expect(page.locator('[role="alert"]').filter({ hasText: message })).toBeVisible();
           if (code !== "unknown_workflow_code") {

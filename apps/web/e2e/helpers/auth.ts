@@ -6,6 +6,7 @@ const API_BASE = "http://127.0.0.1:8000/api";
 export const E2E_USERS = {
   admin: { phone: "+10000000001", password: "devpass123" },
   visitor: { phone: "+10000000003", password: "devpass123" },
+  approver: { phone: "+10000000010", password: "devpass123" }, // project_manager seeded by seed_e2e
 } as const;
 
 const cachedTokens = new Map<
@@ -17,7 +18,7 @@ const cachedTokens = new Map<
   }
 >();
 
-export async function loginAs(
+export async function getE2ECredentials(
   page: Page,
   user: (typeof E2E_USERS)[keyof typeof E2E_USERS] = E2E_USERS.admin,
 ) {
@@ -45,6 +46,14 @@ export async function loginAs(
     };
     cachedTokens.set(user.phone, data);
   }
+  return data;
+}
+
+export async function loginAs(
+  page: Page,
+  user: (typeof E2E_USERS)[keyof typeof E2E_USERS] = E2E_USERS.admin,
+) {
+  const data = await getE2ECredentials(page, user);
   await page.goto("/login");
   await page.evaluate(
     ({ access, refresh, user }) => {
