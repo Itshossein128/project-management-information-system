@@ -317,21 +317,21 @@ export default function DailyReportsListPage() {
 
   return (
     <main
-      className='mx-auto w-full max-w-[1400px] space-y-5 px-4 py-5 sm:px-6'
+      className='w-full min-w-0 space-y-5 px-4 py-5 sm:px-6'
       data-testid="daily-reports-list"
     >
       <header className='overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm' data-tour='dr-list-header'>
         <div className='h-1 w-full bg-gradient-to-l from-safety-500 via-safety-600 to-brand-800' aria-hidden='true' />
-        <div className='space-y-3.5 p-4 sm:px-6 sm:py-4'>
-          <div className='flex flex-wrap items-center justify-between gap-3'>
-            <div className='flex min-w-0 flex-1 items-center gap-3.5'>
+        <div className='space-y-3.5 p-3.5 sm:px-6 sm:py-4'>
+          <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
+            <div className='flex min-w-0 flex-1 items-center gap-3'>
               <span
-                className='flex size-11 shrink-0 items-center justify-center rounded-2xl border border-safety-500/25 bg-safety-500/12 text-safety-700 shadow-2xs dark:text-safety-300'
+                className='flex size-10 shrink-0 items-center justify-center rounded-xl border border-safety-500/25 bg-safety-500/12 text-safety-700 shadow-2xs dark:text-safety-300 sm:size-11 sm:rounded-2xl'
                 aria-hidden='true'
               >
                 <ClipboardCheck className='size-5' />
               </span>
-              <div className='min-w-0'>
+              <div className='min-w-0 flex-1'>
                 <div className='flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground'>
                   <button
                     type='button'
@@ -342,7 +342,7 @@ export default function DailyReportsListPage() {
                     <span>پروژه</span>
                   </button>
                   <span aria-hidden='true'>/</span>
-                  <span>گزارش‌گیری و کنترل کارگاه</span>
+                  <span className='truncate'>گزارش‌گیری و کنترل کارگاه</span>
                 </div>
                 <h1 className='mt-0.5 truncate text-lg font-bold tracking-tight text-foreground sm:text-xl'>
                   {t("pages.dailyReports.title")}
@@ -350,7 +350,7 @@ export default function DailyReportsListPage() {
               </div>
             </div>
 
-            <div className='flex flex-wrap items-center gap-2'>
+            <div className='flex flex-wrap items-center gap-2 sm:shrink-0'>
               <div data-tour='dr-list-export-range'>
                 <Button
                   type='button'
@@ -360,7 +360,7 @@ export default function DailyReportsListPage() {
                   onClick={() => void exportRange()}
                   className='h-9 gap-1.5 rounded-xl border border-border/80 bg-background text-xs font-medium hover:bg-muted'
                 >
-                  <FileSpreadsheet aria-hidden='true' className='size-4 text-emerald-600 dark:text-emerald-400' />
+                  <FileSpreadsheet aria-hidden='true' className='size-4 text-success-600 dark:text-success-400' />
                   {t(`dailyReports.referenceHeader.${downloadingRange ? "downloading" : "rangeWorkbook"}`)}
                 </Button>
               </div>

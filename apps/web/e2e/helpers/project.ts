@@ -403,7 +403,6 @@ export async function createDailyReportViaApi(
           {
             row_number: 1,
             shift: "shift_1",
-            crew_name: "E2E crew",
             worker_count: 2,
             activity_description: opts.activityDescription ?? "E2E activity row",
             activity_ref: opts.activityId ?? null,

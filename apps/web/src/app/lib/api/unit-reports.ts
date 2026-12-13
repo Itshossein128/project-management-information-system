@@ -313,7 +313,6 @@ export interface UnitReportActivityRow {
   id: string;
   row_number: number;
   shift: string;
-  crew_name: string;
   foreman_count: number | null;
   worker_count: number | null;
   headcount: number | null;
@@ -329,21 +328,13 @@ export interface UnitReportActivityRow {
   floor: string | null;
   quantity: string | null;
   unit: string | null;
-  execution_percentage?: string | number | null;
   shift_hours?: string | number | null;
-  is_hydrostatic_tested?: boolean;
-  test_pressure_bar?: string | number | null;
-  test_duration_minutes?: number | null;
-  test_outcome?: string | null;
-  tested_segment?: string | null;
-  qc_inspection?: string | null;
   notes: string;
 }
 
 export interface UnitReportActivityPayload {
   row_number?: number;
   shift: string;
-  crew_name?: string;
   foreman_count?: number | null;
   worker_count?: number | null;
   activity_ref: string | null;
@@ -355,13 +346,7 @@ export interface UnitReportActivityPayload {
   floor?: string | null;
   quantity?: string | number | null;
   unit?: string | null;
-  execution_percentage?: string | number | null;
   shift_hours?: string | number | null;
-  is_hydrostatic_tested?: boolean;
-  test_pressure_bar?: string | number | null;
-  test_duration_minutes?: number | null;
-  test_outcome?: string | null;
-  tested_segment?: string | null;
   notes?: string;
 }
 

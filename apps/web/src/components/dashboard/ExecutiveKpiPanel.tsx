@@ -171,16 +171,35 @@ export function ExecutiveKpiPanel({
 
   if (visible.length === 0) return null;
 
+  const SECTION_ACCENT: Record<Section, string> = {
+    schedule: "bg-brand-600 dark:bg-brand-400",
+    cost: "bg-success-600 dark:bg-success-400",
+    cash: "bg-info-600 dark:bg-info-400",
+    alerts: "bg-safety-500 dark:bg-safety-400",
+  };
+
   return (
-    <section className="mb-8" data-testid="executive-kpi-panel">
-      <div className="mb-3 flex items-baseline justify-between gap-2">
-        <h2 className="text-lg font-semibold">{t("dashboard.executiveTitle")}</h2>
-        <span className="text-xs text-muted-foreground">{t("dashboard.asOf", { date: kpis.as_of })}</span>
+    <section className="mb-6" data-testid="executive-kpi-panel">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-section-title">{t("dashboard.executiveTitle")}</h2>
+        <span className="rounded-md bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground tabular-nums">
+          {t("dashboard.asOf", { date: kpis.as_of })}
+        </span>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         {visible.map((c) => (
-          <Link key={c.key} to={c.href} className="block transition hover:opacity-90">
-            <KPICard title={c.title} value={c.value} subtitle={c.subtitle} trend={c.trend} />
+          <Link
+            key={c.key}
+            to={c.href}
+            className="block h-full rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          >
+            <KPICard
+              title={c.title}
+              value={c.value}
+              subtitle={c.subtitle}
+              trend={c.trend}
+              accentClass={SECTION_ACCENT[c.section]}
+            />
           </Link>
         ))}
       </div>

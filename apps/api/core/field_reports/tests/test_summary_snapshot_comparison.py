@@ -20,8 +20,7 @@ def test_snapshot_source_comparison_detects_edit_and_preserves_approved_snapshot
         discipline='civil', status=SubReportStatus.SUBMITTED, created_by=user, updated_by=user,
     )
     row = DisciplineSubReportActivity.objects.create(
-        sub_report=source, row_number=1, shift='shift_1', crew_name='Crew',
-        activity_description='Original', quantity=5, unit='m2',
+        sub_report=source, row_number=1, shift='shift_1',        activity_description='Original', quantity=5, unit='m2',
     )
     snapshot = rebuild_daily_report_summary(project.id, day, user=user)
     assert build_aggregation_meta(project.id, day, snapshot)['snapshot_source_comparison'] == 'matching_fingerprint'

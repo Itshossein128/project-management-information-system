@@ -268,8 +268,6 @@ def compute_aggregation_fingerprints(config_id, sub_reports, *, preloaded_wareho
                     a.headcount,
                     str(a.quantity) if a.quantity is not None else '',
                     a.unit or '',
-                    str(a.execution_percentage) if a.execution_percentage is not None else '',
-                    a.crew_name or '',
                     str(a.contractor_ref_id) if a.contractor_ref_id else '',
                     a.parcel or '',
                     a.zone or '',
@@ -870,9 +868,11 @@ def rebuild_daily_report_summary(
                     quantity=row.quantity,
                     quantity_measured=row.quantity is not None,
                     unit=row.unit,
-                    execution_percentage=row.execution_percentage,
                     activity_ref=row.activity_ref,
-                    crew_name=row.crew_name or '',
+                    # Historical daily-report crew column kept; unit activities no longer carry crew_name.
+                    crew_name='',
+                    # Historical daily-report % column kept; unit activities no longer carry execution_percentage.
+                    execution_percentage=None,
                     contractor_ref=row.contractor_ref,
                     notes=row.notes or '',
                     source_sub_report=sr,
@@ -892,9 +892,9 @@ def rebuild_daily_report_summary(
                 act_obj.quantity = row.quantity
                 act_obj.quantity_measured = row.quantity is not None
                 act_obj.unit = row.unit
-                act_obj.execution_percentage = row.execution_percentage
+                act_obj.execution_percentage = None
                 act_obj.activity_ref = row.activity_ref
-                act_obj.crew_name = row.crew_name or ''
+                act_obj.crew_name = ''
                 act_obj.contractor_ref = row.contractor_ref
                 act_obj.notes = row.notes or ''
                 act_obj.source_sub_report = sr

@@ -52,7 +52,7 @@ def test_nine_successes_one_invalid_and_blocked_dependent(project, user, unit):
         'payload': {
             'row_number': 1, 'shift': 'shift_1', 'activity_ref': str(activity.id),
             'activity_description': 'bad quantity', 'contractor_ref': str(contractor.id),
-            'crew_name': 'Crew A', 'quantity': -1,
+            'quantity': -1,
         },
     }
     blocked = {

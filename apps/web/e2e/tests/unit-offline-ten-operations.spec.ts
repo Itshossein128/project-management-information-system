@@ -97,9 +97,9 @@ test.describe("US3 — ten operations (T034)", () => {
         };
         await module.saveOperation(header);
         const rows = [
-          ["activities", { row_number: 1, shift: "shift_1", activity_ref: activityId, activity_description: "activity-1", contractor_ref: contractorId, crew_name: "A" }],
-          ["activities", { row_number: 2, shift: "shift_1", activity_ref: activityId, activity_description: "activity-2", contractor_ref: contractorId, crew_name: "A" }],
-          ["activities", { row_number: 3, shift: "shift_1", activity_ref: activityId, activity_description: "activity-3", contractor_ref: contractorId, crew_name: "A" }],
+          ["activities", { row_number: 1, shift: "shift_1", activity_ref: activityId, activity_description: "activity-1", contractor_ref: contractorId }],
+          ["activities", { row_number: 2, shift: "shift_1", activity_ref: activityId, activity_description: "activity-2", contractor_ref: contractorId }],
+          ["activities", { row_number: 3, shift: "shift_1", activity_ref: activityId, activity_description: "activity-3", contractor_ref: contractorId }],
           ["labor", { labor_category: "direct", job_title: "Mason", present_count: 1 }],
           ["labor", { labor_category: "direct", job_title: "Mason", present_count: 2 }],
           ["labor", { labor_category: "direct", job_title: "Mason", present_count: 3 }],

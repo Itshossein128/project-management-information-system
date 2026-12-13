@@ -49,8 +49,7 @@ def test_create_edit_delete_chain_replays_without_duplicate_rows(project, user, 
         'base_revision': None, 'depends_on': [create_report['operation_id']],
         'payload': {
             'row_number': 1, 'shift': 'shift_1', 'activity_ref': str(activity.id),
-            'activity_description': 'first pour', 'contractor_ref': str(contractor.id), 'crew_name': 'Crew A',
-        },
+            'activity_description': 'first pour', 'contractor_ref': str(contractor.id),        },
     }
     created = post(client, project, [create_row, create_report])
     assert created.status_code == 200, created.content

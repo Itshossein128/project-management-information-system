@@ -48,7 +48,6 @@ async function approveBuildingsActivityReport(
           {
             row_number: 1,
             shift: "shift_1",
-            crew_name: "Crew Alpha",
             worker_count: 4,
             activity_ref: activityId,
             activity_description: "Sections grid activity",

@@ -98,10 +98,10 @@ export function DataTable<T>({
       </div>
 
       {/* Desktop (>= sm): table */}
-      <div className="hidden overflow-x-auto rounded-xl border border-border/80 bg-card shadow-[var(--shadow-card)] sm:block">
+      <div className="hidden overflow-x-auto rounded-2xl border border-border/85 bg-card shadow-[var(--shadow-card)] sm:block">
         <table className="w-full min-w-[640px] text-sm">
           <thead>
-            <tr className="border-b border-border/80 bg-muted/40">
+            <tr className="border-b border-border/80 bg-muted/45">
               {columns.map((col) => (
                 <th
                   key={col.key}
@@ -117,7 +117,7 @@ export function DataTable<T>({
               <tr
                 key={rowKey(row)}
                 className={cn(
-                  "border-b border-border/60 transition-colors duration-150 last:border-0",
+                  "border-b border-border/60 transition-colors duration-150 last:border-0 hover:bg-muted/40 dark:hover:bg-muted/25",
                   onRowClick &&
                     "cursor-pointer hover:bg-brand-50/60 dark:hover:bg-brand-950/30",
                 )}

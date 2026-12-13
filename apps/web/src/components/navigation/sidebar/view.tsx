@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import { X } from "lucide-react";
 import { useAuth } from "@/app/contexts/auth-context";
 import { cn } from "@/app/lib/utils";
+import { BrandMark } from "@/components/BrandMark";
 import { useTranslation } from "react-i18next";
 import { useNavigation } from "../hooks/useNavigation";
 import { SidebarItem } from "./components/sidebarItem";
@@ -24,11 +25,12 @@ export const Sidebar = ({ className, onClose }: SidebarProps) => {
     >
       <div id="container-sidebarBrand" className="flex shrink-0 items-center gap-3 border-b border-sidebar-border px-5 py-3">
         <Link to="/projects" className="flex min-w-0 flex-1 items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring" aria-label={t("nav.sidebarProjects")}>
-          <span id="text-sidebarBrandMark" className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-600 to-safety-700 font-semibold text-white shadow-sm" aria-hidden="true">V</span>
-          <span className="min-w-0">
-            <span id="text-sidebarBrandTitle" className="block text-lg font-bold">{t("common.brandName", { defaultValue: "Velora" })}</span>
-            <span className="block text-xs text-muted-foreground">{t("nav.workspaceSubtitle")}</span>
-          </span>
+          <BrandMark
+            size="lg"
+            markId="text-sidebarBrandMark"
+            titleId="text-sidebarBrandTitle"
+            subtitle={t("nav.workspaceSubtitle")}
+          />
         </Link>
         {onClose ? <button type="button" onClick={onClose} aria-label={t("nav.closeMenu")} className="flex size-11 shrink-0 items-center justify-center rounded-lg hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"><X className="size-5" aria-hidden="true" /></button> : null}
       </div>

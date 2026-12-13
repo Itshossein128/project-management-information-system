@@ -257,7 +257,7 @@ export function DataTable<TData>({
       >
         <table
           id={`grid-${name}`}
-          className="w-full min-w-0 border-collapse text-sm sm:min-w-[480px]"
+          className="w-full min-w-[540px] border-collapse text-sm"
         >
           <thead>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -279,7 +279,7 @@ export function DataTable<TData>({
                             ? "none"
                             : undefined
                     }
-                    className="px-3 py-2 text-start text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:px-4 sm:py-3"
+                    className="whitespace-nowrap px-3 py-2 text-start text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:px-4 sm:py-3"
                   >
                     {header.isPlaceholder ? null : header.column.getCanSort() ? (
                       <button

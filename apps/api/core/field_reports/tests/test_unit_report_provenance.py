@@ -198,9 +198,8 @@ class TestSectionProvenance:
         assert derived.headcount == 5
         assert derived.foreman_count == 1
         assert derived.worker_count == 4
-        assert derived.crew_name == 'Crew'
+        assert derived.crew_name == ''
         assert derived.contractor_ref == contractor
-        assert derived.crew_name != derived.contractor_ref.name
         assert derived.notes == 'با جرثقیل'
 
         # Exactly one provenance row linking back to the source unit row.
@@ -218,7 +217,7 @@ class TestSectionProvenance:
         # Serialized view keeps crew/contractor distinct and exposes provenance.
         data = DailyReportDetailSerializer(summary, context=self._request(project, user)).data
         row = next(a for a in data['activities'] if a['is_derived'])
-        assert row['crew_name'] == 'Crew'
+        assert row['crew_name'] == ''
         assert row['contractor'] == 'پارسیان'
         assert row['headcount'] == 5
         assert row['parcel'] == 'P-7'

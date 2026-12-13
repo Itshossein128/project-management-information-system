@@ -254,7 +254,6 @@ def add_activity(sub_report, *, description='Activity', shift='shift_1', workers
         sub_report=sub_report,
         row_number=sub_report.activities.count() + 1,
         shift=shift,
-        crew_name='Crew',
         foreman_count=None,
         worker_count=workers,
         zone=zone,

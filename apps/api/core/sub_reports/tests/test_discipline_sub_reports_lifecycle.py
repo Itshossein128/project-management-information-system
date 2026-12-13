@@ -68,77 +68,6 @@ def mechanical_sub_report(db, project, user):
 
 
 # ---------------------------------------------------------------------------
-# US1: Execution Percentage Validation
-# ---------------------------------------------------------------------------
-
-@pytest.mark.django_db
-class TestExecutionPercentage:
-    def test_valid_execution_percentages_saved(self, auth_client, project, buildings_sub_report, project_activity, contractor):
-        url = f'/api/v1/projects/{project.id}/units/buildings/daily-reports/{buildings_sub_report.id}/activities/'
-        payload = {
-            'shift': 'shift_1',
-            'crew_name': 'Civil Crew 1',
-            'foreman_count': 1,
-            'worker_count': 4,
-            'activity_ref': str(project_activity.id),
-            'activity_description': 'Concrete pouring slab 1',
-            'contractor_ref': str(contractor.id),
-            'quantity': '25.0000',
-            'unit': 'متر مکعب',
-            'execution_percentage': '15.50',
-        }
-        res = auth_client.post(url, payload, format='json')
-        assert res.status_code == status.HTTP_201_CREATED
-        row = DisciplineSubReportActivity.objects.get(id=res.data[0]['id'])
-        assert row.execution_percentage == Decimal('15.50')
-
-    def test_null_execution_percentage_allowed(self, auth_client, project, buildings_sub_report, project_activity, contractor):
-        url = f'/api/v1/projects/{project.id}/units/buildings/daily-reports/{buildings_sub_report.id}/activities/'
-        payload = {
-            'shift': 'shift_1',
-            'crew_name': 'Civil Crew 1',
-            'activity_ref': str(project_activity.id),
-            'activity_description': 'Preparation work',
-            'contractor_ref': str(contractor.id),
-            'execution_percentage': None,
-        }
-        res = auth_client.post(url, payload, format='json')
-        assert res.status_code == status.HTTP_201_CREATED
-        row = DisciplineSubReportActivity.objects.get(id=res.data[0]['id'])
-        assert row.execution_percentage is None
-
-    def test_boundary_percentages_accepted(self, auth_client, project, buildings_sub_report, project_activity, contractor):
-        url = f'/api/v1/projects/{project.id}/units/buildings/daily-reports/{buildings_sub_report.id}/activities/'
-        for val in ['0.00', '100.00']:
-            payload = {
-                'shift': 'shift_1',
-                'crew_name': 'Crew',
-                'activity_ref': str(project_activity.id),
-                'activity_description': f'Test {val}',
-                'contractor_ref': str(contractor.id),
-                'execution_percentage': val,
-            }
-            res = auth_client.post(url, payload, format='json')
-            assert res.status_code == status.HTTP_201_CREATED
-
-    def test_out_of_range_percentage_rejected(self, auth_client, project, buildings_sub_report, project_activity, contractor):
-        url = f'/api/v1/projects/{project.id}/units/buildings/daily-reports/{buildings_sub_report.id}/activities/'
-        for bad_val in ['-5.00', '105.00', '100.01']:
-            payload = {
-                'shift': 'shift_1',
-                'crew_name': 'Crew',
-                'activity_ref': str(project_activity.id),
-                'activity_description': f'Bad {bad_val}',
-                'contractor_ref': str(contractor.id),
-                'execution_percentage': bad_val,
-            }
-            res = auth_client.post(url, payload, format='json')
-            assert res.status_code in (status.HTTP_400_BAD_REQUEST, status.HTTP_422_UNPROCESSABLE_ENTITY)
-            res_str = str(res.data)
-            assert 'percent_must_be_between_0_and_100' in res_str
-
-
-# ---------------------------------------------------------------------------
 # US2: Empty Sub-Report Submission Guard
 # ---------------------------------------------------------------------------
 
@@ -159,7 +88,6 @@ class TestEmptySubReportSubmission:
             sub_report=buildings_sub_report,
             row_number=1,
             shift='shift_1',
-            crew_name='Crew 1',
             activity_ref=project_activity,
             activity_description='Work done',
             contractor_ref=contractor,
@@ -194,102 +122,6 @@ class TestMechanicalMaterials:
 
 
 # ---------------------------------------------------------------------------
-# US5: Hydrostatic Testing & QC Linkage
-# ---------------------------------------------------------------------------
-
-@pytest.mark.django_db
-class TestHydrostaticTesting:
-    def test_hydrostatic_outcome_uses_canonical_values(self, auth_client, project, mechanical_sub_report, project_activity, contractor):
-        url = f'/api/v1/projects/{project.id}/units/mechanical/daily-reports/{mechanical_sub_report.id}/activities/'
-        payload = {
-            'shift': 'shift_1',
-            'crew_name': 'Plumbing Crew',
-            'activity_ref': str(project_activity.id),
-            'activity_description': 'Piping installation test line',
-            'contractor_ref': str(contractor.id),
-            'is_hydrostatic_tested': True,
-            'test_pressure_bar': '6.50',
-            'test_duration_minutes': 120,
-            'test_outcome': 'PASSED',
-            'tested_segment': 'Riser R-1',
-        }
-        res = auth_client.post(url, payload, format='json')
-        assert res.status_code == status.HTTP_201_CREATED
-        assert res.data[0]['test_outcome'] == 'PASSED'
-
-        payload['test_outcome'] = 'pass'
-        res = auth_client.post(url, payload, format='json')
-        assert res.status_code in (status.HTTP_400_BAD_REQUEST, status.HTTP_422_UNPROCESSABLE_ENTITY)
-
-    def test_invalid_pressure_rejected(self, auth_client, project, mechanical_sub_report, project_activity, contractor):
-        url = f'/api/v1/projects/{project.id}/units/mechanical/daily-reports/{mechanical_sub_report.id}/activities/'
-        payload = {
-            'shift': 'shift_1',
-            'crew_name': 'Plumbing Crew',
-            'activity_ref': str(project_activity.id),
-            'activity_description': 'Piping with bad pressure',
-            'contractor_ref': str(contractor.id),
-            'is_hydrostatic_tested': True,
-            'test_pressure_bar': '-2.00',
-        }
-        res = auth_client.post(url, payload, format='json')
-        assert res.status_code in (status.HTTP_400_BAD_REQUEST, status.HTTP_422_UNPROCESSABLE_ENTITY)
-        assert 'invalid_test_pressure_value' in str(res.data)
-
-    def test_untested_activity_accepts_null_hydrostatic_fields(
-        self, auth_client, project, mechanical_sub_report, project_activity, contractor,
-    ):
-        """Clients may send null for unset hydrostatic fields when testing is off."""
-        url = f'/api/v1/projects/{project.id}/units/mechanical/daily-reports/{mechanical_sub_report.id}/activities/'
-        payload = {
-            'shift': 'shift_1',
-            'crew_name': 'Crew A',
-            'activity_ref': str(project_activity.id),
-            'activity_description': 'Foundation pour without hydrostatic test',
-            'contractor_ref': str(contractor.id),
-            'worker_count': 1,
-            'is_hydrostatic_tested': False,
-            'test_pressure_bar': None,
-            'test_duration_minutes': None,
-            'test_outcome': None,
-            'tested_segment': None,
-        }
-        res = auth_client.post(url, payload, format='json')
-        assert res.status_code == status.HTTP_201_CREATED, res.data
-        row = res.data[0]
-        assert row['is_hydrostatic_tested'] is False
-        assert row['test_outcome'] in ('', None)
-        assert row['tested_segment'] in ('', None)
-
-    def test_hydrostatic_test_passed_creates_qc_inspection_on_submit(
-        self, auth_client, project, mechanical_sub_report, project_activity, contractor, user
-    ):
-        act = DisciplineSubReportActivity.objects.create(
-            sub_report=mechanical_sub_report,
-            row_number=1,
-            shift='shift_1',
-            crew_name='Plumbing Crew',
-            activity_ref=project_activity,
-            activity_description='Plumbing installation test line',
-            contractor_ref=contractor,
-            quantity=Decimal('30.0'),
-            unit='m',
-            is_hydrostatic_tested=True,
-            test_pressure_bar=Decimal('6.50'),
-            test_duration_minutes=120,
-            test_outcome='PASSED',
-            tested_segment='Riser R-1',
-        )
-        url = f'/api/v1/projects/{project.id}/units/mechanical/daily-reports/{mechanical_sub_report.id}/submit/'
-        res = auth_client.post(url, format='json')
-        assert res.status_code == status.HTTP_200_OK
-        act.refresh_from_db()
-        assert act.qc_inspection is not None
-        assert act.qc_inspection.project_id == project.id
-        assert '6.50' in act.qc_inspection.description or 'Riser R-1' in act.qc_inspection.description
-
-
-# ---------------------------------------------------------------------------
 # US6: Subcontractor Crew Labor Hours Rollup
 # ---------------------------------------------------------------------------
 
@@ -301,7 +133,6 @@ class TestSubcontractorLaborRollup:
         url = f'/api/v1/projects/{project.id}/units/mechanical/daily-reports/{mechanical_sub_report.id}/activities/'
         payload = {
             'shift': 'shift_1',
-            'crew_name': 'نفر شرکت',
             'activity_ref': str(project_activity.id),
             'activity_description': 'Company maintenance work',
             'contractor_ref': None,
@@ -322,7 +153,6 @@ class TestSubcontractorLaborRollup:
             sub_report=mechanical_sub_report,
             row_number=1,
             shift='shift_1',
-            crew_name='Plumbing Crew',
             activity_ref=project_activity,
             activity_description='Plumbing installation',
             contractor_ref=contractor,

@@ -137,7 +137,6 @@ class TestMigrationMappingAndAccounting:
             sub_report=rep,
             row_number=1,
             shift='day',
-            crew_name='Crew A',
             activity_description='Foundation pour',
         )
         dar = DepartmentActivityRecord.objects.create(
@@ -235,8 +234,7 @@ class TestCollisionAndQuarantine:
             submitted_at=t1,
         )
         DisciplineSubReportActivity.objects.create(
-            sub_report=rep1, row_number=1, shift='day', crew_name='Civil Crew',
-            activity_description='Concrete pour',
+            sub_report=rep1, row_number=1, shift='day',            activity_description='Concrete pour',
         )
 
         # rep2 (finishing -> buildings) approved later (winner)
@@ -251,8 +249,7 @@ class TestCollisionAndQuarantine:
             approved_at=t2,
         )
         DisciplineSubReportActivity.objects.create(
-            sub_report=rep2, row_number=1, shift='day', crew_name='Finishing Crew',
-            activity_description='Drywall installation',
+            sub_report=rep2, row_number=1, shift='day',            activity_description='Drywall installation',
         )
 
         migrate_legacy_sub_reports(project_id=project.id)
@@ -317,10 +314,10 @@ class TestCollisionAndQuarantine:
         )
         # Give distinct content so they are not exact duplicates
         DisciplineSubReportActivity.objects.create(
-            sub_report=rep_a, row_number=1, shift='day', crew_name='A', activity_description='Act A',
+            sub_report=rep_a, row_number=1, shift='day', activity_description='Act A',
         )
         DisciplineSubReportActivity.objects.create(
-            sub_report=rep_b, row_number=1, shift='day', crew_name='B', activity_description='Act B',
+            sub_report=rep_b, row_number=1, shift='day', activity_description='Act B',
         )
 
         expected_winner_id = max(rep_a.id, rep_b.id, key=lambda i: str(i))

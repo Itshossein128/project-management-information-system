@@ -270,7 +270,7 @@ def submit_unit_report(report, *, user, unit=None, enforce_permission=False):
             'امکان ارسال گزارش خالی وجود ندارد؛ حداقل یک ردیف فعالیت یا کارکرد وارد نمایید',
             'cannot_submit_empty_sub_report',
         )
-    from sub_reports.services.qc_linkage import link_declared_concrete_sampling, link_hydrostatic_tests
+    from sub_reports.services.qc_linkage import link_declared_concrete_sampling
     from field_reports.services.hse_incident_notifications import (
         ensure_hse_notifications_for_report,
     )
@@ -278,7 +278,6 @@ def submit_unit_report(report, *, user, unit=None, enforce_permission=False):
 
     try:
         link_declared_concrete_sampling(locked, user)
-        link_hydrostatic_tests(locked, user)
     except SectionContractError as exc:
         raise UnitReportError(str(exc), exc.codes[0] if exc.codes else 'section_contract_violation')
     ensure_hse_notifications_for_report(locked, user)

@@ -292,7 +292,8 @@
   --info-foreground: var(--palette-neutral-0);
 
   --border: var(--palette-neutral-200);
-  --input: var(--palette-neutral-300);
+  /* WCAG 1.4.11 >= 3:1 non-text contrast against --card (white) */
+  --input: oklch(0.65 0.016 250);
   --ring: var(--palette-brand-500);
 
   --overlay: oklch(0.18 0.02 250 / 0.5);
@@ -355,7 +356,8 @@
   --info-foreground: var(--palette-neutral-950);
 
   --border: oklch(1 0 0 / 0.12);
-  --input: oklch(1 0 0 / 0.18);
+  /* WCAG 1.4.11 >= 3:1 non-text contrast against --card (neutral-900) */
+  --input: oklch(1 0 0 / 0.24);
   --ring: var(--palette-brand-300);
 
   --overlay: oklch(0.05 0 0 / 0.7);
@@ -551,7 +553,73 @@
     transition-duration: var(--duration-fast);
   }
 
+  /* -------------------------------------------------
+     AUTH PAGES & FORM FEEDBACK PATTERNS
+     Spec: design-system/pages/auth.md
+  -------------------------------------------------- */
+  .auth-shell {
+    @apply relative isolate flex min-h-svh flex-col items-center bg-background px-4 pb-8;
+  }
 
+  .auth-card {
+    @apply relative my-auto w-full max-w-[27.5rem] overflow-hidden rounded-2xl border border-border/90 bg-card text-card-foreground;
+    box-shadow: var(--shadow-lg);
+    animation: fade-in-up var(--duration-slow) var(--ease-emphasized) both;
+  }
+
+  .auth-title {
+    font-size: var(--text-auth-title);
+    font-weight: 700;
+    letter-spacing: var(--tracking-tight);
+    line-height: var(--leading-tight);
+    @apply text-foreground;
+  }
+
+  .auth-alert {
+    @apply flex items-start gap-2.5 rounded-lg border border-destructive/30 bg-destructive/10 px-3.5 py-3 text-sm leading-relaxed text-destructive [overflow-wrap:anywhere];
+  }
+
+  .field-error {
+    @apply flex items-start gap-1.5 text-xs font-medium leading-relaxed text-destructive [overflow-wrap:anywhere];
+  }
+
+  .field-hint {
+    @apply text-xs leading-relaxed text-muted-foreground;
+  }
+
+  .auth-switch-prompt {
+    @apply mt-1 flex w-full flex-wrap items-center justify-center gap-x-1.5 gap-y-1 border-t border-border/60 pt-4 text-center text-sm text-muted-foreground;
+  }
+
+  .auth-switch-link {
+    @apply inline-flex items-center rounded-md px-1.5 py-1.5 -mx-1 font-semibold text-primary underline-offset-4 transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card;
+  }
+
+  /* -------------------------------------------------
+     UNIFIED VELORA WORKSPACE SURFACES
+     Shared across Projects, Portfolio, and Dashboard
+     Spec: design-system/pages/projects.md
+  -------------------------------------------------- */
+  .velora-surface {
+    @apply rounded-2xl border border-border/85 bg-card text-card-foreground;
+    box-shadow: var(--shadow-card);
+  }
+
+  .velora-kpi-card {
+    @apply relative overflow-hidden rounded-2xl border border-border/85 bg-card p-4 text-card-foreground transition-[border-color,box-shadow] sm:p-5;
+    box-shadow: var(--shadow-card);
+    transition-duration: var(--duration-normal);
+  }
+
+  .velora-kpi-card:hover {
+    @apply border-brand-300/80 dark:border-brand-700/70;
+    box-shadow: var(--shadow-md);
+  }
+
+  .velora-chip-link {
+    @apply inline-flex min-h-10 items-center gap-2 rounded-xl border border-border/85 bg-card px-3.5 py-2 text-sm font-medium text-foreground shadow-2xs transition-[border-color,background-color,color,box-shadow] hover:border-brand-300 hover:bg-brand-50/60 hover:text-primary dark:hover:border-brand-700 dark:hover:bg-brand-950/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background;
+    transition-duration: var(--duration-fast);
+  }
 }
 
 /* -------------------------------------------------
@@ -823,6 +891,14 @@ button {
     color: var(--muted-foreground);
   }
 
+  [dir="rtl"] .unit-activities-table-region tbody tr[data-testid="unit-activity-row"] td {
+    direction: rtl;
+  }
+
+  [dir="ltr"] .unit-activities-table-region tbody tr[data-testid="unit-activity-row"] td {
+    direction: ltr;
+  }
+
   .unit-activities-table-region tbody tr[data-testid="unit-activity-row"] td {
     position: static !important;
     display: flex;
@@ -835,6 +911,11 @@ button {
     background: transparent !important;
     text-align: end;
     white-space: normal;
+  }
+
+  .unit-activities-table-region tbody tr[data-testid="unit-activity-row"] td > * {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
   }
 
   .unit-activities-table-region tbody tr[data-testid="unit-activity-row"] td:last-child {
@@ -877,6 +958,4 @@ button {
   .unit-activities-table-region tbody tr[data-testid="unit-activity-row"] td:nth-child(12)::before { content: var(--col-label-12); }
   .unit-activities-table-region tbody tr[data-testid="unit-activity-row"] td:nth-child(13)::before { content: var(--col-label-13); }
   .unit-activities-table-region tbody tr[data-testid="unit-activity-row"] td:nth-child(14)::before { content: var(--col-label-14); }
-  .unit-activities-table-region tbody tr[data-testid="unit-activity-row"] td:nth-child(15)::before { content: var(--col-label-15); }
-  .unit-activities-table-region tbody tr[data-testid="unit-activity-row"] td:nth-child(16)::before { content: var(--col-label-16); }
 }

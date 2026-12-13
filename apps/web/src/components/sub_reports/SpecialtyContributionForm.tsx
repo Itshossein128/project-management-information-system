@@ -24,7 +24,6 @@ const emptyPayload = (): SpecialtyContributionPayload => ({
     {
       row_number: 1,
       shift: "shift_1",
-      crew_name: "",
       activity_description: "",
       worker_count: 1,
     },
@@ -81,7 +80,6 @@ export function SpecialtyContributionForm({ onSubmit, loading }: Props) {
     | undefined;
   const activity = form.activities[0] as {
     activity_description?: string;
-    crew_name?: string;
     worker_count?: number;
   };
 
@@ -150,18 +148,6 @@ export function SpecialtyContributionForm({ onSubmit, loading }: Props) {
           />
         </FieldRow>
         <div className='grid gap-2 sm:grid-cols-2'>
-          <FieldRow label='گروه'>
-            <input
-              className={inputClass}
-              value={activity.crew_name ?? ""}
-              onChange={(e) =>
-                setForm((f) => ({
-                  ...f,
-                  activities: [{ ...f.activities[0], crew_name: e.target.value }],
-                }))
-              }
-            />
-          </FieldRow>
           <FieldRow label='نفرات'>
             <input
               type='number'

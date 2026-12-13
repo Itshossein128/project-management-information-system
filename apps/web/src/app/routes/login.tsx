@@ -9,12 +9,14 @@ import {
   PasswordInput,
 } from "@/components/form";
 import { AuthPage } from "@/components/layout/auth-page";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Loader2 } from "lucide-react";
+import { AlertCircle, Loader2 } from "lucide-react";
 import { Link, redirect, useNavigate, useSearchParams } from "react-router";
 import { useAuth } from "src/app/contexts/auth-context";
 import { getAccessTokenFromRequest } from "src/app/lib/auth-storage";
+
+type LoginField = "phone_number" | "password";
 
 export async function loader({ request }: { request: Request }) {
   // Client: do not trust localStorage alone — AuthProvider validates the session and
@@ -37,8 +39,12 @@ export default function Login() {
   const [phoneNumber, setPhoneNumber] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<LoginField, string>>>({});
   const [submitting, setSubmitting] = useState(false);
   const [interactive, setInteractive] = useState(false);
+
+  const phoneRef = useRef<HTMLInputElement>(null);
+  const passwordRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => setInteractive(true), []);
 
@@ -48,9 +54,37 @@ export default function Login() {
     }
   }, [isLoading, isAuthenticated, navigate, redirectTo]);
 
+  function validateField(field: LoginField, value: string): string | undefined {
+    if (field === "phone_number" && !value.trim()) {
+      return t("login.identityRequired");
+    }
+    if (field === "password" && !value) {
+      return t("login.passwordRequired");
+    }
+    return undefined;
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+
+    const nextErrors: Partial<Record<LoginField, string>> = {};
+    const phoneErr = validateField("phone_number", phoneNumber);
+    const passErr = validateField("password", password);
+    if (phoneErr) nextErrors.phone_number = phoneErr;
+    if (passErr) nextErrors.password = passErr;
+
+    if (Object.keys(nextErrors).length > 0) {
+      setFieldErrors(nextErrors);
+      if (nextErrors.phone_number) {
+        phoneRef.current?.focus();
+      } else if (nextErrors.password) {
+        passwordRef.current?.focus();
+      }
+      return;
+    }
+
+    setFieldErrors({});
     setSubmitting(true);
     try {
       const identity = phoneNumber.trim();
@@ -69,74 +103,131 @@ export default function Login() {
 
   if (isAuthenticated) {
     return (
-      <div className='flex min-h-svh items-center justify-center p-4'>
+      <div className="flex min-h-svh items-center justify-center p-4">
         <Loader2
-          className='h-8 w-8 animate-spin text-muted-foreground'
-          aria-hidden='true'
+          className="h-8 w-8 animate-spin text-muted-foreground"
+          aria-hidden="true"
         />
-        <span className='sr-only'>{t("login.signingIn")}</span>
+        <span className="sr-only">{t("login.signingIn")}</span>
       </div>
     );
   }
 
   return (
     <AuthPage>
-      <CardHeader>
-        <h1 className="text-2xl font-bold tracking-tight">{t("login.title")}</h1>
-        <CardDescription>{t("login.description")}</CardDescription>
+      <CardHeader className="space-y-1.5">
+        <h1 className="auth-title">{t("login.title")}</h1>
+        <CardDescription className="leading-relaxed">
+          {t("login.description")}
+        </CardDescription>
       </CardHeader>
-      <form method="post" onSubmit={handleSubmit} aria-busy={busy}>
-        <CardContent className='flex flex-col gap-4'>
+      <form method="post" onSubmit={handleSubmit} aria-busy={busy} noValidate>
+        <CardContent className="flex flex-col gap-4">
           {error && (
-            <p className='text-sm text-destructive' role='alert' data-testid='login-global-error'>
-              {error}
-            </p>
+            <div
+              className="auth-alert"
+              role="alert"
+              aria-live="assertive"
+              data-testid="login-global-error"
+            >
+              <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              <span>{error}</span>
+            </div>
           )}
-          <div className='grid gap-2'>
-            <Label htmlFor='login-phone'>{t("login.identity")}</Label>
+          <div className="grid gap-1.5">
+            <Label htmlFor="login-phone">{t("login.identity")}</Label>
             <Input
-              id='login-phone' data-testid='login-phone-input'
-              name='phone_number'
-              dir='ltr'
-              autoCapitalize='none'
+              ref={phoneRef}
+              id="login-phone"
+              data-testid="login-phone-input"
+              name="phone_number"
+              dir="ltr"
+              autoCorrect="off"
+              autoCapitalize="none"
               spellCheck={false}
-              type='text'
+              enterKeyHint="next"
+              type="text"
               disabled={!interactive || busy}
-              autoComplete='username'
+              autoComplete="username"
               maxLength={60}
               placeholder={t("login.phonePlaceholder")}
+              aria-invalid={Boolean(fieldErrors.phone_number)}
+              aria-describedby={
+                fieldErrors.phone_number ? "error-login-phone" : undefined
+              }
               value={phoneNumber}
-              onChange={(e) => setPhoneNumber(e.target.value)}
+              onChange={(e) => {
+                const nextVal = e.target.value;
+                setPhoneNumber(nextVal);
+                if (error) setError(null);
+                if (fieldErrors.phone_number && !validateField("phone_number", nextVal)) {
+                  setFieldErrors((prev) => ({ ...prev, phone_number: undefined }));
+                }
+              }}
               required
             />
+            {fieldErrors.phone_number && (
+              <p id="error-login-phone" className="field-error" role="alert">
+                <AlertCircle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+                <span>{fieldErrors.phone_number}</span>
+              </p>
+            )}
           </div>
-          <div className='grid gap-2'>
+          <div className="grid gap-1.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <Label htmlFor="login-password">{t("common.password")}</Label>
-              <Link to="/forgot-password" className="rounded py-1 text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring">
+              <Link
+                to="/forgot-password"
+                className="inline-flex items-center rounded-md px-1.5 py-1.5 -mx-1 text-sm font-medium text-primary underline-offset-4 transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+              >
                 {t("login.forgotPassword")}
               </Link>
             </div>
             <PasswordInput
-              id='login-password' data-testid='login-password-input'
-              name='password'
+              ref={passwordRef}
+              id="login-password"
+              data-testid="login-password-input"
+              name="password"
+              enterKeyHint="done"
               disabled={!interactive || busy}
+              aria-invalid={Boolean(fieldErrors.password)}
+              aria-describedby={
+                fieldErrors.password ? "error-login-password" : undefined
+              }
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(e) => {
+                const nextVal = e.target.value;
+                setPassword(nextVal);
+                if (error) setError(null);
+                if (fieldErrors.password && !validateField("password", nextVal)) {
+                  setFieldErrors((prev) => ({ ...prev, password: undefined }));
+                }
+              }}
               required
             />
+            {fieldErrors.password && (
+              <p id="error-login-password" className="field-error" role="alert">
+                <AlertCircle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+                <span>{fieldErrors.password}</span>
+              </p>
+            )}
           </div>
         </CardContent>
-        <CardFooter className='flex flex-col gap-2'>
-          <Button type='submit' data-testid='login-submit-btn' className='w-full' disabled={busy || !interactive}>
+        <CardFooter className="flex flex-col gap-3">
+          <Button
+            type="submit"
+            data-testid="login-submit-btn"
+            className="w-full"
+            disabled={busy || !interactive}
+          >
             {busy && (
-              <Loader2 className='h-4 w-4 animate-spin' aria-hidden='true' />
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
             )}
             {busy ? t("login.signingIn") : t("common.signIn")}
           </Button>
-          <p className="mt-3 text-center text-sm text-muted-foreground">
-            {t("login.noAccount")}{" "}
-            <Link to="/register" className="rounded font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring">
+          <p className="auth-switch-prompt">
+            <span>{t("login.noAccount")}</span>
+            <Link to="/register" className="auth-switch-link">
               {t("login.registerLink")}
             </Link>
           </p>

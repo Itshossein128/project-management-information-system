@@ -530,7 +530,7 @@ export function DepartmentPage({ slug }: DepartmentPageProps) {
         defaultDate={urlDate || undefined}
       />
       <main
-        className="mx-auto w-full max-w-[1400px] space-y-5 px-4 py-5 sm:px-6"
+        className="w-full min-w-0 space-y-4 px-3 py-4 sm:space-y-5 sm:px-6 sm:py-5"
         id="container-businessDepartmentMain"
       >
         {(() => {
@@ -542,16 +542,16 @@ export function DepartmentPage({ slug }: DepartmentPageProps) {
               className="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm"
             >
               <div className={`h-1 w-full bg-gradient-to-l ${meta.topBarClass}`} aria-hidden="true" />
-              <div className="space-y-3.5 p-4 sm:px-6 sm:py-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex min-w-0 flex-1 items-center gap-3.5">
+              <div className="space-y-3.5 p-3.5 sm:px-6 sm:py-4">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex min-w-0 flex-1 items-center gap-3">
                     <span
-                      className={`flex size-11 shrink-0 items-center justify-center rounded-2xl border shadow-2xs ${meta.accentClass}`}
+                      className={`flex size-10 shrink-0 items-center justify-center rounded-xl border shadow-2xs sm:size-11 sm:rounded-2xl ${meta.accentClass}`}
                       aria-hidden="true"
                     >
                       <DeptIcon className="size-5" />
                     </span>
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
                         <Button
                           id="button-backFromDepartmentToBusiness"
@@ -643,7 +643,7 @@ export function DepartmentPage({ slug }: DepartmentPageProps) {
         {!reportVersion && <section
           id="container-departmentActivityLog"
           data-tour="department-activity-log"
-          className="space-y-4 rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6"
+          className="space-y-4 rounded-2xl border border-border bg-card p-3.5 shadow-sm sm:p-6"
           aria-labelledby="text-departmentActivityLogTitle"
         >
           <div

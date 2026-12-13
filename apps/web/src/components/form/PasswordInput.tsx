@@ -31,7 +31,10 @@ function PasswordInput({
         dir="ltr"
         type={visible ? "text" : "password"}
         autoComplete="current-password"
-        className={cn("pe-10", className)}
+        autoCorrect="off"
+        autoCapitalize="none"
+        spellCheck={false}
+        className={cn("pe-11", className)}
         {...props}
       />
       <Tooltip>

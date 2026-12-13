@@ -8,8 +8,8 @@ export const buildMechanicalTour: DepartmentTourBuilder = ({ isFa }) => [
         ? "واحد تأسیسات مکانیکی (MEP)"
         : "Mechanical & MEP Department",
       description: isFa
-        ? "این بخش مرکز ثبت و پایش روزانه عملیات تأسیسات مکانیکی پروژه شامل لوله‌کشی آب و فاضلاب، تهویه مطبوع (HVAC)، موتورخانه، آزمون‌های فشار و گزارش‌های تحلیلی است."
-        : "This workspace is the hub for daily mechanical & MEP operations, covering plumbing, HVAC, mechanical rooms, pressure testing, and progress reporting.",
+        ? "این بخش مرکز ثبت و پایش روزانه عملیات تأسیسات مکانیکی پروژه شامل لوله‌کشی آب و فاضلاب، تهویه مطبوع (HVAC)، موتورخانه و گزارش‌های تحلیلی است."
+        : "This workspace is the hub for daily mechanical & MEP operations, covering plumbing, HVAC, mechanical rooms, and progress reporting.",
       side: "bottom",
       align: "start",
     },
@@ -31,11 +31,11 @@ export const buildMechanicalTour: DepartmentTourBuilder = ({ isFa }) => [
     element: "#tab-unitReportSection-activities",
     popover: {
       title: isFa
-        ? "فعالیت‌های اجرایی و آزمون هیدرواستاتیک"
-        : "Executed Activities & Hydrostatic Tests",
+        ? "فعالیت‌های اجرایی"
+        : "Executed Activities",
       description: isFa
-        ? "فعالیت‌های اجرایی متصل به برنامه زمان‌بندی (WBS)، شیفت کاری، متراژ اجرا شده و مشخصات آزمون فشار هیدرواستاتیک (فشار به بار، مدت آزمون، مقطع تست‌شده و نتیجه قبولی/رد) را در این تب ثبت کنید."
-        : "Log WBS-linked mechanical activities, shift and crew headcounts, executed quantities, and hydrostatic pressure test results (pressure in bar, duration, tested segment, and pass/fail outcome).",
+        ? "فعالیت‌های اجرایی متصل به برنامه زمان‌بندی (WBS)، شیفت کاری، نیروی انسانی و متراژ اجرا شده را در این تب ثبت کنید."
+        : "Log WBS-linked mechanical activities, shift and crew headcounts, and executed quantities in this tab.",
       side: "bottom",
       align: "start",
     },

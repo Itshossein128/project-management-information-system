@@ -67,8 +67,7 @@ def test_each_section_create_is_targeted_and_empty_payload_does_not_replace(proj
     rows = [
         op(local_report_id, 'activity', {
             'row_number': 1, 'shift': 'shift_1', 'activity_ref': str(activity.id),
-            'activity_description': 'kept activity', 'contractor_ref': str(contractor.id), 'crew_name': 'Crew A',
-        }, [header['operation_id']]),
+            'activity_description': 'kept activity', 'contractor_ref': str(contractor.id),        }, [header['operation_id']]),
         op(local_report_id, 'labor', {
             'labor_category': 'direct', 'job_title': 'Mason', 'present_count': 2,
         }, [header['operation_id']]),

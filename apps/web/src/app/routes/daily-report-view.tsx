@@ -244,19 +244,19 @@ export default function DailyReportViewPage() {
   };
 
   return (
-    <main className='mx-auto w-full max-w-[1400px] space-y-5 px-4 py-5 sm:px-6'>
+    <main className='w-full min-w-0 space-y-5 px-4 py-5 sm:px-6'>
       <header className='overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm' data-tour='dr-view-header'>
         <div className='h-1 w-full bg-gradient-to-l from-safety-500 via-safety-600 to-brand-800' aria-hidden='true' />
-        <div className='space-y-3.5 p-4 sm:px-6 sm:py-4'>
-          <div className='flex flex-wrap items-center justify-between gap-3'>
-            <div className='flex min-w-0 flex-1 items-center gap-3.5'>
+        <div className='space-y-3.5 p-3.5 sm:px-6 sm:py-4'>
+          <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
+            <div className='flex min-w-0 flex-1 items-center gap-3'>
               <span
-                className='flex size-11 shrink-0 items-center justify-center rounded-2xl border border-safety-500/25 bg-safety-500/12 text-safety-700 shadow-2xs dark:text-safety-300'
+                className='flex size-10 shrink-0 items-center justify-center rounded-xl border border-safety-500/25 bg-safety-500/12 text-safety-700 shadow-2xs dark:text-safety-300 sm:size-11 sm:rounded-2xl'
                 aria-hidden='true'
               >
                 <FileText className='size-5' />
               </span>
-              <div className='min-w-0'>
+              <div className='min-w-0 flex-1'>
                 <div className='flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground'>
                   <button
                     type='button'

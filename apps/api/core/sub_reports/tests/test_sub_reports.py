@@ -22,7 +22,6 @@ def _create_sub_report(auth_client, sub_reports_base):
                     'row_number': 1,
                     'activity_description': 'دیوار',
                     'shift': 'shift_1',
-                    'crew_name': 'نفر شرکت',
                     'quantity': '10',
                     'unit': 'm2',
                 }

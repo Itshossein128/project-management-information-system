@@ -72,9 +72,12 @@ def test_expand_preserves_historical_data_and_backfills_tokens(project, user):
                                         is_current=True, supersedes_id=prior.pk,
                                         linked_daily_report_id=daily.pk, form_code='correction',
                                         created_by_id=user.pk)
-        activity = Activity.objects.create(sub_report_id=current.pk, row_number=1, shift='day',
-                                           crew_name='Crew', activity_description='Existing work',
-                                           quantity='1.2500', notes='preserve note')
+        # Historical schema at BASE still requires crew_name (dropped in 0020).
+        activity = Activity.objects.create(
+            sub_report_id=current.pk, row_number=1, shift='day',
+            crew_name='Crew', activity_description='Existing work',
+            quantity='1.2500', notes='preserve note',
+        )
         labor = Labor.objects.create(sub_report_id=current.pk, labor_category='worker',
                                      job_title='Mason', present_count=3)
         material = Material.objects.create(sub_report_id=current.pk, material_description='Cement',

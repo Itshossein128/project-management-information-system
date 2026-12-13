@@ -46,9 +46,6 @@ def submit_sub_report(sub_report, user):
             code='cannot_submit_empty_sub_report',
         )
 
-    from sub_reports.services.qc_linkage import link_hydrostatic_tests
-    link_hydrostatic_tests(sub_report, user)
-
     sub_report.status = SubReportStatus.SUBMITTED
     sub_report.submitted_by = user
     sub_report.submitted_at = timezone.now()

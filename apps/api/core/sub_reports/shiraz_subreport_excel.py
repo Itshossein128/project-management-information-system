@@ -2,9 +2,9 @@
 
 Generates trade-specific sub-report spreadsheets adhering to Shiraz templates:
 - FILE 5 (Civil / Buildings):
-  Includes columns: ردیف, شیفت, پیمانکار/اکیپ, استادکار, کارگر, قطعه, بلوک, طبقه, شرح فعالیت, واحد, مقدار, درصد اجرا (formatted 0.0%).
+  Includes columns: ردیف, شیفت, پیمانکار/اکیپ, استادکار, کارگر, قطعه, بلوک, طبقه, شرح فعالیت, واحد, مقدار.
 - FILE 6 (Electrical):
-  Includes columns: ردیف, شیفت, نام اکیپ/پیمانکار, استادکار, کارگر, بلوک, طبقه, شرح فعالیت, واحد, مقدار (strictly omits قطعه and درصد اجرا).
+  Includes columns: ردیف, شیفت, نام اکیپ/پیمانکار, استادکار, کارگر, بلوک, طبقه, شرح فعالیت, واحد, مقدار (strictly omits قطعه).
 """
 from __future__ import annotations
 
@@ -99,7 +99,7 @@ class ShirazSubReportExcelBuilder:
         form_code = getattr(self.sub_report, 'form_code', '') or 'ثبت نشده'
         revision = getattr(self.sub_report, 'revision_number', '') or 'ثبت نشده'
 
-        col_span = 12 if self.is_civil else (10 if self.is_electrical else 11)
+        col_span = 11 if self.is_civil else (10 if self.is_electrical else 11)
         last_col = get_column_letter(col_span)
 
         # Row 1-2: Company & Header
@@ -138,7 +138,7 @@ class ShirazSubReportExcelBuilder:
         if self.is_civil:
             headers = [
                 'ردیف', 'شیفت', 'نام پیمانکار / اکیپ', 'استادکار', 'کارگر',
-                'قطعه', 'بلوک', 'طبقه', 'شرح فعالیت', 'واحد', 'مقدار', 'درصد اجرا'
+                'قطعه', 'بلوک', 'طبقه', 'شرح فعالیت', 'واحد', 'مقدار',
             ]
         elif self.is_electrical:
             headers = [
@@ -196,8 +196,6 @@ class ShirazSubReportExcelBuilder:
             parties = []
             if act.contractor_ref_id:
                 parties.append(f'پیمانکار: {act.contractor_ref.name}')
-            if act.crew_name:
-                parties.append(f'اکیپ: {act.crew_name}')
             party_text = ' / '.join(parties) or '—'
 
             if self.is_civil:
@@ -212,15 +210,6 @@ class ShirazSubReportExcelBuilder:
                 ws.cell(row=row, column=9, value=act.activity_description).alignment = ALIGN_RIGHT
                 ws.cell(row=row, column=10, value=act.unit or '—').alignment = ALIGN_CENTER
                 ws.cell(row=row, column=11, value=qty).alignment = ALIGN_CENTER
-
-                # Percentage formatting 0.0%
-                pct_cell = ws.cell(row=row, column=12)
-                # The source uses percentages on a 0..100 scale, while Excel
-                # displays percentages from a 0..1 numeric scale.
-                pct_cell.value = (float(act.execution_percentage) / 100.0
-                                  if act.execution_percentage is not None else None)
-                pct_cell.number_format = '0.0%'
-                pct_cell.alignment = ALIGN_CENTER
             elif self.is_electrical:
                 ws.cell(row=row, column=1, value=idx).alignment = ALIGN_CENTER
                 ws.cell(row=row, column=2, value=shift_display).alignment = ALIGN_CENTER

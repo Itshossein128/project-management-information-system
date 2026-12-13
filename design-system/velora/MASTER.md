@@ -8,6 +8,7 @@
 
 **Project:** Velora (Integrated Project Control Automation System)
 **Generated:** 2026-07-23
+**Updated:** 2026-12-12
 **Category:** Construction / project-control enterprise dashboard
 **Design Dials:** Variance 4/10 (Balanced) | Motion 3/10 (Subtle) | Density 8/10 (Dense)
 
@@ -63,8 +64,37 @@ steel structure, site safety, and operational status — not generic SaaS purple
 ### Style
 
 - Soft UI Evolution: subtle depth, clear contrast, WCAG AA
-- Motion: 150–300ms, subtle route/hover only
-- Density: compact tables and KPI grids
+- Motion: 150–300ms, subtle route/hover only (always respect `prefers-reduced-motion`)
+- Density: compact tables and KPI grids; comfortable `44px–48px` controls on auth and mobile forms
+
+### Form & Input Standards
+
+- **Input Border Contrast (WCAG 1.4.11):** `--input` must maintain ≥ 3:1 non-text contrast against `--card` (`oklch(0.65 0.016 250)` in light mode; `oklch(1 0 0 / 0.24)` in dark mode).
+- **Placeholders:** Use subtle placeholder opacity (`placeholder:text-muted-foreground/70`) so hints never look like prefilled values. Never replace visible `<label>` elements with placeholders.
+- **Touch Targets & Typography:** Form inputs and primary submit buttons use `min-h-11` (44px) on desktop and `min-h-12` (48px) on mobile (`< 640px`), with `16px` (`text-base`) input font size on mobile to prevent iOS zoom. Inline links must include vertical padding (`py-1.5`) for comfortable tapping.
+- **Validation Timing:** Validate edited fields on `blur` and on `submit` (never prematurely on first keystroke); clear field errors on `input` as soon as the value becomes valid; move keyboard focus to the first invalid field on failed `submit`.
+- **Non-Color Error Cues:** Pair destructive color tokens with icons (`AlertCircle`) and distinct component patterns:
+  - `.auth-alert` — full-width bordered banner for global/server errors (`role="alert"`, `aria-live="assertive"`).
+  - `.field-error` — compact inline message under a single input (`role="alert"`, linked via `aria-describedby` + `aria-invalid="true"`).
+  - `.field-hint` — persistent helper text linked via `aria-describedby`.
+- **Autofill & Keyboards:** Always provide `autocomplete` (`username`, `current-password`, `new-password`, `tel`, `given-name`, `family-name`), `enterKeyHint` (`next` / `done`), `inputMode`, and disable text correction (`autoCorrect="off"`, `autoCapitalize="none"`, `spellCheck={false}`) on identifier, phone, and password fields.
+
+### Brand Mark & Surfaces
+
+- **Canonical Brand Mark (`BrandMark`):** Steel-slate badge (`bg-brand-700`, dark `bg-brand-600`) with `ring-1 ring-inset ring-white/15`, bold white `"V"` lettermark, and a `3px` bottom `bg-safety-500` site-signal strip. Used identically in Auth header, Sidebar, and Mobile Header (`apps/web/src/components/BrandMark.tsx`). Never use diagonal `brand → safety` background gradients on the mark.
+- **Unified Card Geometry:** Primary containers across Auth and Workspace use `rounded-2xl border border-border/85 bg-card` (`.velora-surface`, `.velora-kpi-card`, `.auth-card`) with `var(--shadow-card)` / `var(--shadow-lg)` and subtle top semantic accent bars (`3px–4px`).
+- **KPI Semantic Mapping:**
+  - Scope / Count → `brand` (`bg-brand-600` top bar, `bg-brand-100/80 text-brand-700` icon badge)
+  - Budget / Inflow → `success` (`bg-success-600` top bar, `bg-success-100/80 text-success-700` icon badge)
+  - Actual Cost / Site Signal → `safety` (`bg-safety-500` top bar, `bg-safety-100/80 text-safety-700` icon badge)
+- **Quick-Action Links:** Use `.velora-chip-link` elevated pills (`rounded-xl border border-border/85 bg-card`) instead of bare inline text links on dashboard/directory views.
+- **Single `<h1>` Rule:** The global app shell header renders the brand name as a `<span>`, reserving `<h1>` strictly for the active route's page title.
+
+### Page Specifications
+
+- Authentication (Login, Register, Forgot/Reset Password): [`design-system/pages/auth.md`](../pages/auth.md)
+- Projects Directory & Portfolio Summary (`/projects`): [`design-system/pages/projects.md`](../pages/projects.md)
+- Project Overview (`/projects/:projectId/overview`): [`design-system/pages/project-overview.md`](../pages/project-overview.md)
 
 ### Avoid
 
@@ -72,3 +102,4 @@ steel structure, site safety, and operational status — not generic SaaS purple
 - Hardcoded Tailwind palette colors outside the design tokens
 - Emoji as icons
 - Inset marketing-card heroes on product chrome
+- Styling all `[role="alert"]` elements identically (separates global banners from inline field errors)

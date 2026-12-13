@@ -1,4 +1,5 @@
 import { AppPreferencesBar } from "@/components/AppPreferencesBar";
+import { BrandMark } from "@/components/BrandMark";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
@@ -113,18 +114,13 @@ export function AppShellHeader({ className }: AppShellHeaderProps) {
             aria-label={t("nav.sidebarProjects")}
             className="flex min-w-0 items-center gap-2.5 rounded-lg py-0.5 transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
+            <BrandMark size="sm" showWordmark={false} className="lg:hidden" />
             <span
-              aria-hidden="true"
-              className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-brand-600 to-safety-700 text-xs font-bold text-white shadow-xs ring-1 ring-white/15 lg:hidden"
-            >
-              {t("common.brandShort", { defaultValue: "V" })}
-            </span>
-            <h1
               className="min-w-0 truncate text-base font-bold tracking-tight text-foreground sm:text-xl sm:font-semibold"
               id="text-appHeaderTitle"
             >
               {t("home.headerTitle")}
-            </h1>
+            </span>
           </Link>
         </div>
 

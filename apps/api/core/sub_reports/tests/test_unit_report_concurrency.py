@@ -159,8 +159,7 @@ class TestUnitReportConcurrency:
             user=conc_user,
         )
         DisciplineSubReportActivity.objects.create(
-            sub_report=v1, row_number=1, shift='shift_1', crew_name='Electrical crew',
-            activity_description='Conduit installation', quantity=1, unit='m', worker_count=1,
+            sub_report=v1, row_number=1, shift='shift_1',            activity_description='Conduit installation', quantity=1, unit='m', worker_count=1,
         )
         submit_unit_report(v1, user=conc_user, unit=SpecialtyUnit.ELECTRICAL)
         approve_unit_report(v1, user=conc_reviewer, unit=SpecialtyUnit.ELECTRICAL)
@@ -204,8 +203,7 @@ class TestUnitReportConcurrency:
             user=conc_user,
         )
         DisciplineSubReportActivity.objects.create(
-            sub_report=report, row_number=1, shift='shift_1', crew_name='Mechanical crew',
-            activity_description='Mechanical installation', quantity=1, unit='m', worker_count=1,
+            sub_report=report, row_number=1, shift='shift_1',            activity_description='Mechanical installation', quantity=1, unit='m', worker_count=1,
         )
 
         barrier = threading.Barrier(2)
@@ -251,8 +249,7 @@ class TestUnitReportConcurrency:
             report_date=report_date, user=conc_user,
         )
         DisciplineSubReportActivity.objects.create(
-            sub_report=report, row_number=1, shift='shift_1', crew_name='Crew',
-            activity_description='Activity under concurrent transition', quantity=1,
+            sub_report=report, row_number=1, shift='shift_1',            activity_description='Activity under concurrent transition', quantity=1,
             unit='m2', worker_count=1,
         )
         acquired = threading.Event()
@@ -363,7 +360,6 @@ class TestUnitReportConcurrency:
             sub_report=bld,
             row_number=1,
             shift='shift_1',
-            crew_name='Bld Crew',
             worker_count=5,
             activity_description='Foundation excavation',
         )
@@ -378,7 +374,6 @@ class TestUnitReportConcurrency:
             sub_report=elec,
             row_number=1,
             shift='shift_1',
-            crew_name='Elec Crew',
             worker_count=3,
             activity_description='Conduit wiring',
         )
@@ -474,8 +469,7 @@ class TestUnitReportConcurrency:
             created_by=conc_user, submitted_by=conc_user, lineage_id=uuid4(), version_number=1,
         )
         row = DisciplineSubReportActivity.objects.create(
-            sub_report=report, row_number=1, shift='shift_1', crew_name='Crew',
-            activity_description='original',
+            sub_report=report, row_number=1, shift='shift_1',            activity_description='original',
         )
         barrier = threading.Barrier(2)
 

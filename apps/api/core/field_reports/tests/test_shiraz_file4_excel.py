@@ -351,7 +351,7 @@ class TestShirazFile4Excel:
             discipline='civil', status=SubReportStatus.SUBMITTED, created_by=user, updated_by=user,
         )
         activity = DisciplineSubReportActivity.objects.create(
-            sub_report=source, row_number=1, shift='shift_1', crew_name='Crew',
+            sub_report=source, row_number=1, shift='shift_1',
             activity_description='پیش از تغییر', quantity=5, unit='m2',
         )
         report = rebuild_daily_report_summary(project.id, day, user=user)

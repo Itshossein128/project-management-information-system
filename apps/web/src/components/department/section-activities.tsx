@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertCircle,
   ClipboardList,
-  Gauge,
+  FileText,
   HelpCircle,
   MapPin,
   Pencil,
@@ -47,7 +47,7 @@ import {
   type UnitReportActivityRow,
   uploadUnitReportAttachment,
 } from "@/app/lib/api/unit-reports";
-import { createWBSNode, fetchWBSFlat } from "@/app/lib/api/wbs";
+import { fetchWBSFlat, type WBSFlatNode } from "@/app/lib/api/wbs";
 import {
   CONSTRUCTION_UNIT_OPTIONS,
   ELECTRICAL_MEASUREMENT_UNITS,
@@ -55,7 +55,6 @@ import {
 import { RowSyncStatusBadge } from "./row-sync-status-badge";
 import {
   Button,
-  Checkbox,
   CreatableSelect,
   Field as BaseField,
   type FieldProps,
@@ -76,11 +75,11 @@ export interface SectionActivitiesProps {
 }
 
 interface ActivityFormState {
+  wbs_id: string;
   activity_ref: string;
   activity_description: string;
   shift: string;
   contractor_ref: string;
-  crew_name: string;
   foreman_count: string;
   worker_count: string;
   parcel: string;
@@ -89,22 +88,16 @@ interface ActivityFormState {
   zone: string;
   quantity: string;
   unit: string;
-  execution_percentage: string;
   shift_hours: string;
-  is_hydrostatic_tested: boolean;
-  test_pressure_bar: string;
-  test_duration_minutes: string;
-  test_outcome: string;
-  tested_segment: string;
   notes: string;
 }
 
 const EMPTY_ACTIVITY_FORM: ActivityFormState = {
+  wbs_id: "",
   activity_ref: "",
   activity_description: "",
   shift: "shift_1",
   contractor_ref: "",
-  crew_name: "",
   foreman_count: "0",
   worker_count: "1",
   parcel: "",
@@ -113,13 +106,7 @@ const EMPTY_ACTIVITY_FORM: ActivityFormState = {
   zone: "",
   quantity: "",
   unit: "m3",
-  execution_percentage: "",
   shift_hours: "8.00",
-  is_hydrostatic_tested: false,
-  test_pressure_bar: "",
-  test_duration_minutes: "",
-  test_outcome: "PASSED",
-  tested_segment: "",
   notes: "",
 };
 
@@ -127,14 +114,12 @@ const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const VALID_SHIFTS = new Set(["shift_1", "shift_2", "shift_3"]);
-const VALID_TEST_OUTCOMES = new Set(["PASSED", "FAILED"]);
 
 const FIELD_CONTROL_IDS: Record<string, string> = {
+  wbs_id: "select-unitActivityWbs",
   activity_ref: "select-unitActivityRef",
-  activity_description: "input-unitActivityDescription",
   shift: "select-unitActivityShift",
   contractor_ref: "select-unitActivityContractor",
-  crew_name: "input-unitActivityCrewName",
   foreman_count: "input-unitActivityForemanCount",
   worker_count: "input-unitActivityWorkerCount",
   parcel: "input-unitActivityParcel",
@@ -143,55 +128,55 @@ const FIELD_CONTROL_IDS: Record<string, string> = {
   zone: "input-unitActivityZone",
   quantity: "input-unitActivityQuantity",
   unit: "select-unitActivityUnit",
-  execution_percentage: "input-unitActivityExecutionPercentage",
   shift_hours: "input-unitActivityShiftHours",
-  test_pressure_bar: "input-unitActivityTestPressure",
-  test_duration_minutes: "input-unitActivityTestDuration",
-  test_outcome: "select-unitActivityTestOutcome",
-  tested_segment: "input-unitActivityTestedSegment",
   notes: "input-unitActivityNotes",
 };
 
 const FIELD_LABEL_KEYS: Record<string, string> = {
-  activity_ref: "businessDepartment.unitReport.sections.activities.fields.activityRef",
-  activity_description:
+  wbs_id: "businessDepartment.unitReport.sections.activities.fields.activityRef",
+  activity_ref:
     "businessDepartment.unitReport.sections.activities.fields.activityDescription",
   shift: "businessDepartment.unitReport.sections.activities.fields.shift",
   contractor_ref: "businessDepartment.unitReport.sections.activities.fields.contractor",
-  crew_name: "businessDepartment.unitReport.sections.activities.fields.crewName",
   foreman_count: "businessDepartment.unitReport.sections.activities.fields.foremanCount",
   worker_count: "businessDepartment.unitReport.sections.activities.fields.workerCount",
   quantity: "businessDepartment.unitReport.sections.activities.fields.quantity",
   unit: "businessDepartment.unitReport.sections.activities.fields.unit",
-  execution_percentage:
-    "businessDepartment.unitReport.sections.activities.fields.executionPercentage",
   shift_hours: "businessDepartment.unitReport.sections.activities.fields.shiftHours",
-  test_pressure_bar:
-    "businessDepartment.unitReport.sections.activities.fields.testPressureBar",
-  test_duration_minutes:
-    "businessDepartment.unitReport.sections.activities.fields.testDurationMinutes",
-  test_outcome: "businessDepartment.unitReport.sections.activities.fields.testOutcome",
-  tested_segment:
-    "businessDepartment.unitReport.sections.activities.fields.testedSegment",
 };
 
 const FIELD_ORDER = [
+  "wbs_id",
   "activity_ref",
-  "activity_description",
   "shift",
   "contractor_ref",
-  "crew_name",
   "foreman_count",
   "worker_count",
   "quantity",
   "unit",
-  "execution_percentage",
   "shift_hours",
-  "test_pressure_bar",
-  "test_duration_minutes",
-  "test_outcome",
-  "tested_segment",
 ] as const;
+
+/** True when candidate WBS code is the root or a descendant (e.g. 1.2 → 1.2.1). */
+function wbsCodeInSubtree(candidateCode: string, rootCode: string): boolean {
+  return candidateCode === rootCode || candidateCode.startsWith(`${rootCode}.`);
+}
+
+function collectSubtreeWbsIds(
+  nodes: WBSFlatNode[],
+  selectedWbsId: string,
+): Set<string> {
+  if (!selectedWbsId) return new Set();
+  const root = nodes.find((n) => n.wbs_id === selectedWbsId);
+  if (!root) return new Set([selectedWbsId]);
+  const ids = new Set<string>();
+  for (const node of nodes) {
+    if (wbsCodeInSubtree(node.wbs_code, root.wbs_code)) {
+      ids.add(node.wbs_id);
+    }
+  }
+  return ids;
+}
 
 function parseOptionalInt(raw: string): number | null {
   const trimmed = raw.trim();
@@ -206,12 +191,22 @@ function validateActivityField(
   state: ActivityFormState,
 ): SectionFieldError | null {
   switch (field) {
+    case "wbs_id": {
+      if (!state.wbs_id.trim()) {
+        return {
+          field: "wbs_id",
+          code: "wbs_required",
+          message: "انتخاب گره WBS الزامی است.",
+        };
+      }
+      return null;
+    }
     case "activity_ref": {
       if (!state.activity_ref.trim()) {
         return {
           field: "activity_ref",
           code: "activity_ref_required",
-          message: "انتخاب فعالیت WBS الزامی است.",
+          message: "انتخاب فعالیت اجرا شده الزامی است.",
         };
       }
       return null;
@@ -253,19 +248,6 @@ function validateActivityField(
       }
       return null;
     }
-    case "execution_percentage": {
-      const raw = state.execution_percentage.trim();
-      if (!raw) return null;
-      const num = Number(raw);
-      if (!Number.isFinite(num) || num < 0 || num > 100) {
-        return {
-          field: "execution_percentage",
-          code: "percent_must_be_between_0_and_100",
-          message: "درصد پیشرفت باید بین ۰ تا ۱۰۰ باشد.",
-        };
-      }
-      return null;
-    }
     case "shift_hours": {
       const raw = state.shift_hours.trim();
       if (!raw) return null;
@@ -275,44 +257,6 @@ function validateActivityField(
           field: "shift_hours",
           code: "shift_hours_out_of_range",
           message: "ساعت شیفت باید بین ۰ تا ۲۴ ساعت باشد.",
-        };
-      }
-      return null;
-    }
-    case "test_pressure_bar": {
-      if (!state.is_hydrostatic_tested) return null;
-      const raw = state.test_pressure_bar.trim();
-      const num = Number(raw);
-      if (!raw || !Number.isFinite(num) || num <= 0) {
-        return {
-          field: "test_pressure_bar",
-          code: "invalid_test_pressure_value",
-          message: "فشار آزمون باید عددی مثبت باشد.",
-        };
-      }
-      return null;
-    }
-    case "test_duration_minutes": {
-      if (!state.is_hydrostatic_tested) return null;
-      const raw = state.test_duration_minutes.trim();
-      if (!raw) return null;
-      const num = Number(raw);
-      if (!Number.isFinite(num) || !Number.isInteger(num) || num < 1) {
-        return {
-          field: "test_duration_minutes",
-          code: "invalid_test_duration",
-          message: "مدت آزمون باید عددی صحیح و بزرگتر از صفر باشد.",
-        };
-      }
-      return null;
-    }
-    case "test_outcome": {
-      if (!state.is_hydrostatic_tested) return null;
-      if (!VALID_TEST_OUTCOMES.has(state.test_outcome)) {
-        return {
-          field: "test_outcome",
-          code: "invalid_test_outcome",
-          message: "نتیجه آزمون باید قبول یا مردود باشد.",
         };
       }
       return null;
@@ -378,7 +322,12 @@ export function SectionActivities({
     normalizedReportDate,
   );
 
-  // Project WBS activities for searchable creatable select
+  const projectWbsQuery = useQuery({
+    queryKey: ["wbs-flat", businessId],
+    queryFn: () => fetchWBSFlat(businessId),
+    enabled: Boolean(businessId),
+  });
+
   const projectActivitiesQuery = useQuery({
     queryKey: ["activities-lite", businessId],
     queryFn: () => fetchActivities(businessId, { per_page: 500 }),
@@ -392,15 +341,13 @@ export function SectionActivities({
     enabled: Boolean(businessId),
   });
 
-  const wbsActivityOptions = useMemo<SelectOption[]>(() => {
-    const list: Activity[] = projectActivitiesQuery.data?.results ?? [];
-    return list
-      .filter((a) => a.status === "not_started" || a.status === "in_progress")
-      .map((a) => ({
-        value: String(a.activity_id),
-        label: `${a.activity_code} — ${a.activity_name}`,
-      }));
-  }, [projectActivitiesQuery.data]);
+  const wbsNodeOptions = useMemo<SelectOption[]>(() => {
+    const list: WBSFlatNode[] = projectWbsQuery.data ?? [];
+    return list.map((node) => ({
+      value: String(node.wbs_id),
+      label: `${"\u00A0".repeat(Math.max(0, node.depth) * 2)}${node.wbs_code} — ${node.wbs_name}`,
+    }));
+  }, [projectWbsQuery.data]);
 
   const activityById = useMemo(() => {
     const map = new Map<string, Activity>();
@@ -456,6 +403,29 @@ export function SectionActivities({
   );
 
   const [form, setForm] = useState<ActivityFormState>(EMPTY_ACTIVITY_FORM);
+
+  const subtreeWbsIds = useMemo(
+    () => collectSubtreeWbsIds(projectWbsQuery.data ?? [], form.wbs_id),
+    [projectWbsQuery.data, form.wbs_id],
+  );
+
+  const activityOptionsUnderWbs = useMemo<SelectOption[]>(() => {
+    if (!form.wbs_id) return [];
+    const list: Activity[] = projectActivitiesQuery.data?.results ?? [];
+    return list
+      .filter((a) => {
+        if (!subtreeWbsIds.has(String(a.wbs_id))) return false;
+        if (form.activity_ref && String(a.activity_id) === form.activity_ref) {
+          return true;
+        }
+        return a.status === "not_started" || a.status === "in_progress";
+      })
+      .map((a) => ({
+        value: String(a.activity_id),
+        label: `${a.activity_code} — ${a.activity_name}`,
+      }));
+  }, [form.wbs_id, form.activity_ref, projectActivitiesQuery.data, subtreeWbsIds]);
+
   const [editingRowId, setEditingRowId] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<
     Record<string, SectionFieldError[]>
@@ -558,15 +528,7 @@ export function SectionActivities({
     value: ActivityFormState[K],
   ) => {
     interactedFieldsRef.current.add(field);
-    setForm((prev) => {
-      const next = { ...prev, [field]: value };
-      if (field === "is_hydrostatic_tested" && value === false) {
-        clearFieldError("test_pressure_bar");
-        clearFieldError("test_duration_minutes");
-        clearFieldError("test_outcome");
-      }
-      return next;
-    });
+    setForm((prev) => ({ ...prev, [field]: value }));
     clearFieldError(field);
     setBannerError((current) =>
       current && !current.isValidationSummary ? null : current,
@@ -585,16 +547,37 @@ export function SectionActivities({
     }
   };
 
-  const handleSelectWbsActivity = (nextActivityId: string) => {
+  const handleSelectWbs = (nextWbsId: string) => {
+    interactedFieldsRef.current.add("wbs_id");
+    const nextSubtree = collectSubtreeWbsIds(
+      projectWbsQuery.data ?? [],
+      nextWbsId,
+    );
+    setForm((prev) => {
+      const current = activityById.get(prev.activity_ref);
+      const keepActivity =
+        current != null && nextSubtree.has(String(current.wbs_id));
+      return {
+        ...prev,
+        wbs_id: nextWbsId,
+        activity_ref: keepActivity ? prev.activity_ref : "",
+        activity_description: keepActivity ? prev.activity_description : "",
+      };
+    });
+    clearFieldError("wbs_id");
+    clearFieldError("activity_ref");
+    setBannerError((current) =>
+      current && !current.isValidationSummary ? null : current,
+    );
+  };
+
+  const handleSelectActivity = (nextActivityId: string) => {
     interactedFieldsRef.current.add("activity_ref");
     const found = activityById.get(nextActivityId);
     setForm((prev) => ({
       ...prev,
       activity_ref: nextActivityId,
-      activity_description:
-        prev.activity_description.trim() === "" && found
-          ? found.activity_name
-          : prev.activity_description,
+      activity_description: found?.activity_name ?? prev.activity_description,
     }));
     clearFieldError("activity_ref");
     setBannerError((current) =>
@@ -602,26 +585,19 @@ export function SectionActivities({
     );
   };
 
-  const handleCreateWbsActivityOption = async (
+  const handleCreateActivityUnderWbs = async (
     rawQuery: string,
   ): Promise<SelectOption> => {
     const trimmed = rawQuery.trim();
+    if (!form.wbs_id) {
+      throw new Error("wbs_required");
+    }
     if (UUID_REGEX.test(trimmed)) {
       return { value: trimmed, label: trimmed };
     }
-    let wbsNodes = await fetchWBSFlat(businessId);
-    let wbsId = wbsNodes[0]?.wbs_id;
-    if (!wbsId) {
-      const createdWbs = await createWBSNode(businessId, {
-        wbs_code: "1",
-        wbs_name: trimmed,
-        status: "active",
-      });
-      wbsId = createdWbs.wbs_id;
-    }
     const code = `ACT-${Date.now().toString().slice(-5)}`;
     const created = await createActivity(businessId, {
-      wbs_id: wbsId,
+      wbs_id: form.wbs_id,
       activity_code: code,
       activity_name: trimmed,
       status: "in_progress",
@@ -629,12 +605,11 @@ export function SectionActivities({
     await queryClient.invalidateQueries({
       queryKey: ["activities-lite", businessId],
     });
-    if (!form.activity_description.trim()) {
-      setForm((prev) => ({
-        ...prev,
-        activity_description: created.activity_name,
-      }));
-    }
+    setForm((prev) => ({
+      ...prev,
+      activity_ref: String(created.activity_id),
+      activity_description: created.activity_name,
+    }));
     return {
       value: String(created.activity_id),
       label: `${created.activity_code} — ${created.activity_name}`,
@@ -678,12 +653,15 @@ export function SectionActivities({
     setBannerError(null);
     setLiveAnnouncement("");
     interactedFieldsRef.current.clear();
+    const linked = row.activity_ref
+      ? activityById.get(String(row.activity_ref))
+      : undefined;
     setForm({
+      wbs_id: linked?.wbs_id ? String(linked.wbs_id) : "",
       activity_ref: row.activity_ref ?? "",
       activity_description: row.activity_description ?? "",
       shift: row.shift ?? "shift_1",
       contractor_ref: row.contractor_ref ?? "",
-      crew_name: row.crew_name ?? "",
       foreman_count:
         row.foreman_count != null ? String(row.foreman_count) : "0",
       worker_count: row.worker_count != null ? String(row.worker_count) : "0",
@@ -693,20 +671,21 @@ export function SectionActivities({
       zone: row.zone ?? "",
       quantity: row.quantity != null ? String(row.quantity) : "",
       unit: row.unit ?? "",
-      execution_percentage:
-        row.execution_percentage != null ? String(row.execution_percentage) : "",
       shift_hours:
         row.shift_hours != null ? String(row.shift_hours) : "8.00",
-      is_hydrostatic_tested: Boolean(row.is_hydrostatic_tested),
-      test_pressure_bar:
-        row.test_pressure_bar != null ? String(row.test_pressure_bar) : "",
-      test_duration_minutes:
-        row.test_duration_minutes != null ? String(row.test_duration_minutes) : "",
-      test_outcome: row.test_outcome ?? "PASSED",
-      tested_segment: row.tested_segment ?? "",
       notes: row.notes ?? "",
     });
   };
+
+  useEffect(() => {
+    if (!form.activity_ref || form.wbs_id) return;
+    const linked = activityById.get(form.activity_ref);
+    if (linked?.wbs_id) {
+      setForm((prev) =>
+        prev.wbs_id ? prev : { ...prev, wbs_id: String(linked.wbs_id) },
+      );
+    }
+  }, [form.activity_ref, form.wbs_id, activityById]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -745,7 +724,6 @@ export function SectionActivities({
       activity_description: form.activity_description.trim(),
       shift: form.shift.trim(),
       contractor_ref: form.contractor_ref.trim() || null,
-      crew_name: form.crew_name.trim(),
       foreman_count: parseOptionalInt(form.foreman_count),
       worker_count: parseOptionalInt(form.worker_count),
       parcel: form.parcel.trim() || null,
@@ -754,27 +732,8 @@ export function SectionActivities({
       zone: form.zone.trim() || null,
       quantity: form.quantity.trim() !== "" ? form.quantity.trim() : null,
       unit: form.unit.trim() || null,
-      execution_percentage:
-        form.execution_percentage.trim() !== ""
-          ? form.execution_percentage.trim()
-          : null,
       shift_hours:
         form.shift_hours.trim() !== "" ? form.shift_hours.trim() : null,
-      is_hydrostatic_tested: form.is_hydrostatic_tested,
-      test_pressure_bar:
-        form.is_hydrostatic_tested && form.test_pressure_bar.trim() !== ""
-          ? form.test_pressure_bar.trim()
-          : null,
-      test_duration_minutes:
-        form.is_hydrostatic_tested && form.test_duration_minutes.trim() !== ""
-          ? parseOptionalInt(form.test_duration_minutes)
-          : null,
-      // CharField/ChoiceField on the API reject null; blank string is the unset value.
-      test_outcome: form.is_hydrostatic_tested ? form.test_outcome : "",
-      tested_segment:
-        form.is_hydrostatic_tested && form.tested_segment.trim() !== ""
-          ? form.tested_segment.trim()
-          : "",
       notes: form.notes.trim(),
     };
 
@@ -1008,9 +967,9 @@ export function SectionActivities({
       {canEdit ? (
         <aside
           data-tour="unit-activities-prerequisite"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warning-300/60 bg-warning-50/70 px-3.5 py-2.5 text-xs text-warning-950 dark:border-warning-500/35 dark:bg-warning-950/25 dark:text-warning-100"
+          className="flex flex-col gap-3 rounded-xl border border-warning-300/60 bg-warning-50/70 p-3.5 text-xs leading-relaxed text-warning-950 dark:border-warning-500/35 dark:bg-warning-950/25 dark:text-warning-100 sm:flex-row sm:items-center sm:justify-between"
         >
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 space-y-0.5 sm:space-y-0">
             <span className="font-semibold">
               {t("tour.unitReportActivities.prerequisiteCalloutTitle")}:{" "}
             </span>
@@ -1021,9 +980,9 @@ export function SectionActivities({
           <Link
             to={measurementGuideHref}
             data-tour="unit-activities-measurement-cta"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-warning-400/50 bg-white/70 px-2.5 py-1 text-xs font-semibold text-warning-900 transition-colors hover:bg-white dark:bg-warning-950/60 dark:text-warning-50"
+            className="inline-flex min-h-10 w-full shrink-0 items-center justify-center gap-1.5 rounded-lg border border-warning-400/60 bg-card/85 px-3 py-2 text-xs font-semibold text-warning-900 shadow-2xs transition-colors hover:bg-card dark:bg-warning-950/60 dark:text-warning-50 dark:hover:bg-warning-950/80 sm:min-h-9 sm:w-auto sm:py-1.5"
           >
-            <HelpCircle className="size-3.5" aria-hidden="true" />
+            <HelpCircle className="size-3.5 shrink-0" aria-hidden="true" />
             {t("tour.unitReportActivities.openMeasurementGuide")}
           </Link>
         </aside>
@@ -1165,67 +1124,64 @@ export function SectionActivities({
               </legend>
 
               <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
-                {/* WBS Activity (required) */}
-                <div id="container-unitActivityRef" className="md:col-span-6">
+                {/* WBS node (required) */}
+                <div id="container-unitActivityWbs" className="md:col-span-6">
                   <CreatableSelect
-                    id="select-unitActivityRef"
-                    name="unitActivityRef"
+                    id="select-unitActivityWbs"
+                    name="unitActivityWbs"
                     label={t(
                       "businessDepartment.unitReport.sections.activities.fields.activityRef",
                     )}
-                    value={form.activity_ref}
-                    onChange={handleSelectWbsActivity}
-                    onBlur={() => handleFieldBlur("activity_ref")}
-                    options={wbsActivityOptions}
-                    onCreateOption={handleCreateWbsActivityOption}
+                    value={form.wbs_id}
+                    onChange={handleSelectWbs}
+                    onBlur={() => handleFieldBlur("wbs_id")}
+                    options={wbsNodeOptions}
                     placeholder={t(
                       "businessDepartment.unitReport.sections.activities.fields.activityRefPlaceholder",
                     )}
                     searchPlaceholder={t(
                       "businessDepartment.unitReport.sections.activities.fields.activityRefSearch",
                     )}
-                    addLabel={t(
-                      "businessDepartment.unitReport.sections.activities.fields.activityRefAdd",
+                    invalid={hasFieldError("wbs_id")}
+                    ariaDescribedBy={fieldErrorId("wbs_id")}
+                    required
+                  />
+                  {renderFieldErrorChip("wbs_id")}
+                </div>
+
+                {/* Executed activity under selected WBS */}
+                <div
+                  id="container-unitActivityDescription"
+                  className="md:col-span-6"
+                >
+                  <CreatableSelect
+                    id="select-unitActivityRef"
+                    name="unitActivityRef"
+                    label={t(
+                      "businessDepartment.unitReport.sections.activities.fields.activityDescription",
                     )}
+                    value={form.activity_ref}
+                    onChange={handleSelectActivity}
+                    onBlur={() => handleFieldBlur("activity_ref")}
+                    options={activityOptionsUnderWbs}
+                    onCreateOption={handleCreateActivityUnderWbs}
+                    placeholder={t(
+                      "businessDepartment.unitReport.sections.activities.fields.activityDescriptionPlaceholder",
+                    )}
+                    searchPlaceholder={t(
+                      "businessDepartment.unitReport.sections.activities.fields.activityDescriptionSearch",
+                      "جستجوی کد یا عنوان فعالیت...",
+                    )}
+                    addLabel={t(
+                      "businessDepartment.unitReport.sections.activities.fields.activityDescriptionAdd",
+                      "+ افزودن فعالیت جدید زیر این WBS",
+                    )}
+                    disabled={!form.wbs_id}
                     invalid={hasFieldError("activity_ref")}
                     ariaDescribedBy={fieldErrorId("activity_ref")}
                     required
                   />
                   {renderFieldErrorChip("activity_ref")}
-                </div>
-
-                {/* Activity Description */}
-                <div
-                  id="container-unitActivityDescription"
-                  className="md:col-span-6"
-                >
-                  <Field
-                    name="unitActivityDescription"
-                    label={t(
-                      "businessDepartment.unitReport.sections.activities.fields.activityDescription",
-                    )}
-                    htmlFor="input-unitActivityDescription"
-                  >
-                    {() => (
-                      <Input
-                        id="input-unitActivityDescription"
-                        name="unitActivityDescription"
-                        dir="auto"
-                        className={inputClass}
-                        value={form.activity_description}
-                        onChange={(e) =>
-                          setFieldValue("activity_description", e.target.value)
-                        }
-                        onBlur={() => handleFieldBlur("activity_description")}
-                        aria-invalid={hasFieldError("activity_description")}
-                        aria-describedby={fieldErrorId("activity_description")}
-                        placeholder={t(
-                          "businessDepartment.unitReport.sections.activities.fields.activityDescriptionPlaceholder",
-                        )}
-                      />
-                    )}
-                  </Field>
-                  {renderFieldErrorChip("activity_description")}
                 </div>
 
                 {/* Shift (required) */}
@@ -1279,40 +1235,6 @@ export function SectionActivities({
                     ariaDescribedBy={fieldErrorId("contractor_ref")}
                   />
                   {renderFieldErrorChip("contractor_ref")}
-                </div>
-
-                {/* Crew Name */}
-                <div
-                  id="container-unitActivityCrewName"
-                  className="md:col-span-4"
-                >
-                  <Field
-                    name="unitActivityCrewName"
-                    label={t(
-                      "businessDepartment.unitReport.sections.activities.fields.crewName",
-                    )}
-                    htmlFor="input-unitActivityCrewName"
-                  >
-                    {() => (
-                      <Input
-                        id="input-unitActivityCrewName"
-                        name="unitActivityCrewName"
-                        dir="auto"
-                        className={inputClass}
-                        value={form.crew_name}
-                        onChange={(e) =>
-                          setFieldValue("crew_name", e.target.value)
-                        }
-                        onBlur={() => handleFieldBlur("crew_name")}
-                        aria-invalid={hasFieldError("crew_name")}
-                        aria-describedby={fieldErrorId("crew_name")}
-                        placeholder={t(
-                          "businessDepartment.unitReport.sections.activities.fields.crewNamePlaceholder",
-                        )}
-                      />
-                    )}
-                  </Field>
-                  {renderFieldErrorChip("crew_name")}
                 </div>
               </div>
             </fieldset>
@@ -1468,40 +1390,6 @@ export function SectionActivities({
                     {renderFieldErrorChip("unit")}
                   </div>
 
-                  {/* Execution Percentage */}
-                  <div id="container-unitActivityExecutionPercentage">
-                    <Field
-                      name="unitActivityExecutionPercentage"
-                      label={t(
-                        "businessDepartment.unitReport.sections.activities.fields.executionPercentage",
-                        "درصد پیشرفت (%)",
-                      )}
-                      htmlFor="input-unitActivityExecutionPercentage"
-                    >
-                      {() => (
-                        <Input
-                          id="input-unitActivityExecutionPercentage"
-                          name="unitActivityExecutionPercentage"
-                          type="number"
-                          inputMode="decimal"
-                          min={0}
-                          max={100}
-                          step="0.01"
-                          className={numericInputClass}
-                          value={form.execution_percentage}
-                          onChange={(e) =>
-                            setFieldValue("execution_percentage", e.target.value)
-                          }
-                          onBlur={() => handleFieldBlur("execution_percentage")}
-                          aria-invalid={hasFieldError("execution_percentage")}
-                          aria-describedby={fieldErrorId("execution_percentage")}
-                          placeholder="0.00"
-                        />
-                      )}
-                    </Field>
-                    {renderFieldErrorChip("execution_percentage")}
-                  </div>
-
                   {/* Shift Hours */}
                   <div id="container-unitActivityShiftHours">
                     <Field
@@ -1562,13 +1450,13 @@ export function SectionActivities({
               ) : null}
             </fieldset>
 
-            {/* Group 3: Location & Notes */}
+            {/* Group 3: Location */}
             <fieldset className={fieldsetClass}>
               <legend className={legendClass}>
                 <MapPin className="size-3.5 text-primary" aria-hidden="true" />
                 {t(
-                  "businessDepartment.unitReport.sections.activities.form.groups.locationAndNotes",
-                  "موقعیت مکانی و توضیحات",
+                  "businessDepartment.unitReport.sections.activities.form.groups.location",
+                  "موقعیت مکانی",
                 )}
               </legend>
 
@@ -1666,227 +1554,32 @@ export function SectionActivities({
                     )}
                   </Field>
                 </div>
-
-                {/* Notes (full width, compact height) */}
-                <div
-                  id="container-unitActivityNotes"
-                  className="sm:col-span-2 lg:col-span-4"
-                >
-                  <TextArea
-                    id="input-unitActivityNotes"
-                    name="unitActivityNotes"
-                    dir="auto"
-                    rows={2}
-                    className={`min-h-16 ${inputClass}`}
-                    label={t(
-                      "businessDepartment.unitReport.sections.activities.fields.notes",
-                    )}
-                    value={form.notes}
-                    onChange={(e) => setFieldValue("notes", e.target.value)}
-                  />
-                </div>
               </div>
             </fieldset>
 
-            {/* Group 4: Hydrostatic Test Panel (QC) */}
-            <fieldset
-              className={`min-w-0 rounded-xl border p-4 transition-colors ${
-                form.is_hydrostatic_tested
-                  ? "border-brand-300 bg-brand-50/60 dark:border-brand-700/60 dark:bg-brand-950/35"
-                  : "border-border/80 bg-neutral-100/75 dark:bg-muted/25"
-              }`}
-            >
+            {/* Group 4: Notes (applies to the whole activity row) */}
+            <fieldset className={fieldsetClass}>
               <legend className={legendClass}>
-                <Gauge className="size-3.5 text-primary" aria-hidden="true" />
+                <FileText className="size-3.5 text-primary" aria-hidden="true" />
                 {t(
-                  "businessDepartment.unitReport.sections.activities.form.groups.qcHydrostatic",
-                  "کنترل کیفیت و آزمون فشار",
+                  "businessDepartment.unitReport.sections.activities.form.groups.notes",
+                  "توضیحات",
                 )}
               </legend>
 
-              <div className="space-y-3.5">
-                <div className="flex items-start gap-2.5">
-                  <Checkbox
-                    id="checkbox-unitActivityHydrostatic"
-                    name="unitActivityHydrostatic"
-                    className="mt-0.5 border-neutral-400 bg-card data-[state=checked]:border-primary dark:border-neutral-600"
-                    checked={form.is_hydrostatic_tested}
-                    onChange={(event) =>
-                      setFieldValue(
-                        "is_hydrostatic_tested",
-                        event.target.checked,
-                      )
-                    }
-                  />
-                  <div className="space-y-0.5">
-                    <label
-                      htmlFor="checkbox-unitActivityHydrostatic"
-                      className="block cursor-pointer select-none text-sm font-medium text-foreground"
-                    >
-                      {t(
-                        "businessDepartment.unitReport.sections.activities.fields.isHydrostaticTested",
-                        "آزمون هیدرواستاتیک / تست فشار خطوط لوله (QC)",
-                      )}
-                    </label>
-                    <p className="text-xs text-muted-foreground">
-                      {t(
-                        "businessDepartment.unitReport.sections.activities.form.hydrostaticHint",
-                        "در صورت انجام تست فشار خطوط لوله، مشخصات آزمون را ثبت کنید.",
-                      )}
-                    </p>
-                  </div>
-                </div>
-
-                {form.is_hydrostatic_tested ? (
-                  <div className="grid grid-cols-1 gap-4 border-t border-border/60 pt-3.5 sm:grid-cols-2 lg:grid-cols-4">
-                    <div>
-                      <Field
-                        name="unitActivityTestPressure"
-                        label={t(
-                          "businessDepartment.unitReport.sections.activities.fields.testPressureBar",
-                          "فشار آزمون (bar)",
-                        )}
-                        htmlFor="input-unitActivityTestPressure"
-                        required
-                      >
-                        {() => (
-                          <Input
-                            id="input-unitActivityTestPressure"
-                            name="unitActivityTestPressure"
-                            type="number"
-                            inputMode="decimal"
-                            step="any"
-                            min={0}
-                            required
-                            className={numericInputClass}
-                            value={form.test_pressure_bar}
-                            onChange={(e) =>
-                              setFieldValue("test_pressure_bar", e.target.value)
-                            }
-                            onBlur={() => handleFieldBlur("test_pressure_bar")}
-                            aria-invalid={hasFieldError("test_pressure_bar")}
-                            aria-describedby={fieldErrorId("test_pressure_bar")}
-                            placeholder="10.5"
-                          />
-                        )}
-                      </Field>
-                      {renderFieldErrorChip("test_pressure_bar")}
-                    </div>
-
-                    <div>
-                      <Field
-                        name="unitActivityTestDuration"
-                        label={t(
-                          "businessDepartment.unitReport.sections.activities.fields.testDurationMinutes",
-                          "مدت آزمون (دقیقه)",
-                        )}
-                        htmlFor="input-unitActivityTestDuration"
-                      >
-                        {() => (
-                          <Input
-                            id="input-unitActivityTestDuration"
-                            name="unitActivityTestDuration"
-                            type="number"
-                            inputMode="numeric"
-                            min={1}
-                            step={1}
-                            className={numericInputClass}
-                            value={form.test_duration_minutes}
-                            onChange={(e) =>
-                              setFieldValue(
-                                "test_duration_minutes",
-                                e.target.value,
-                              )
-                            }
-                            onBlur={() =>
-                              handleFieldBlur("test_duration_minutes")
-                            }
-                            aria-invalid={hasFieldError("test_duration_minutes")}
-                            aria-describedby={fieldErrorId(
-                              "test_duration_minutes",
-                            )}
-                            placeholder="120"
-                          />
-                        )}
-                      </Field>
-                      {renderFieldErrorChip("test_duration_minutes")}
-                    </div>
-
-                    <div>
-                      <Field
-                        name="unitActivityTestOutcome"
-                        label={t(
-                          "businessDepartment.unitReport.sections.activities.fields.testOutcome",
-                          "نتیجه آزمون",
-                        )}
-                        htmlFor="select-unitActivityTestOutcome"
-                        required
-                      >
-                        {() => (
-                          <select
-                            id="select-unitActivityTestOutcome"
-                            name="unitActivityTestOutcome"
-                            required
-                            value={form.test_outcome}
-                            onChange={(e) =>
-                              setFieldValue("test_outcome", e.target.value)
-                            }
-                            onBlur={() => handleFieldBlur("test_outcome")}
-                            aria-invalid={hasFieldError("test_outcome")}
-                            aria-describedby={fieldErrorId("test_outcome")}
-                            className={`flex h-9 w-full rounded-md border px-3 py-1 text-sm shadow-xs transition-[color,box-shadow,border-color] outline-none focus-visible:ring-[3px] ${inputClass}`}
-                          >
-                            <option value="PASSED">
-                              {t(
-                                "businessDepartment.unitReport.sections.activities.outcomes.pass",
-                                "قبول (Pass)",
-                              )}
-                            </option>
-                            <option value="FAILED">
-                              {t(
-                                "businessDepartment.unitReport.sections.activities.outcomes.fail",
-                                "مردود (Fail)",
-                              )}
-                            </option>
-                          </select>
-                        )}
-                      </Field>
-                      {renderFieldErrorChip("test_outcome")}
-                    </div>
-
-                    <div>
-                      <Field
-                        name="unitActivityTestedSegment"
-                        label={t(
-                          "businessDepartment.unitReport.sections.activities.fields.testedSegment",
-                          "قطعه / رایزر تحت آزمون",
-                        )}
-                        htmlFor="input-unitActivityTestedSegment"
-                      >
-                        {() => (
-                          <Input
-                            id="input-unitActivityTestedSegment"
-                            name="unitActivityTestedSegment"
-                            dir="auto"
-                            className={inputClass}
-                            value={form.tested_segment}
-                            onChange={(e) =>
-                              setFieldValue("tested_segment", e.target.value)
-                            }
-                            onBlur={() => handleFieldBlur("tested_segment")}
-                            aria-invalid={hasFieldError("tested_segment")}
-                            aria-describedby={fieldErrorId("tested_segment")}
-                            placeholder={t(
-                              "businessDepartment.unitReport.sections.activities.fields.testedSegmentPlaceholder",
-                              "مثال: رایزر اصلی آب سرد",
-                            )}
-                          />
-                        )}
-                      </Field>
-                      {renderFieldErrorChip("tested_segment")}
-                    </div>
-                  </div>
-                ) : null}
+              <div id="container-unitActivityNotes">
+                <TextArea
+                  id="input-unitActivityNotes"
+                  name="unitActivityNotes"
+                  dir="auto"
+                  rows={2}
+                  className={`min-h-16 ${inputClass}`}
+                  aria-label={t(
+                    "businessDepartment.unitReport.sections.activities.fields.notes",
+                  )}
+                  value={form.notes}
+                  onChange={(e) => setFieldValue("notes", e.target.value)}
+                />
               </div>
             </fieldset>
           </div>
@@ -1966,20 +1659,17 @@ export function SectionActivities({
                 "--col-label-3": `"${t("businessDepartment.unitReport.sections.activities.columns.description")}"`,
                 "--col-label-4": `"${t("businessDepartment.unitReport.sections.activities.columns.shift")}"`,
                 "--col-label-5": `"${t("businessDepartment.unitReport.sections.activities.columns.contractor")}"`,
-                "--col-label-6": `"${t("businessDepartment.unitReport.sections.activities.columns.crewName")}"`,
-                "--col-label-7": `"${t("businessDepartment.unitReport.sections.activities.columns.headcount")}"`,
-                "--col-label-8": `"${t("businessDepartment.unitReport.sections.activities.columns.parcel")}"`,
-                "--col-label-9": `"${t("businessDepartment.unitReport.sections.activities.columns.blockFloorZone")}"`,
-                "--col-label-10": `"${t("businessDepartment.unitReport.sections.activities.columns.quantity")}"`,
-                "--col-label-11": `"${t("businessDepartment.unitReport.sections.activities.columns.unit")}"`,
-                "--col-label-12": `"${t("businessDepartment.unitReport.sections.activities.columns.executionPercentage", "% پیشرفت")}"`,
-                "--col-label-13": `"${t("businessDepartment.unitReport.sections.activities.columns.hydrostaticTest", "تست QC / هیدرواستاتیک")}"`,
-                "--col-label-14": `"${t("businessDepartment.unitReport.sections.activities.columns.notes")}"`,
-                "--col-label-15": `"${t("common.status", "وضعیت")}"`,
-                "--col-label-16": `"${t("common.actions")}"`,
+                "--col-label-6": `"${t("businessDepartment.unitReport.sections.activities.columns.headcount")}"`,
+                "--col-label-7": `"${t("businessDepartment.unitReport.sections.activities.columns.parcel")}"`,
+                "--col-label-8": `"${t("businessDepartment.unitReport.sections.activities.columns.blockFloorZone")}"`,
+                "--col-label-9": `"${t("businessDepartment.unitReport.sections.activities.columns.quantity")}"`,
+                "--col-label-10": `"${t("businessDepartment.unitReport.sections.activities.columns.unit")}"`,
+                "--col-label-11": `"${t("businessDepartment.unitReport.sections.activities.columns.notes")}"`,
+                "--col-label-12": `"${t("common.status", "وضعیت")}"`,
+                "--col-label-13": `"${t("common.actions")}"`,
               } as React.CSSProperties
             }
-            className="w-full min-w-[1320px] text-start text-xs sm:text-sm"
+            className="w-full min-w-[1160px] text-start text-xs sm:text-sm"
           >
             <caption className="sr-only">
               {t("businessDepartment.unitReport.sections.activities.title")}
@@ -2027,15 +1717,6 @@ export function SectionActivities({
                 </th>
                 <th
                   scope="col"
-                  data-testid="col-header-crew"
-                  className="border-b border-border px-3.5 py-3 text-start font-semibold whitespace-nowrap"
-                >
-                  {t(
-                    "businessDepartment.unitReport.sections.activities.columns.crewName",
-                  )}
-                </th>
-                <th
-                  scope="col"
                   className="border-b border-border px-3.5 py-3 text-start font-semibold whitespace-nowrap"
                 >
                   {t(
@@ -2079,24 +1760,6 @@ export function SectionActivities({
                   className="border-b border-border px-3.5 py-3 text-start font-semibold whitespace-nowrap"
                 >
                   {t(
-                    "businessDepartment.unitReport.sections.activities.columns.executionPercentage",
-                    "% پیشرفت",
-                  )}
-                </th>
-                <th
-                  scope="col"
-                  className="border-b border-border px-3.5 py-3 text-start font-semibold whitespace-nowrap"
-                >
-                  {t(
-                    "businessDepartment.unitReport.sections.activities.columns.hydrostaticTest",
-                    "تست QC / هیدرواستاتیک",
-                  )}
-                </th>
-                <th
-                  scope="col"
-                  className="border-b border-border px-3.5 py-3 text-start font-semibold whitespace-nowrap"
-                >
-                  {t(
                     "businessDepartment.unitReport.sections.activities.columns.notes",
                   )}
                 </th>
@@ -2121,7 +1784,7 @@ export function SectionActivities({
               {activitiesSectionQuery.isLoading ? (
                 <tr data-state="loading">
                   <td
-                    colSpan={canEdit ? 16 : 15}
+                    colSpan={canEdit ? 15 : 14}
                     className="px-4 py-10 text-center text-sm text-muted-foreground"
                   >
                     {t("common.loading")}
@@ -2131,7 +1794,7 @@ export function SectionActivities({
                 <tr data-state="empty">
                   <td
                     id="text-unitActivitiesEmpty"
-                    colSpan={canEdit ? 16 : 15}
+                    colSpan={canEdit ? 15 : 14}
                     className="px-4 py-10 text-center"
                   >
                     <div className="mx-auto flex max-w-sm flex-col items-center gap-2 text-muted-foreground">
@@ -2164,13 +1827,6 @@ export function SectionActivities({
                     .filter(Boolean)
                     .join(" / ");
                   const isEditingThisRow = editingRowId === row.id;
-                  const pctNum =
-                    row.execution_percentage != null
-                      ? Math.min(
-                          100,
-                          Math.max(0, Number(row.execution_percentage)),
-                        )
-                      : null;
 
                   return (
                     <tr
@@ -2249,18 +1905,6 @@ export function SectionActivities({
                           {contractorLabel}
                         </span>
                       </td>
-                      <td
-                        data-testid="cell-activity-crew"
-                        className="border-b border-border/70 px-3.5 py-3 text-foreground/85"
-                        dir="auto"
-                      >
-                        <span
-                          className="block max-w-[160px] truncate"
-                          title={row.crew_name || undefined}
-                        >
-                          {row.crew_name || "—"}
-                        </span>
-                      </td>
                       <td className="border-b border-border/70 px-3.5 py-3 whitespace-nowrap">
                         {row.headcount != null ? (
                           <div className="inline-flex items-center gap-1.5">
@@ -2308,49 +1952,6 @@ export function SectionActivities({
                         {row.unit ? (
                           <span className="inline-flex rounded border border-border/80 bg-neutral-100/70 px-1.5 py-0.5 font-mono text-xs text-foreground/85 dark:bg-muted">
                             {row.unit}
-                          </span>
-                        ) : (
-                          <span className="text-muted-foreground">—</span>
-                        )}
-                      </td>
-                      <td className="border-b border-border/70 px-3.5 py-3 whitespace-nowrap">
-                        {pctNum != null && Number.isFinite(pctNum) ? (
-                          <div className="inline-flex items-center gap-2">
-                            <div
-                              className="h-1.5 w-14 overflow-hidden rounded-full bg-neutral-200 dark:bg-muted"
-                              aria-hidden="true"
-                            >
-                              <div
-                                className="h-full rounded-full bg-primary transition-all"
-                                style={{ width: `${pctNum}%` }}
-                              />
-                            </div>
-                            <span className="font-mono text-xs font-semibold tabular-nums text-foreground">
-                              {row.execution_percentage}%
-                            </span>
-                          </div>
-                        ) : (
-                          <span className="text-muted-foreground">—</span>
-                        )}
-                      </td>
-                      <td className="border-b border-border/70 px-3.5 py-3 whitespace-nowrap">
-                        {row.is_hydrostatic_tested ? (
-                          <span
-                            data-testid={`badge-hydrostatic-${row.id}`}
-                            className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-semibold whitespace-nowrap ${
-                              row.test_outcome === "PASSED"
-                                ? "border-success/35 bg-success/10 text-success"
-                                : row.test_outcome === "FAILED"
-                                  ? "border-danger-300 bg-danger-50 text-danger-700 dark:border-danger-500/40 dark:bg-danger-950/40 dark:text-danger-300"
-                                  : "border-warning/35 bg-warning/10 text-warning"
-                            }`}
-                          >
-                            <span className="font-mono tabular-nums">
-                              {row.test_pressure_bar
-                                ? `${row.test_pressure_bar} bar`
-                                : "—"}
-                            </span>
-                            <span>({row.test_outcome || "PASSED"})</span>
                           </span>
                         ) : (
                           <span className="text-muted-foreground">—</span>

@@ -60,25 +60,18 @@ def generate_unit_report_pdf(report, *, language='fa'):
         'activity_ref', 'contractor_ref',
     ).order_by('row_number', 'pk'))
     activity_columns = labels(
-        ['Activity', 'Shift', 'Contractor', 'Crew', 'Location', 'Quantity', 'Unit'],
-        ['فعالیت', 'شیفت', 'پیمانکار', 'اکیپ', 'موقعیت', 'مقدار', 'واحد'],
+        ['Activity', 'Shift', 'Contractor', 'Location', 'Quantity', 'Unit'],
+        ['فعالیت', 'شیفت', 'پیمانکار', 'موقعیت', 'مقدار', 'واحد'],
     )
-    activity_widths = [152, 42, 76, 75, 72, 59, 45]
+    activity_widths = [167, 42, 96, 92, 59, 45]
     activity_rows = [
         ['\n'.join(filter(None, [row.activity_ref.activity_code if row.activity_ref else '',
                                   row.activity_description, row.notes])),
          row.shift or '—', row.contractor_ref.name if row.contractor_ref else '—',
-         row.crew_name or '—', ' / '.join(filter(None, [row.parcel, row.zone, row.block, row.floor])) or '—',
+         ' / '.join(filter(None, [row.parcel, row.zone, row.block, row.floor])) or '—',
          _number(row.quantity), row.unit or '—']
         for row in activities
     ]
-    if report.unit == SpecialtyUnit.BUILDINGS:
-        activity_columns.append(labels('Progress', 'درصد اجرا'))
-        activity_widths[0] -= 52
-        activity_widths.append(52)
-        for values, activity in zip(activity_rows, activities):
-            percentage = activity.execution_percentage
-            values.append(f'{percentage}%' if percentage is not None else '—')
     add(
         labels('Executed activities', 'فعالیت‌های اجرایی'),
         activity_columns, activity_rows, activity_widths,

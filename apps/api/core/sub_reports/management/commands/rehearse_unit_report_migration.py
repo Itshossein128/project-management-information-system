@@ -102,8 +102,7 @@ class Command(BaseCommand):
             linked_daily_report=daily1, created_by=operator, is_current=False,
         )
         DisciplineSubReportActivity.objects.create(
-            sub_report=rep_civil, row_number=1, shift='day', crew_name='Civil Crew',
-            activity_description='Concrete foundation',
+            sub_report=rep_civil, row_number=1, shift='day',            activity_description='Concrete foundation',
         )
 
         rep_finishing = DisciplineSubReport.objects.create(
@@ -113,8 +112,7 @@ class Command(BaseCommand):
             created_by=operator, is_current=False,
         )
         DisciplineSubReportActivity.objects.create(
-            sub_report=rep_finishing, row_number=1, shift='day', crew_name='Finishing Crew',
-            activity_description='Plastering wall',
+            sub_report=rep_finishing, row_number=1, shift='day',            activity_description='Plastering wall',
         )
 
         # Case B: plumbing and hvac on d2 (both -> mechanical)

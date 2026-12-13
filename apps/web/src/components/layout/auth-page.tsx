@@ -1,24 +1,29 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { AppPreferencesBar } from "@/components/AppPreferencesBar";
+import { BrandMark } from "@/components/BrandMark";
 import { Card } from "@/components/form";
 
 export function AuthPage({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   return (
-    <main className="relative isolate flex min-h-svh flex-col items-center bg-surface px-4 pb-8">
+    <main className="auth-shell app-aurora">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 opacity-40 [background-image:radial-gradient(var(--color-border)_1px,transparent_1px)] [background-size:20px_20px] [mask-image:linear-gradient(to_bottom,black,transparent)]"
+        className="pointer-events-none absolute inset-0 -z-10 opacity-35 dark:opacity-25 [background-image:radial-gradient(var(--color-neutral-400)_1px,transparent_1px)] [background-size:24px_24px] [mask-image:radial-gradient(ellipse_75%_65%_at_50%_35%,black_30%,transparent_100%)]"
       />
       <header className="flex w-full max-w-6xl items-center justify-between gap-2 py-4 sm:py-6">
-        <div dir="ltr" className="flex items-center gap-2 text-lg font-bold tracking-tight">
-          <span aria-hidden="true" className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-brand-600 via-brand-700 to-safety-600 text-white shadow-sm">V</span>
-          {t("common.brandName")}
-        </div>
+        <BrandMark
+          size="md"
+          subtitle={t("nav.workspaceSubtitle")}
+        />
         <AppPreferencesBar />
       </header>
-      <Card className="my-auto w-full max-w-md gap-6 rounded-2xl py-6 shadow-lg sm:py-8 [&_form]:space-y-6 [&_input]:h-11 [&_button[type=submit]]:min-h-11 [&_[role=alert]]:rounded-lg [&_[role=alert]]:bg-destructive/10 [&_[role=alert]]:p-3 [&_[role=alert]]:[overflow-wrap:anywhere]">
+      <Card className="auth-card gap-6 py-6 sm:py-8 [&_form]:space-y-5 [&_input]:min-h-12 sm:[&_input]:min-h-11 [&_button[type=submit]]:min-h-12 sm:[&_button[type=submit]]:min-h-11">
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand-700 via-brand-500 to-safety-500"
+        />
         {children}
       </Card>
     </main>

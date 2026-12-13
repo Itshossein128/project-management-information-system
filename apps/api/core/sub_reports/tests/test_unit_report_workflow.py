@@ -19,8 +19,7 @@ def submit_report(client, base, report_id):
     # A live unit report needs an active section row before it may be submitted.
     edited = client.patch(
         f'{base}{report_id}/',
-        {'activities': [{'row_number': 1, 'shift': 'shift_1', 'crew_name': 'Crew',
-                         'activity_description': 'Workflow test activity', 'worker_count': 2,
+        {'activities': [{'row_number': 1, 'shift': 'shift_1',                         'activity_description': 'Workflow test activity', 'worker_count': 2,
                          'quantity': '1', 'unit': 'm2'}]},
         format='json',
     )

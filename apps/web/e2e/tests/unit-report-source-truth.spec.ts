@@ -208,7 +208,6 @@ test.describe("Feature 032 — Unit Report Source of Truth (US1–US5 & T072 Bil
             {
               row_number: 1,
               shift: "shift_1",
-              crew_name: "Alpha Crew",
               worker_count: 6,
               activity_ref: activityId,
               activity_description: "Concrete Foundation",

@@ -17,8 +17,8 @@ export const buildBuildingsTour: DepartmentTourBuilder = ({ isFa }) => [
     popover: {
       title: isFa ? "پنل گزارش روزانه واحد ابنیه" : "Unit Daily Report Panel",
       description: isFa
-        ? "تاریخ گزارش را انتخاب کنید، در صورت نیاز زیررشته (سازه یا نازک‌کاری) را مشخص نمایید، پیش‌نویس ایجاد کنید و پس از تکمیل یادداشت‌های عمومی و بخش‌های تخصصی، گزارش را برای تأیید ارسال کنید."
-        : "Pick the report date, optionally select a sub-discipline (Civil or Finishing), open a draft, record general site notes, and submit the completed report for review.",
+        ? "تاریخ گزارش را انتخاب کنید، پیش‌نویس ایجاد کنید و پس از تکمیل یادداشت‌های عمومی و بخش‌های تخصصی، گزارش را برای تأیید ارسال کنید."
+        : "Pick the report date, open a draft, record general site notes, and submit the completed report for review.",
       side: "bottom",
       align: "start",
     },

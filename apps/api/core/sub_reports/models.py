@@ -234,13 +234,12 @@ class DisciplineSubReport(SyncRevisionMixin, AuditSoftDeleteModel):
 class DisciplineSubReportActivity(SyncRevisionMixin, UUIDModel):
     """
     Represents an individual work activity tracked within a specific discipline sub-report.
-    It captures details about the workforce (crew, foreman, workers), location (zone, block, floor),
+    It captures details about the workforce (foreman, workers), location (zone, block, floor),
     and execution details (quantity, percentage) mapped to a project schedule activity.
     """
     sub_report = models.ForeignKey(DisciplineSubReport, on_delete=models.CASCADE, related_name='activities')
     row_number = models.PositiveIntegerField()
     shift = models.CharField(max_length=20)
-    crew_name = models.CharField(max_length=120)
     foreman_count = models.PositiveIntegerField(null=True, blank=True)
     worker_count = models.PositiveIntegerField(null=True, blank=True)
     zone = models.CharField(max_length=60, null=True, blank=True)
@@ -251,21 +250,8 @@ class DisciplineSubReportActivity(SyncRevisionMixin, UUIDModel):
     notes = models.TextField(blank=True, default='')
     unit = models.CharField(max_length=40, null=True, blank=True)
     quantity = models.DecimalField(max_digits=18, decimal_places=4, null=True, blank=True)
-    execution_percentage = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
     achieved_milestones = models.JSONField(default=list, blank=True)
     shift_hours = models.DecimalField(max_digits=4, decimal_places=2, default=8.00)
-    is_hydrostatic_tested = models.BooleanField(default=False)
-    test_pressure_bar = models.DecimalField(max_digits=6, decimal_places=2, null=True, blank=True)
-    test_duration_minutes = models.PositiveIntegerField(null=True, blank=True)
-    test_outcome = models.CharField(max_length=10, blank=True, default='')
-    tested_segment = models.CharField(max_length=120, blank=True, default='')
-    qc_inspection = models.ForeignKey(
-        'risk.Inspection',
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True,
-        related_name='tested_sub_report_activities',
-    )
     activity_ref = models.ForeignKey(
         'projects.Activity',
         on_delete=models.SET_NULL,
@@ -274,8 +260,7 @@ class DisciplineSubReportActivity(SyncRevisionMixin, UUIDModel):
         related_name='sub_report_activities',
     )
     # Feature 033 (data-model §2.1): contractor is a required project-scoped
-    # stakeholder reference with contractor role; crew name stays a separate,
-    # never-substituted column.
+    # stakeholder reference with contractor role.
     contractor_ref = models.ForeignKey(
         'projects.Stakeholder',
         on_delete=models.SET_NULL,

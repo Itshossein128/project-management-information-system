@@ -124,10 +124,6 @@ const SUB_DISCIPLINE_OPTIONS: Record<string, { value: string; labelKey: string }
     { value: "PLUMBING", labelKey: "businessDepartment.unitReport.subDisciplines.plumbing" },
     { value: "HVAC", labelKey: "businessDepartment.unitReport.subDisciplines.hvac" },
   ],
-  buildings: [
-    { value: "CIVIL", labelKey: "businessDepartment.unitReport.subDisciplines.civil" },
-    { value: "FINISHING", labelKey: "businessDepartment.unitReport.subDisciplines.finishing" },
-  ],
 };
 
 export function UnitDailyReportPanel({
@@ -454,7 +450,7 @@ export function UnitDailyReportPanel({
                 variant={statusToVariant(report.status)}
                 label={t(statusToLabelKey(report.status))}
               />
-              {report.sub_discipline ? (
+              {SUB_DISCIPLINE_OPTIONS[unit] && report.sub_discipline ? (
                 <Badge
                   id="badge-unitReportSubDiscipline"
                   data-testid="badge-unit-report-sub-discipline"
@@ -623,11 +619,11 @@ export function UnitDailyReportPanel({
       {report ? (
         <div>
           {/* Band 2: Flat Workflow Stepper + Inline Audit Metadata (Zero nested box) */}
-          <div className="border-b border-border/60 bg-muted/20 px-5 py-3 space-y-2.5" data-tour="unit-workflow-bar">
-            <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="space-y-2.5 border-b border-border/60 bg-muted/20 px-3.5 py-3 sm:px-5" data-tour="unit-workflow-bar">
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
               <ol
                 aria-label={isFa ? "مراحل تأیید گزارش" : "Report approval workflow"}
-                className="flex flex-wrap items-center gap-2 text-xs font-medium"
+                className="flex flex-wrap items-center gap-1.5 text-xs font-medium sm:gap-2"
               >
                 {[
                   {
@@ -653,8 +649,8 @@ export function UnitDailyReportPanel({
                     isRejected: report.status === "rejected",
                   },
                 ].map((step, idx) => (
-                  <li key={step.key} className="flex items-center gap-2">
-                    {idx > 0 ? <span className="h-px w-5 bg-border" aria-hidden="true" /> : null}
+                  <li key={step.key} className="flex items-center gap-1.5 sm:gap-2">
+                    {idx > 0 ? <span className="hidden h-px w-5 bg-border sm:block" aria-hidden="true" /> : null}
                     <span
                       className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 ${
                         step.isRejected
@@ -694,7 +690,7 @@ export function UnitDailyReportPanel({
 
             <dl
               id="dl-unitReportAudit"
-              className="grid grid-cols-2 gap-x-4 gap-y-2 border-t border-border/50 pt-2.5 lg:grid-cols-4"
+              className="grid grid-cols-1 gap-x-4 gap-y-2.5 border-t border-border/50 pt-2.5 sm:grid-cols-2 lg:grid-cols-4"
             >
               <div className="flex items-center gap-2">
                 <User className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -851,7 +847,7 @@ export function UnitDailyReportPanel({
           <div
             id="container-unitReportActions"
             data-tour="unit-actions-bar"
-            className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 bg-card px-5 py-2.5"
+            className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 bg-card px-3.5 py-2.5 sm:px-5"
           >
             <div className="flex flex-wrap items-center gap-2">
               {report.capabilities.can_submit ? (
@@ -1009,17 +1005,17 @@ export function UnitDailyReportPanel({
               data-testid="unit-report-sections-tabs"
             >
               {/* Band 5: Clean Editorial Underline Tabs (Safety-Orange active indicator) */}
-              <div className="border-b border-border/70 bg-muted/15 px-5 pt-2">
+              <div className="border-b border-border/70 bg-muted/15 px-3 pt-2 sm:px-5">
                 <TabsList
                   id="tablist-unitReportSections"
-                  className="flex h-auto w-full flex-wrap justify-start gap-1 rounded-none bg-transparent p-0"
+                  className="flex w-full flex-nowrap items-center justify-start gap-1 overflow-x-auto rounded-none bg-transparent p-0 scrollbar-none group-data-[orientation=horizontal]/tabs:h-auto sm:flex-wrap"
                 >
                   {unitSupportsActivitiesSection(unit) ? (
                     <TabsTrigger
                       id="tab-unitReportSection-activities"
                       data-testid="unit-section-tab-activities"
                       value="activities"
-                      className="gap-1.5 rounded-none border-0 border-b-2 border-b-transparent bg-transparent px-3.5 pb-2.5 pt-2 text-xs font-medium text-muted-foreground shadow-none transition-colors hover:text-foreground data-[state=active]:border-b-safety-600 data-[state=active]:bg-transparent data-[state=active]:font-semibold data-[state=active]:text-foreground data-[state=active]:shadow-none"
+                      className="h-auto min-h-10 flex-none shrink-0 gap-1.5 rounded-none border-0 border-b-2 border-b-transparent bg-transparent px-3 pb-2.5 pt-2 text-xs font-medium text-muted-foreground shadow-none transition-colors hover:text-foreground data-[state=active]:border-b-safety-600 data-[state=active]:bg-transparent data-[state=active]:font-semibold data-[state=active]:text-foreground data-[state=active]:shadow-none sm:px-3.5"
                     >
                       <ClipboardList className="size-3.5" aria-hidden="true" />
                       {t("businessDepartment.unitReport.sections.activities.tab")}
@@ -1030,7 +1026,7 @@ export function UnitDailyReportPanel({
                       id="tab-unitReportSection-labor"
                       data-testid="unit-section-tab-labor"
                       value="labor"
-                      className="gap-1.5 rounded-none border-0 border-b-2 border-b-transparent bg-transparent px-3.5 pb-2.5 pt-2 text-xs font-medium text-muted-foreground shadow-none transition-colors hover:text-foreground data-[state=active]:border-b-safety-600 data-[state=active]:bg-transparent data-[state=active]:font-semibold data-[state=active]:text-foreground data-[state=active]:shadow-none"
+                      className="h-auto min-h-10 flex-none shrink-0 gap-1.5 rounded-none border-0 border-b-2 border-b-transparent bg-transparent px-3 pb-2.5 pt-2 text-xs font-medium text-muted-foreground shadow-none transition-colors hover:text-foreground data-[state=active]:border-b-safety-600 data-[state=active]:bg-transparent data-[state=active]:font-semibold data-[state=active]:text-foreground data-[state=active]:shadow-none sm:px-3.5"
                     >
                       <Users className="size-3.5" aria-hidden="true" />
                       {t("businessDepartment.unitReport.sections.labor.tab")}
@@ -1041,7 +1037,7 @@ export function UnitDailyReportPanel({
                       id="tab-unitReportSection-machinery"
                       data-testid="unit-section-tab-machinery"
                       value="machinery"
-                      className="gap-1.5 rounded-none border-0 border-b-2 border-b-transparent bg-transparent px-3.5 pb-2.5 pt-2 text-xs font-medium text-muted-foreground shadow-none transition-colors hover:text-foreground data-[state=active]:border-b-safety-600 data-[state=active]:bg-transparent data-[state=active]:font-semibold data-[state=active]:text-foreground data-[state=active]:shadow-none"
+                      className="h-auto min-h-10 flex-none shrink-0 gap-1.5 rounded-none border-0 border-b-2 border-b-transparent bg-transparent px-3 pb-2.5 pt-2 text-xs font-medium text-muted-foreground shadow-none transition-colors hover:text-foreground data-[state=active]:border-b-safety-600 data-[state=active]:bg-transparent data-[state=active]:font-semibold data-[state=active]:text-foreground data-[state=active]:shadow-none sm:px-3.5"
                     >
                       <Truck className="size-3.5" aria-hidden="true" />
                       {t("businessDepartment.unitReport.sections.machinery.tab")}
@@ -1052,7 +1048,7 @@ export function UnitDailyReportPanel({
                       id="tab-unitReportSection-materials"
                       data-testid="unit-section-tab-materials"
                       value="materials"
-                      className="gap-1.5 rounded-none border-0 border-b-2 border-b-transparent bg-transparent px-3.5 pb-2.5 pt-2 text-xs font-medium text-muted-foreground shadow-none transition-colors hover:text-foreground data-[state=active]:border-b-safety-600 data-[state=active]:bg-transparent data-[state=active]:font-semibold data-[state=active]:text-foreground data-[state=active]:shadow-none"
+                      className="h-auto min-h-10 flex-none shrink-0 gap-1.5 rounded-none border-0 border-b-2 border-b-transparent bg-transparent px-3 pb-2.5 pt-2 text-xs font-medium text-muted-foreground shadow-none transition-colors hover:text-foreground data-[state=active]:border-b-safety-600 data-[state=active]:bg-transparent data-[state=active]:font-semibold data-[state=active]:text-foreground data-[state=active]:shadow-none sm:px-3.5"
                     >
                       <Package className="size-3.5" aria-hidden="true" />
                       {t("businessDepartment.unitReport.sections.materials.tab")}
@@ -1062,7 +1058,7 @@ export function UnitDailyReportPanel({
                     <TabsTrigger
                       id="tab-unitReportSection-concrete"
                       value="concrete"
-                      className="gap-1.5 rounded-none border-0 border-b-2 border-b-transparent bg-transparent px-3.5 pb-2.5 pt-2 text-xs font-medium text-muted-foreground shadow-none transition-colors hover:text-foreground data-[state=active]:border-b-safety-600 data-[state=active]:bg-transparent data-[state=active]:font-semibold data-[state=active]:text-foreground data-[state=active]:shadow-none"
+                      className="h-auto min-h-10 flex-none shrink-0 gap-1.5 rounded-none border-0 border-b-2 border-b-transparent bg-transparent px-3 pb-2.5 pt-2 text-xs font-medium text-muted-foreground shadow-none transition-colors hover:text-foreground data-[state=active]:border-b-safety-600 data-[state=active]:bg-transparent data-[state=active]:font-semibold data-[state=active]:text-foreground data-[state=active]:shadow-none sm:px-3.5"
                     >
                       <Layers className="size-3.5" aria-hidden="true" />
                       {t("businessDepartment.unitReport.sections.concrete.tab")}
@@ -1072,7 +1068,7 @@ export function UnitDailyReportPanel({
                     <TabsTrigger
                       id="tab-unitReportSection-general"
                       value="general"
-                      className="gap-1.5 rounded-none border-0 border-b-2 border-b-transparent bg-transparent px-3.5 pb-2.5 pt-2 text-xs font-medium text-muted-foreground shadow-none transition-colors hover:text-foreground data-[state=active]:border-b-safety-600 data-[state=active]:bg-transparent data-[state=active]:font-semibold data-[state=active]:text-foreground data-[state=active]:shadow-none"
+                      className="h-auto min-h-10 flex-none shrink-0 gap-1.5 rounded-none border-0 border-b-2 border-b-transparent bg-transparent px-3 pb-2.5 pt-2 text-xs font-medium text-muted-foreground shadow-none transition-colors hover:text-foreground data-[state=active]:border-b-safety-600 data-[state=active]:bg-transparent data-[state=active]:font-semibold data-[state=active]:text-foreground data-[state=active]:shadow-none sm:px-3.5"
                     >
                       <FileText className="size-3.5" aria-hidden="true" />
                       {t("businessDepartment.unitReport.sections.general.tab")}
@@ -1082,7 +1078,7 @@ export function UnitDailyReportPanel({
                     <TabsTrigger
                       id="tab-unitReportSection-issues"
                       value="issues"
-                      className="gap-1.5 rounded-none border-0 border-b-2 border-b-transparent bg-transparent px-3.5 pb-2.5 pt-2 text-xs font-medium text-muted-foreground shadow-none transition-colors hover:text-foreground data-[state=active]:border-b-safety-600 data-[state=active]:bg-transparent data-[state=active]:font-semibold data-[state=active]:text-foreground data-[state=active]:shadow-none"
+                      className="h-auto min-h-10 flex-none shrink-0 gap-1.5 rounded-none border-0 border-b-2 border-b-transparent bg-transparent px-3 pb-2.5 pt-2 text-xs font-medium text-muted-foreground shadow-none transition-colors hover:text-foreground data-[state=active]:border-b-safety-600 data-[state=active]:bg-transparent data-[state=active]:font-semibold data-[state=active]:text-foreground data-[state=active]:shadow-none sm:px-3.5"
                     >
                       <AlertTriangle className="size-3.5" aria-hidden="true" />
                       {t("businessDepartment.unitReport.sections.issues.tab")}
@@ -1092,7 +1088,7 @@ export function UnitDailyReportPanel({
                     <TabsTrigger
                       id="tab-unitReportSection-visits"
                       value="visits"
-                      className="gap-1.5 rounded-none border-0 border-b-2 border-b-transparent bg-transparent px-3.5 pb-2.5 pt-2 text-xs font-medium text-muted-foreground shadow-none transition-colors hover:text-foreground data-[state=active]:border-b-safety-600 data-[state=active]:bg-transparent data-[state=active]:font-semibold data-[state=active]:text-foreground data-[state=active]:shadow-none"
+                      className="h-auto min-h-10 flex-none shrink-0 gap-1.5 rounded-none border-0 border-b-2 border-b-transparent bg-transparent px-3 pb-2.5 pt-2 text-xs font-medium text-muted-foreground shadow-none transition-colors hover:text-foreground data-[state=active]:border-b-safety-600 data-[state=active]:bg-transparent data-[state=active]:font-semibold data-[state=active]:text-foreground data-[state=active]:shadow-none sm:px-3.5"
                     >
                       <Eye className="size-3.5" aria-hidden="true" />
                       {t("businessDepartment.unitReport.sections.visits.tab")}
@@ -1102,7 +1098,7 @@ export function UnitDailyReportPanel({
                     <TabsTrigger
                       id="tab-unitReportSection-hse"
                       value="hse"
-                      className="gap-1.5 rounded-none border-0 border-b-2 border-b-transparent bg-transparent px-3.5 pb-2.5 pt-2 text-xs font-medium text-muted-foreground shadow-none transition-colors hover:text-foreground data-[state=active]:border-b-safety-600 data-[state=active]:bg-transparent data-[state=active]:font-semibold data-[state=active]:text-foreground data-[state=active]:shadow-none"
+                      className="h-auto min-h-10 flex-none shrink-0 gap-1.5 rounded-none border-0 border-b-2 border-b-transparent bg-transparent px-3 pb-2.5 pt-2 text-xs font-medium text-muted-foreground shadow-none transition-colors hover:text-foreground data-[state=active]:border-b-safety-600 data-[state=active]:bg-transparent data-[state=active]:font-semibold data-[state=active]:text-foreground data-[state=active]:shadow-none sm:px-3.5"
                     >
                       <ShieldAlert className="size-3.5" aria-hidden="true" />
                       {t("businessDepartment.unitReport.sections.hse.tab")}
@@ -1111,7 +1107,7 @@ export function UnitDailyReportPanel({
                 </TabsList>
               </div>
               {/* Band 6: Airy De-Boxed Section Body */}
-              <div className="p-5">
+              <div className="p-3.5 sm:p-5">
               {unitSupportsActivitiesSection(unit) ? (
                 <TabsContent value="activities" data-testid="unit-section-activities" className="mt-3">
                   <SectionActivities

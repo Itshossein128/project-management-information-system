@@ -110,7 +110,6 @@ def section_activity_payload(project_activity, contractor):
         'activity_ref': str(project_activity.id),
         'activity_description': 'Wall works',
         'contractor_ref': str(contractor.id),
-        'crew_name': 'Crew A',
         'foreman_count': 2,
         'worker_count': 3,
         'parcel': 'P4',
@@ -205,15 +204,12 @@ class TestActivitySectionContract:
         rows = _save_rows(unit_report, [section_activity_payload])
         assert rows[0].contractor_ref_id is None
 
-    def test_crew_name_and_contractor_survive_as_separate_columns(
+    def test_contractor_ref_survives_in_serialized_activity(
         self, db, unit_report, section_activity_payload, contractor,
     ):
         rows = _save_rows(unit_report, [section_activity_payload])
         data = UnitReportActivitySectionSerializer(rows[0]).data
-        # No merged paint-by-name column: crew and contractor are distinct fields.
-        assert 'crew_name' in data
         assert 'contractor_ref' in data
-        assert data['crew_name'] == 'Crew A'
         assert data['contractor_ref'] == str(contractor.id)
 
 
@@ -445,7 +441,6 @@ class TestAttachmentContract:
             shift='shift_1',
             activity_ref=unit_report.activities.first().activity_ref,
             activity_description='Other version',
-            crew_name='Other',
             foreman_count=1,
             worker_count=1,
             quantity='1',
@@ -482,7 +477,6 @@ class TestAttachmentContract:
             shift='shift_1',
             activity_ref=foreign_project['activity'],
             activity_description='Foreign',
-            crew_name='Foreign crew',
             foreman_count=1,
             worker_count=1,
             quantity='1',
@@ -609,7 +603,6 @@ class TestAttachmentSummaryCounts:
             activity_ref=activity1,
             activity_description='Activity 1',
             contractor_ref=None,
-            crew_name='Crew A',
             foreman_count=2,
             worker_count=3,
             quantity='10.0',
@@ -623,7 +616,6 @@ class TestAttachmentSummaryCounts:
             activity_ref=activity2,
             activity_description='Activity 2',
             contractor_ref=None,
-            crew_name='Crew B',
             foreman_count=1,
             worker_count=4,
             quantity='5.0',
@@ -719,7 +711,6 @@ class TestAttachmentSummaryCounts:
             activity_ref=activity,
             activity_description='Activity 1',
             contractor_ref=None,
-            crew_name='Crew A',
             foreman_count=2,
             worker_count=3,
             quantity='10.0',

@@ -11,7 +11,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-gradient-to-b from-brand-500 to-brand-600 dark:from-brand-200 dark:to-brand-300 text-primary-foreground shadow-sm hover:-translate-y-0.5 hover:shadow-[var(--shadow-glow-sm)] hover:brightness-[1.06] active:translate-y-0 active:brightness-100",
+          "bg-gradient-to-b from-brand-600 to-brand-700 dark:from-brand-100 dark:to-brand-200 text-primary-foreground shadow-sm ring-1 ring-inset ring-white/15 dark:ring-white/30 hover:-translate-y-0.5 hover:shadow-[var(--shadow-glow-sm)] hover:brightness-[1.06] active:translate-y-0 active:brightness-100",
         safety:
           "bg-highlight text-highlight-foreground shadow-sm hover:-translate-y-0.5 hover:brightness-105 active:translate-y-0 focus-visible:ring-highlight/30",
         success:

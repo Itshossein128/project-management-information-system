@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { usePermission, useProject } from "@/app/contexts/project-context";
 import { fetchKickoffCharter, saveKickoffCharter, type KickoffCharter } from "@/app/lib/api/projects";
+import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
 
 const EMPTY: KickoffCharter = {
@@ -67,15 +68,30 @@ export function KickoffCharterPanel({ projectId }: Props) {
   ];
 
   return (
-    <div className="mb-8 rounded-lg border border-border p-4" data-testid="kickoff-charter-panel">
-      <h2 className="mb-3 text-lg font-semibold">{t("project.charter")}</h2>
-      <div className="space-y-3">
+    <section className="velora-surface mb-6 p-5 sm:p-6" data-testid="kickoff-charter-panel">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
+        <h2 className="text-section-title">{t("project.charter")}</h2>
+        {canEdit ? (
+          <Button
+            type="button"
+            size="sm"
+            loading={save.isPending}
+            className="min-h-9 rounded-lg px-4"
+            onClick={() => save.mutate()}
+          >
+            {t("common.save", "ذخیره")}
+          </Button>
+        ) : null}
+      </div>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {fields.map(({ key, label }) => (
-          <div key={key}>
-            <label htmlFor={`charter-${key}`} className="mb-1 block text-sm text-muted-foreground">{label}</label>
+          <div key={key} className="grid gap-1.5">
+            <label htmlFor={`charter-${key}`} className="text-xs font-medium text-muted-foreground">
+              {label}
+            </label>
             <textarea
               id={`charter-${key}`}
-              className="min-h-[64px] w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm"
+              className="min-h-[76px] w-full rounded-lg border border-input bg-background/60 px-3 py-2 text-sm text-foreground shadow-2xs transition-[border-color,box-shadow] outline-none hover:border-brand-400/80 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-input/25"
               disabled={!canEdit}
               value={values[key]}
               onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))}
@@ -83,18 +99,6 @@ export function KickoffCharterPanel({ projectId }: Props) {
           </div>
         ))}
       </div>
-      {canEdit ? (
-        <div className="mt-3 flex justify-end">
-          <button
-            type="button"
-            disabled={save.isPending}
-            className="rounded-md bg-primary px-3 py-1.5 text-sm text-primary-foreground disabled:opacity-50"
-            onClick={() => save.mutate()}
-          >
-            {t("common.save", "ذخیره")}
-          </button>
-        </div>
-      ) : null}
-    </div>
+    </section>
   );
 }

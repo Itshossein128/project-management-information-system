@@ -31,7 +31,6 @@ class SubReportActivitySerializer(serializers.ModelSerializer):
             'id',
             'row_number',
             'shift',
-            'crew_name',
             'foreman_count',
             'worker_count',
             'zone',
@@ -40,18 +39,9 @@ class SubReportActivitySerializer(serializers.ModelSerializer):
             'activity_description',
             'unit',
             'quantity',
-            'execution_percentage',
             'activity_ref',
         ]
         read_only_fields = ['id']
-
-    def validate_execution_percentage(self, value):
-        if value is not None and (value < Decimal('0.00') or value > Decimal('100.00')):
-            raise serializers.ValidationError(
-                _('درصد پیشرفت باید بین ۰ تا ۱۰۰ باشد / Execution percentage must be between 0.00 and 100.00'),
-                code='percent_must_be_between_0_and_100',
-            )
-        return value
 
 
 class UnitReportActivitySectionSerializer(serializers.ModelSerializer):
@@ -68,7 +58,6 @@ class UnitReportActivitySectionSerializer(serializers.ModelSerializer):
     # Not a ChoiceField: synonyms must resolve through validate_shift (no
     # silent fallback — anything unrecognized is refused, FR-003).
     shift = serializers.CharField(required=True, allow_blank=True)
-    crew_name = serializers.CharField(max_length=120, required=False, allow_blank=True, default='')
     headcount = serializers.IntegerField(read_only=True)
     quantity = serializers.DecimalField(
         max_digits=18, decimal_places=4, required=False, allow_null=True,
@@ -90,29 +79,10 @@ class UnitReportActivitySectionSerializer(serializers.ModelSerializer):
     worker_count = serializers.IntegerField(required=False, allow_null=True, min_value=0)
     activity_description = serializers.CharField(required=False, allow_blank=True, default='')
     notes = serializers.CharField(required=False, allow_blank=True, default='')
-    execution_percentage = serializers.DecimalField(
-        max_digits=5, decimal_places=2, required=False, allow_null=True,
-    )
     achieved_milestones = serializers.ListField(required=False, allow_empty=True, default=list)
     shift_hours = serializers.DecimalField(
         max_digits=4, decimal_places=2, required=False, default=Decimal('8.00'),
     )
-    is_hydrostatic_tested = serializers.BooleanField(required=False, default=False)
-    test_pressure_bar = serializers.DecimalField(
-        max_digits=6, decimal_places=2, required=False, allow_null=True,
-    )
-    test_duration_minutes = serializers.IntegerField(required=False, allow_null=True, min_value=0)
-    test_outcome = serializers.ChoiceField(
-        choices=('PASSED', 'FAILED'),
-        required=False,
-        allow_blank=True,
-        allow_null=True,
-        default='',
-    )
-    tested_segment = serializers.CharField(
-        max_length=120, required=False, allow_blank=True, allow_null=True, default='',
-    )
-    qc_inspection = serializers.PrimaryKeyRelatedField(read_only=True)
 
     class Meta:
         model = DisciplineSubReportActivity
@@ -121,7 +91,6 @@ class UnitReportActivitySectionSerializer(serializers.ModelSerializer):
             'sync_revision',
             'row_number',
             'shift',
-            'crew_name',
             'foreman_count',
             'worker_count',
             'headcount',
@@ -137,15 +106,8 @@ class UnitReportActivitySectionSerializer(serializers.ModelSerializer):
             'floor',
             'quantity',
             'unit',
-            'execution_percentage',
             'achieved_milestones',
             'shift_hours',
-            'is_hydrostatic_tested',
-            'test_pressure_bar',
-            'test_duration_minutes',
-            'test_outcome',
-            'tested_segment',
-            'qc_inspection',
             'notes',
         ]
 
@@ -166,38 +128,8 @@ class UnitReportActivitySectionSerializer(serializers.ModelSerializer):
             )
         return value
 
-    def validate_execution_percentage(self, value):
-        if value is not None and (value < Decimal('0.00') or value > Decimal('100.00')):
-            raise serializers.ValidationError(
-                _('درصد پیشرفت باید بین ۰ تا ۱۰۰ باشد / Execution percentage must be between 0.00 and 100.00'),
-                code='percent_must_be_between_0_and_100',
-            )
-        return value
-
     def validate(self, attrs):
         attrs = super().validate(attrs)
-        # Model CharFields are non-nullable; coerce JSON null → blank.
-        if attrs.get('test_outcome') is None:
-            attrs['test_outcome'] = ''
-        if attrs.get('tested_segment') is None:
-            attrs['tested_segment'] = ''
-        # Hydrostatic test check
-        is_tested = attrs.get('is_hydrostatic_tested')
-        if is_tested is None and self.instance:
-            is_tested = self.instance.is_hydrostatic_tested
-        if is_tested:
-            pressure = attrs.get('test_pressure_bar')
-            if pressure is None and self.instance:
-                pressure = self.instance.test_pressure_bar
-            if pressure is None or pressure <= Decimal('0.00'):
-                raise serializers.ValidationError(
-                    {
-                        'test_pressure_bar': serializers.ErrorDetail(
-                            _('فشار آزمون باید عددی مثبت باشد / Test pressure must be a positive number'),
-                            code='invalid_test_pressure_value',
-                        )
-                    }
-                )
         if not (attrs.get('activity_description') or '').strip():
             act = attrs.get('activity_ref') or getattr(self.instance, 'activity_ref', None)
             if act is not None and getattr(act, 'activity_name', None):

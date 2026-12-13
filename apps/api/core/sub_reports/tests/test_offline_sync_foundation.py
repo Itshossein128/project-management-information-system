@@ -173,7 +173,7 @@ def test_cross_project_target_and_reference_are_refused(project, user):
     ref['scope']['report_id'] = str(local_report.id)
     ref['action'] = 'create'
     ref['target'] = {'kind': 'activity', 'client_id': str(uuid4()), 'server_id': None}
-    ref['payload'] = {'row_number': 1, 'shift': 'shift_1', 'activity_ref': str(foreign_activity.id), 'activity_description': 'Invalid reference', 'contractor_ref': str(contractor.id), 'crew_name': 'Crew A'}
+    ref['payload'] = {'row_number': 1, 'shift': 'shift_1', 'activity_ref': str(foreign_activity.id), 'activity_description': 'Invalid reference', 'contractor_ref': str(contractor.id)}
     ref_response = send(client_for(user), project, ref)
     ref_result = result(ref_response, ref)
     assert ref_result['outcome'] == 'validation_error'

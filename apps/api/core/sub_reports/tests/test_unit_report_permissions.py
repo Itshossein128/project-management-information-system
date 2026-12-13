@@ -253,8 +253,7 @@ class TestPermissionMatrix:
         res_edit = client.patch(
             f'{base}{rid}/',
             {'form_code': 'B-101', 'activities': [{
-                'row_number': 1, 'shift': 'shift_1', 'crew_name': 'Crew',
-                'activity_description': 'Permission test activity', 'worker_count': 2,
+                'row_number': 1, 'shift': 'shift_1',                'activity_description': 'Permission test activity', 'worker_count': 2,
                 'quantity': '1', 'unit': 'm2',
             }]},
             format='json',

@@ -286,7 +286,6 @@ class Command(BaseCommand):
                         sub_report=report,
                         row_number=1,
                         shift="shift_1",
-                        crew_name="CONTROL",
                         activity_description="A802-CONTROL-ACTIVITY",
                         activity_ref=activity,
                         quantity=Decimal("1.00"),

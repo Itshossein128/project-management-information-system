@@ -41,7 +41,7 @@ def activity_op(local_report_id, activity, contractor, description, depends_on, 
         'base_revision': None, 'depends_on': depends_on,
         'payload': {
             'row_number': 1, 'shift': 'shift_1', 'activity_ref': str(activity.id),
-            'activity_description': description, 'contractor_ref': str(contractor.id), 'crew_name': 'Crew A',
+            'activity_description': description, 'contractor_ref': str(contractor.id),
         },
     }
 
@@ -78,7 +78,7 @@ def test_explicit_update_keeps_other_rows_and_ids(project, user, other_user, act
     theirs_id = by_id[second['operation_id']]['target']['server_id']
 
     DisciplineSubReportActivity.objects.create(
-        sub_report_id=report_id, row_number=3, shift='shift_1', crew_name='Other',
+        sub_report_id=report_id, row_number=3, shift='shift_1',
         activity_description='added by someone else', activity_ref=activity, contractor_ref=contractor,
     )
     update = {
@@ -96,7 +96,7 @@ def test_explicit_update_keeps_other_rows_and_ids(project, user, other_user, act
     assert rows.count() == 3
     assert rows.get(pk=mine['server_id']).activity_description == 'mine revised'
     assert rows.get(pk=theirs_id).activity_description == 'theirs'
-    assert rows.get(activity_description='added by someone else').crew_name == 'Other'
+    assert rows.get(activity_description='added by someone else').activity_description == 'added by someone else'
 
 
 def test_stale_revision_does_not_change_the_row(project, user, activity_refs):

@@ -162,7 +162,7 @@ export default function ProjectListPage() {
       key: "project_code",
       label: t("project.code"),
       render: (row: ProjectListItem) => (
-        <bdi className="whitespace-nowrap font-mono text-xs text-muted-foreground">
+        <bdi className="inline-block whitespace-nowrap rounded-md bg-muted/75 px-2 py-0.5 font-mono text-xs text-muted-foreground">
           {row.project_code}
         </bdi>
       ),
@@ -236,12 +236,13 @@ export default function ProjectListPage() {
           className={buttonVariants({
             variant: "ghost",
             size: "sm",
-            className: "min-h-10",
+            className:
+              "group min-h-9 rounded-lg px-3 text-muted-foreground hover:bg-brand-50 hover:text-primary dark:hover:bg-brand-950/50",
           })}
         >
           {t("project.view")}
           <ArrowUpRight
-            className="size-4 rtl:-scale-x-100"
+            className="size-4 transition-transform duration-150 group-hover:-translate-y-0.5 ltr:group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
             aria-hidden="true"
           />
         </Link>
@@ -277,7 +278,10 @@ export default function ProjectListPage() {
             <ChevronLeft className="size-4 rtl:rotate-180" aria-hidden="true" />
             {t("project.list.previous")}
           </Button>
-          <span dir="ltr" className="whitespace-nowrap px-1 text-xs tabular-nums">
+          <span
+            dir="ltr"
+            className="whitespace-nowrap rounded-lg border border-border/75 bg-card px-2.5 py-1.5 text-xs font-medium text-muted-foreground tabular-nums"
+          >
             {t("project.list.page", {
               page: number(page),
               total: number(totalPages),
@@ -298,14 +302,14 @@ export default function ProjectListPage() {
   );
 
   return (
-    <main className="page-main page-shell mx-auto px-4 py-8">
+    <div className="w-full min-w-0 px-4 py-5 sm:px-6 sm:py-6">
       <PageHeader
-        className="mb-4 items-center gap-2"
+        className="mb-5 items-center gap-3"
         title={t("project.title")}
         subtitle={t("project.subtitle")}
         actions={
           <Link
-            className={buttonVariants({ className: "min-h-10" })}
+            className={buttonVariants({ className: "min-h-11 rounded-lg px-4" })}
             to={`/${PATHS.PROJECT}/${PATHS.PROJECT_NEW}`}
           >
             <Plus className="size-4" aria-hidden="true" />
@@ -315,30 +319,54 @@ export default function ProjectListPage() {
       />
 
       <section
-        className="mb-4 space-y-2"
+        className="mb-5 space-y-3"
         data-testid="portfolio-summary"
         aria-label={t("project.list.overview")}
         aria-busy={portfolioPending}
       >
-        <dl className="grid divide-y divide-border rounded-xl border border-border/80 bg-card px-4 shadow-sm md:grid-cols-[1fr_2fr_2fr] md:divide-x md:divide-y-0 md:px-0">
+        <dl className="grid grid-cols-1 gap-3 md:grid-cols-3">
           {([
-            { key: "project_count", label: "project.list.portfolioProjects", icon: FolderKanban, color: "bg-muted text-primary" },
-            { key: "total_budget", label: "centralData.budget", icon: Wallet, color: "bg-teal-500/10 text-teal-700 dark:text-teal-300" },
-            { key: "total_actual", label: "glossary.actualCost", icon: ReceiptText, color: "bg-orange-500/10 text-orange-700 dark:text-orange-300" },
-          ] as const).map(({ key, label, icon: Icon, color }) => (
-            <div key={key} className="flex min-w-0 flex-wrap items-center justify-between gap-2 py-2 md:block md:p-4">
-              <dt className="flex items-center gap-2 text-sm text-muted-foreground">
-                <span className={`grid size-7 shrink-0 place-items-center rounded-lg ${color}`}>
-                  <Icon className="size-4" aria-hidden="true" />
+            {
+              key: "project_count",
+              label: "project.list.portfolioProjects",
+              icon: FolderKanban,
+              accent: "bg-brand-600 dark:bg-brand-400",
+              badge: "bg-brand-100/80 text-brand-700 dark:bg-brand-900/50 dark:text-brand-200",
+            },
+            {
+              key: "total_budget",
+              label: "centralData.budget",
+              icon: Wallet,
+              accent: "bg-success-600 dark:bg-success-400",
+              badge: "bg-success-100/80 text-success-700 dark:bg-success-950/60 dark:text-success-300",
+            },
+            {
+              key: "total_actual",
+              label: "glossary.actualCost",
+              icon: ReceiptText,
+              accent: "bg-safety-500 dark:bg-safety-400",
+              badge: "bg-safety-100/80 text-safety-700 dark:bg-safety-950/60 dark:text-safety-300",
+            },
+          ] as const).map(({ key, label, icon: Icon, accent, badge }) => (
+            <div key={key} className="velora-kpi-card flex min-w-0 flex-col justify-between gap-3">
+              <span
+                aria-hidden="true"
+                className={`absolute inset-x-0 top-0 h-[3px] ${accent}`}
+              />
+              <dt className="flex items-center gap-2.5 text-sm font-medium text-muted-foreground">
+                <span className={`grid size-9 shrink-0 place-items-center rounded-xl ${badge}`}>
+                  <Icon className="size-[18px]" aria-hidden="true" />
                 </span>
-                {t(label)}
+                <span className="truncate">{t(label)}</span>
               </dt>
-              <dd className="min-w-0 space-y-1 text-base font-semibold tabular-nums md:mt-2 md:text-xl">
+              <dd className="min-w-0 space-y-1 text-xl font-bold tracking-tight text-foreground tabular-nums xl:text-2xl">
                 {portfolioPending ? (
-                  <Skeleton className="h-6 w-20 max-w-full motion-reduce:animate-none" />
+                  <Skeleton className="h-7 w-28 max-w-full motion-reduce:animate-none" />
                 ) : portfolioError ? (
                   key === "project_count" ? (
-                    <Button variant="outline" onClick={() => void refetchPortfolio()}>{t("common.retry")}</Button>
+                    <Button variant="outline" size="sm" onClick={() => void refetchPortfolio()}>
+                      {t("common.retry")}
+                    </Button>
                   ) : "—"
                 ) : key === "project_count" ? (
                   number(portfolio?.totals.project_count ?? 0)
@@ -346,7 +374,9 @@ export default function ProjectListPage() {
                   Object.entries(portfolio?.totals_by_currency ?? {}).map(([currency, totals]) => (
                     <div className="flex flex-wrap items-baseline gap-2" key={currency}>
                       <bdi className="[overflow-wrap:anywhere]">{number(totals[key])}</bdi>
-                      <bdi className="rounded bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground">{currency}</bdi>
+                      <bdi className="rounded-md bg-muted px-2 py-0.5 text-xs font-semibold text-muted-foreground">
+                        {currency}
+                      </bdi>
                     </div>
                   ))
                 ) : "—"}
@@ -354,28 +384,28 @@ export default function ProjectListPage() {
             </div>
           ))}
         </dl>
-        <div className="flex flex-wrap gap-x-4 gap-y-1">
+        <div className="flex flex-wrap items-center gap-2.5">
           <Link
-            className="inline-flex min-h-10 items-center gap-2 rounded-md text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+            className="velora-chip-link group"
             to={`/${PATHS.EXECUTIVE_DASHBOARD}`}
             data-testid="portfolio-dashboard-link"
           >
-            <LayoutDashboard className="size-4" aria-hidden="true" />
-            {t("dashboard.executiveTitle")}
+            <LayoutDashboard className="size-4 text-primary" aria-hidden="true" />
+            <span>{t("dashboard.executiveTitle")}</span>
             <ArrowUpRight
-              className="size-3.5 rtl:-scale-x-100"
+              className="size-3.5 text-muted-foreground transition-transform duration-150 group-hover:-translate-y-0.5 ltr:group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
               aria-hidden="true"
             />
           </Link>
           <Link
-            className="inline-flex min-h-10 items-center gap-2 rounded-md text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+            className="velora-chip-link group"
             to={`/${PATHS.PORTFOLIO_LIQUIDITY}`}
             data-testid="portfolio-liquidity-link"
           >
-            <Wallet className="size-4" aria-hidden="true" />
-            {t("pages.portfolioLiquidity.title")}
+            <Wallet className="size-4 text-success-600 dark:text-success-400" aria-hidden="true" />
+            <span>{t("pages.portfolioLiquidity.title")}</span>
             <ArrowUpRight
-              className="size-3.5 rtl:-scale-x-100"
+              className="size-3.5 text-muted-foreground transition-transform duration-150 group-hover:-translate-y-0.5 ltr:group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
               aria-hidden="true"
             />
           </Link>
@@ -383,7 +413,7 @@ export default function ProjectListPage() {
       </section>
 
       <section aria-label={t("project.list.directory")} className="space-y-4">
-        <div className="rounded-xl border border-border/80 bg-card p-4 shadow-sm">
+        <div className="velora-surface p-4 sm:p-5">
           <form
             role="search"
             aria-label={t("project.list.searchLabel")}
@@ -396,13 +426,13 @@ export default function ProjectListPage() {
             <div className="col-span-2 min-w-0 flex-1">
               <label
                 htmlFor="project-search"
-                className="mb-1.5 block text-sm font-medium"
+                className="mb-1.5 block text-sm font-medium text-foreground/90"
               >
                 {t("project.list.searchLabel")}
               </label>
               <div className="relative">
                 <Search
-                  className="pointer-events-none absolute start-3 top-3 size-4 text-muted-foreground"
+                  className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
                   aria-hidden="true"
                 />
                 <Input
@@ -410,10 +440,11 @@ export default function ProjectListPage() {
                   id="project-search"
                   type="search"
                   name="search"
+                  enterKeyHint="search"
                   value={searchInput}
                   onChange={(event) => setSearchInput(event.target.value)}
                   placeholder={t("project.list.searchPlaceholder")}
-                  className="h-10 px-10 [&::-webkit-search-cancel-button]:hidden"
+                  className="h-11 rounded-lg px-10 sm:h-10 [&::-webkit-search-cancel-button]:hidden"
                 />
                 {searchInput && (
                   <button
@@ -423,7 +454,7 @@ export default function ProjectListPage() {
                       updateParams({ search: "" });
                       searchRef.current?.focus();
                     }}
-                    className="absolute inset-y-0 end-0 grid size-10 place-items-center rounded-md text-muted-foreground hover:text-foreground focus-visible:outline-ring"
+                    className="absolute inset-y-0 end-0 grid size-10 place-items-center rounded-lg text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     aria-label={t("dashboard.portfolio.clearSearch")}
                   >
                     <X className="size-4" aria-hidden="true" />
@@ -431,7 +462,7 @@ export default function ProjectListPage() {
                 )}
               </div>
             </div>
-            <div className="min-w-0 lg:w-44">
+            <div className="min-w-0 lg:w-48">
               <Select
                 name="project-status"
                 label={t("project.status")}
@@ -442,7 +473,7 @@ export default function ProjectListPage() {
                       event.target.value === "all" ? "" : event.target.value,
                   })
                 }
-                className="min-h-10"
+                className="min-h-11 rounded-lg sm:min-h-10"
                 options={[
                   { value: "all", label: t("project.list.allStatuses") },
                   ...Object.entries(projectStatusI18nKey).map(
@@ -451,7 +482,7 @@ export default function ProjectListPage() {
                 ]}
               />
             </div>
-            <Button type="submit" className="min-h-10">
+            <Button type="submit" className="min-h-11 rounded-lg px-4 sm:min-h-10">
               <Search className="size-4" aria-hidden="true" />
               {t("common.search")}
             </Button>
@@ -541,17 +572,17 @@ export default function ProjectListPage() {
                 />
               </div>
               <div className="grid gap-3 sm:grid-cols-2 lg:hidden">
-                {isLoading && [0, 1, 2].map(key => <Skeleton key={key} className="h-56 rounded-xl motion-reduce:animate-none" />)}
+                {isLoading && [0, 1, 2].map(key => <Skeleton key={key} className="h-56 rounded-2xl motion-reduce:animate-none" />)}
                 {displayProjects.map((project) => (
-                  <article key={project.project_id} className="flex min-w-0 flex-col gap-3 rounded-xl border bg-card p-4 shadow-sm has-[[data-state=checked]]:border-primary">
+                  <article key={project.project_id} className="velora-surface flex min-w-0 flex-col gap-3 p-4 transition-[border-color,box-shadow] has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:ring-2 has-[[data-state=checked]]:ring-primary/15">
                     <header className="flex items-start gap-3">
                       {selection(project)}
                       <h2 className="min-w-0 flex-1 font-semibold [overflow-wrap:anywhere]">
-                        <Link to={overview(project)} className="hover:underline">{project.project_name}</Link>
+                        <Link to={overview(project)} className="hover:text-primary hover:underline">{project.project_name}</Link>
                       </h2>
                       <Badge variant={projectStatusBadge[project.status] ?? "neutral"} label={t(projectStatusI18nKey[project.status] ?? project.status)} />
                     </header>
-                    <dl className="grid flex-1 content-start gap-2 border-t pt-3 text-sm">
+                    <dl className="grid flex-1 content-start gap-2 border-t border-border/60 pt-3 text-sm">
                       {[
                         [t("project.code"), project.project_code],
                         [t("project.employer"), project.employer || "—"],
@@ -566,7 +597,7 @@ export default function ProjectListPage() {
                       ))}
                     </dl>
                     <Link to={overview(project)} aria-label={t("project.list.openProject", { name: project.project_name })}
-                      className={buttonVariants({ variant: "outline", size: "lg" })}>
+                      className={buttonVariants({ variant: "outline", size: "lg", className: "rounded-lg" })}>
                       {t("project.view")} <ArrowUpRight className="size-4 rtl:-scale-x-100" aria-hidden="true" />
                     </Link>
                   </article>
@@ -577,6 +608,6 @@ export default function ProjectListPage() {
           </>
         )}
       </section>
-    </main>
+    </div>
   );
 }
