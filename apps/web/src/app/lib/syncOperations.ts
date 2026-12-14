@@ -1,5 +1,10 @@
-import type { SyncV2Operation, SyncV2Request, SyncV2Response } from "@/app/lib/api/unit-reports";
-import type { OfflineOperation } from "@/app/lib/offlineDB";
+import type {
+  SyncV2ActivityLocation,
+  SyncV2Operation,
+  SyncV2Request,
+  SyncV2Response,
+} from "./api/unit-reports.ts";
+import type { OfflineOperation } from "./offlineDB.ts";
 
 export const SYNC_OPERATIONS_V2_PATH = "/v1/projects/{project_id}/daily-reports/sync-operations/v2/";
 
@@ -58,7 +63,13 @@ export function buildSyncRequest(operations: SyncV2Operation[]): SyncV2Request {
 export interface AckDecision {
   acknowledged: string[];
   retained: string[];
-  mappings: Array<{ operationId: string; clientId: string | null; serverId: string | null }>;
+  mappings: Array<{
+    operationId: string;
+    clientId: string | null;
+    serverId: string | null;
+    revision?: string | null;
+    location?: SyncV2ActivityLocation | null;
+  }>;
 }
 
 export interface AckRequestTarget {
@@ -153,6 +164,8 @@ export function reconcileOperationAcks(
       operationId,
       clientId: item.target?.client_id ?? null,
       serverId: item.target?.server_id ?? null,
+      revision: item.target?.revision ?? null,
+      ...(item.location !== undefined ? { location: item.location } : {}),
     });
   }
   return { acknowledged, retained, mappings };

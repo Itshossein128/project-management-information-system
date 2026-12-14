@@ -10,7 +10,7 @@ import { type DBSchema, type IDBPDatabase, openDB } from "idb";
 
 // Keep the historical IndexedDB name so existing offline caches stay readable.
 export const OFFLINE_DB_NAME = "ipcas-offline";
-export const OFFLINE_DB_VERSION = 5;
+export const OFFLINE_DB_VERSION = 6;
 
 export function normalizeWeatherValue(val: unknown): string {
   if (val === "sunny") return "clear";
@@ -98,6 +98,15 @@ export interface CachedSubcontractor {
   id: string;
   project_id: string;
   [key: string]: unknown;
+}
+
+export interface CachedExecutionLocationsCatalog {
+  cache_key: string;
+  actor_id: string;
+  project_id: string;
+  can_manage: boolean;
+  results: unknown[];
+  cached_at: string;
 }
 
 export type ConflictStatus =
@@ -252,6 +261,11 @@ interface VeloraDB extends DBSchema {
     key: string;
     value: CachedSubcontractor;
     indexes: { project_id: string };
+  };
+  cached_execution_locations: {
+    key: string;
+    value: CachedExecutionLocationsCatalog;
+    indexes: { project_id: string; actor_id: string };
   };
   conflict_log: {
     key: string;
@@ -444,6 +458,13 @@ export function initDB(): Promise<IDBPDatabase<VeloraDB>> {
         // Remove the old reference cache (contract IDs), not reports or queued operations.
         if (oldVersion > 0 && oldVersion < 5) {
           void transaction.objectStore("cached_subcontractors").clear();
+        }
+        if (oldVersion < 6 && !db.objectStoreNames.contains("cached_execution_locations")) {
+          const execLocs = db.createObjectStore("cached_execution_locations", {
+            keyPath: "cache_key",
+          });
+          execLocs.createIndex("project_id", "project_id");
+          execLocs.createIndex("actor_id", "actor_id");
         }
       },
     }).catch((err) => {
@@ -662,6 +683,53 @@ export async function getCachedSubcontractors(
 ): Promise<CachedSubcontractor[]> {
   const db = await getDB();
   return db.getAllFromIndex("cached_subcontractors", "project_id", projectId);
+}
+
+export function executionLocationCacheKey(projectId: string, actorId: string): string {
+  return `${actorId}:${projectId}`;
+}
+
+export async function cacheExecutionLocations(
+  projectId: string,
+  actorId: string,
+  catalog: { results: unknown[]; can_manage: boolean },
+): Promise<string> {
+  const cachedAt = new Date().toISOString();
+  if (!isOfflineDBAvailable() || !projectId || !actorId) return cachedAt;
+  const db = await getDB();
+  await db.put("cached_execution_locations", {
+    cache_key: executionLocationCacheKey(projectId, actorId),
+    actor_id: actorId,
+    project_id: projectId,
+    can_manage: Boolean(catalog.can_manage),
+    results: catalog.results,
+    cached_at: cachedAt,
+  });
+  return cachedAt;
+}
+
+export async function getCachedExecutionLocations(
+  projectId: string,
+  actorId: string,
+): Promise<CachedExecutionLocationsCatalog | undefined> {
+  if (!isOfflineDBAvailable() || !projectId || !actorId) return undefined;
+  const db = await getDB();
+  return db.get(
+    "cached_execution_locations",
+    executionLocationCacheKey(projectId, actorId),
+  );
+}
+
+export async function deleteCachedExecutionLocations(
+  projectId: string,
+  actorId: string,
+): Promise<void> {
+  if (!isOfflineDBAvailable() || !projectId || !actorId) return;
+  const db = await getDB();
+  await db.delete(
+    "cached_execution_locations",
+    executionLocationCacheKey(projectId, actorId),
+  );
 }
 
 // ---------------------------------------------------------------------------

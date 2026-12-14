@@ -801,6 +801,16 @@ export function useUnitReportActivitiesQuery(
   });
 }
 
+export interface ActivityLocationOverlayMeta {
+  execution_location_ref?: string | null;
+  execution_location_name?: string | null;
+  execution_location_code?: string | null;
+  execution_location_path?: string | null;
+  execution_location_grid_axis?: string | null;
+  execution_location_elevation?: string | null;
+  execution_location_is_active?: boolean | null;
+}
+
 export function useCreateUnitReportActivity(
   businessId: number | string,
   unit: CanonicalUnit,
@@ -810,8 +820,23 @@ export function useCreateUnitReportActivity(
   const qc = useQueryClient();
   return useMutation({
     networkMode: "always",
-    mutationFn: async (input: IdempotentPayload<UnitReportActivityPayload>) => {
-      const { payload, idempotencyKey } = unwrapIdempotentPayload(input);
+    mutationFn: async (
+      input:
+        | IdempotentPayload<UnitReportActivityPayload>
+        | {
+            payload: UnitReportActivityPayload;
+            idempotencyKey?: string;
+            locationMeta?: ActivityLocationOverlayMeta;
+          },
+    ) => {
+      const { payload, idempotencyKey } =
+        unwrapIdempotentPayload<UnitReportActivityPayload>(input);
+      const locationMeta =
+        input !== null &&
+        typeof input === "object" &&
+        "locationMeta" in input
+          ? (input as { locationMeta?: ActivityLocationOverlayMeta }).locationMeta
+          : undefined;
       if (!reportId) throw new Error("Missing reportId");
       const isOffline = typeof navigator !== "undefined" && !navigator.onLine;
       if (isOffline) {
@@ -826,10 +851,12 @@ export function useCreateUnitReportActivity(
           targetType: "activities",
           clientId: idempotencyKey,
           payload,
+          overlayExtras: locationMeta as Record<string, unknown> | undefined,
           baseRows: cachedUnitResourceRows(qc, businessId, unit, reportId),
         });
         return [{
           ...payload,
+          ...(locationMeta ?? {}),
           id: operation.client_id,
           client_id: operation.client_id,
           _offline: true,
@@ -869,9 +896,11 @@ export function useUpdateUnitReportActivity(
     mutationFn: async ({
       rowId,
       patch,
+      locationMeta,
     }: {
       rowId: string;
       patch: Partial<UnitReportActivityPayload>;
+      locationMeta?: ActivityLocationOverlayMeta;
     }) => {
       if (!reportId) throw new Error("Missing reportId");
       const isOffline = typeof navigator !== "undefined" && !navigator.onLine;
@@ -888,9 +917,12 @@ export function useUpdateUnitReportActivity(
           operationKind: "update",
           targetType: "activities",
           payload: patch as unknown as Record<string, unknown>,
+          overlayExtras: locationMeta as Record<string, unknown> | undefined,
+          baseRows: cachedUnitResourceRows(qc, businessId, unit, reportId),
         });
         return {
           ...patch,
+          ...(locationMeta ?? {}),
           id: rowId,
           _offline: true,
           status: "pending",
@@ -1586,3 +1618,12 @@ export function useRefreshMaterialsReconciliation(
     },
   });
 }
+
+export {
+  useActiveExecutionLocationsQuery,
+  useCreateExecutionLocation,
+  useDeleteExecutionLocation,
+  useExecutionLocationsQuery,
+  useUpdateExecutionLocation,
+  type ExecutionLocationCatalogQueryResult,
+} from "@/app/hooks/use-execution-locations";

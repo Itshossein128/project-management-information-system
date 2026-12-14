@@ -68,7 +68,8 @@ def generate_unit_report_pdf(report, *, language='fa'):
         ['\n'.join(filter(None, [row.activity_ref.activity_code if row.activity_ref else '',
                                   row.activity_description, row.notes])),
          row.shift or '—', row.contractor_ref.name if row.contractor_ref else '—',
-         ' / '.join(filter(None, [row.parcel, row.zone, row.block, row.floor])) or '—',
+         row.execution_location_path_snapshot
+         or (' / '.join(filter(None, [row.parcel, row.block, row.floor, row.zone])) or '—'),
          _number(row.quantity), row.unit or '—']
         for row in activities
     ]

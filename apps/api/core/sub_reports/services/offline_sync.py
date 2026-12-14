@@ -747,10 +747,17 @@ def _approved_conflict_target(operation, report, actor):
         }
     elif isinstance(kind, str) and kind in _SECTION_RELATED:
         row = _section_row(report, kind, target)
-        values = {
-            field.name: getattr(row, field.attname)
-            for field in _editable_scalar_fields(row).values()
-        } if row is not None else None
+        if row is not None:
+            values = {
+                field.name: getattr(row, field.attname)
+                for field in _editable_scalar_fields(row).values()
+            }
+            if hasattr(row, 'execution_location_ref_id'):
+                values['execution_location_ref'] = (
+                    str(row.execution_location_ref_id) if row.execution_location_ref_id else None
+                )
+        else:
+            values = None
     else:
         values = None
     snapshot['values'] = json.loads(json.dumps(values, cls=DjangoJSONEncoder))
@@ -980,6 +987,25 @@ def _section_row(report, kind, target):
 
 
 def _success_row(operation, report, row, target):
+    from sub_reports.models import DisciplineSubReportActivity
+    from sub_reports.serializers import UnitReportActivitySectionSerializer
+
+    extra = {}
+    if isinstance(row, DisciplineSubReportActivity) and not getattr(row, 'is_deleted', False):
+        serialized = UnitReportActivitySectionSerializer(row).data
+        extra['location'] = {
+            'execution_location_ref': serialized.get('execution_location_ref'),
+            'execution_location_name': serialized.get('execution_location_name'),
+            'execution_location_code': serialized.get('execution_location_code'),
+            'execution_location_path': serialized.get('execution_location_path'),
+            'execution_location_grid_axis': serialized.get('execution_location_grid_axis'),
+            'execution_location_elevation': serialized.get('execution_location_elevation'),
+            'execution_location_is_active': serialized.get('execution_location_is_active'),
+            'parcel': serialized.get('parcel'),
+            'block': serialized.get('block'),
+            'floor': serialized.get('floor'),
+            'zone': serialized.get('zone'),
+        }
     return _operation_result(
         operation, 'success', local_report_id=operation.get('local_report_id'),
         target={
@@ -989,6 +1015,7 @@ def _success_row(operation, report, row, target):
             'report_id': str(report.id),
             'revision': str(getattr(row, 'sync_revision', '')),
         },
+        **extra,
     )
 
 
@@ -1026,7 +1053,9 @@ def _mutate_section_row(operation, report, payload, target, action, kind, *, req
         updater_name = _SECTION_UPDATERS.get(kind)
         try:
             if updater_name:
-                updated = getattr(section_validation, updater_name)(report, row, payload)
+                updated = getattr(section_validation, updater_name)(
+                    report, row, payload, context={'request': request},
+                )
             else:
                 editable = _editable_scalar_fields(row)
                 for key, value in payload.items():
@@ -1069,7 +1098,11 @@ def _mutate_section_row(operation, report, payload, target, action, kind, *, req
             narrative_payload = {**payload, 'kind': _NARRATIVE_KIND[kind]}
             saved = section_validation.validate_narrative_rows(report, [narrative_payload])
         else:
-            saved = _saved_rows(getattr(section_validation, _SECTION_VALIDATORS[kind])(report, [payload]))
+            saved = _saved_rows(
+                getattr(section_validation, _SECTION_VALIDATORS[kind])(
+                    report, [payload], context={'request': request},
+                )
+            )
     except SectionContractError as exc:
         return _section_error(operation, exc)
     if not saved:

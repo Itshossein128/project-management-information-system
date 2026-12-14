@@ -204,7 +204,8 @@ class ShirazSubReportExcelBuilder:
                 ws.cell(row=row, column=3, value=party_text).alignment = ALIGN_RIGHT
                 ws.cell(row=row, column=4, value=foreman).alignment = ALIGN_CENTER
                 ws.cell(row=row, column=5, value=worker).alignment = ALIGN_CENTER
-                ws.cell(row=row, column=6, value=act.parcel or act.zone or '—').alignment = ALIGN_CENTER
+                parcel_zone_val = ' / '.join(filter(None, [act.parcel, act.zone])) or '—'
+                ws.cell(row=row, column=6, value=parcel_zone_val).alignment = ALIGN_CENTER
                 ws.cell(row=row, column=7, value=act.block or '—').alignment = ALIGN_CENTER
                 ws.cell(row=row, column=8, value=act.floor or '—').alignment = ALIGN_CENTER
                 ws.cell(row=row, column=9, value=act.activity_description).alignment = ALIGN_RIGHT
@@ -227,7 +228,8 @@ class ShirazSubReportExcelBuilder:
                 ws.cell(row=row, column=3, value=party_text).alignment = ALIGN_RIGHT
                 ws.cell(row=row, column=4, value=foreman).alignment = ALIGN_CENTER
                 ws.cell(row=row, column=5, value=worker).alignment = ALIGN_CENTER
-                ws.cell(row=row, column=6, value=act.parcel or act.zone or '—').alignment = ALIGN_CENTER
+                parcel_zone_val = ' / '.join(filter(None, [act.parcel, act.zone])) or '—'
+                ws.cell(row=row, column=6, value=parcel_zone_val).alignment = ALIGN_CENTER
                 ws.cell(row=row, column=7, value=act.block or '—').alignment = ALIGN_CENTER
                 ws.cell(row=row, column=8, value=act.floor or '—').alignment = ALIGN_CENTER
                 ws.cell(row=row, column=9, value=act.activity_description).alignment = ALIGN_RIGHT

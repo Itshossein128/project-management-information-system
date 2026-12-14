@@ -307,8 +307,52 @@ export interface QueueUnitReportOperationParams {
   targetServerId?: string | null;
   baseTargetRevision?: string | null;
   payload: unknown;
+  /**
+   * Optional display-only metadata (e.g. execution location breadcrumb/code/axis)
+   * merged into `snapshot.overlay_rows` only — never added to `operation.payload`.
+   */
+  overlayExtras?: Record<string, unknown>;
   baseHeader?: Record<string, unknown>;
   baseRows?: Record<string, unknown[]>;
+}
+
+const CLEARED_EXECUTION_LOCATION_OVERLAY: Record<string, null> = {
+  execution_location_ref: null,
+  execution_location_name: null,
+  execution_location_code: null,
+  execution_location_path: null,
+  execution_location_grid_axis: null,
+  execution_location_elevation: null,
+  execution_location_is_active: null,
+};
+
+function buildOverlayPatch(
+  targetType: string,
+  payload: unknown,
+  overlayExtras?: Record<string, unknown>,
+): Record<string, unknown> {
+  const base =
+    payload && typeof payload === "object" && !Array.isArray(payload)
+      ? { ...(payload as Record<string, unknown>) }
+      : {};
+  if (targetType === "activities" && "execution_location_ref" in base) {
+    const ref = base.execution_location_ref;
+    if (ref == null || ref === "") {
+      return {
+        ...base,
+        ...CLEARED_EXECUTION_LOCATION_OVERLAY,
+        ...(overlayExtras ?? {}),
+        execution_location_ref: null,
+      };
+    }
+    return {
+      ...CLEARED_EXECUTION_LOCATION_OVERLAY,
+      ...base,
+      ...(overlayExtras ?? {}),
+      execution_location_ref: ref,
+    };
+  }
+  return overlayExtras ? { ...base, ...overlayExtras } : base;
 }
 
 export interface QueueUnitReportOperationResult {
@@ -329,6 +373,7 @@ export async function queueUnitReportOperation(
     targetServerId = null,
     baseTargetRevision = null,
     payload,
+    overlayExtras,
     baseHeader = {},
     baseRows = {},
   } = params;
@@ -382,6 +427,16 @@ export async function queueUnitReportOperation(
     if (!localCreation && !snapshot.server_report_id && params.localReportId === snapshot.local_report_id) {
       snapshot.server_report_id = params.localReportId;
     }
+    if (
+      targetType !== "header" &&
+      Array.isArray(baseRows[targetType]) &&
+      (!snapshot.base_rows[targetType] || snapshot.base_rows[targetType].length === 0)
+    ) {
+      snapshot.base_rows = {
+        ...snapshot.base_rows,
+        [targetType]: structuredClone(baseRows[targetType]),
+      };
+    }
   }
 
   const clientId =
@@ -422,6 +477,8 @@ export async function queueUnitReportOperation(
     predecessorIds.push(localCreation.operation_id);
   }
 
+  const overlayPatch = buildOverlayPatch(targetType, payload, overlayExtras);
+
   if (operationKind === "header_update") {
     snapshot.overlay_header = {
       ...snapshot.overlay_header,
@@ -429,7 +486,7 @@ export async function queueUnitReportOperation(
     };
   } else if (operationKind === "create") {
     const list = [...(snapshot.overlay_rows[targetType] ?? [])];
-    list.push({ ...(payload as Record<string, unknown>), client_id: clientId });
+    list.push({ ...overlayPatch, client_id: clientId });
     snapshot.overlay_rows = {
       ...snapshot.overlay_rows,
       [targetType]: list,
@@ -442,9 +499,9 @@ export async function queueUnitReportOperation(
         (targetServerId && r.id === targetServerId),
     );
     if (idx >= 0) {
-      list[idx] = { ...(list[idx] as Record<string, unknown>), ...(payload as Record<string, unknown>), client_id: clientId };
+      list[idx] = { ...(list[idx] as Record<string, unknown>), ...overlayPatch, client_id: clientId };
     } else {
-      list.push({ ...(payload as Record<string, unknown>), client_id: clientId, id: targetServerId });
+      list.push({ ...overlayPatch, client_id: clientId, id: targetServerId });
     }
     snapshot.overlay_rows = {
       ...snapshot.overlay_rows,

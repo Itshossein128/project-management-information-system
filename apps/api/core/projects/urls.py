@@ -29,6 +29,7 @@ from projects.stakeholder_views import (
     StakeholderMatrixView,
     StakeholderViewSet,
 )
+from projects.location_views import ExecutionLocationViewSet
 from project_templates.views import SaveProjectAsTemplateView
 from business_meta.views import (
     TableDefinitionViewSet,
@@ -80,6 +81,11 @@ stakeholder_detail = StakeholderViewSet.as_view(
 
 communication_plan_list = CommunicationPlanViewSet.as_view({'get': 'list', 'post': 'create'})
 communication_plan_detail = CommunicationPlanViewSet.as_view(
+    {'get': 'retrieve', 'patch': 'partial_update', 'delete': 'destroy'}
+)
+
+execution_location_list = ExecutionLocationViewSet.as_view({'get': 'list', 'post': 'create'})
+execution_location_detail = ExecutionLocationViewSet.as_view(
     {'get': 'retrieve', 'patch': 'partial_update', 'delete': 'destroy'}
 )
 
@@ -205,6 +211,18 @@ urlpatterns = [
         '<uuid:project_pk>/communication-plans/<uuid:pk>/',
         communication_plan_detail,
         name='project-communication-plan-detail',
+    ),
+
+    # Activity Execution Locations (LBS)
+    path(
+        '<uuid:project_pk>/execution-locations/',
+        execution_location_list,
+        name='project-execution-location-list',
+    ),
+    path(
+        '<uuid:project_pk>/execution-locations/<uuid:pk>/',
+        execution_location_detail,
+        name='project-execution-location-detail',
     ),
 
     # Project Dynamic Tables (Business Meta)

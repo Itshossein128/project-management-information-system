@@ -585,6 +585,52 @@ async function syncUnitOperationBatch(
         }
         await tx.done;
         if (!snapshot || !operation) continue;
+      } else if (
+        queued &&
+        queued.target_type !== "header" &&
+        (mapping.location !== undefined || mapping.serverId)
+      ) {
+        const tx = db.transaction(["local_snapshots", "offline_operations"], "readwrite");
+        const snapshots = tx.objectStore("local_snapshots");
+        const opStore = tx.objectStore("offline_operations");
+        const snapshot = await snapshots.get(queued.local_report_id);
+        const operation = await opStore.get(queued.operation_id);
+        if (operation) {
+          await opStore.put({ ...operation, status: "synced", result: mapping });
+        }
+        if (snapshot && queued.operation_kind !== "delete") {
+          const matchesRow = (r: any) =>
+            (mapping.clientId && r?.client_id === mapping.clientId) ||
+            (queued.client_id && r?.client_id === queued.client_id) ||
+            (mapping.serverId && String(r?.id ?? "") === mapping.serverId) ||
+            (queued.target_server_id && String(r?.id ?? "") === queued.target_server_id);
+          const canonicalPatch: Record<string, unknown> = {
+            ...(mapping.serverId ? { id: mapping.serverId } : {}),
+            ...(mapping.revision ? { sync_revision: mapping.revision } : {}),
+            ...(mapping.location ? mapping.location : {}),
+          };
+          const patchList = (rows: unknown[] | undefined) =>
+            Array.isArray(rows)
+              ? rows.map((r) =>
+                  matchesRow(r) ? { ...(r as Record<string, unknown>), ...canonicalPatch } : r,
+                )
+              : rows;
+          const nextBase = patchList(snapshot.base_rows?.[queued.target_type]);
+          const nextOverlay = patchList(snapshot.overlay_rows?.[queued.target_type]);
+          await snapshots.put({
+            ...snapshot,
+            base_rows:
+              nextBase !== undefined
+                ? { ...snapshot.base_rows, [queued.target_type]: nextBase }
+                : snapshot.base_rows,
+            overlay_rows:
+              nextOverlay !== undefined
+                ? { ...snapshot.overlay_rows, [queued.target_type]: nextOverlay }
+                : snapshot.overlay_rows,
+          });
+        }
+        await tx.done;
+        if (!operation) continue;
       } else {
         await updateOperation(mapping.operationId, { status: "synced", result: mapping });
       }

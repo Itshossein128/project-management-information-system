@@ -20,6 +20,10 @@ export {
   ContractorSelect,
   type ContractorSelectProps,
 } from "./ContractorSelect";
+export {
+  ExecutionLocationSelect,
+  type ExecutionLocationSelectProps,
+} from "./ExecutionLocationSelect";
 export type { JalaliDatePickerProps } from "./JalaliDatePicker";
 export type {
   JalaliDateRangePickerProps,

@@ -704,3 +704,7 @@ class ReportExportVersion(UUIDModel, TimeStampedModel):
     class Meta:
         db_table = 'report_export_versions'
         ordering = ['-extracted_at']
+
+
+from projects.location_models import ExecutionLocation, ExecutionLocationType  # noqa: E402, F401
+

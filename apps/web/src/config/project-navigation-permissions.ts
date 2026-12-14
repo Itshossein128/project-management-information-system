@@ -15,6 +15,7 @@ const READ_PERMISSIONS: Record<string, readonly string[]> = {
   "activity-log": ["view_reports"],
   "decision-support": ["view_decision_support"],
   "daily-reports": ["view_reports"],
+  "execution-locations": ["view_project"],
   "sync-conflicts": ["edit_reports"],
   "concrete-operations": ["view_reports"],
   weather: ["view_reports"],

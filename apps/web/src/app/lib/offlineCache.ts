@@ -8,16 +8,19 @@
 import { apiJson } from "@/app/lib/api-client";
 import { asList, fetchProjectContractors } from "@/app/lib/api/central-data";
 import { fetchActivities } from "@/app/lib/api/activities";
+import { listExecutionLocations } from "@/app/lib/api/execution-locations";
 import { fetchProject } from "@/app/lib/api/projects";
 import { fetchWBSFlat } from "@/app/lib/api/wbs";
 import { PATHS } from "@/app/routeVars";
 import {
   cacheActivities,
+  cacheExecutionLocations,
   cacheManpowerTitles,
   cacheProject,
   cacheSubcontractors,
   cacheWBS,
   getCachedActivities,
+  getCachedExecutionLocations,
   getCachedManpowerTitles,
   getCachedProject,
   getCachedSubcontractors,
@@ -39,8 +42,26 @@ interface JobTitleDTO {
   [key: string]: unknown;
 }
 
-export async function warmProjectCache(projectId: string): Promise<void> {
+function getStoredActorIdForCache(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem("auth_user");
+    const parsed = raw ? (JSON.parse(raw) as { id?: unknown } | null) : null;
+    if (typeof parsed?.id === "string" || typeof parsed?.id === "number") {
+      return String(parsed.id);
+    }
+  } catch {
+    // ignore malformed storage
+  }
+  return null;
+}
+
+export async function warmProjectCache(
+  projectId: string,
+  actorId?: string | null,
+): Promise<void> {
   if (!isOfflineDBAvailable() || !projectId) return;
+  const resolvedActorId = actorId || getStoredActorIdForCache();
 
   await Promise.allSettled([
     fetchProject(projectId).then((project) =>
@@ -61,15 +82,22 @@ export async function warmProjectCache(projectId: string): Promise<void> {
     fetchProjectContractors(projectId).then((data) =>
       cacheSubcontractors(projectId, asList(data).map(({ id, name }) => ({ id, name }))),
     ),
+    ...(resolvedActorId
+      ? [
+          listExecutionLocations(projectId, { activeOnly: true }).then((catalog) =>
+            cacheExecutionLocations(projectId, resolvedActorId, catalog),
+          ),
+        ]
+      : []),
   ]);
 }
 
 export async function warmUnitReferenceCache(
   projectId: string,
   _unit?: CanonicalUnit | string,
-  _actorId?: string,
+  actorId?: string,
 ): Promise<void> {
-  return warmProjectCache(projectId);
+  return warmProjectCache(projectId, actorId);
 }
 
 export interface UnitPrerequisitesCheck {

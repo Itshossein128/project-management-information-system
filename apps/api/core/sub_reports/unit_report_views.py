@@ -155,6 +155,7 @@ class UnitReportViewSet(viewsets.GenericViewSet):
     def retrieve(self, request, *args, **kwargs):
         return self._detail(self._report_or_404())
 
+    @transaction.atomic
     def partial_update(self, request, *args, **kwargs):
         from sub_reports.serializers import (
             SubReportActivitySerializer,
@@ -163,6 +164,16 @@ class UnitReportViewSet(viewsets.GenericViewSet):
             SubReportLaborSerializer,
             SubReportMaterialSerializer,
             SubReportNoteSerializer,
+        )
+
+        report_target = self._report_or_404()
+        locked_report = svc.lock_editable_report(
+            report_target, request.user, unit=self._unit(), enforce_permission=True
+        )
+        existing_activity_rows = list(
+            locked_report.activities.filter(is_deleted=False)
+            .select_related('execution_location_ref')
+            .order_by('row_number', 'id')
         )
 
         nested_serializers = {
@@ -179,7 +190,12 @@ class UnitReportViewSet(viewsets.GenericViewSet):
                 # String `notes` maps to header `general_notes` (matching UnitReportDetailSerializer)
                 if key == 'notes' and isinstance(request.data[key], str):
                     continue
-                ser = ser_cls(data=request.data[key], many=True)
+                ser_context = {
+                    'request': request,
+                    'report': locked_report,
+                    'existing_activity_rows': existing_activity_rows,
+                }
+                ser = ser_cls(data=request.data[key], many=True, context=ser_context)
                 ser.is_valid(raise_exception=True)
                 nested_data[key] = ser.validated_data
 
@@ -199,7 +215,7 @@ class UnitReportViewSet(viewsets.GenericViewSet):
             validated_fields['general_notes'] = request.data['notes']
 
         report = svc.update_unit_report(
-            self._report_or_404(),
+            locked_report,
             user=request.user,
             unit=self._unit(),
             enforce_permission=True,

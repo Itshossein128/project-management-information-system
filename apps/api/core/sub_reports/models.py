@@ -268,6 +268,17 @@ class DisciplineSubReportActivity(SyncRevisionMixin, UUIDModel):
         blank=True,
         related_name='unit_report_activities_as_contractor',
     )
+    execution_location_ref = models.ForeignKey(
+        'projects.ExecutionLocation',
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name='sub_report_activities',
+    )
+    execution_location_path_snapshot = models.TextField(
+        blank=True,
+        default='',
+    )
     is_deleted = models.BooleanField(default=False)
     deleted_at = models.DateTimeField(null=True, blank=True)
     # Feature 033 (§1, T014): derived total maintained on every save as

@@ -322,6 +322,13 @@ export interface UnitReportActivityRow {
   activity_description: string;
   contractor_ref: string;
   contractor_name?: string | null;
+  execution_location_ref?: string | null;
+  execution_location_name?: string | null;
+  execution_location_code?: string | null;
+  execution_location_path?: string | null;
+  execution_location_grid_axis?: string | null;
+  execution_location_elevation?: string | null;
+  execution_location_is_active?: boolean | null;
   parcel: string | null;
   zone: string | null;
   block: string | null;
@@ -340,6 +347,7 @@ export interface UnitReportActivityPayload {
   activity_ref: string | null;
   activity_description: string;
   contractor_ref: string | null;
+  execution_location_ref?: string | null;
   parcel?: string | null;
   zone?: string | null;
   block?: string | null;
@@ -944,11 +952,26 @@ export interface SyncV2Error {
   message?: string;
 }
 
+export interface SyncV2ActivityLocation {
+  execution_location_ref: string | null;
+  execution_location_name: string | null;
+  execution_location_code: string | null;
+  execution_location_path: string | null;
+  execution_location_grid_axis: string | null;
+  execution_location_elevation: string | null;
+  execution_location_is_active: boolean | null;
+  parcel: string | null;
+  block: string | null;
+  floor: string | null;
+  zone: string | null;
+}
+
 export interface SyncV2ResultItem {
   operation_id: string;
   outcome: SyncV2Outcome;
   status?: string;
   target?: SyncV2TargetResult;
+  location?: SyncV2ActivityLocation | null;
   error?: SyncV2Error;
 }
 

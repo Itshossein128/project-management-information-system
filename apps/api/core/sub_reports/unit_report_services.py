@@ -226,6 +226,11 @@ def update_unit_report(
     locked.updated_by = user
     locked.save()
     if nested_data:
+        from sub_reports.serializers import (
+            match_existing_activity_row,
+            validate_and_apply_execution_location,
+        )
+
         managers = {
             'activities': (locked.activities, DisciplineSubReportActivity),
             'labor_entries': (locked.labor_entries, DisciplineSubReportLabor),
@@ -238,6 +243,30 @@ def update_unit_report(
             if rows is None or key not in managers:
                 continue
             manager, model = managers[key]
+            if key == 'activities':
+                existing_rows = list(
+                    manager.filter(is_deleted=False)
+                    .select_related('execution_location_ref')
+                    .order_by('row_number', 'id')
+                )
+                claimed_ids: set = set()
+                prepared_rows = []
+                for row in rows:
+                    row_copy = dict(row)
+                    matched = match_existing_activity_row(
+                        row_copy,
+                        existing_rows=existing_rows,
+                        claimed_row_ids=claimed_ids,
+                    )
+                    validate_and_apply_execution_location(
+                        row_copy,
+                        report=locked,
+                        instance=None,
+                        matched_existing_row=matched,
+                    )
+                    row_copy.pop('id', None)
+                    prepared_rows.append(row_copy)
+                rows = prepared_rows
             manager.filter(is_deleted=False).update(is_deleted=True, sync_revision=uuid.uuid4())
             for row in rows:
                 model.objects.create(sub_report=locked, **row)

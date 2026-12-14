@@ -122,12 +122,17 @@ export function buildProjectNavItems(projectId: string): NavigationItem[] {
       icon: "clipboard" as IconName,
       path: `${base}/${PATHS.PROJECT_DAILY_REPORTS}`,
       activePathPrefix: base,
-      activePathExclude: `${base}/(?!daily-reports|sync-conflicts|weather|barriers|risk-register|quality-hse|alerts)`,
+      activePathExclude: `${base}/(?!daily-reports|execution-locations|sync-conflicts|concrete-operations|weather|barriers|risk-register|quality-hse|alerts)`,
       children: [
         {
           label: "Daily reports",
           labelI18nKey: "nav.projectDailyReports",
           path: `${base}/${PATHS.PROJECT_DAILY_REPORTS}`,
+        },
+        {
+          label: "Activity locations",
+          labelI18nKey: "nav.projectExecutionLocations",
+          path: `${base}/${PATHS.PROJECT_EXECUTION_LOCATIONS}`,
         },
         {
           label: "Sync conflicts",

@@ -13,7 +13,8 @@ from django.db import transaction
 from django.utils.translation import gettext_lazy as _
 from rest_framework.exceptions import ValidationError as DRFValidationError
 
-from projects.models import Activity, ActivityStatus, Stakeholder
+from projects.location_services import LOCATION_ERROR_MESSAGES, get_location_error_message
+from projects.models import Activity, ActivityStatus, Project, Stakeholder
 from sub_reports.serializers import (
     UnitReportActivitySectionSerializer,
     UnitReportLaborSectionSerializer,
@@ -118,6 +119,11 @@ _DRF_CODE_MAP = {
     ('contractor_ref', 'null'): CONTRACTOR_REQUIRED_ERROR,
     ('contractor_ref', 'does_not_exist'): CONTRACTOR_SCOPE_ERROR,
     ('contractor_ref', 'incorrect_type'): CONTRACTOR_SCOPE_ERROR,
+    ('execution_location_ref', 'does_not_exist'): 'location_not_in_project_scope',
+    ('execution_location_ref', 'incorrect_type'): 'location_not_in_project_scope',
+    ('execution_location_ref', 'location_not_in_project_scope'): 'location_not_in_project_scope',
+    ('execution_location_ref', 'location_inactive'): 'location_inactive',
+    ('execution_location_ref', 'location_not_supported_for_unit'): 'location_not_supported_for_unit',
     ('quantity', 'min_string_length'): QUANTITY_POSITIVE_ERROR,
     ('quantity', 'max_string_length'): QUANTITY_POSITIVE_ERROR,
     ('quantity', 'invalid'): QUANTITY_POSITIVE_ERROR,
@@ -157,7 +163,7 @@ _DRF_CODE_MAP = {
 }
 
 
-def _error_from_drf(index, field, detail):
+def _error_from_drf(index, field, detail, *, request=None):
     entries = detail if isinstance(detail, list) else [detail]
     result = []
     for e in entries:
@@ -165,11 +171,15 @@ def _error_from_drf(index, field, detail):
         code = _DRF_CODE_MAP.get((field, str(raw_code)))
         if code is None:
             code = str(raw_code) if raw_code else 'invalid'
+        if code in LOCATION_ERROR_MESSAGES:
+            message = get_location_error_message(code, request=request)
+        else:
+            message = ERROR_MESSAGES.get(code, str(e))
         result.append({
             'row': index,
             'field': field,
             'code': code,
-            'message': ERROR_MESSAGES.get(code, str(e)),
+            'message': message,
         })
     return result
 
@@ -206,6 +216,9 @@ def validate_activity_rows(report, rows, context=None):
     if context is None:
         context = {}
     context = {**context, 'report': report}
+    request = context.get('request')
+    # Acquire project-first lock consistent with ExecutionLocationViewSet & unit_report_services
+    Project.objects.select_for_update().get(pk=report.project_id)
     errors = []
     saved = []
     rows = rows if rows is not None else []
@@ -218,7 +231,7 @@ def validate_activity_rows(report, rows, context=None):
             serializer.is_valid(raise_exception=True)
         except DRFValidationError as exc:
             for field, detail in exc.detail.items():
-                errors.extend(_error_from_drf(index, field, detail))
+                errors.extend(_error_from_drf(index, field, detail, request=request))
             continue
 
         validated = dict(serializer.validated_data)
@@ -280,15 +293,19 @@ def update_activity_row(report, row, payload, context=None):
     provided value re-runs the full section-contract suite. Raises
     :class:`SectionContractError` with the fielded codes otherwise.
     """
+    merged_context = {**(context or {}), 'report': report}
+    request = merged_context.get('request')
+    # Acquire project-first lock consistent with ExecutionLocationViewSet & unit_report_services
+    Project.objects.select_for_update().get(pk=report.project_id)
     serializer = UnitReportActivitySectionSerializer(
-        instance=row, data=payload, context={**(context or {}), 'report': report}, partial=True,
+        instance=row, data=payload, context=merged_context, partial=True,
     )
     try:
         serializer.is_valid(raise_exception=True)
     except DRFValidationError as exc:
         errors = []
         for field, detail in exc.detail.items():
-            errors.extend(_error_from_drf(0, field, detail))
+            errors.extend(_error_from_drf(0, field, detail, request=request))
         raise SectionContractError(field_errors=errors)
 
     validated = dict(serializer.validated_data)

@@ -21,11 +21,14 @@ import { ProductTourButton } from "@/components/tour/ProductTourButton";
 import { useProductTour } from "@/components/tour/useProductTour";
 
 import {
+  type ActivityLocationOverlayMeta,
+  useActiveExecutionLocationsQuery,
   useCreateUnitReportActivity,
   useDeleteUnitReportActivity,
   useUnitReportActivitiesQuery,
   useUpdateUnitReportActivity,
 } from "@/app/hooks/queries";
+import { isExecutionLocationAccessDeniedError } from "@/app/lib/executionLocationCatalog";
 import { useSubmitIdempotencyKey } from "@/app/hooks/useSubmitIdempotencyKey";
 import { UnsetQuantityBadge } from "@/components/daily_reports/UnsetQuantityBadge";
 import {
@@ -56,9 +59,11 @@ import { RowSyncStatusBadge } from "./row-sync-status-badge";
 import {
   Button,
   CreatableSelect,
+  ExecutionLocationSelect,
   Field as BaseField,
   type FieldProps,
   Input,
+  Select,
   TextArea,
 } from "@/components/form";
 import type { SelectOption } from "@/components/form/Select";
@@ -82,6 +87,7 @@ interface ActivityFormState {
   contractor_ref: string;
   foreman_count: string;
   worker_count: string;
+  execution_location_ref: string;
   parcel: string;
   block: string;
   floor: string;
@@ -100,6 +106,7 @@ const EMPTY_ACTIVITY_FORM: ActivityFormState = {
   contractor_ref: "",
   foreman_count: "0",
   worker_count: "1",
+  execution_location_ref: "",
   parcel: "",
   block: "",
   floor: "",
@@ -122,6 +129,7 @@ const FIELD_CONTROL_IDS: Record<string, string> = {
   contractor_ref: "select-unitActivityContractor",
   foreman_count: "input-unitActivityForemanCount",
   worker_count: "input-unitActivityWorkerCount",
+  execution_location_ref: "select-unitActivityExecutionLocation",
   parcel: "input-unitActivityParcel",
   block: "input-unitActivityBlock",
   floor: "input-unitActivityFloor",
@@ -140,6 +148,7 @@ const FIELD_LABEL_KEYS: Record<string, string> = {
   contractor_ref: "businessDepartment.unitReport.sections.activities.fields.contractor",
   foreman_count: "businessDepartment.unitReport.sections.activities.fields.foremanCount",
   worker_count: "businessDepartment.unitReport.sections.activities.fields.workerCount",
+  execution_location_ref: "executionLocations.picker.label",
   quantity: "businessDepartment.unitReport.sections.activities.fields.quantity",
   unit: "businessDepartment.unitReport.sections.activities.fields.unit",
   shift_hours: "businessDepartment.unitReport.sections.activities.fields.shiftHours",
@@ -298,6 +307,95 @@ export function SectionActivities({
     Boolean(report.id),
   );
   const rows = activitiesSectionQuery.data ?? [];
+  const isBuildingsUnit = unit === "buildings";
+  const executionLocationsQuery = useActiveExecutionLocationsQuery(businessId, {
+    enabled: isBuildingsUnit,
+  });
+  const executionLocationsLoadError = executionLocationsQuery.isError
+    ? isExecutionLocationAccessDeniedError(executionLocationsQuery.error)
+      ? t(
+          "executionLocations.picker.accessDenied",
+          "دسترسی شما به موقعیت‌های اجرای فعالیت این پروژه تایید نشد.",
+        )
+      : t(
+          "executionLocations.picker.loadFailed",
+          "بارگذاری موقعیت‌های اجرای فعالیت ممکن نشد.",
+        )
+    : null;
+  const activeExecutionLocations = executionLocationsQuery.isError
+    ? []
+    : (executionLocationsQuery.data?.results ?? []);
+  const executionLocationsFromCache =
+    !executionLocationsQuery.isError &&
+    Boolean(executionLocationsQuery.data?.fromCache);
+  const executionLocationsCacheUnavailable =
+    !executionLocationsQuery.isError &&
+    Boolean(executionLocationsQuery.data?.cacheUnavailable);
+  const canManageExecutionLocations =
+    !executionLocationsQuery.isError &&
+    Boolean(executionLocationsQuery.data?.can_manage);
+  const activeExecutionLocationById = useMemo(() => {
+    const map = new Map<string, (typeof activeExecutionLocations)[number]>();
+    for (const loc of activeExecutionLocations) {
+      map.set(loc.id, loc);
+    }
+    return map;
+  }, [activeExecutionLocations]);
+
+  // Merge active locations with any historical/deactivated linked locations present in rows
+  const locationFilterOptions = useMemo(() => {
+    const opts: Array<{ value: string; label: string }> = [];
+    const seen = new Set<string>();
+    for (const loc of activeExecutionLocations) {
+      seen.add(loc.id);
+      opts.push({
+        value: loc.id,
+        label: `${loc.full_path} (${loc.code})`,
+      });
+    }
+    for (const row of rows) {
+      const refId = row.execution_location_ref ? String(row.execution_location_ref) : "";
+      if (!refId || seen.has(refId)) continue;
+      seen.add(refId);
+      const pathLabel =
+        row.execution_location_path ||
+        row.execution_location_name ||
+        [row.parcel, row.block, row.floor, row.zone].filter(Boolean).join(" / ") ||
+        refId;
+      const codeSuffix = row.execution_location_code
+        ? ` (${row.execution_location_code})`
+        : "";
+      const inactiveTag =
+        row.execution_location_is_active === false
+          ? ` — ${t("executionLocations.badges.inactive", "غیرفعال")}`
+          : "";
+      opts.push({
+        value: refId,
+        label: `${pathLabel}${codeSuffix}${inactiveTag}`,
+      });
+    }
+    return opts;
+  }, [activeExecutionLocations, rows, t]);
+
+  const [locationFilterId, setLocationFilterId] = useState<string>("");
+
+  // Keep active location filter coherent if a selected location retires and no rows use it
+  useEffect(() => {
+    if (!locationFilterId) return;
+    const stillValid = locationFilterOptions.some(
+      (opt) => opt.value === locationFilterId,
+    );
+    if (!stillValid) {
+      setLocationFilterId("");
+    }
+  }, [locationFilterId, locationFilterOptions]);
+
+  const displayedRows = useMemo(() => {
+    if (!isBuildingsUnit || !locationFilterId) return rows;
+    return rows.filter(
+      (r) => String(r.execution_location_ref ?? "") === locationFilterId,
+    );
+  }, [isBuildingsUnit, locationFilterId, rows]);
 
   const normalizedReportDate = report.report_date?.includes("/")
     ? jalaliToIso(report.report_date)
@@ -478,6 +576,11 @@ export function SectionActivities({
     const sectionTranslated = t(sectionKey);
     if (sectionTranslated !== sectionKey) {
       return sectionTranslated;
+    }
+    const locationKey = `executionLocations.errors.${code}`;
+    const locationTranslated = t(locationKey);
+    if (locationTranslated !== locationKey) {
+      return locationTranslated;
     }
     const globalKey = `errors.${code}`;
     const globalTranslated = t(globalKey);
@@ -665,6 +768,7 @@ export function SectionActivities({
       foreman_count:
         row.foreman_count != null ? String(row.foreman_count) : "0",
       worker_count: row.worker_count != null ? String(row.worker_count) : "0",
+      execution_location_ref: row.execution_location_ref ?? "",
       parcel: row.parcel ?? "",
       block: row.block ?? "",
       floor: row.floor ?? "",
@@ -719,6 +823,68 @@ export function SectionActivities({
     setFieldErrors({});
     setBannerError(null);
 
+    const normalizedLocationRef = isBuildingsUnit
+      ? form.execution_location_ref.trim() || null
+      : null;
+    const selectedLocationForSubmit =
+      isBuildingsUnit && normalizedLocationRef
+        ? (activeExecutionLocationById.get(normalizedLocationRef) ?? null)
+        : null;
+    const editingRowForSubmit = editingRowId
+      ? (rows.find((r) => r.id === editingRowId) ?? null)
+      : null;
+
+    const locationMeta: ActivityLocationOverlayMeta | undefined = isBuildingsUnit
+      ? normalizedLocationRef
+        ? selectedLocationForSubmit
+          ? {
+              execution_location_ref: selectedLocationForSubmit.id,
+              execution_location_name: selectedLocationForSubmit.name,
+              execution_location_code: selectedLocationForSubmit.code,
+              execution_location_path: selectedLocationForSubmit.full_path,
+              execution_location_grid_axis:
+                selectedLocationForSubmit.grid_axis || null,
+              execution_location_elevation:
+                selectedLocationForSubmit.elevation || null,
+              execution_location_is_active: selectedLocationForSubmit.is_active,
+            }
+          : editingRowForSubmit &&
+              editingRowForSubmit.execution_location_ref === normalizedLocationRef
+            ? {
+                execution_location_ref: normalizedLocationRef,
+                execution_location_name:
+                  editingRowForSubmit.execution_location_name ?? null,
+                execution_location_code:
+                  editingRowForSubmit.execution_location_code ?? null,
+                execution_location_path:
+                  editingRowForSubmit.execution_location_path ?? null,
+                execution_location_grid_axis:
+                  editingRowForSubmit.execution_location_grid_axis ?? null,
+                execution_location_elevation:
+                  editingRowForSubmit.execution_location_elevation ?? null,
+                execution_location_is_active:
+                  editingRowForSubmit.execution_location_is_active ?? null,
+              }
+            : {
+                execution_location_ref: normalizedLocationRef,
+                execution_location_name: null,
+                execution_location_code: null,
+                execution_location_path: null,
+                execution_location_grid_axis: null,
+                execution_location_elevation: null,
+                execution_location_is_active: null,
+              }
+        : {
+            execution_location_ref: null,
+            execution_location_name: null,
+            execution_location_code: null,
+            execution_location_path: null,
+            execution_location_grid_axis: null,
+            execution_location_elevation: null,
+            execution_location_is_active: null,
+          }
+      : undefined;
+
     const payload: UnitReportActivityPayload = {
       activity_ref: form.activity_ref.trim() || null,
       activity_description: form.activity_description.trim(),
@@ -726,10 +892,23 @@ export function SectionActivities({
       contractor_ref: form.contractor_ref.trim() || null,
       foreman_count: parseOptionalInt(form.foreman_count),
       worker_count: parseOptionalInt(form.worker_count),
-      parcel: form.parcel.trim() || null,
-      block: form.block.trim() || null,
-      floor: form.floor.trim() || null,
-      zone: form.zone.trim() || null,
+      ...(isBuildingsUnit
+        ? {
+            execution_location_ref: normalizedLocationRef,
+          }
+        : {}),
+      parcel: selectedLocationForSubmit
+        ? (selectedLocationForSubmit.spatial_breakdown.parcel ?? null)
+        : form.parcel.trim() || null,
+      block: selectedLocationForSubmit
+        ? (selectedLocationForSubmit.spatial_breakdown.block ?? null)
+        : form.block.trim() || null,
+      floor: selectedLocationForSubmit
+        ? (selectedLocationForSubmit.spatial_breakdown.floor ?? null)
+        : form.floor.trim() || null,
+      zone: selectedLocationForSubmit
+        ? (selectedLocationForSubmit.spatial_breakdown.zone ?? null)
+        : form.zone.trim() || null,
       quantity: form.quantity.trim() !== "" ? form.quantity.trim() : null,
       unit: form.unit.trim() || null,
       shift_hours:
@@ -742,11 +921,13 @@ export function SectionActivities({
         await updateMutation.mutateAsync({
           rowId: editingRowId,
           patch: payload,
+          locationMeta,
         });
       } else {
         await createMutation.mutateAsync({
           payload,
           idempotencyKey: getKeyForPayload(payload),
+          locationMeta,
         });
       }
       resetForm();
@@ -1450,6 +1631,225 @@ export function SectionActivities({
               ) : null}
             </fieldset>
 
+            {/* Group 3 & 4: Location and Notes */}
+            {isBuildingsUnit ? (
+              <fieldset className={fieldsetClass}>
+                <legend className={legendClass}>
+                  <MapPin className="size-3.5 text-primary" aria-hidden="true" />
+                  {t(
+                    "executionLocations.picker.sectionTitle",
+                    "موقعیت مکانی و توضیحات",
+                  )}
+                </legend>
+
+                {(() => {
+                  const editingRow = editingRowId
+                    ? rows.find((r) => r.id === editingRowId) ?? null
+                    : null;
+                  const selectedLoc =
+                    activeExecutionLocations.find(
+                      (l) => l.id === form.execution_location_ref,
+                    ) ?? null;
+                  const isEditingInactiveLocation = Boolean(
+                    editingRow &&
+                      form.execution_location_ref &&
+                      editingRow.execution_location_ref ===
+                        form.execution_location_ref &&
+                      !selectedLoc,
+                  );
+                  const legacySummary = [
+                    form.parcel,
+                    form.block,
+                    form.floor,
+                    form.zone,
+                  ]
+                    .filter(Boolean)
+                    .join(" / ");
+                  const showLegacyBanner = Boolean(
+                    editingRow &&
+                      !form.execution_location_ref &&
+                      legacySummary,
+                  );
+
+                  return (
+                    <div className="space-y-4">
+                      <div id="container-unitActivityExecutionLocation">
+                        <Field
+                          name="unitActivityExecutionLocation"
+                          label={t(
+                            "executionLocations.picker.label",
+                            "موقعیت اجرای فعالیت",
+                          )}
+                          htmlFor="select-unitActivityExecutionLocation"
+                        >
+                          {() => (
+                            <ExecutionLocationSelect
+                              id="select-unitActivityExecutionLocation"
+                              projectId={businessId}
+                              locations={activeExecutionLocations}
+                              value={form.execution_location_ref}
+                              isLoading={executionLocationsQuery.isLoading}
+                              loadError={executionLocationsLoadError}
+                              fromCache={executionLocationsFromCache}
+                              cacheUnavailable={executionLocationsCacheUnavailable}
+                              canManageLocations={canManageExecutionLocations}
+                              ariaInvalid={hasFieldError("execution_location_ref")}
+                              ariaDescribedBy={fieldErrorId("execution_location_ref")}
+                              selectedFallback={
+                                isEditingInactiveLocation && editingRow
+                                  ? {
+                                      id: editingRow.execution_location_ref ?? "",
+                                      path:
+                                        editingRow.execution_location_path ||
+                                        editingRow.execution_location_name ||
+                                        legacySummary,
+                                      code: editingRow.execution_location_code,
+                                      isInactive: true,
+                                    }
+                                  : null
+                              }
+                              onChange={(locId, loc) => {
+                                setFieldValue("execution_location_ref", locId);
+                                if (loc) {
+                                  setFieldValue(
+                                    "parcel",
+                                    loc.spatial_breakdown.parcel ?? "",
+                                  );
+                                  setFieldValue(
+                                    "block",
+                                    loc.spatial_breakdown.block ?? "",
+                                  );
+                                  setFieldValue(
+                                    "floor",
+                                    loc.spatial_breakdown.floor ?? "",
+                                  );
+                                  setFieldValue(
+                                    "zone",
+                                    loc.spatial_breakdown.zone ?? "",
+                                  );
+                                } else if (editingRow && !editingRow.execution_location_ref) {
+                                  // Clearing a tentative structured selection while editing a legacy row
+                                  // restores the row's original legacy parcel/block/floor/zone values.
+                                  setFieldValue("parcel", editingRow.parcel ?? "");
+                                  setFieldValue("block", editingRow.block ?? "");
+                                  setFieldValue("floor", editingRow.floor ?? "");
+                                  setFieldValue("zone", editingRow.zone ?? "");
+                                } else {
+                                  setFieldValue("parcel", "");
+                                  setFieldValue("block", "");
+                                  setFieldValue("floor", "");
+                                  setFieldValue("zone", "");
+                                }
+                              }}
+                            />
+                          )}
+                        </Field>
+                        {renderFieldErrorChip("execution_location_ref")}
+                      </div>
+
+                      {selectedLoc ? (
+                        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border/70 bg-muted/35 px-3 py-2 text-xs text-muted-foreground">
+                          <span className="font-medium text-foreground">
+                            {t(
+                              "executionLocations.picker.derivedPreview",
+                              "تفکیک مکانی خودکار",
+                            )}
+                            :
+                          </span>
+                          {selectedLoc.spatial_breakdown.parcel ? (
+                            <span className="rounded bg-background px-2 py-0.5 border border-border/60">
+                              {t("businessDepartment.unitReport.sections.activities.fields.parcel")}:{" "}
+                              <strong className="text-foreground">{selectedLoc.spatial_breakdown.parcel}</strong>
+                            </span>
+                          ) : null}
+                          {selectedLoc.spatial_breakdown.block ? (
+                            <span className="rounded bg-background px-2 py-0.5 border border-border/60">
+                              {t("businessDepartment.unitReport.sections.activities.fields.block")}:{" "}
+                              <strong className="text-foreground">{selectedLoc.spatial_breakdown.block}</strong>
+                            </span>
+                          ) : null}
+                          {selectedLoc.spatial_breakdown.floor ? (
+                            <span className="rounded bg-background px-2 py-0.5 border border-border/60">
+                              {t("businessDepartment.unitReport.sections.activities.fields.floor")}:{" "}
+                              <strong className="text-foreground">{selectedLoc.spatial_breakdown.floor}</strong>
+                            </span>
+                          ) : null}
+                          {selectedLoc.spatial_breakdown.zone ? (
+                            <span className="rounded bg-background px-2 py-0.5 border border-border/60">
+                              {t("businessDepartment.unitReport.sections.activities.fields.location")}:{" "}
+                              <strong className="text-foreground">{selectedLoc.spatial_breakdown.zone}</strong>
+                            </span>
+                          ) : null}
+                          {selectedLoc.grid_axis ? (
+                            <span className="rounded bg-background px-2 py-0.5 border border-border/60">
+                              {t("executionLocations.fields.gridAxis", "آکس")}:{" "}
+                              <strong className="text-foreground">{selectedLoc.grid_axis}</strong>
+                            </span>
+                          ) : null}
+                          {selectedLoc.elevation ? (
+                            <span className="rounded bg-background px-2 py-0.5 border border-border/60">
+                              {t("executionLocations.fields.elevation", "تراز")}:{" "}
+                              <strong dir="ltr" className="font-mono text-foreground">{selectedLoc.elevation}</strong>
+                            </span>
+                          ) : null}
+                        </div>
+                      ) : null}
+
+                      {isEditingInactiveLocation ? (
+                        <div
+                          role="status"
+                          className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-900 dark:text-amber-200"
+                        >
+                          {t(
+                            "executionLocations.picker.inactiveSelected",
+                            "موقعیت انتخاب‌شده اکنون غیرفعال است اما برای حفظ سابقه این ردیف نمایش داده می‌شود.",
+                          )}
+                        </div>
+                      ) : null}
+
+                      {showLegacyBanner ? (
+                        <div
+                          role="status"
+                          className="rounded-lg border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground"
+                        >
+                          {t("executionLocations.picker.legacyBanner", {
+                            summary: legacySummary,
+                            defaultValue: `این ردیف با مقادیر متنی قبلی ثبت شده است (${legacySummary}). در صورت تمایل می‌توانید یک موقعیت تعریف‌شده انتخاب کنید.`,
+                          })}
+                        </div>
+                      ) : null}
+
+                      <div id="container-unitActivityNotes">
+                        <Field
+                          name="unitActivityNotes"
+                          label={t(
+                            "businessDepartment.unitReport.sections.activities.fields.notes",
+                            "توضیحات",
+                          )}
+                          htmlFor="input-unitActivityNotes"
+                        >
+                          {() => (
+                            <TextArea
+                              id="input-unitActivityNotes"
+                              name="unitActivityNotes"
+                              dir="auto"
+                              rows={2}
+                              className={`min-h-16 ${inputClass}`}
+                              aria-label={t(
+                                "businessDepartment.unitReport.sections.activities.fields.notes",
+                              )}
+                              value={form.notes}
+                              onChange={(e) => setFieldValue("notes", e.target.value)}
+                            />
+                          )}
+                        </Field>
+                      </div>
+                    </div>
+                  );
+                })()}
+              </fieldset>
+            ) : (
+              <>
             {/* Group 3: Location */}
             <fieldset className={fieldsetClass}>
               <legend className={legendClass}>
@@ -1582,6 +1982,8 @@ export function SectionActivities({
                 />
               </div>
             </fieldset>
+              </>
+            )}
           </div>
 
           {/* Form Footer */}
@@ -1642,6 +2044,31 @@ export function SectionActivities({
       )}
 
       {/* Activity rows table */}
+      {isBuildingsUnit && locationFilterOptions.length > 0 ? (
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <div className="w-full sm:w-72">
+            <Select
+              id="select-unitActivitiesLocationFilter"
+              name="unitActivitiesLocationFilter"
+              aria-label={t("executionLocations.picker.label", "موقعیت اجرای فعالیت")}
+              value={locationFilterId || "__all__"}
+              onChange={(e) =>
+                setLocationFilterId(
+                  e.target.value === "__all__" ? "" : e.target.value,
+                )
+              }
+              options={[
+                {
+                  value: "__all__",
+                  label: t("executionLocations.picker.filterAll", "همه موقعیت‌ها"),
+                },
+                ...locationFilterOptions,
+              ]}
+            />
+          </div>
+        </div>
+      ) : null}
+
       <div className="unit-activities-table-shell">
         <div
           tabIndex={0}
@@ -1790,7 +2217,7 @@ export function SectionActivities({
                     {t("common.loading")}
                   </td>
                 </tr>
-              ) : rows.length === 0 ? (
+              ) : displayedRows.length === 0 ? (
                 <tr data-state="empty">
                   <td
                     id="text-unitActivitiesEmpty"
@@ -1810,7 +2237,7 @@ export function SectionActivities({
                   </td>
                 </tr>
               ) : (
-                rows.map((row) => {
+                displayedRows.map((row) => {
                   const wbsAct = activityById.get(row.activity_ref);
                   const wbsCode = row.activity_code || wbsAct?.activity_code || null;
                   const wbsName = row.activity_name || wbsAct?.activity_name || null;
@@ -1823,9 +2250,22 @@ export function SectionActivities({
                     contractorLabelById.get(row.contractor_ref) ||
                     row.contractor_ref ||
                     "—";
-                  const locationJoined = [row.block, row.floor, row.zone]
-                    .filter(Boolean)
-                    .join(" / ");
+                  const cachedLocForRow =
+                    isBuildingsUnit && row.execution_location_ref
+                      ? activeExecutionLocationById.get(
+                          String(row.execution_location_ref),
+                        )
+                      : undefined;
+                  const locationJoined =
+                    isBuildingsUnit && row.execution_location_ref
+                      ? row.execution_location_path ||
+                        cachedLocForRow?.full_path ||
+                        [row.block, row.floor, row.zone]
+                          .filter(Boolean)
+                          .join(" / ")
+                      : [row.block, row.floor, row.zone]
+                          .filter(Boolean)
+                          .join(" / ");
                   const isEditingThisRow = editingRowId === row.id;
 
                   return (

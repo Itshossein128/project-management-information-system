@@ -3,9 +3,17 @@ from django.utils.translation import gettext_lazy as _
 from django.db.models import Q
 from rest_framework import serializers
 
+from common.reporting_units import SpecialtyUnit
 from common.serializers import JalaliDateField
 from field_reports.models import Equipment
-from projects.models import Activity, Stakeholder
+from projects.location_services import (
+    compute_full_path,
+    derive_spatial_fields_from_chain,
+    get_ancestor_chain,
+    is_location_effectively_active,
+    location_error_detail,
+)
+from projects.models import Activity, ExecutionLocation, Stakeholder
 from resources.models import Material
 from sub_reports.models import (
     DisciplineSubReport,
@@ -20,11 +28,170 @@ from sub_reports.models import (
 from sub_reports.section_rules import resolve_shift
 
 
+def match_existing_activity_row(
+    attrs: dict,
+    *,
+    existing_rows: list | None,
+    claimed_row_ids: set,
+):
+    """
+    Resolve the SAME existing DisciplineSubReportActivity row during nested report
+    replacement, claiming each existing row at most once.
+
+    - When an explicit `id` is supplied, match strictly by `id` (never fall back
+      to `row_number`, preventing cross-row piggybacking).
+    - Otherwise, match by `row_number` only when unclaimed.
+    """
+    if not existing_rows:
+        return None
+    incoming_id = attrs.get('id')
+    if incoming_id is not None:
+        for row in existing_rows:
+            if str(row.id) == str(incoming_id):
+                if row.id in claimed_row_ids:
+                    return None
+                claimed_row_ids.add(row.id)
+                return row
+        return None
+    incoming_row_number = attrs.get('row_number')
+    if incoming_row_number is not None:
+        for row in existing_rows:
+            if row.row_number == incoming_row_number and row.id not in claimed_row_ids:
+                claimed_row_ids.add(row.id)
+                return row
+    return None
+
+
+def validate_and_apply_execution_location(
+    attrs: dict,
+    *,
+    report,
+    instance=None,
+    matched_existing_row=None,
+    request=None,
+) -> dict:
+    """
+    Validate and synchronize `execution_location_ref` and spatial summary fields
+    (`parcel`, `block`, `floor`, `zone`, `execution_location_path_snapshot`) for
+    both row-level and nested report activity endpoints.
+    """
+    has_loc_key = 'execution_location_ref' in attrs
+    incoming_loc = attrs.get('execution_location_ref')
+    target_existing = instance if instance is not None else matched_existing_row
+    existing_loc = getattr(target_existing, 'execution_location_ref', None) if target_existing is not None else None
+    report_unit = getattr(report, 'unit', None)
+
+    if incoming_loc is not None and report is not None and report_unit != SpecialtyUnit.BUILDINGS:
+        raise serializers.ValidationError({
+            'execution_location_ref': location_error_detail(
+                'location_not_supported_for_unit', request
+            ),
+        })
+
+    if has_loc_key and incoming_loc is not None:
+        if (
+            report is not None and str(incoming_loc.project_id) != str(report.project_id)
+        ) or incoming_loc.is_deleted:
+            raise serializers.ValidationError({
+                'execution_location_ref': location_error_detail(
+                    'location_not_in_project_scope', request
+                ),
+            })
+
+        # Inactive-location retention is strictly scoped to the SAME existing activity row
+        unchanged = (
+            target_existing is not None
+            and target_existing.execution_location_ref_id == incoming_loc.id
+        )
+
+        if not unchanged and not is_location_effectively_active(incoming_loc):
+            raise serializers.ValidationError({
+                'execution_location_ref': location_error_detail('location_inactive', request),
+            })
+
+        chain = get_ancestor_chain(incoming_loc)
+        derived = derive_spatial_fields_from_chain(chain)
+        attrs['parcel'] = derived['parcel']
+        attrs['block'] = derived['block']
+        attrs['floor'] = derived['floor']
+        attrs['zone'] = derived['zone']
+        attrs['execution_location_path_snapshot'] = compute_full_path(chain)
+        return attrs
+
+    if not has_loc_key and instance is not None and existing_loc is not None:
+        # Partial update omitting execution_location_ref on an already-linked row:
+        # enforce canonical spatial values so caller-supplied spatial overrides
+        # cannot diverge from the linked location.
+        chain = get_ancestor_chain(existing_loc)
+        derived = derive_spatial_fields_from_chain(chain)
+        attrs['parcel'] = derived['parcel']
+        attrs['block'] = derived['block']
+        attrs['floor'] = derived['floor']
+        attrs['zone'] = derived['zone']
+        attrs['execution_location_path_snapshot'] = compute_full_path(chain)
+        return attrs
+
+    if has_loc_key and incoming_loc is None:
+        if instance is not None and instance.execution_location_ref_id is not None:
+            # Explicit clear of a previously linked structured location: clear stale derived values.
+            attrs['parcel'] = None
+            attrs['block'] = None
+            attrs['floor'] = None
+            attrs['zone'] = None
+            attrs['execution_location_path_snapshot'] = ''
+        else:
+            # Legacy free-text row or new unlinked row: preserve legacy spatial values intact.
+            attrs['execution_location_path_snapshot'] = ''
+        return attrs
+
+    return attrs
+
+
+def resolve_activity_location_path(obj) -> str | None:
+    """Return the consistent location path for an activity row (snapshot-first)."""
+    if getattr(obj, 'execution_location_ref_id', None) is None:
+        return None
+    snapshot = getattr(obj, 'execution_location_path_snapshot', '') or ''
+    if snapshot:
+        return snapshot
+    loc = getattr(obj, 'execution_location_ref', None)
+    if loc is None:
+        return None
+    return compute_full_path(get_ancestor_chain(loc))
+
+
+class ExecutionLocationRelatedField(serializers.PrimaryKeyRelatedField):
+    """PrimaryKeyRelatedField emitting stable localized `location_not_in_project_scope`."""
+
+    def to_internal_value(self, data):
+        try:
+            return super().to_internal_value(data)
+        except serializers.ValidationError as exc:
+            request = self.parent.context.get('request') if self.parent is not None else None
+            raise serializers.ValidationError(
+                location_error_detail('location_not_in_project_scope', request)
+            ) from exc
+
+
 class SubReportActivitySerializer(serializers.ModelSerializer):
     """
-    Serializer for DisciplineSubReportActivity.
-    Handles serialization of individual activities, ensuring `id` is read-only.
+    Serializer for DisciplineSubReportActivity used by nested report serialization
+    and replacement (`PATCH /units/{unit}/daily-reports/{id}/`).
     """
+
+    id = serializers.UUIDField(required=False, allow_null=True)
+    execution_location_ref = ExecutionLocationRelatedField(
+        queryset=ExecutionLocation.objects.all(),
+        required=False,
+        allow_null=True,
+    )
+    execution_location_name = serializers.CharField(source='execution_location_ref.name', read_only=True)
+    execution_location_code = serializers.CharField(source='execution_location_ref.code', read_only=True)
+    execution_location_grid_axis = serializers.CharField(source='execution_location_ref.grid_axis', read_only=True)
+    execution_location_elevation = serializers.CharField(source='execution_location_ref.elevation', read_only=True)
+    execution_location_path = serializers.SerializerMethodField()
+    execution_location_is_active = serializers.SerializerMethodField()
+
     class Meta:
         model = DisciplineSubReportActivity
         fields = [
@@ -33,15 +200,68 @@ class SubReportActivitySerializer(serializers.ModelSerializer):
             'shift',
             'foreman_count',
             'worker_count',
+            'parcel',
             'zone',
             'block',
             'floor',
+            'execution_location_ref',
+            'execution_location_name',
+            'execution_location_code',
+            'execution_location_path',
+            'execution_location_grid_axis',
+            'execution_location_elevation',
+            'execution_location_is_active',
             'activity_description',
+            'notes',
             'unit',
             'quantity',
             'activity_ref',
+            'contractor_ref',
         ]
-        read_only_fields = ['id']
+        read_only_fields = [
+            'execution_location_name',
+            'execution_location_code',
+            'execution_location_path',
+            'execution_location_grid_axis',
+            'execution_location_elevation',
+            'execution_location_is_active',
+        ]
+
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        report = self.context.get('report') or getattr(self.instance, 'sub_report', None)
+        matched_row = None
+        if self.instance is None:
+            existing_rows = self.context.get('existing_activity_rows')
+            claimed = self.context.setdefault('_claimed_existing_activity_row_ids', set())
+            matched_row = match_existing_activity_row(
+                attrs,
+                existing_rows=existing_rows,
+                claimed_row_ids=claimed,
+            )
+        return validate_and_apply_execution_location(
+            attrs,
+            report=report,
+            instance=self.instance,
+            matched_existing_row=matched_row,
+            request=self.context.get('request'),
+        )
+
+    def get_execution_location_path(self, obj):
+        return resolve_activity_location_path(obj)
+
+    def get_execution_location_is_active(self, obj):
+        loc = getattr(obj, 'execution_location_ref', None)
+        if loc is None:
+            return None
+        return is_location_effectively_active(loc)
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        for field in ('activity_ref', 'contractor_ref', 'execution_location_ref'):
+            if data.get(field) is not None:
+                data[field] = str(data[field])
+        return data
 
 
 class UnitReportActivitySectionSerializer(serializers.ModelSerializer):
@@ -75,6 +295,17 @@ class UnitReportActivitySectionSerializer(serializers.ModelSerializer):
         allow_null=True,
     )
     contractor_name = serializers.CharField(source='contractor_ref.name', read_only=True)
+    execution_location_ref = ExecutionLocationRelatedField(
+        queryset=ExecutionLocation.objects.all(),
+        required=False,
+        allow_null=True,
+    )
+    execution_location_name = serializers.CharField(source='execution_location_ref.name', read_only=True)
+    execution_location_code = serializers.CharField(source='execution_location_ref.code', read_only=True)
+    execution_location_grid_axis = serializers.CharField(source='execution_location_ref.grid_axis', read_only=True)
+    execution_location_elevation = serializers.CharField(source='execution_location_ref.elevation', read_only=True)
+    execution_location_path = serializers.SerializerMethodField()
+    execution_location_is_active = serializers.SerializerMethodField()
     foreman_count = serializers.IntegerField(required=False, allow_null=True, min_value=0)
     worker_count = serializers.IntegerField(required=False, allow_null=True, min_value=0)
     activity_description = serializers.CharField(required=False, allow_blank=True, default='')
@@ -100,6 +331,13 @@ class UnitReportActivitySectionSerializer(serializers.ModelSerializer):
             'activity_description',
             'contractor_ref',
             'contractor_name',
+            'execution_location_ref',
+            'execution_location_name',
+            'execution_location_code',
+            'execution_location_path',
+            'execution_location_grid_axis',
+            'execution_location_elevation',
+            'execution_location_is_active',
             'parcel',
             'zone',
             'block',
@@ -190,11 +428,30 @@ class UnitReportActivitySectionSerializer(serializers.ModelSerializer):
                                 code='progress_exceeds_100',
                             )
                         )
+
+        # Execution Location (LBS) validation & automatic spatial breakdown sync
+        report = self.context.get('report') or getattr(self.instance, 'sub_report', None)
+        attrs = validate_and_apply_execution_location(
+            attrs,
+            report=report,
+            instance=self.instance,
+            request=self.context.get('request'),
+        )
+
         return attrs
+
+    def get_execution_location_path(self, obj):
+        return resolve_activity_location_path(obj)
+
+    def get_execution_location_is_active(self, obj):
+        loc = getattr(obj, 'execution_location_ref', None)
+        if loc is None:
+            return None
+        return is_location_effectively_active(loc)
 
     def to_representation(self, instance):
         data = super().to_representation(instance)
-        for field in ('activity_ref', 'contractor_ref'):
+        for field in ('activity_ref', 'contractor_ref', 'execution_location_ref'):
             if data.get(field) is not None:
                 data[field] = str(data[field])
         return data
@@ -695,7 +952,9 @@ class DisciplineSubReportSerializer(serializers.ModelSerializer):
 
     def _create_nested(self, report, nested: dict):
         for row in nested.get('activities') or []:
-            DisciplineSubReportActivity.objects.create(sub_report=report, **row)
+            row_data = dict(row)
+            row_data.pop('id', None)
+            DisciplineSubReportActivity.objects.create(sub_report=report, **row_data)
         for row in nested.get('labor_entries') or []:
             DisciplineSubReportLabor.objects.create(sub_report=report, **row)
         for row in nested.get('material_entries') or []:
@@ -747,5 +1006,8 @@ class DisciplineSubReportSerializer(serializers.ModelSerializer):
             manager, model = managers[key]
             manager.filter(is_deleted=False).update(is_deleted=True)
             for row in rows:
-                model.objects.create(sub_report=instance, **row)
+                row_data = dict(row)
+                if key == 'activities':
+                    row_data.pop('id', None)
+                model.objects.create(sub_report=instance, **row_data)
         return instance

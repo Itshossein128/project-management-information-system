@@ -62,5 +62,16 @@ export const queryKeys = {
       "reporting-configuration",
       reportDate,
     ] as const,
+
+  executionLocationsRoot: (projectId: number | string) =>
+    ["projects", String(projectId), "execution-locations"] as const,
+
+  executionLocations: (
+    projectId: number | string,
+    params?: Record<string, unknown>,
+  ) => ["projects", String(projectId), "execution-locations", params ?? {}] as const,
+
+  activeExecutionLocations: (projectId: number | string) =>
+    ["projects", String(projectId), "execution-locations", { activeOnly: true }] as const,
 };
 

@@ -1,12 +1,115 @@
-import type { LocalReportSnapshot, OfflineOperation } from "./offlineDB";
+import type { SyncV2ActivityLocation } from "./api/unit-reports.ts";
+import type { LocalReportSnapshot, OfflineOperation } from "./offlineDB.ts";
 
-function rowStatus(row: Record<string, unknown>, section: string, operations: OfflineOperation[]) {
-  const matches = operations.filter((op) => op.target_type === section &&
-    ((op.client_id && op.client_id === row.client_id) ||
-      (op.target_server_id && op.target_server_id === row.id)));
-  const latest = matches.reduce<OfflineOperation | undefined>((a, b) => !a || b.created_at >= a.created_at ? b : a, undefined);
+const CLEARED_EXECUTION_LOCATION_FIELDS: Record<string, null> = {
+  execution_location_name: null,
+  execution_location_code: null,
+  execution_location_path: null,
+  execution_location_grid_axis: null,
+  execution_location_elevation: null,
+  execution_location_is_active: null,
+};
+
+interface SyncedOperationResult {
+  clientId?: string | null;
+  serverId?: string | null;
+  revision?: string | null;
+  location?: SyncV2ActivityLocation | null;
+}
+
+function latestMatchingOperation(
+  row: Record<string, unknown>,
+  section: string,
+  operations: OfflineOperation[],
+  clientIdToServerId?: Map<string, string>,
+): OfflineOperation | undefined {
+  const rowClientId = row.client_id != null ? String(row.client_id) : "";
+  const rowServerId = row.id != null ? String(row.id) : "";
+  const mappedServerId = rowClientId ? clientIdToServerId?.get(rowClientId) : undefined;
+  const matches = operations.filter((op) => {
+    if (op.target_type !== section) return false;
+    const mapping = op.result as SyncedOperationResult | null | undefined;
+    const opServerId = mapping?.serverId || op.target_server_id || "";
+    return (
+      (Boolean(op.client_id) && Boolean(rowClientId) && op.client_id === rowClientId) ||
+      (Boolean(op.target_server_id) && Boolean(rowServerId) && op.target_server_id === rowServerId) ||
+      (Boolean(opServerId) && Boolean(rowServerId) && opServerId === rowServerId) ||
+      (Boolean(opServerId) && Boolean(mappedServerId) && opServerId === mappedServerId)
+    );
+  });
+  return matches.reduce<OfflineOperation | undefined>(
+    (a, b) => (!a || b.created_at >= a.created_at ? b : a),
+    undefined,
+  );
+}
+
+function rowStatus(
+  row: Record<string, unknown>,
+  section: string,
+  operations: OfflineOperation[],
+  clientIdToServerId?: Map<string, string>,
+) {
+  const latest = latestMatchingOperation(row, section, operations, clientIdToServerId);
   if (!latest) return "pending";
   return latest.status === "syncing" ? "sending" : latest.status;
+}
+
+function mergeActivityOverlayRow(
+  sRow: Record<string, unknown>,
+  oRow: Record<string, unknown>,
+  sectionKey: string,
+): Record<string, unknown> {
+  if (sectionKey !== "activities" || !("execution_location_ref" in oRow)) {
+    return { ...sRow, ...oRow };
+  }
+  const baseRef = sRow.execution_location_ref ?? null;
+  const nextRef = oRow.execution_location_ref ?? null;
+  if (nextRef == null || nextRef === "" || nextRef !== baseRef) {
+    // Never let stale server location display metadata bleed through when an
+    // offline edit changed or cleared execution_location_ref.
+    return {
+      ...sRow,
+      ...CLEARED_EXECUTION_LOCATION_FIELDS,
+      ...oRow,
+      execution_location_ref: nextRef === "" ? null : nextRef,
+    };
+  }
+  return { ...sRow, ...oRow };
+}
+
+function applySyncedLocationAck(
+  row: Record<string, unknown>,
+  latestOp: OfflineOperation | undefined,
+  options: { isServerRow: boolean },
+): Record<string, unknown> {
+  if (!latestOp || latestOp.status !== "synced") return row;
+  const result = latestOp.result as SyncedOperationResult | null | undefined;
+  if (!result) return row;
+
+  const baseRevision = latestOp.base_target_revision ?? null;
+  const rowRevision =
+    typeof row.sync_revision === "string" && row.sync_revision
+      ? row.sync_revision
+      : null;
+
+  // When reconciling against a fresher server GET whose revision has moved past
+  // this synced op's base revision (and doesn't match), keep server row authoritative.
+  if (
+    options.isServerRow &&
+    rowRevision &&
+    result.revision &&
+    rowRevision !== baseRevision &&
+    rowRevision !== result.revision
+  ) {
+    return row;
+  }
+
+  return {
+    ...row,
+    ...(result.serverId ? { id: result.serverId } : {}),
+    ...(result.revision ? { sync_revision: result.revision } : {}),
+    ...(result.location ? result.location : {}),
+  };
 }
 
 function fieldErrorFor(snapshot: LocalReportSnapshot, row: object) {
@@ -53,7 +156,7 @@ export function reconcileServerWithLocalSnapshot<
   const clientIdToServerId = new Map<string, string>();
   for (const op of operations) {
     if (op.target_type !== sectionKey || op.status !== "synced") continue;
-    const mapping = op.result as { clientId?: string | null; serverId?: string | null } | null | undefined;
+    const mapping = op.result as SyncedOperationResult | null | undefined;
     const cid = mapping?.clientId || op.client_id;
     const sid = mapping?.serverId || op.target_server_id;
     if (cid && sid) {
@@ -65,8 +168,9 @@ export function reconcileServerWithLocalSnapshot<
   const reconciledRows: Record<string, unknown>[] = [];
 
   for (const sRow of serverRows || []) {
-    const sId = String((sRow as any).id ?? "");
-    const cId = String((sRow as any).client_id ?? "");
+    const sRecord = sRow as Record<string, unknown>;
+    const sId = String(sRecord.id ?? "");
+    const cId = String(sRecord.client_id ?? "");
 
     if ((sId && tombstones.has(sId)) || (cId && tombstones.has(cId))) {
       continue;
@@ -85,43 +189,54 @@ export function reconcileServerWithLocalSnapshot<
 
     if (overlayIdx >= 0) {
       matchedOverlayIndices.add(overlayIdx);
-      const status = rowStatus(overlayRows[overlayIdx], sectionKey, operations);
+      const oRow = overlayRows[overlayIdx]!;
+      const latestOp = latestMatchingOperation(oRow, sectionKey, operations, clientIdToServerId);
+      const status = !latestOp ? "pending" : latestOp.status === "syncing" ? "sending" : latestOp.status;
       if (status === "synced") {
         reconciledRows.push({
-          ...sRow,
+          ...applySyncedLocationAck(sRecord, latestOp, { isServerRow: true }),
           sync_status: "synced",
         });
       } else {
         reconciledRows.push({
-          ...sRow,
-          ...overlayRows[overlayIdx],
-          ...fieldErrorFor(snapshot, overlayRows[overlayIdx]),
+          ...mergeActivityOverlayRow(sRecord, oRow, sectionKey),
+          ...fieldErrorFor(snapshot, oRow),
           sync_status: status,
           _offline: true,
         });
       }
     } else {
       reconciledRows.push({
-        ...sRow,
-        sync_status: (sRow as any).sync_status ?? "synced",
+        ...sRecord,
+        sync_status: (sRecord as any).sync_status ?? "synced",
       });
     }
   }
 
   for (let i = 0; i < overlayRows.length; i++) {
     if (!matchedOverlayIndices.has(i)) {
-      const oRow = overlayRows[i];
+      const oRow = overlayRows[i]!;
       const oId = String(oRow.id ?? "");
       const oCId = String(oRow.client_id ?? "");
       if ((oId && tombstones.has(oId)) || (oCId && tombstones.has(oCId))) {
         continue;
       }
-      reconciledRows.push({
-        ...oRow,
-        ...fieldErrorFor(snapshot, oRow),
-        sync_status: rowStatus(oRow, sectionKey, operations),
-        _offline: true,
-      });
+      const latestOp = latestMatchingOperation(oRow, sectionKey, operations, clientIdToServerId);
+      const status = rowStatus(oRow, sectionKey, operations, clientIdToServerId);
+      if (status === "synced") {
+        reconciledRows.push({
+          ...applySyncedLocationAck(oRow, latestOp, { isServerRow: false }),
+          sync_status: "synced",
+          _offline: false,
+        });
+      } else {
+        reconciledRows.push({
+          ...oRow,
+          ...fieldErrorFor(snapshot, oRow),
+          sync_status: status,
+          _offline: true,
+        });
+      }
     }
   }
 
