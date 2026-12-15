@@ -701,7 +701,7 @@ class TestExecutionLocationPerformance:
         assert search_ms < 200.0, f'530-node search took {search_ms:.1f}ms (target < 200ms)'
 
 
-@pytest.mark.django_db(transaction=True)
+@pytest.mark.django_db(transaction=True, serialized_rollback=True)
 class TestExecutionLocationConcurrency:
     def test_concurrent_conflicting_reparents_cannot_create_cycle(
         self, project, user
