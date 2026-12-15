@@ -362,7 +362,7 @@ class DailyReportActivitySerializer(serializers.ModelSerializer):
                         for prior_row in prior_qs.only('quantity', 'unit'):
                             if prior_row.quantity is None:
                                 continue
-                            prior_conv, _ = convert_quantity_to_basis_unit(
+                            prior_conv, _expected_unit = convert_quantity_to_basis_unit(
                                 Decimal(str(prior_row.quantity)), prior_row.unit, activity, version,
                             )
                             existing_cum += prior_conv if prior_conv is not None else Decimal(str(prior_row.quantity))

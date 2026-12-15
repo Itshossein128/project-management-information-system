@@ -82,7 +82,9 @@ class TestEmptySubReportSubmission:
         buildings_sub_report.refresh_from_db()
         assert buildings_sub_report.status == SubReportStatus.DRAFT
 
-    def test_submit_succeeds_with_at_least_one_row(self, auth_client, project, buildings_sub_report, project_activity, contractor):
+    def test_submit_succeeds_with_at_least_one_row(
+        self, auth_client, project, buildings_sub_report, project_activity, contractor, approved_measurement,
+    ):
         # Add an activity row
         DisciplineSubReportActivity.objects.create(
             sub_report=buildings_sub_report,
@@ -92,7 +94,7 @@ class TestEmptySubReportSubmission:
             activity_description='Work done',
             contractor_ref=contractor,
             quantity=Decimal('10.0'),
-            unit='m',
+            unit=approved_measurement.unit.unit_symbol,
         )
         url = f'/api/v1/projects/{project.id}/units/buildings/daily-reports/{buildings_sub_report.id}/submit/'
         res = auth_client.post(url, format='json')
@@ -128,7 +130,7 @@ class TestMechanicalMaterials:
 @pytest.mark.django_db
 class TestSubcontractorLaborRollup:
     def test_direct_company_labor_can_omit_contractor_and_is_not_credited(
-        self, auth_client, project, mechanical_sub_report, project_activity
+        self, auth_client, project, mechanical_sub_report, project_activity, approved_measurement,
     ):
         url = f'/api/v1/projects/{project.id}/units/mechanical/daily-reports/{mechanical_sub_report.id}/activities/'
         payload = {
@@ -139,14 +141,15 @@ class TestSubcontractorLaborRollup:
             'foreman_count': 1,
             'worker_count': 2,
             'quantity': '1.0',
-            'unit': 'عدد',
+            'unit': approved_measurement.unit.unit_symbol,
         }
         res = auth_client.post(url, payload, format='json')
         assert res.status_code == status.HTTP_201_CREATED
         assert res.data[0]['contractor_ref'] is None
 
     def test_labor_ledger_entry_generated_on_approval(
-        self, auth_client, project_approver_client, project, mechanical_sub_report, project_activity, contractor
+        self, auth_client, project_approver_client, project, mechanical_sub_report, project_activity, contractor,
+        approved_measurement,
     ):
         # Preparer creates row with 2 foremen and 6 workers, shift 8h
         act = DisciplineSubReportActivity.objects.create(
@@ -160,7 +163,7 @@ class TestSubcontractorLaborRollup:
             worker_count=6,
             shift_hours=Decimal('8.00'),
             quantity=Decimal('50.0'),
-            unit='m',
+            unit=approved_measurement.unit.unit_symbol,
         )
         # Submit report
         url_submit = f'/api/v1/projects/{project.id}/units/mechanical/daily-reports/{mechanical_sub_report.id}/submit/'

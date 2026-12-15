@@ -28,6 +28,7 @@ from schedule.models import (
     MeasurementMethod,
     MeasurementStatus,
 )
+from schedule.services.measurement_service import build_basis_snapshot
 from sub_reports.models import Discipline, DisciplineSubReport, DisciplineSubReportActivity, SubReportStatus
 
 A8_PROJECT_ID = UUID('a8010000-0000-0000-0000-000000000001')
@@ -233,7 +234,9 @@ class Command(BaseCommand):
         )
 
         # 6. Activity Measurement Definitions (Quantity-based, approved)
-        unit_m3 = Unit.objects.filter(unit_symbol__in=['m3', 'm³']).first() or Unit.objects.first()
+        unit_m3 = Unit.objects.filter(unit_symbol__in=['m3', 'm³']).first()
+        if unit_m3 is None:
+            unit_m3 = Unit.objects.create(unit_name='Cubic meter', unit_symbol='m3')
 
         def set_measurement(act, total_qty):
             defn, _ = ActivityMeasurementDefinition.objects.get_or_create(
@@ -254,7 +257,7 @@ class Command(BaseCommand):
                 version_number=1,
                 defaults={
                     'method': MeasurementMethod.QUANTITY_BASED,
-                    'basis_snapshot': {'total_quantity': str(total_qty), 'unit': 'm³'},
+                    'basis_snapshot': build_basis_snapshot(defn),
                     'approved_at': timezone.now(),
                     'approved_by': approver,
                 },
