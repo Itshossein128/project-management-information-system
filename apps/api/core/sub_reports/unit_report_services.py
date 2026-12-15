@@ -349,6 +349,20 @@ def approve_unit_report(report, *, user, unit=None, sod_checker=None, enforce_pe
         violation = sod_checker(locked, user)
         if violation:
             raise UnitReportError(violation, 'sod_self_approve')
+    # CR-040-01: Synchronously validate measurement method approval, unit/method
+    # compatibility, and the 100% cumulative ceiling under transaction lock
+    # before transitioning the unit report to APPROVED.
+    from schedule.services.report_measurement_gate import (
+        build_approval_rejection_detail,
+        evaluate_unit_report_measurement_readiness,
+    )
+
+    _, measurement_blockers = evaluate_unit_report_measurement_readiness(locked)
+    if measurement_blockers:
+        code, detail = build_approval_rejection_detail(measurement_blockers)
+        err = ValidationError(detail, code=code)
+        err.default_code = code
+        raise err
     from_status = locked.status
     locked.status = SubReportStatus.APPROVED
     locked.approved_by = user

@@ -1,9 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useSearchParams } from "react-router";
+import { Link, useLocation, useSearchParams } from "react-router";
 import { fetchActivities } from "@/app/lib/api/activities";
-import { ApiRequestError, apiJson } from "@/app/lib/api-client";
+import { ApiRequestError } from "@/app/lib/api-client";
+import { useMeasurementUnits } from "@/app/hooks/useMeasurementUnits";
+import { measurementUnitLabel, selectableMeasurementUnits } from "@/app/lib/measurement-units";
 import {
   approveActivityMeasurement,
   changeActivityMeasurement,
@@ -12,6 +14,7 @@ import {
   type MeasurementMethod,
 } from "@/app/lib/api/progress";
 import { Field, Input, Select } from "@/components/form";
+import { MeasurementUnitsLink } from "@/components/form/MeasurementUnitsLink";
 import { ProductTourButton } from "@/components/tour/ProductTourButton";
 import { useProductTour, type TourStepConfig } from "@/components/tour/useProductTour";
 import { Button } from "@/components/ui/sprint-button";
@@ -24,24 +27,21 @@ interface MilestoneItem {
   weight: number;
 }
 
-interface UnitItem {
-  id: string;
-  unit_name: string;
-  unit_symbol: string;
-}
-
 export function MeasurementEditor({
   projectId,
   activityId: initialActivityId,
+  returnTo,
 }: {
   projectId: string;
   activityId?: string;
+  returnTo?: string;
 }) {
   const { t } = useTranslation();
+  const { state: navigationState } = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const { has } = useActiveProjectPermission(projectId);
   const canEdit = has("edit_activities");
-  const canApprove = has("approve_reports");
+  const canApprove = has("approve_measurement");
   const toast = useToast();
   const qc = useQueryClient();
   const [activityId, setActivityId] = useState(initialActivityId ?? "");
@@ -65,12 +65,9 @@ export function MeasurementEditor({
     enabled: !initialActivityId,
   });
 
-  const { data: units = [] } = useQuery({
-    queryKey: ["measurement-units"],
-    queryFn: () => apiJson<UnitItem[]>("/v1/measurement-units/"),
-  });
+  const { data: units = [], isError: unitsUnavailable } = useMeasurementUnits();
 
-  const { data: measurement } = useQuery({
+  const { data: measurement, isError: measurementUnavailable } = useQuery({
     queryKey: ["activity-measurement", projectId, activityId],
     queryFn: () => fetchActivityMeasurement(projectId, activityId),
     enabled: Boolean(activityId),
@@ -180,19 +177,26 @@ export function MeasurementEditor({
     autoStart: false,
   });
 
-  // Deep-link from unit-report errors: /progress?guide=measurement
+  // Focus direct links without putting a tour between the user and the activity.
   useEffect(() => {
     if (searchParams.get("guide") !== "measurement") return;
     const node = document.querySelector("[data-tour='measurement-editor']");
     node?.scrollIntoView({ behavior: "smooth", block: "center" });
-    const timer = window.setTimeout(() => {
-      startTour();
+    const clearGuide = () => {
       const next = new URLSearchParams(searchParams);
       next.delete("guide");
-      setSearchParams(next, { replace: true });
+      setSearchParams(next, { replace: true, state: navigationState });
+    };
+    if (initialActivityId) {
+      clearGuide();
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      startTour();
+      clearGuide();
     }, 450);
     return () => window.clearTimeout(timer);
-  }, [searchParams, setSearchParams, startTour]);
+  }, [initialActivityId, navigationState, searchParams, setSearchParams, startTour]);
 
   const handleAddMilestone = () => {
     setMilestones([...milestones, { name: "", weight: 0.25 }]);
@@ -287,7 +291,7 @@ export function MeasurementEditor({
           {t("progress.measurementTitle", { defaultValue: "روش اندازه‌گیری پیشرفت فیزیکی" })}
         </h2>
         <div className="flex items-center gap-2">
-          {activityId ? (
+          {measurement ? (
             <span
               className="text-xs px-2 py-0.5 rounded-full border border-border bg-muted text-muted-foreground"
               data-testid="measurement-status"
@@ -295,6 +299,11 @@ export function MeasurementEditor({
             >
               {measurement?.status === "approved" ? "تأیید شده (Approved)" : "پیش‌نویس (Draft)"}
             </span>
+          ) : null}
+          {returnTo ? (
+            <Link to={returnTo} className="text-sm font-medium text-primary underline">
+              {t("progress.returnToUnitReport")}
+            </Link>
           ) : null}
           <ProductTourButton onClick={startTour} />
         </div>
@@ -316,7 +325,18 @@ export function MeasurementEditor({
         </div>
       ) : null}
 
-      {activityId ? (
+      {initialActivityId && measurement?.activity_name ? (
+        <p data-testid="measurement-focused-activity" className="text-sm font-medium">
+          {[measurement.activity_code, measurement.activity_name].filter(Boolean).join(" — ")}
+        </p>
+      ) : null}
+      {activityId && !measurement ? (
+        <p role={measurementUnavailable ? "alert" : "status"} className="text-sm text-muted-foreground">
+          {measurementUnavailable ? t("progress.measurementLoadFailed") : t("common.loading")}
+        </p>
+      ) : null}
+
+      {activityId && measurement ? (
         <>
           <fieldset disabled={!canEdit} className="space-y-3">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -365,11 +385,15 @@ export function MeasurementEditor({
                     value={unitId || undefined}
                     placeholder="انتخاب واحد…"
                     onChange={(e) => setUnitId(e.target.value)}
-                    options={units.map((u) => ({
+                    options={selectableMeasurementUnits(units, unitId).map((u) => ({
                       value: u.id,
-                      label: `${u.unit_name} (${u.unit_symbol || "—"})`,
+                      label: measurementUnitLabel(u, t),
                     }))}
                   />
+                  {unitsUnavailable ? <p role="alert" className="text-sm text-destructive">
+                    {t("centralData.measurementUnitsUnavailable")}
+                  </p> : null}
+                  {canEdit ? <MeasurementUnitsLink /> : null}
                 </div>
               </>
             ) : (

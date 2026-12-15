@@ -15,6 +15,7 @@ def recalculate_activity_progress(report_id):
     and by the ``daily-report.approved`` event handler when the worker is running.
     Idempotent via ``ActivityProgress.update_or_create``.
     """
+    from decimal import Decimal
     from field_reports.models import DailyReport, DailyReportActivity, ReportStatus
     from schedule.models import ActivityProgress, MeasurementMethod
     from schedule.services.measurement_service import (
@@ -25,8 +26,15 @@ def recalculate_activity_progress(report_id):
         record_progress,
         weighted_milestone_progress,
     )
+    from schedule.services.report_measurement_gate import convert_quantity_to_basis_unit
 
     report = DailyReport.objects.get(id=report_id)
+    if report.status != ReportStatus.APPROVED or report.is_deleted or not report.is_current:
+        logger.info(
+            'Skipping progress recalculation for non-approved/inactive report %s (status=%s)',
+            report_id, report.status,
+        )
+        return {'activities': 0, 'applied': 0, 'skipped': []}
 
     linked_rows = report.activities.filter(is_deleted=False, activity_ref__isnull=False)
     applied = 0
@@ -55,7 +63,9 @@ def recalculate_activity_progress(report_id):
             approved_rows = DailyReportActivity.objects.filter(
                 report__project=report.project,
                 report__status=ReportStatus.APPROVED,
+                report__is_current=True,
                 report__is_deleted=False,
+                report__report_date__lte=report.report_date,
                 activity_ref=activity,
                 is_deleted=False,
             )
@@ -63,26 +73,49 @@ def recalculate_activity_progress(report_id):
             for approved_row in approved_rows:
                 achieved.extend(approved_row.achieved_milestones or [])
             progress_pct = weighted_milestone_progress(version, achieved)
+            # CR-040-01: DailyReport.APPROVED updates actual progress only;
+            # approve=False preserves any existing supervisor technical approval
+            # and never auto-stamps approved_progress for IPC billing.
             record_progress(
                 activity, report.report_date, progress_pct, report.approved_by,
                 source=ActivityProgress.ProgressSource.DAILY_REPORT,
-                version=version, approve=True,
+                version=version, approve=False,
                 evidence_refs={'achieved_milestones': list(dict.fromkeys(achieved))},
             )
             applied += 1
             continue
 
-        cumulative = (
-            DailyReportActivity.objects.filter(
-                report__project=report.project,
-                report__status=ReportStatus.APPROVED,
-                report__is_deleted=False,
-                activity_ref=activity,
-                is_deleted=False,
-                quantity_measured=True,
-            ).aggregate(total=Sum('quantity'))['total']
-            or 0
-        )
+        approved_qty_rows = DailyReportActivity.objects.filter(
+            report__project=report.project,
+            report__status=ReportStatus.APPROVED,
+            report__is_current=True,
+            report__is_deleted=False,
+            report__report_date__lte=report.report_date,
+            activity_ref=activity,
+            is_deleted=False,
+            quantity_measured=True,
+        ).only('quantity', 'unit')
+
+        cumulative = Decimal('0')
+        unit_incompatible = False
+        for qty_row in approved_qty_rows:
+            if qty_row.quantity is None:
+                continue
+            converted, _ = convert_quantity_to_basis_unit(
+                Decimal(str(qty_row.quantity)), qty_row.unit, activity, version,
+            )
+            if converted is None:
+                unit_incompatible = True
+                break
+            cumulative += converted
+
+        if unit_incompatible:
+            logger.warning(
+                'Progress recalculation rejected for activity %s (report %s): measurement_unit_mismatch',
+                activity.id, report_id,
+            )
+            skipped.append({'activity_id': str(activity.id), 'code': 'measurement_unit_mismatch'})
+            continue
 
         try:
             progress_pct = compute_quantity_progress(activity, cumulative, version)
@@ -95,6 +128,9 @@ def recalculate_activity_progress(report_id):
             skipped.append({'activity_id': str(activity.id), 'code': exc.code})
             continue
 
+        # CR-040-01: DailyReport.APPROVED records actual progress only (approve=False).
+        # Supervisor technical approval is an independent action that writes
+        # approved_progress + TechnicalApprovalLog and is never overwritten here.
         record_progress(
             activity,
             report.report_date,
@@ -103,7 +139,7 @@ def recalculate_activity_progress(report_id):
             source=ActivityProgress.ProgressSource.DAILY_REPORT,
             cumulative_quantity=cumulative,
             version=version,
-            approve=True,
+            approve=False,
         )
         applied += 1
 

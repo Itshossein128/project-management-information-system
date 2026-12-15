@@ -30,11 +30,26 @@ export function dailyReportWorkflowErrorMessage(
   error: unknown,
   t: (key: string) => string,
 ): string {
-  if (
-    error instanceof ApiRequestError &&
-    isDailyReportValidationCode(error.code)
-  ) {
-    return t(`dailyReports.validationErrors.${error.code}`);
+  if (error instanceof ApiRequestError) {
+    if (isDailyReportValidationCode(error.code)) {
+      return t(`dailyReports.validationErrors.${error.code}`);
+    }
+    const details = error.details as
+      | {
+          blocking_rows?: Array<{
+            row_number?: number | null;
+            activity_name?: string;
+            message?: string;
+            next_action?: string;
+          }>;
+        }
+      | undefined;
+    if (Array.isArray(details?.blocking_rows) && details.blocking_rows.length > 0) {
+      const first = details.blocking_rows[0]!;
+      const prefix = first.activity_name ? `${first.activity_name}: ` : "";
+      const next = first.next_action ? ` — ${first.next_action}` : "";
+      return `${prefix}${first.message || error.message}${next}`;
+    }
   }
   return error instanceof Error ? error.message : String(error);
 }

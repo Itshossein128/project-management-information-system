@@ -406,6 +406,34 @@ export function DailyReportSummaryView({
         reportStatus={report.status}
       />
 
+      {report.status !== "approved" &&
+      (report.measurement_approval_blockers?.length ?? 0) > 0 ? (
+        <div
+          data-testid="daily-report-measurement-blockers-banner"
+          className="mb-4 rounded-xl border border-warning-400/50 bg-warning-50/80 p-3 text-xs text-warning-950 dark:border-warning-500/35 dark:bg-warning-950/30 dark:text-warning-100 space-y-1.5"
+        >
+          <div className="font-semibold">
+            {t(
+              "dailyReports.summary.measurementBlockersTitle",
+              "ردیف‌های در انتظار پیش از تأیید نهایی گزارش روزانه:",
+            )}
+          </div>
+          <ul className="space-y-1">
+            {report.measurement_approval_blockers!.map((b, idx) => (
+              <li key={`${b.row_id}-${b.code}-${idx}`} className="flex flex-col gap-0.5">
+                <span className="font-medium">
+                  {b.activity_name ? `${b.activity_name}: ` : ""}
+                  {b.message}
+                </span>
+                {b.next_action ? (
+                  <span className="opacity-85">اقدام بعدی: {b.next_action}</span>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
       <Section
         title={t("dailyReports.summary.header", "سربرگ گزارش روزانه")}
         testId='summary-section-header'
@@ -1076,6 +1104,7 @@ export function DailyReportSummaryView({
             t("dailyReports.summary.colQuantity", "مقدار"),
             t("dailyReports.summary.colUnit", "واحد"),
             t("dailyReports.summary.colDiscipline", "رشته"),
+            t("common.status", "وضعیت اندازه‌گیری"),
             t("dailyReports.summary.colSources", "منابع"),
           ]}
           rows={report.activities.map((r) => [
@@ -1095,6 +1124,33 @@ export function DailyReportSummaryView({
             />,
             r.unit || "—",
             r.source_discipline ?? "",
+            r.measurement_readiness_status &&
+            r.measurement_readiness_status !== "ready" &&
+            r.measurement_readiness_status !== "unlinked" ? (
+              <div
+                key={`readiness-${r.id}`}
+                data-testid="daily-activity-measurement-readiness"
+                data-readiness-status={r.measurement_readiness_status}
+                className="space-y-0.5 text-xs"
+              >
+                <span
+                  className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                    r.measurement_readiness_status === "pending_measurement_approval"
+                      ? "bg-warning-100 text-warning-900 dark:bg-warning-900/40 dark:text-warning-200"
+                      : "bg-danger-100 text-danger-800 dark:bg-danger-900/40 dark:text-danger-200"
+                  }`}
+                >
+                  {r.measurement_readiness_label || "در انتظار تأیید روش اندازه‌گیری"}
+                </span>
+                {r.next_action ? (
+                  <p className="text-[11px] text-muted-foreground">{r.next_action}</p>
+                ) : null}
+              </div>
+            ) : (
+              <span key={`readiness-${r.id}`} className="text-xs text-muted-foreground">
+                {r.measurement_readiness_label || "—"}
+              </span>
+            ),
             <ProvenanceCell
               key={`prov-${r.id}`}
               provenance={r.provenance}

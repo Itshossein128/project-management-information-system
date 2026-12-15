@@ -915,6 +915,17 @@ class DailyReportChildViewSet(viewsets.ModelViewSet):
     def get_project_id(self):
         return self.kwargs['project_pk']
 
+    def get_serializer_context(self):
+        context = super().get_serializer_context()
+        if 'project_pk' in self.kwargs:
+            context['project_id'] = self.get_project_id()
+        if 'report_pk' in self.kwargs:
+            try:
+                context['report'] = self.get_report()
+            except ValidationError:
+                pass
+        return context
+
     def get_report(self):
         if not hasattr(self, '_report'):
             self._report = DailyReport.all_objects.filter(

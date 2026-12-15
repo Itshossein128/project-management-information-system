@@ -99,6 +99,33 @@ export interface UnitReportCapabilities {
   can_view_history: boolean;
 }
 
+export type MeasurementReadinessStatus =
+  | "ready"
+  | "pending_measurement_approval"
+  | "unit_mismatch"
+  | "invalid_milestone_reference"
+  | "exceeds_ceiling"
+  | "unlinked";
+
+export interface MeasurementApprovalBlocker {
+  row_id: string;
+  row_number?: number | null;
+  activity_id?: string | null;
+  activity_code?: string;
+  activity_name?: string;
+  code: string;
+  message: string;
+  next_action: string;
+  correction_path: string;
+  owner?: string;
+  entered_quantity?: number | null;
+  entered_unit?: string;
+  expected_unit?: string;
+  approved_total_quantity?: number;
+  prior_approved_quantity?: number;
+  proposed_cumulative_quantity?: number;
+}
+
 export interface UnitReport {
   id: string;
   lineage_id: string;
@@ -118,6 +145,7 @@ export interface UnitReport {
   _offline?: boolean;
   audit: UnitReportAudit;
   capabilities: UnitReportCapabilities;
+  measurement_approval_blockers?: MeasurementApprovalBlocker[];
   content: {
     activity_records: unknown[];
     legacy_contributions: unknown[];
@@ -337,6 +365,12 @@ export interface UnitReportActivityRow {
   unit: string | null;
   shift_hours?: string | number | null;
   notes: string;
+  measurement_readiness_status?: MeasurementReadinessStatus;
+  measurement_readiness_label?: string;
+  next_action?: string;
+  next_action_code?: string | null;
+  next_action_owner?: string | null;
+  approval_blockers?: MeasurementApprovalBlocker[];
 }
 
 export interface UnitReportActivityPayload {

@@ -868,6 +868,7 @@ def rebuild_daily_report_summary(
                     quantity=row.quantity,
                     quantity_measured=row.quantity is not None,
                     unit=row.unit,
+                    achieved_milestones=list(row.achieved_milestones or []),
                     activity_ref=row.activity_ref,
                     # Historical daily-report crew column kept; unit activities no longer carry crew_name.
                     crew_name='',
@@ -892,6 +893,7 @@ def rebuild_daily_report_summary(
                 act_obj.quantity = row.quantity
                 act_obj.quantity_measured = row.quantity is not None
                 act_obj.unit = row.unit
+                act_obj.achieved_milestones = list(row.achieved_milestones or [])
                 act_obj.execution_percentage = None
                 act_obj.activity_ref = row.activity_ref
                 act_obj.crew_name = ''

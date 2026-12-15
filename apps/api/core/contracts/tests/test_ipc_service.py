@@ -5,7 +5,7 @@ import pytest
 
 from contracts.models import ContractType, IPC, IPCDeduction, IPCStatus
 from contracts.services.ipc_service import apply_deductions, auto_populate_ipc, next_ipc_number
-from schedule.models import ActivityProgress
+from schedule.models import ActivityProgress, TechnicalApprovalLog
 
 
 def test_next_ipc_number_starts_at_one(db, contract):
@@ -23,18 +23,36 @@ def test_next_ipc_number_increments(db, contract, project, user):
     assert next_ipc_number(contract.id) == 4
 
 
-def test_auto_populate_from_activity_progress(db, ipc, contract_item, activity):
-    ActivityProgress.objects.create(
+def test_auto_populate_from_activity_progress(db, ipc, contract_item, activity, user):
+    p1 = ActivityProgress.objects.create(
         activity=activity,
         report_date=date(2024, 2, 28),
         actual_progress=0.1,
         approved_progress=0.1,
     )
-    ActivityProgress.objects.create(
+    TechnicalApprovalLog.objects.create(
+        activity=activity,
+        progress=p1,
+        approved_by=user,
+        approved_progress=0.1,
+        basis_total_quantity=Decimal('100'),
+        approved_quantity=Decimal('10'),
+        basis='survey_log',
+    )
+    p2 = ActivityProgress.objects.create(
         activity=activity,
         report_date=date(2024, 3, 15),
         actual_progress=0.25,
         approved_progress=0.25,
+    )
+    TechnicalApprovalLog.objects.create(
+        activity=activity,
+        progress=p2,
+        approved_by=user,
+        approved_progress=0.25,
+        basis_total_quantity=Decimal('100'),
+        approved_quantity=Decimal('25'),
+        basis='survey_log',
     )
 
     auto_populate_ipc(ipc.id)
@@ -63,13 +81,47 @@ def test_auto_populate_unapproved_progress_yields_zero(db, ipc, contract_item, a
     assert float(ipc.gross_amount) == 0.0
 
 
-def test_auto_populate_uses_strictly_approved_progress_not_claimed(db, ipc, contract_item, activity):
-    """US2: Claimed cumulative 50% but approved 40% must bill strictly 40%."""
+def test_auto_populate_rejects_auto_stamped_approved_progress_without_log(
+    db, ipc, contract_item, activity, user,
+):
+    """CR-040-01: Auto-stamped approved_progress without TechnicalApprovalLog yields 0."""
+    from django.utils import timezone
+
     ActivityProgress.objects.create(
         activity=activity,
         report_date=date(2024, 3, 15),
         actual_progress=0.5,
+        approved_progress=0.5,
+        technical_approved_at=timezone.now(),
+        technical_approved_by=user,
+    )
+
+    auto_populate_ipc(ipc.id)
+    ipc.refresh_from_db()
+
+    item = ipc.items.get()
+    assert float(item.qty_current) == 0.0
+    assert float(item.amount_current) == 0.0
+    assert item.audit_warning_code == 'unapproved_progress'
+    assert item.technical_approval_log_id is None
+
+
+def test_auto_populate_uses_strictly_approved_progress_not_claimed(db, ipc, contract_item, activity, user):
+    """US2: Claimed cumulative 50% but approved 40% must bill strictly 40%."""
+    prog = ActivityProgress.objects.create(
+        activity=activity,
+        report_date=date(2024, 3, 15),
+        actual_progress=0.5,
         approved_progress=0.4,
+    )
+    TechnicalApprovalLog.objects.create(
+        activity=activity,
+        progress=prog,
+        approved_by=user,
+        approved_progress=0.4,
+        basis_total_quantity=Decimal('100'),
+        approved_quantity=Decimal('40'),
+        basis='engineering_documents',
     )
 
     auto_populate_ipc(ipc.id)

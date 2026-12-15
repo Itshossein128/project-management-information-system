@@ -225,6 +225,16 @@ export function UnitDailyReportPanel({
 
   const [actionError, setActionError] = useState<string | null>(null);
   const [actionErrorCode, setActionErrorCode] = useState<string | null>(null);
+  const [actionBlockers, setActionBlockers] = useState<
+    Array<{
+      row_id: string;
+      row_number?: number | null;
+      activity_name?: string;
+      code: string;
+      message: string;
+      next_action: string;
+    }>
+  >([]);
   const [rejectionErrorCode, setRejectionErrorCode] = useState<string | null>(null);
   const [selectedSubDiscipline, setSelectedSubDiscipline] = useState<string>("");
 
@@ -367,11 +377,27 @@ export function UnitDailyReportPanel({
     if (!report) return;
     setActionError(null);
     setActionErrorCode(null);
+    setActionBlockers([]);
     try {
       await approveMutation.mutateAsync(report.id);
     } catch (e) {
       setActionErrorCode(getErrorCode(e));
       setActionError(formatError(e));
+      if (e instanceof ApiRequestError && e.details && typeof e.details === "object") {
+        const rawBlockers = (e.details as { blocking_rows?: unknown }).blocking_rows;
+        if (Array.isArray(rawBlockers)) {
+          setActionBlockers(
+            rawBlockers as Array<{
+              row_id: string;
+              row_number?: number | null;
+              activity_name?: string;
+              code: string;
+              message: string;
+              next_action: string;
+            }>,
+          );
+        }
+      }
     }
   };
 
@@ -601,18 +627,65 @@ export function UnitDailyReportPanel({
       {actionError ? (
         <div
           id="alert-unitReportActionError"
+          data-testid="unit-report-action-error"
           role="alert"
           data-error-code={actionErrorCode || undefined}
-          className="mx-5 mt-4 rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
+          className="mx-5 mt-4 rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive space-y-2"
         >
           <div className="flex items-center justify-between gap-2">
-            <span>{actionError}</span>
+            <span className="font-semibold">{actionError}</span>
             {actionErrorCode ? (
               <span className="font-mono text-xs opacity-75">
                 ({actionErrorCode})
               </span>
             ) : null}
           </div>
+          {actionBlockers.length > 0 ? (
+            <ul
+              data-testid="unit-report-approval-blockers"
+              className="space-y-1 border-t border-destructive/20 pt-2 text-xs text-foreground"
+            >
+              {actionBlockers.map((b, idx) => (
+                <li key={`${b.row_id}-${b.code}-${idx}`} className="flex flex-col gap-0.5">
+                  <span className="font-semibold text-destructive">
+                    {b.row_number ? `ردیف ${b.row_number}` : "ردیف"}
+                    {b.activity_name ? ` — ${b.activity_name}` : ""}: {b.message}
+                  </span>
+                  {b.next_action ? (
+                    <span className="text-muted-foreground">اقدام بعدی: {b.next_action}</span>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      ) : null}
+
+      {report &&
+      report.status !== "approved" &&
+      (report.measurement_approval_blockers?.length ?? 0) > 0 ? (
+        <div
+          data-testid="unit-report-pending-measurement-banner"
+          className="mx-5 mt-4 rounded-xl border border-warning-400/50 bg-warning-50/80 p-3 text-xs text-warning-950 dark:border-warning-500/35 dark:bg-warning-950/30 dark:text-warning-100 space-y-1.5"
+        >
+          <div className="font-semibold">
+            {isFa
+              ? "موارد در انتظار پیش از تأیید نهایی گزارش:"
+              : "Items pending before final report approval:"}
+          </div>
+          <ul className="space-y-1">
+            {report.measurement_approval_blockers!.map((b, idx) => (
+              <li key={`${b.row_id}-${b.code}-${idx}`} className="flex flex-col gap-0.5">
+                <span className="font-medium">
+                  {b.row_number ? `ردیف ${b.row_number}` : "ردیف"}
+                  {b.activity_name ? ` (${b.activity_name})` : ""}: {b.message}
+                </span>
+                {b.next_action ? (
+                  <span className="opacity-85">اقدام بعدی: {b.next_action}</span>
+                ) : null}
+              </li>
+            ))}
+          </ul>
         </div>
       ) : null}
 

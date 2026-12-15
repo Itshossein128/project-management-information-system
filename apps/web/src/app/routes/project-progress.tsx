@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { RefreshCw } from "lucide-react";
-import { Link, useParams, useSearchParams } from "react-router";
+import { Link, useLocation, useParams, useSearchParams } from "react-router";
 import { ProjectProvider, useActiveProjectPermission, usePermission, useProject } from "@/app/contexts/project-context";
 import { ApiRequestError } from "@/app/lib/api-client";
 import {
@@ -68,9 +68,20 @@ function ProgressPageContent() {
   const canView = has("view_dashboard");
   const canEdit = hasActivePermission("edit_activities");
   const canApprove = hasActivePermission("approve_reports");
+  const canApproveMeasurement = hasActivePermission("approve_measurement");
   const qc = useQueryClient();
 
   const [search, setSearchParams] = useSearchParams();
+  const { state } = useLocation();
+  const linkedActivity = search.get("measurement_activity") ?? "";
+  const measurementActivityId = /^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/i.test(linkedActivity)
+    ? linkedActivity
+    : undefined;
+  const measurementReturnTo =
+    typeof state?.measurementReturnTo === "string" &&
+    state.measurementReturnTo.startsWith(`/${PATHS.PROJECT}/${projectId}/`)
+      ? state.measurementReturnTo
+      : undefined;
   const urlAsOf = (search.get("as_of") ?? "").trim();
   const [dateRange, setDateRange] = useState({
     from: "",
@@ -544,8 +555,13 @@ function ProgressPageContent() {
         <ActivityProgressTable projectId={projectId} rows={activityRows} />
       </section>
 
-      {canEdit || canApprove ? (
-        <MeasurementEditor projectId={projectId} />
+      {canEdit || canApproveMeasurement ? (
+        <MeasurementEditor
+          key={measurementActivityId ?? "measurement"}
+          projectId={projectId}
+          activityId={measurementActivityId}
+          returnTo={measurementReturnTo}
+        />
       ) : (
         <div data-tour="measurement-editor" className="hidden" aria-hidden="true" />
       )}

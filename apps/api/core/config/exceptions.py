@@ -126,6 +126,9 @@ def custom_exception_handler(exc, context):
     # report endpoints that otherwise expose serializer failures as 422.
     if code in {
         'measurement_not_approved',
+        'measurement_unit_mismatch',
+        'invalid_milestone_reference',
+        'incomplete_measurement_basis',
         'progress_exceeds_100',
         'photo_not_technical_approval',
     }:

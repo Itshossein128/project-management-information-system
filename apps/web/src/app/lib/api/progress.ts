@@ -276,6 +276,8 @@ export interface ProgressHistoryRow {
 export interface ActivityMeasurement {
   id?: string;
   activity_id: string;
+  activity_code?: string;
+  activity_name?: string;
   method: MeasurementMethod;
   status: MeasurementStatus | "draft" | "approved";
   total_quantity: number | string | null;

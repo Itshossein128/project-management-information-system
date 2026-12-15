@@ -118,6 +118,28 @@ export interface ActivityRow {
   source_discipline?: string;
   is_derived?: boolean;
   provenance?: DerivedSourceItem[];
+  measurement_readiness_status?:
+    | "ready"
+    | "pending_measurement_approval"
+    | "unit_mismatch"
+    | "invalid_milestone_reference"
+    | "exceeds_ceiling"
+    | "unlinked";
+  measurement_readiness_label?: string;
+  next_action?: string;
+  next_action_code?: string | null;
+  next_action_owner?: string | null;
+  approval_blockers?: Array<{
+    row_id: string;
+    row_number?: number | null;
+    activity_id?: string | null;
+    activity_code?: string;
+    activity_name?: string;
+    code: string;
+    message: string;
+    next_action: string;
+    correction_path: string;
+  }>;
 }
 
 export interface LaborUnitBreakdownItem {
@@ -466,6 +488,17 @@ export interface DailyReportDetail {
   hse_incidents?: IncidentRow[];
   attachment_counts?: AttachmentCount[];
   submit_warnings?: string[];
+  measurement_approval_blockers?: Array<{
+    row_id: string;
+    row_number?: number | null;
+    activity_id?: string | null;
+    activity_code?: string;
+    activity_name?: string;
+    code: string;
+    message: string;
+    next_action: string;
+    correction_path: string;
+  }>;
 }
 
 export interface HeaderPayload {

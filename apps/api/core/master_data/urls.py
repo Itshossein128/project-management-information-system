@@ -5,6 +5,7 @@ from master_data.ref_views import (
     OrganizationUnitDetailView,
     OrganizationUnitListCreateView,
     UnitListCreateView,
+    UnitAvailabilityView,
 )
 
 urlpatterns = [
@@ -27,5 +28,10 @@ urlpatterns = [
         'measurement-units/',
         UnitListCreateView.as_view(),
         name='measurement-unit-list',
+    ),
+    path(
+        'measurement-units/<uuid:pk>/availability/',
+        UnitAvailabilityView.as_view(),
+        name='measurement-unit-availability',
     ),
 ]

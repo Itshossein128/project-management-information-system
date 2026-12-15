@@ -164,6 +164,7 @@ class UnitReportDetailSerializer(serializers.ModelSerializer):
     audit = UnitReportAuditSerializer(source='*')
     capabilities = serializers.SerializerMethodField()
     content = serializers.SerializerMethodField()
+    measurement_approval_blockers = serializers.SerializerMethodField()
 
     class Meta:
         model = DisciplineSubReport
@@ -171,7 +172,7 @@ class UnitReportDetailSerializer(serializers.ModelSerializer):
             'id', 'lineage_id', 'version_number', 'is_current', 'project_id',
             'unit', 'sub_discipline', 'report_date', 'status', 'last_changed_at', 'sync_revision',
             'weather_condition', 'site_status',
-            'audit', 'capabilities', 'content', 'notes',
+            'audit', 'capabilities', 'content', 'notes', 'measurement_approval_blockers',
         ]
         read_only_fields = fields
 
@@ -187,6 +188,14 @@ class UnitReportDetailSerializer(serializers.ModelSerializer):
             'activity_records': [],
             'legacy_contributions': [],
         }
+
+    def get_measurement_approval_blockers(self, obj):
+        from schedule.services.report_measurement_gate import (
+            evaluate_unit_report_measurement_readiness,
+        )
+
+        _, blockers = evaluate_unit_report_measurement_readiness(obj)
+        return blockers
 
 
 class UnitReportVersionSerializer(serializers.Serializer):

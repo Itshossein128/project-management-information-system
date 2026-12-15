@@ -376,14 +376,29 @@ class UnitReportActivitySectionViewSet(viewsets.GenericViewSet):
         except DisciplineSubReportActivity.DoesNotExist:
             raise svc.UnitReportNotFound(_('unit_report_not_found'), 'unit_report_not_found')
 
-    def _rows(self, saved, code=status.HTTP_200_OK):
-        return Response(UnitReportActivitySectionSerializer(saved, many=True).data, code)
+    def _rows(self, saved, code=status.HTTP_200_OK, *, report=None):
+        ctx = {'request': self.request}
+        if report is not None:
+            ctx['report'] = report
+        return Response(UnitReportActivitySectionSerializer(saved, many=True, context=ctx).data, code)
 
     def _violation(self, exc: SectionContractError):
+        top_code = exc.codes[0] if exc.codes else 'section_contract_violation'
+        http_status = (
+            status.HTTP_400_BAD_REQUEST
+            if top_code in {
+                'measurement_not_approved',
+                'measurement_unit_mismatch',
+                'invalid_milestone_reference',
+                'incomplete_measurement_basis',
+                'progress_exceeds_100',
+            }
+            else status.HTTP_422_UNPROCESSABLE_ENTITY
+        )
         return Response(
             {
                 'error': {
-                    'code': exc.codes[0] if exc.codes else 'section_contract_violation',
+                    'code': top_code,
                     'message': (
                         exc.messages[0] if exc.messages
                         else str(_('invalid section payload'))
@@ -391,7 +406,7 @@ class UnitReportActivitySectionViewSet(viewsets.GenericViewSet):
                     'details': {'errors': exc.errors},
                 },
             },
-            status=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status=http_status,
         )
 
     # -- endpoints -------------------------------------------------------
@@ -400,7 +415,7 @@ class UnitReportActivitySectionViewSet(viewsets.GenericViewSet):
     def list(self, request, *args, **kwargs):
         report = self._report()
         rows = report.activities.filter(is_deleted=False).order_by('row_number', 'id')
-        return self._rows(rows)
+        return self._rows(rows, report=report)
 
     @extend_schema(
         request=UnitReportActivitySectionSerializer,
@@ -418,7 +433,7 @@ class UnitReportActivitySectionViewSet(viewsets.GenericViewSet):
                 saved = validate_activity_rows(report, rows, context={'request': request})
             except SectionContractError as exc:
                 return self._violation(exc)
-            return self._rows(saved, status.HTTP_201_CREATED)
+            return self._rows(saved, status.HTTP_201_CREATED, report=report)
 
         return apply_online_idempotency(
             request=request,
@@ -426,7 +441,7 @@ class UnitReportActivitySectionViewSet(viewsets.GenericViewSet):
             section_kind='activities',
             raw_payload=request.data,
             mutate=_mutate,
-            render_replay=lambda row: self._rows([row]).data,
+            render_replay=lambda row: self._rows([row], report=report).data,
         )
 
     @extend_schema(
@@ -442,7 +457,9 @@ class UnitReportActivitySectionViewSet(viewsets.GenericViewSet):
             )
         except SectionContractError as exc:
             return self._violation(exc)
-        return Response(UnitReportActivitySectionSerializer(updated).data)
+        return Response(
+            UnitReportActivitySectionSerializer(updated, context={'request': request, 'report': report}).data
+        )
 
     def destroy(self, request, *args, **kwargs):
         report = self._editable_report()

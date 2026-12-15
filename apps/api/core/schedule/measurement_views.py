@@ -21,6 +21,8 @@ def serialize_definition(definition: ActivityMeasurementDefinition) -> dict:
     return {
         'id': str(definition.id),
         'activity_id': str(definition.activity_id),
+        'activity_code': definition.activity.activity_code,
+        'activity_name': definition.activity.activity_name,
         'method': svc.normalize_method(definition.method),
         'status': definition.status,
         'total_quantity': float(definition.total_quantity) if definition.total_quantity is not None else None,
@@ -123,6 +125,7 @@ class ActivityMeasurementView(ProgressDomainView):
 
 
 class ActivityMeasurementApproveView(ProgressDomainView):
+    approve_permission = 'approve_measurement'
     approve_methods = ('POST',)
 
     @extend_schema(summary='Approve measurement basis (creates version)', tags=['Progress'])

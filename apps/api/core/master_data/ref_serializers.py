@@ -37,8 +37,8 @@ class ManagedContractTypeSerializer(serializers.ModelSerializer):
 class UnitSerializer(serializers.ModelSerializer):
     class Meta:
         model = Unit
-        fields = ['id', 'unit_name', 'unit_symbol']
-        read_only_fields = ['id']
+        fields = ['id', 'unit_name', 'unit_symbol', 'is_active']
+        read_only_fields = ['id', 'is_active']
 
     def validate_unit_name(self, value):
         value = (value or '').strip()
@@ -53,3 +53,9 @@ class UnitSerializer(serializers.ModelSerializer):
 
     def validate_unit_symbol(self, value):
         return (value or '').strip()
+
+
+class UnitAvailabilitySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Unit
+        fields = ['is_active']

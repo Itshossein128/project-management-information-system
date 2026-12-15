@@ -73,6 +73,7 @@ export interface MeasurementUnit {
   id: string;
   unit_name: string;
   unit_symbol: string;
+  is_active?: boolean;
 }
 
 export function fetchMeasurementUnits() {
@@ -85,6 +86,13 @@ export function createMeasurementUnit(body: { unit_name: string; unit_symbol?: s
   return apiJson<MeasurementUnit>(`/v1/measurement-units/`, {
     method: "POST",
     body: JSON.stringify(body),
+  });
+}
+
+export function updateMeasurementUnitAvailability(id: string, isActive: boolean) {
+  return apiJson<MeasurementUnit>(`/v1/measurement-units/${id}/availability/`, {
+    method: "PATCH",
+    body: JSON.stringify({ is_active: isActive }),
   });
 }
 

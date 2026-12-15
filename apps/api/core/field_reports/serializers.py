@@ -256,21 +256,31 @@ class DailyReportActivitySerializer(serializers.ModelSerializer):
                 ) from exc
             attrs['contractor_ref'] = stakeholder
             attrs['subcontractor_name'] = stakeholder.name
-            return attrs
+        else:
+            name = ''
+            if 'subcontractor_name' in attrs:
+                name = str(attrs.get('subcontractor_name') or '').strip()
+            elif self.instance is not None:
+                name = str(getattr(self.instance, 'subcontractor_name', '') or '').strip()
 
-        name = ''
-        if 'subcontractor_name' in attrs:
-            name = str(attrs.get('subcontractor_name') or '').strip()
-        elif self.instance is not None:
-            name = str(getattr(self.instance, 'subcontractor_name', '') or '').strip()
-
-        clearing_ref = contractor is None
-        existing_ref = getattr(self.instance, 'contractor_ref_id', None) if self.instance else None
-        if name and (clearing_ref or (contractor is serializers.empty and not existing_ref)):
-            if project_id:
-                try:
-                    stakeholder = resolve_active_contractor(project_id=project_id, name=name)
-                except DjangoValidationError as exc:
+            clearing_ref = contractor is None
+            existing_ref = getattr(self.instance, 'contractor_ref_id', None) if self.instance else None
+            if name and (clearing_ref or (contractor is serializers.empty and not existing_ref)):
+                if project_id:
+                    try:
+                        stakeholder = resolve_active_contractor(project_id=project_id, name=name)
+                    except DjangoValidationError as exc:
+                        raise serializers.ValidationError(
+                            {
+                                'contractor_ref': _(
+                                    'Select a valid active contractor. Register the contractor on '
+                                    'stakeholders (ذینفعان) first.'
+                                )
+                            }
+                        ) from exc
+                    attrs['contractor_ref'] = stakeholder
+                    attrs['subcontractor_name'] = stakeholder.name
+                else:
                     raise serializers.ValidationError(
                         {
                             'contractor_ref': _(
@@ -278,18 +288,7 @@ class DailyReportActivitySerializer(serializers.ModelSerializer):
                                 'stakeholders (ذینفعان) first.'
                             )
                         }
-                    ) from exc
-                attrs['contractor_ref'] = stakeholder
-                attrs['subcontractor_name'] = stakeholder.name
-            else:
-                raise serializers.ValidationError(
-                    {
-                        'contractor_ref': _(
-                            'Select a valid active contractor. Register the contractor on '
-                            'stakeholders (ذینفعان) first.'
-                        )
-                    }
-                )
+                    )
 
         # Synchronous physical progress measurement validation (FR-007, FR-008, FR-009, FR-010)
         activity = attrs.get('activity_ref')
@@ -297,10 +296,18 @@ class DailyReportActivitySerializer(serializers.ModelSerializer):
             activity = self.instance.activity_ref
 
         if activity is not None:
+            resolved_project_id = project_id or getattr(activity, 'project_id', None)
+            from schedule.models import MeasurementMethod
             from schedule.services.measurement_service import (
-                get_current_approved_version,
                 effective_total_quantity,
+                exceeds_quantity_ceiling,
+                get_current_approved_version,
+                normalize_method,
             )
+            from schedule.services.report_measurement_gate import (
+                convert_quantity_to_basis_unit,
+            )
+
             version = get_current_approved_version(activity)
             if version is None:
                 raise serializers.ValidationError(
@@ -313,38 +320,84 @@ class DailyReportActivitySerializer(serializers.ModelSerializer):
             qty = attrs.get('quantity')
             if qty is None and self.instance:
                 qty = self.instance.quantity
+            row_unit = attrs.get('unit') if 'unit' in attrs else getattr(self.instance, 'unit', None)
 
-            if qty is not None and qty > 0:
-                effective = effective_total_quantity(activity, version)
-                if effective is not None and effective > 0:
-                    from field_reports.models import DailyReportActivity, ReportStatus
-                    from django.db.models import Sum
-
-                    current_report_date = getattr(report, 'report_date', None)
-                    prior_qs = DailyReportActivity.objects.filter(
-                        report__project_id=project_id,
-                        report__is_deleted=False,
-                        activity_ref=activity,
-                        is_deleted=False,
-                        quantity_measured=True,
-                    ).filter(
-                        Q(report__status=ReportStatus.APPROVED)
-                        | Q(report__report_date=current_report_date),
-                    )
-                    if self.instance and self.instance.pk:
-                        prior_qs = prior_qs.exclude(pk=self.instance.pk)
-
-                    existing_cum = prior_qs.aggregate(total=Sum('quantity'))['total'] or Decimal('0')
-                    proposed_cum = existing_cum + Decimal(str(qty))
-                    if proposed_cum > Decimal(str(effective)) * Decimal('1.0001'):
-                        raise serializers.ValidationError(
-                            serializers.ErrorDetail(
-                                'مجموع پیشرفت نمی‌تواند از ۱۰۰٪ بیشتر شود؛ لطفاً مقادیر اصلاح شوند',
-                                code='progress_exceeds_100',
-                            )
+            if normalize_method(version.method) == MeasurementMethod.QUANTITY_BASED:
+                qty_dec = Decimal(str(qty)) if qty is not None else Decimal('0')
+                converted_qty, expected_display = convert_quantity_to_basis_unit(
+                    qty_dec, row_unit, activity, version,
+                )
+                if converted_qty is None:
+                    raise serializers.ValidationError(
+                        serializers.ErrorDetail(
+                            f'واحد واردشده («{row_unit}») با واحد مصوب روش اندازه‌گیری '
+                            f'(«{expected_display}») سازگار نیست.',
+                            code='measurement_unit_mismatch',
                         )
+                    )
+                if converted_qty > 0:
+                    effective = effective_total_quantity(activity, version)
+                    if effective is not None and effective > 0:
+                        from field_reports.models import DailyReportActivity, ReportStatus
+
+                        current_report_date = getattr(report, 'report_date', None)
+                        scope_filter = Q(report__status=ReportStatus.APPROVED)
+                        if report is not None:
+                            scope_filter |= Q(report=report)
+                        elif current_report_date is not None:
+                            scope_filter |= Q(report__report_date=current_report_date)
+
+                        prior_qs = DailyReportActivity.objects.filter(
+                            report__project_id=resolved_project_id,
+                            report__is_deleted=False,
+                            report__is_current=True,
+                            activity_ref=activity,
+                            is_deleted=False,
+                            quantity_measured=True,
+                        ).filter(scope_filter)
+                        if self.instance and self.instance.pk:
+                            prior_qs = prior_qs.exclude(pk=self.instance.pk)
+
+                        existing_cum = Decimal('0')
+                        for prior_row in prior_qs.only('quantity', 'unit'):
+                            if prior_row.quantity is None:
+                                continue
+                            prior_conv, _ = convert_quantity_to_basis_unit(
+                                Decimal(str(prior_row.quantity)), prior_row.unit, activity, version,
+                            )
+                            existing_cum += prior_conv if prior_conv is not None else Decimal(str(prior_row.quantity))
+                        proposed_cum = existing_cum + converted_qty
+                        if exceeds_quantity_ceiling(proposed_cum, effective):
+                            raise serializers.ValidationError(
+                                serializers.ErrorDetail(
+                                    'مجموع پیشرفت نمی‌تواند از ۱۰۰٪ بیشتر شود؛ لطفاً مقادیر اصلاح شوند',
+                                    code='progress_exceeds_100',
+                                )
+                            )
 
         return attrs
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        from schedule.services.report_measurement_gate import (
+            evaluate_daily_report_measurement_readiness,
+            evaluate_single_row_readiness,
+        )
+
+        readiness_map = self.context.get('_daily_measurement_readiness_map')
+        if readiness_map is None:
+            report = self.context.get('report') or getattr(instance, 'report', None)
+            if report is not None:
+                readiness_map, _ = evaluate_daily_report_measurement_readiness(report)
+                self.context['_daily_measurement_readiness_map'] = readiness_map
+        row_key = str(getattr(instance, 'id', id(instance)))
+        readiness = (
+            readiness_map[row_key]
+            if readiness_map and row_key in readiness_map
+            else evaluate_single_row_readiness(instance, scope='daily_report')
+        )
+        data.update(readiness)
+        return data
 
 
 def _redact_wage_fields(instance, data, context, field_names):
@@ -1317,6 +1370,7 @@ class DailyReportDetailSerializer(serializers.ModelSerializer):
     hse_incidents = serializers.SerializerMethodField()
     attachment_counts = serializers.SerializerMethodField()
     aggregation = serializers.SerializerMethodField()
+    measurement_approval_blockers = serializers.SerializerMethodField()
 
     class Meta:
         model = DailyReport
@@ -1384,7 +1438,17 @@ class DailyReportDetailSerializer(serializers.ModelSerializer):
             'issues',
             'hse_incidents',
             'attachment_counts',
+            'measurement_approval_blockers',
         ]
+
+    def get_measurement_approval_blockers(self, obj):
+        from schedule.services.report_measurement_gate import (
+            evaluate_daily_report_measurement_readiness,
+        )
+
+        readiness_map, blockers = evaluate_daily_report_measurement_readiness(obj)
+        self.context['_daily_measurement_readiness_map'] = readiness_map
+        return blockers
 
     def get_pending_correction_report_id(self, obj):
         from field_reports.models import DailyReportCorrectionRequest, ReportStatus

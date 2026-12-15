@@ -33,9 +33,10 @@ class TestProgressRecalculation:
         progress = ActivityProgress.objects.get(activity=activity, report_date='2024-10-01')
         assert float(progress.cumulative_quantity) == 25.0
         assert float(progress.actual_progress) == pytest.approx(0.25)
-        # Approved daily report advances approved progress + stamps the measurement version.
-        assert float(progress.approved_progress) == pytest.approx(0.25)
-        assert progress.technical_approved_at is not None
+        # CR-040-01: Approved daily report updates actual progress only;
+        # supervisor technical approval is independent and never auto-stamped.
+        assert progress.approved_progress is None
+        assert progress.technical_approved_at is None
         assert progress.measurement_version_id == approved_measurement.current_version_id
 
     def test_progress_over_100_is_not_capped_or_written(self, project, user, activity, approved_measurement):

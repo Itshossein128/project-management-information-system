@@ -192,32 +192,44 @@ def auto_populate_ipc(ipc_id):
         )
         prev_qty_map = {row['contract_item_id']: row['total'] for row in prev_totals}
 
+    from schedule.models import TechnicalApprovalLog
+    from schedule.services.measurement_service import resolve_approval_log_quantity
+
     for item in contract.items.filter(is_deleted=False).select_related('unit', 'activity'):
-        qty_previous = prev_qty_map.get(item.id, Decimal('0')) or Decimal('0')
+        qty_previous = Decimal(str(prev_qty_map.get(item.id, Decimal('0')) or Decimal('0')))
 
         qty_current = Decimal('0')
-        latest_approved = None
         approval_log = None
         warning_code = ''
         warning_message = ''
         if item.activity_id and ipc.period_start and ipc.period_end:
-            latest_approved = (
-                ActivityProgress.objects.filter(
+            # CR-040-01 (R1 + R2): IPC monetization strictly requires an explicit, auditable
+            # supervisor TechnicalApprovalLog with a verifiable quantity basis (never guessing
+            # from a later changed ceiling, never auto-stamped, and never double-billing
+            # previously finalized IPC quantities).
+            latest_log = (
+                TechnicalApprovalLog.objects.select_related('progress', 'measurement_version', 'progress__measurement_version')
+                .filter(
                     activity_id=item.activity_id,
-                    report_date__gte=ipc.period_start,
-                    report_date__lte=ipc.period_end,
-                    approved_progress__isnull=False,
+                    approved_by__isnull=False,
+                    progress__activity_id=item.activity_id,
+                    progress__report_date__gte=ipc.period_start,
+                    progress__report_date__lte=ipc.period_end,
                 )
-                .order_by('-report_date')
+                .exclude(basis='photo')
+                .order_by('-progress__report_date', '-approved_at', '-id')
                 .first()
             )
-            earliest_before = (
-                ActivityProgress.objects.filter(
+            earliest_before_log = (
+                TechnicalApprovalLog.objects.select_related('progress', 'measurement_version', 'progress__measurement_version')
+                .filter(
                     activity_id=item.activity_id,
-                    report_date__lt=ipc.period_start,
-                    approved_progress__isnull=False,
+                    approved_by__isnull=False,
+                    progress__activity_id=item.activity_id,
+                    progress__report_date__lt=ipc.period_start,
                 )
-                .order_by('-report_date')
+                .exclude(basis='photo')
+                .order_by('-progress__report_date', '-approved_at', '-id')
                 .first()
             )
 
@@ -227,28 +239,44 @@ def auto_populate_ipc(ipc_id):
                 report_date__lte=ipc.period_end,
             )
             if claims_in_period.exists() and (
-                latest_approved is None
-                or latest_approved.approved_progress is None
-                or float(latest_approved.approved_progress) == 0
+                latest_log is None
+                or latest_log.approved_progress is None
+                or float(latest_log.approved_progress) == 0
             ):
                 logger.warning(
                     'پیشرفت این فعالیت فاقد تأیید فنی مهندس ناظر است (activity: %s, contract_item: %s)',
                     item.activity_id, item.id,
                 )
 
-            if latest_approved and latest_approved.approved_progress is not None:
-                from schedule.models import TechnicalApprovalLog
-                approval_log = TechnicalApprovalLog.objects.filter(
-                    progress=latest_approved,
-                ).order_by('-approved_at').first()
-                progress_start = (
-                    float(earliest_before.approved_progress)
-                    if earliest_before and earliest_before.approved_progress is not None
-                    else 0.0
-                )
-                progress_end = float(latest_approved.approved_progress)
-                progress_delta = max(progress_end - progress_start, 0.0)
-                qty_current = Decimal(str(progress_delta * float(item.activity.total_quantity or 0)))
+            if latest_log is not None and latest_log.approved_progress is not None:
+                approved_cum_end, err_end = resolve_approval_log_quantity(latest_log)
+                if approved_cum_end is None:
+                    qty_current = Decimal('0')
+                    warning_code = err_end or 'approval_basis_unverified'
+                    warning_message = 'مبنای مقدار تأیید فنی ناظر قابل احراز نیست؛ نیازمند بررسی ممیزی است'
+                    logger.warning(
+                        'مبنای مقدار تأیید فنی ناظر قابل احراز نیست (activity: %s, log: %s)',
+                        item.activity_id, latest_log.id,
+                    )
+                else:
+                    approved_cum_before = Decimal('0')
+                    before_unverified = False
+                    if earliest_before_log is not None and earliest_before_log.approved_progress is not None:
+                        resolved_before, err_before = resolve_approval_log_quantity(earliest_before_log)
+                        if resolved_before is None:
+                            before_unverified = True
+                            warning_code = err_before or 'approval_basis_unverified'
+                            warning_message = 'مبنای مقدار تأیید فنی دورهٔ قبل قابل احراز نیست؛ نیازمند بررسی ممیزی است'
+                        else:
+                            approved_cum_before = resolved_before
+
+                    if before_unverified:
+                        qty_current = Decimal('0')
+                    else:
+                        approval_log = latest_log
+                        # Deduct already-billed finalized quantities and prior approved quantities ONCE.
+                        already_accounted = max(qty_previous, approved_cum_before)
+                        qty_current = max(approved_cum_end - already_accounted, Decimal('0'))
             else:
                 qty_current = Decimal('0')
                 if claims_in_period.exists():
@@ -260,7 +288,7 @@ def auto_populate_ipc(ipc_id):
         audit_user = ipc.updated_by or ipc.created_by
         defaults = {
             'description': item.description,
-            'unit': item.unit.name if item.unit_id else '',
+            'unit': (item.unit.unit_symbol or item.unit.unit_name) if item.unit_id else '',
             'unit_price': unit_price,
             'qty_previous': qty_previous,
             'qty_current': round(qty_current, 4),
@@ -268,12 +296,10 @@ def auto_populate_ipc(ipc_id):
             'amount_current': unit_price * qty_current,
             'amount_cumulative': unit_price * qty_cum,
             'approved_progress_pct': (
-                Decimal(str(float(latest_approved.approved_progress) * 100))
-                if latest_approved and latest_approved.approved_progress is not None else None
+                Decimal(str(float(approval_log.approved_progress) * 100))
+                if approval_log is not None and approval_log.approved_progress is not None else None
             ),
-            'technical_approval_at': approval_log.approved_at if approval_log else (
-                latest_approved.technical_approved_at if latest_approved else None
-            ),
+            'technical_approval_at': approval_log.approved_at if approval_log is not None else None,
             'technical_approval_log': approval_log,
             'audit_warning_code': warning_code,
             'audit_warning_message': warning_message,

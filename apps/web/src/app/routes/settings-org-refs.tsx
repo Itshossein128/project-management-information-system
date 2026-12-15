@@ -11,7 +11,9 @@ import {
   fetchContractTypes,
   fetchMeasurementUnits,
   fetchOrganizationUnits,
+  updateMeasurementUnitAvailability,
 } from "@/app/lib/api/central-data";
+import { measurementUnitLabel } from "@/app/lib/measurement-units";
 import { Breadcrumb, PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/sprint-button";
 import { Input } from "@/components/form";
@@ -97,6 +99,13 @@ export default function SettingsOrgRefsPage() {
       setMeasureSymbol("");
       void qc.invalidateQueries({ queryKey: ["measurement-units"] });
     },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const setMeasureAvailability = useMutation({
+    mutationFn: ({ id, isActive }: { id: string; isActive: boolean }) =>
+      updateMeasurementUnitAvailability(id, isActive),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["measurement-units"] }),
     onError: (e: Error) => toast.error(e.message),
   });
 
@@ -259,7 +268,7 @@ export default function SettingsOrgRefsPage() {
         )}
       </section>
 
-      <section className="mt-10 space-y-4">
+      <section id="measurement-units" className="mt-10 space-y-4">
         <h2 className="text-base font-semibold">
           {t("centralData.measurementUnits", "واحدهای اندازه‌گیری")}
         </h2>
@@ -310,9 +319,28 @@ export default function SettingsOrgRefsPage() {
             data-testid="measure-list"
           >
             {measures.map((unit) => (
-              <li key={unit.id} className="px-4 py-2 text-sm">
-                {unit.unit_name}
-                {unit.unit_symbol ? ` (${unit.unit_symbol})` : ""}
+              <li key={unit.id} className="flex items-center justify-between gap-3 px-4 py-2 text-sm">
+                <span>
+                  {measurementUnitLabel(unit, t)}
+                  {unit.is_active === false ? (
+                    <span className="ms-2 text-muted-foreground">{t("centralData.measurementUnitInactive")}</span>
+                  ) : null}
+                </span>
+                {canManage ? (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    disabled={setMeasureAvailability.isPending}
+                    onClick={() => setMeasureAvailability.mutate({
+                      id: unit.id,
+                      isActive: unit.is_active === false,
+                    })}
+                  >
+                    {t(unit.is_active === false
+                      ? "centralData.enableMeasurementUnit"
+                      : "centralData.disableMeasurementUnit")}
+                  </Button>
+                ) : null}
               </li>
             ))}
           </ul>

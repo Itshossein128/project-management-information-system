@@ -9,6 +9,7 @@ PERMISSIONS: dict[str, str] = {
     'edit_wbs': 'Edit WBS',
     'view_activities': 'View activities',
     'edit_activities': 'Edit activities',
+    'approve_measurement': 'Approve activity measurement methods',
     'delete_activities': 'Delete activities',
     'view_costs': 'View costs',
     'edit_costs': 'Edit costs',
@@ -191,6 +192,15 @@ DEFAULT_ROLE_PERMISSIONS: dict[str, list[str]] = {
         'view_wage',
         'edit_wage',
     ],
+    'technical_office': [
+        'view_project',
+        'view_wbs',
+        'view_activities',
+        'edit_activities',
+        'approve_measurement',
+        'view_reports',
+        'view_dashboard',
+    ],
 }
 
 DEFAULT_ROLE_DESCRIPTIONS: dict[str, str] = {
@@ -207,4 +217,5 @@ DEFAULT_ROLE_DESCRIPTIONS: dict[str, str] = {
     'site_specialist': 'کارشناس کارگاه.',
     'supervisor_consultant': 'ناظر / مشاور (عمدتاً مشاهده).',
     'hr_officer': 'منابع انسانی و ظرفیت.',
+    'technical_office': 'دفتر فنی — تعیین و تأیید روش اندازه‌گیری فعالیت‌ها.',
 }

@@ -93,11 +93,16 @@ def approve_report(report: DailyReport, user, *, request=None) -> DailyReport:
     # first so broker latency cannot keep the committed version out of the log.
     project_id = report.project_id
     transaction.on_commit(lambda: invalidate_activity_log_cache(project_id))
-    if report.is_auto_summary or report.supersedes_id:
-        from projects.models import Project
+    from projects.models import Project
+    from schedule.services.report_measurement_gate import (
+        build_approval_rejection_detail,
+        evaluate_daily_report_measurement_readiness,
+    )
 
-        Project.objects.select_for_update().get(pk=project_id)
-        report = DailyReport.objects.select_for_update().get(pk=report.pk, project_id=project_id)
+    # Always serialize project-level approvals under transaction lock so concurrent
+    # approvals cannot race past the 100% progress ceiling or approve stale rows.
+    Project.objects.select_for_update().get(pk=project_id)
+    report = DailyReport.objects.select_for_update().get(pk=report.pk, project_id=project_id)
 
     is_correction = is_open_correction_result(report)
     if is_correction and report.is_auto_summary:
@@ -116,6 +121,15 @@ def approve_report(report: DailyReport, user, *, request=None) -> DailyReport:
                 'detail': lifecycle_error_detail('correction_sources_stale', request=request),
                 'code': 'correction_sources_stale',
             })
+
+    # CR-040-01: Synchronously validate every activity row (including rows
+    # aggregated from submitted unit reports) before setting DailyReport.APPROVED.
+    _, measurement_blockers = evaluate_daily_report_measurement_readiness(report)
+    if measurement_blockers:
+        code, detail = build_approval_rejection_detail(measurement_blockers)
+        err = ValidationError(detail, code=code)
+        err.default_code = code
+        raise err
 
     if report.is_auto_summary or is_correction:
         reconcile_report_materials(report, persist=True, force_persist=True)

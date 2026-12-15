@@ -14,6 +14,7 @@ slug_validator = RegexValidator(
 class Unit(UUIDModel):
     unit_name = models.CharField(max_length=40)
     unit_symbol = models.CharField(max_length=10, blank=True, default='')
+    is_active = models.BooleanField(default=True)
 
     class Meta:
         db_table = 'units'

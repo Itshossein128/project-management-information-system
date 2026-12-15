@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertCircle,
@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { PATHS } from "@/app/routeVars";
+import { useActiveProjectPermission } from "@/app/contexts/project-context";
 import { jalaliToIso } from "@/app/lib/jalali-utils";
 import { ProductTourButton } from "@/components/tour/ProductTourButton";
 import { useProductTour } from "@/components/tour/useProductTour";
@@ -30,6 +31,8 @@ import {
 } from "@/app/hooks/queries";
 import { isExecutionLocationAccessDeniedError } from "@/app/lib/executionLocationCatalog";
 import { useSubmitIdempotencyKey } from "@/app/hooks/useSubmitIdempotencyKey";
+import { useMeasurementUnits } from "@/app/hooks/useMeasurementUnits";
+import { useOnlineStatus } from "@/app/hooks/useOnlineStatus";
 import { UnsetQuantityBadge } from "@/components/daily_reports/UnsetQuantityBadge";
 import {
   createActivity,
@@ -55,6 +58,13 @@ import {
   CONSTRUCTION_UNIT_OPTIONS,
   ELECTRICAL_MEASUREMENT_UNITS,
 } from "@/app/lib/construction-units";
+import {
+  measurementUnitLabel,
+  measurementUnitToken,
+  measurementUnitValue,
+  selectableMeasurementUnits,
+} from "@/app/lib/measurement-units";
+import { MeasurementUnitsLink } from "@/components/form/MeasurementUnitsLink";
 import { RowSyncStatusBadge } from "./row-sync-status-badge";
 import {
   Button,
@@ -295,6 +305,9 @@ export function SectionActivities({
 }: SectionActivitiesProps) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
+  const { pathname, search } = useLocation();
+  const { has } = useActiveProjectPermission(businessId);
+  const canConfigureMeasurement = has("edit_activities") || has("approve_measurement");
 
   const canEdit =
     report.capabilities.can_edit &&
@@ -308,6 +321,14 @@ export function SectionActivities({
   );
   const rows = activitiesSectionQuery.data ?? [];
   const isBuildingsUnit = unit === "buildings";
+  const isOnline = useOnlineStatus();
+  const measurementUnitsQuery = useMeasurementUnits(isBuildingsUnit && canEdit);
+  const measurementUnits = measurementUnitsQuery.data;
+  const activeMeasurementUnits = selectableMeasurementUnits(measurementUnits ?? []);
+  const defaultActivityUnit = isBuildingsUnit && measurementUnits &&
+      !activeMeasurementUnits.some((option) => measurementUnitToken(measurementUnitValue(option)) === "m3")
+    ? ""
+    : EMPTY_ACTIVITY_FORM.unit;
   const executionLocationsQuery = useActiveExecutionLocationsQuery(businessId, {
     enabled: isBuildingsUnit,
   });
@@ -741,7 +762,7 @@ export function SectionActivities({
   };
 
   const resetForm = () => {
-    setForm(EMPTY_ACTIVITY_FORM);
+    setForm({ ...EMPTY_ACTIVITY_FORM, unit: defaultActivityUnit });
     setEditingRowId(null);
     setFieldErrors({});
     setBannerError(null);
@@ -749,6 +770,11 @@ export function SectionActivities({
     interactedFieldsRef.current.clear();
     resetKey();
   };
+
+  useEffect(() => {
+    if (defaultActivityUnit || editingRowId || interactedFieldsRef.current.has("unit")) return;
+    setForm((prev) => prev.unit === EMPTY_ACTIVITY_FORM.unit ? { ...prev, unit: "" } : prev);
+  }, [defaultActivityUnit, editingRowId]);
 
   const startEditRow = (row: UnitReportActivityRow) => {
     setEditingRowId(row.id);
@@ -1013,7 +1039,7 @@ export function SectionActivities({
       }
     }
     for (const [field, list] of Object.entries(fieldErrors)) {
-      if (!seen.has(field) && list[0]) {
+      if (field !== "non_field_errors" && !seen.has(field) && list[0]) {
         ordered.push({ field, error: list[0] });
       }
     }
@@ -1036,7 +1062,12 @@ export function SectionActivities({
 
   const isSaving = createMutation.isPending || updateMutation.isPending;
 
-  const measurementGuideHref = `/${PATHS.PROJECT}/${businessId}/${PATHS.PROJECT_PROGRESS}?guide=measurement`;
+  const measurementGuideHref = (activityId?: string | null) => {
+    const params = new URLSearchParams({ guide: "measurement" });
+    if (activityId) params.set("measurement_activity", activityId);
+    return `/${PATHS.PROJECT}/${businessId}/${PATHS.PROJECT_PROGRESS}?${params}`;
+  };
+  const measurementReturnState = { measurementReturnTo: pathname + search };
 
   const { startTour } = useProductTour({
     tourId: "unit-report-activities",
@@ -1155,17 +1186,22 @@ export function SectionActivities({
               {t("tour.unitReportActivities.prerequisiteCalloutTitle")}:{" "}
             </span>
             <span className="opacity-90">
-              {t("tour.unitReportActivities.prerequisiteCalloutBody")}
+              {t(isBuildingsUnit
+                ? "tour.unitReportActivities.prerequisiteCalloutBody"
+                : "tour.unitReportActivities.prerequisiteStrictBody")}
             </span>
           </div>
-          <Link
-            to={measurementGuideHref}
+          {canConfigureMeasurement ? <Link
+            to={measurementGuideHref(form.activity_ref)}
+            state={measurementReturnState}
+            target="_blank"
+            rel="noopener"
             data-tour="unit-activities-measurement-cta"
             className="inline-flex min-h-10 w-full shrink-0 items-center justify-center gap-1.5 rounded-lg border border-warning-400/60 bg-card/85 px-3 py-2 text-xs font-semibold text-warning-900 shadow-2xs transition-colors hover:bg-card dark:bg-warning-950/60 dark:text-warning-50 dark:hover:bg-warning-950/80 sm:min-h-9 sm:w-auto sm:py-1.5"
           >
             <HelpCircle className="size-3.5 shrink-0" aria-hidden="true" />
             {t("tour.unitReportActivities.openMeasurementGuide")}
-          </Link>
+          </Link> : null}
         </aside>
       ) : null}
 
@@ -1202,12 +1238,15 @@ export function SectionActivities({
                     <HelpCircle className="size-3.5" aria-hidden="true" />
                     {t("tour.unitReportMeasurementError.showGuide")}
                   </Button>
-                  <Link
-                    to={measurementGuideHref}
+                  {canConfigureMeasurement ? <Link
+                    to={measurementGuideHref(form.activity_ref)}
+                    state={measurementReturnState}
+                    target="_blank"
+                    rel="noopener"
                     className="inline-flex items-center gap-1 rounded-md border border-danger-200 bg-card px-2.5 py-1 text-xs font-semibold text-danger-800 shadow-2xs hover:bg-danger-100/60 dark:border-danger-500/35 dark:text-danger-100"
                   >
                     {t("tour.unitReportActivities.openMeasurementGuide")}
-                  </Link>
+                  </Link> : null}
                 </div>
               ) : null}
               {activeFieldErrorEntries.length > 0 ? (
@@ -1557,7 +1596,18 @@ export function SectionActivities({
                       value={form.unit}
                       onChange={(next) => setFieldValue("unit", next)}
                       onBlur={() => handleFieldBlur("unit")}
-                      options={CONSTRUCTION_UNIT_OPTIONS}
+                      options={isBuildingsUnit && (measurementUnits || isOnline)
+                        ? activeMeasurementUnits.map((option) => {
+                            const value = measurementUnitValue(option);
+                            return {
+                              value: measurementUnitToken(form.unit) === measurementUnitToken(value)
+                                ? form.unit
+                                : value,
+                              label: measurementUnitLabel(option, t),
+                            };
+                          })
+                        : CONSTRUCTION_UNIT_OPTIONS}
+                      allowCustom={!isBuildingsUnit || !isOnline}
                       placeholder={t(
                         "businessDepartment.activityLog.fields.unitPlaceholder",
                       )}
@@ -1568,6 +1618,12 @@ export function SectionActivities({
                       invalid={hasFieldError("unit")}
                       ariaDescribedBy={fieldErrorId("unit")}
                     />
+                    {isBuildingsUnit && isOnline ? <MeasurementUnitsLink /> : null}
+                    {measurementUnitsQuery.isError && isOnline ? (
+                      <p role="alert" className="text-sm text-destructive">
+                        {t("centralData.measurementUnitsUnavailable")}
+                      </p>
+                    ) : null}
                     {renderFieldErrorChip("unit")}
                   </div>
 
@@ -2409,15 +2465,56 @@ export function SectionActivities({
                         </span>
                       </td>
                       <td className="border-b border-border/70 px-3.5 py-3 whitespace-nowrap">
-                        <RowSyncStatusBadge
-                          status={
-                            (row as { sync_status?: string; _offline?: boolean })
-                              .sync_status ??
-                            ((row as { _offline?: boolean })._offline
-                              ? "pending"
-                              : "synced")
-                          }
-                        />
+                        <div className="flex flex-col items-start gap-1">
+                          <RowSyncStatusBadge
+                            status={
+                              (row as { sync_status?: string; _offline?: boolean })
+                                .sync_status ??
+                              ((row as { _offline?: boolean })._offline
+                                ? "pending"
+                                : "synced")
+                            }
+                          />
+                          {row.measurement_readiness_status &&
+                          row.measurement_readiness_status !== "ready" &&
+                          row.measurement_readiness_status !== "unlinked" ? (
+                            <div
+                              data-testid="unit-activity-measurement-readiness"
+                              data-readiness-status={row.measurement_readiness_status}
+                              className="max-w-[260px] whitespace-normal space-y-0.5"
+                            >
+                              <span
+                                className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                                  row.measurement_readiness_status === "pending_measurement_approval"
+                                    ? "bg-warning-100 text-warning-900 dark:bg-warning-900/40 dark:text-warning-200"
+                                    : "bg-danger-100 text-danger-800 dark:bg-danger-900/40 dark:text-danger-200"
+                                }`}
+                              >
+                                {row.measurement_readiness_label ||
+                                  "در انتظار تأیید روش اندازه‌گیری"}
+                              </span>
+                              {row.next_action ? (
+                                <p
+                                  data-testid="unit-activity-next-action"
+                                  className="text-[11px] leading-snug text-muted-foreground"
+                                >
+                                  {row.next_action}
+                                </p>
+                              ) : null}
+                              {row.measurement_readiness_status === "pending_measurement_approval" &&
+                              row.activity_ref && canConfigureMeasurement ? (
+                                <Link
+                                  to={measurementGuideHref(row.activity_ref)}
+                                  state={measurementReturnState}
+                                  data-testid="unit-activity-open-measurement"
+                                  className="text-xs font-medium text-primary underline"
+                                >
+                                  {t("tour.unitReportActivities.openMeasurementGuide")}
+                                </Link>
+                              ) : null}
+                            </div>
+                          ) : null}
+                        </div>
                         {(row as { field_error?: { field: string; code: string } })
                           .field_error ? (
                           <p

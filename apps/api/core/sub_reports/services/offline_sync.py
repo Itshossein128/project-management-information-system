@@ -992,7 +992,7 @@ def _success_row(operation, report, row, target):
 
     extra = {}
     if isinstance(row, DisciplineSubReportActivity) and not getattr(row, 'is_deleted', False):
-        serialized = UnitReportActivitySectionSerializer(row).data
+        serialized = UnitReportActivitySectionSerializer(row, context={'report': report}).data
         extra['location'] = {
             'execution_location_ref': serialized.get('execution_location_ref'),
             'execution_location_name': serialized.get('execution_location_name'),
@@ -1005,6 +1005,14 @@ def _success_row(operation, report, row, target):
             'block': serialized.get('block'),
             'floor': serialized.get('floor'),
             'zone': serialized.get('zone'),
+        }
+        extra['measurement_readiness'] = {
+            'measurement_readiness_status': serialized.get('measurement_readiness_status'),
+            'measurement_readiness_label': serialized.get('measurement_readiness_label'),
+            'next_action': serialized.get('next_action'),
+            'next_action_code': serialized.get('next_action_code'),
+            'next_action_owner': serialized.get('next_action_owner'),
+            'approval_blockers': serialized.get('approval_blockers'),
         }
     return _operation_result(
         operation, 'success', local_report_id=operation.get('local_report_id'),

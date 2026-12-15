@@ -275,6 +275,15 @@ class TechnicalApprovalLog(UUIDModel):
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='technical_approval_logs',
     )
     approved_progress = models.DecimalField(max_digits=6, decimal_places=3)
+    measurement_version = models.ForeignKey(
+        'schedule.ActivityMeasurementVersion',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='technical_approval_logs',
+    )
+    basis_total_quantity = models.DecimalField(max_digits=18, decimal_places=4, null=True, blank=True)
+    approved_quantity = models.DecimalField(max_digits=18, decimal_places=4, null=True, blank=True)
     basis = models.CharField(max_length=40, default='engineering_documents')
     evidence_refs = models.JSONField(default=dict, blank=True)
     comments = models.TextField(blank=True, default='')

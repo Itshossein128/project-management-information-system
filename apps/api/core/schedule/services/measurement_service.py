@@ -388,18 +388,94 @@ def validate_progress_pct(activity, pct: float, *, version: ActivityMeasurementV
     )
 
 
+def exceeds_quantity_ceiling(
+    cumulative_quantity: Decimal | float | int,
+    effective_total: Decimal | float | int,
+) -> bool:
+    """Exact Decimal ceiling check shared across approval gates, direct entry, and recalculation.
+
+    Any cumulative quantity strictly above the approved effective total exceeds 100%
+    and must be rejected with ``progress_exceeds_100`` (no slack/clamping).
+    """
+    return Decimal(str(cumulative_quantity or 0)) > Decimal(str(effective_total))
+
+
 def compute_quantity_progress(activity, cumulative_quantity, version: ActivityMeasurementVersion) -> float:
     """Cumulative fraction for quantity-method activities against the effective total."""
     total = effective_total_quantity(activity, version)
     if total is None or total <= 0:
         raise ProgressValidationError('مقدار کل پایه اندازه‌گیری ناقص است.', 'incomplete_measurement_basis')
-    pct = float(Decimal(str(cumulative_quantity or 0)) / total)
-    if pct > 1 + PROGRESS_EPSILON:
+    cum = Decimal(str(cumulative_quantity or 0))
+    if exceeds_quantity_ceiling(cum, total):
         raise ProgressValidationError(
             'مجموع پیشرفت نمی‌تواند از ۱۰۰٪ بیشتر شود؛ لطفاً مقادیر اصلاح شوند',
             'progress_exceeds_100',
         )
+    pct = float(cum / total)
     return min(pct, 1.0)
+
+
+def resolve_approval_log_quantity(log: TechnicalApprovalLog) -> tuple[Decimal | None, str | None]:
+    """Return the auditable cumulative approved quantity for a TechnicalApprovalLog.
+
+    Order of auditable evidence (never guesses from current changed ceiling):
+    1. Immutable ``log.approved_quantity`` snapshotted at technical approval time.
+    2. Immutable ``log.basis_total_quantity`` * ``log.approved_progress``.
+    3. Explicit quantity basis recorded in ``log.evidence_refs`` (legacy recovery).
+    4. Immutable ``ActivityMeasurementVersion`` approved by ``log.approved_at``, adjusted
+       only by quantity changes approved by that same time.
+    5. Otherwise returns ``(None, 'approval_basis_unverified')`` so IPC flags for audit review.
+    """
+    if log.approved_quantity is not None:
+        return Decimal(str(log.approved_quantity)), None
+
+    pct = Decimal(str(log.approved_progress))
+    if log.basis_total_quantity is not None:
+        return (pct * Decimal(str(log.basis_total_quantity))).quantize(Decimal('0.0001')), None
+
+    refs = log.evidence_refs if isinstance(log.evidence_refs, dict) else {}
+    if refs.get('approved_quantity') is not None:
+        try:
+            return Decimal(str(refs['approved_quantity'])), None
+        except (InvalidOperation, ValueError, TypeError):
+            pass
+    if refs.get('basis_total_quantity') is not None:
+        try:
+            basis = Decimal(str(refs['basis_total_quantity']))
+            if basis > 0:
+                return (pct * basis).quantize(Decimal('0.0001')), None
+        except (InvalidOperation, ValueError, TypeError):
+            pass
+
+    version = log.measurement_version
+    if version is None and getattr(log, 'progress_id', None):
+        version = getattr(log.progress, 'measurement_version', None)
+    if (
+        version is not None
+        and version.approved_at <= log.approved_at
+        and version.definition.activity_id == log.activity_id
+    ):
+        raw_total = (version.basis_snapshot or {}).get('total_quantity')
+        if raw_total is not None:
+            try:
+                base = Decimal(str(raw_total))
+            except (InvalidOperation, ValueError, TypeError):
+                base = None
+            if base is not None and base > 0:
+                prior_change = (
+                    ActivityQuantityChange.objects.filter(
+                        activity_id=log.activity_id,
+                        status=ActivityQuantityChangeStatus.APPROVED,
+                        approved_at__lte=log.approved_at,
+                    )
+                    .order_by('-approved_at')
+                    .first()
+                )
+                if prior_change is not None and prior_change.new_total > base:
+                    base = prior_change.new_total
+                return (pct * base).quantize(Decimal('0.0001')), None
+
+    return None, 'approval_basis_unverified'
 
 
 def weighted_milestone_progress(version: ActivityMeasurementVersion, achieved: list[Any]) -> float:
@@ -554,11 +630,20 @@ def technical_approve_progress(activity, user, *, report_date: date | None = Non
         progress.evidence_refs = evidence
         update_fields.append('evidence_refs')
     progress.save(update_fields=update_fields)
+    basis_total = effective_total_quantity(activity, version)
+    approved_qty = (
+        (Decimal(str(target_approved)) * Decimal(str(basis_total))).quantize(Decimal('0.0001'))
+        if basis_total is not None and basis_total > 0
+        else None
+    )
     TechnicalApprovalLog.objects.create(
         activity=activity,
         progress=progress,
         approved_by=user,
         approved_progress=target_approved,
+        measurement_version=version,
+        basis_total_quantity=basis_total,
+        approved_quantity=approved_qty,
         basis=str(data.get('basis') or 'engineering_documents'),
         evidence_refs=progress.evidence_refs if isinstance(progress.evidence_refs, dict) else {},
         comments=str(data.get('comments') or ''),

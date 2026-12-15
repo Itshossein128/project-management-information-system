@@ -215,6 +215,7 @@ class SubReportActivitySerializer(serializers.ModelSerializer):
             'notes',
             'unit',
             'quantity',
+            'achieved_milestones',
             'activity_ref',
             'contractor_ref',
         ]
@@ -227,9 +228,46 @@ class SubReportActivitySerializer(serializers.ModelSerializer):
             'execution_location_is_active',
         ]
 
+    def validate_shift(self, raw):
+        if raw is None or str(raw).strip() == '':
+            return raw
+        resolved = resolve_shift(raw)
+        if resolved is None:
+            raise serializers.ValidationError(
+                _('شناسه شیفت نامعتبر است؛ یکی از شیفت‌های ۱ تا ۳ را انتخاب کنید'),
+                code='invalid_shift',
+            )
+        return resolved
+
+    def validate_quantity(self, value):
+        if value is not None and value < 0:
+            raise serializers.ValidationError(
+                _('مقدار فعالیت اجرایی نمی‌تواند منفی باشد (مقدار صفر یا بزرگ‌تر مجاز است)'),
+                code='quantity_must_be_positive',
+            )
+        return value
+
     def validate(self, attrs):
         attrs = super().validate(attrs)
         report = self.context.get('report') or getattr(self.instance, 'sub_report', None)
+        activity = attrs.get('activity_ref') or getattr(self.instance, 'activity_ref', None)
+        if not (attrs.get('activity_description') or '').strip():
+            if activity is not None and getattr(activity, 'activity_name', None):
+                attrs['activity_description'] = activity.activity_name
+        if activity is not None and report is not None:
+            if activity.is_deleted or str(activity.project_id) != str(report.project_id):
+                raise serializers.ValidationError({
+                    'activity_ref': serializers.ErrorDetail(
+                        'فعالیت به پروژه گزارش تعلق ندارد.', code='activity_not_in_project_scope',
+                    ),
+                })
+            _validate_non_buildings_measurement_sync(
+                report=report,
+                activity=activity,
+                quantity=attrs.get('quantity') if 'quantity' in attrs else getattr(self.instance, 'quantity', None),
+                unit=attrs.get('unit') if 'unit' in attrs else getattr(self.instance, 'unit', None),
+                instance=self.instance,
+            )
         matched_row = None
         if self.instance is None:
             existing_rows = self.context.get('existing_activity_rows')
@@ -261,6 +299,8 @@ class SubReportActivitySerializer(serializers.ModelSerializer):
         for field in ('activity_ref', 'contractor_ref', 'execution_location_ref'):
             if data.get(field) is not None:
                 data[field] = str(data[field])
+        readiness = _resolve_unit_row_readiness(instance, self.context)
+        data.update(readiness)
         return data
 
 
@@ -373,61 +413,28 @@ class UnitReportActivitySectionSerializer(serializers.ModelSerializer):
             if act is not None and getattr(act, 'activity_name', None):
                 attrs['activity_description'] = act.activity_name
 
-        # A sub-report activity is a physical progress entry. Validate the
-        # approved measurement basis and cumulative quantity before the row is
-        # persisted, including draft/in-flight rows from the same project.
+        # CR-040-01 (Workflow A2): Scoped strictly to Civil / Buildings unit
+        # reports (`unit == 'buildings'`). Buildings rows may be saved once in
+        # draft/rejected and formally submitted even without an approved
+        # measurement method; final approval is gated atomically on both the
+        # unit report and the consolidated DailyReport. Other specialty units
+        # preserve synchronous create/update measurement validation.
         activity = attrs.get('activity_ref') or getattr(self.instance, 'activity_ref', None)
-        quantity = attrs.get('quantity')
-        if quantity is None and self.instance is not None:
-            quantity = self.instance.quantity
         if activity is not None:
-            # Reject foreign references before consulting their measurement
-            # status or quantities, which belong to another project's data.
             report = self.context.get('report') or getattr(self.instance, 'sub_report', None)
-            if report is not None and str(activity.project_id) != str(report.project_id):
+            if report is not None and (activity.is_deleted or str(activity.project_id) != str(report.project_id)):
                 raise serializers.ValidationError({
                     'activity_ref': serializers.ErrorDetail(
                         'فعالیت به پروژه گزارش تعلق ندارد.', code='activity_not_in_project_scope',
                     ),
                 })
-            from django.db.models import Sum
-            from schedule.services.measurement_service import (
-                effective_total_quantity,
-                get_current_approved_version,
+            _validate_non_buildings_measurement_sync(
+                report=report,
+                activity=activity,
+                quantity=attrs.get('quantity') if 'quantity' in attrs else getattr(self.instance, 'quantity', None),
+                unit=attrs.get('unit') if 'unit' in attrs else getattr(self.instance, 'unit', None),
+                instance=self.instance,
             )
-
-            version = get_current_approved_version(activity)
-            if version is None:
-                raise serializers.ValidationError(
-                    serializers.ErrorDetail(
-                        'روش اندازه‌گیری این فعالیت هنوز تأیید نشده است.',
-                        code='measurement_not_approved',
-                    )
-                )
-            if quantity is not None and quantity > 0:
-                total = effective_total_quantity(activity, version)
-                if total is not None and total > 0:
-                    from sub_reports.models import DisciplineSubReportActivity
-                    report = self.context.get('report') or getattr(self.instance, 'sub_report', None)
-                    report_date = getattr(report, 'report_date', None)
-                    prior = DisciplineSubReportActivity.objects.filter(
-                        sub_report__project_id=activity.project_id,
-                        activity_ref=activity,
-                        is_deleted=False,
-                    ).filter(
-                        Q(sub_report__status='approved')
-                        | Q(sub_report__report_date=report_date),
-                    )
-                    if self.instance is not None:
-                        prior = prior.exclude(pk=self.instance.pk)
-                    existing = prior.aggregate(total=Sum('quantity'))['total'] or Decimal('0')
-                    if existing + quantity > total:
-                        raise serializers.ValidationError(
-                            serializers.ErrorDetail(
-                                'مجموع پیشرفت نمی‌تواند از ۱۰۰٪ بیشتر شود؛ لطفاً مقادیر اصلاح شوند',
-                                code='progress_exceeds_100',
-                            )
-                        )
 
         # Execution Location (LBS) validation & automatic spatial breakdown sync
         report = self.context.get('report') or getattr(self.instance, 'sub_report', None)
@@ -454,7 +461,97 @@ class UnitReportActivitySectionSerializer(serializers.ModelSerializer):
         for field in ('activity_ref', 'contractor_ref', 'execution_location_ref'):
             if data.get(field) is not None:
                 data[field] = str(data[field])
+        readiness = _resolve_unit_row_readiness(instance, self.context)
+        data.update(readiness)
         return data
+
+
+def _validate_non_buildings_measurement_sync(*, report, activity, quantity, unit, instance=None) -> None:
+    """Enforce pre-CR-040-01 synchronous measurement checks for all non-buildings units.
+
+    Workflow A2 (pending capture before measurement approval) is scoped strictly to
+    ``SpecialtyUnit.BUILDINGS`` (گزارش ابنیه).
+    """
+    from common.reporting_units import SpecialtyUnit
+
+    if report is not None and getattr(report, 'unit', None) == SpecialtyUnit.BUILDINGS:
+        return
+
+    from schedule.models import MeasurementMethod
+    from schedule.services.measurement_service import (
+        effective_total_quantity,
+        exceeds_quantity_ceiling,
+        get_current_approved_version,
+        normalize_method,
+    )
+    from schedule.services.report_measurement_gate import convert_quantity_to_basis_unit
+    from sub_reports.models import DisciplineSubReportActivity
+
+    version = get_current_approved_version(activity)
+    if version is None:
+        raise serializers.ValidationError(
+            serializers.ErrorDetail(
+                'روش اندازه‌گیری این فعالیت هنوز تأیید نشده است.',
+                code='measurement_not_approved',
+            )
+        )
+    if normalize_method(version.method) == MeasurementMethod.QUANTITY_BASED and quantity is not None and quantity > 0:
+        converted, expected_display = convert_quantity_to_basis_unit(
+            Decimal(str(quantity)), unit, activity, version,
+        )
+        if converted is None:
+            raise serializers.ValidationError(
+                serializers.ErrorDetail(
+                    f'واحد واردشده («{unit}») با واحد مصوب روش اندازه‌گیری («{expected_display}») سازگار نیست.',
+                    code='measurement_unit_mismatch',
+                )
+            )
+        total = effective_total_quantity(activity, version)
+        if total is not None and total > 0:
+            report_date = getattr(report, 'report_date', None)
+            prior = DisciplineSubReportActivity.objects.filter(
+                sub_report__project_id=activity.project_id,
+                sub_report__is_current=True,
+                sub_report__is_deleted=False,
+                activity_ref=activity,
+                is_deleted=False,
+            ).filter(
+                Q(sub_report__status='approved')
+                | Q(sub_report__report_date=report_date),
+            )
+            if instance is not None:
+                prior = prior.exclude(pk=instance.pk)
+            existing = Decimal('0')
+            for row in prior.only('quantity', 'unit'):
+                if row.quantity is None:
+                    continue
+                conv, _ = convert_quantity_to_basis_unit(Decimal(str(row.quantity)), row.unit, activity, version)
+                existing += conv if conv is not None else Decimal(str(row.quantity))
+            if exceeds_quantity_ceiling(existing + converted, total):
+                raise serializers.ValidationError(
+                    serializers.ErrorDetail(
+                        'مجموع پیشرفت نمی‌تواند از ۱۰۰٪ بیشتر شود؛ لطفاً مقادیر اصلاح شوند',
+                        code='progress_exceeds_100',
+                    )
+                )
+
+
+def _resolve_unit_row_readiness(instance, context: dict) -> dict:
+    from schedule.services.report_measurement_gate import (
+        evaluate_single_row_readiness,
+        evaluate_unit_report_measurement_readiness,
+    )
+
+    readiness_map = context.get('_measurement_readiness_map')
+    if readiness_map is None:
+        report = context.get('report') or getattr(instance, 'sub_report', None)
+        if report is not None:
+            readiness_map, _ = evaluate_unit_report_measurement_readiness(report)
+            context['_measurement_readiness_map'] = readiness_map
+    row_key = str(getattr(instance, 'id', id(instance)))
+    if readiness_map and row_key in readiness_map:
+        return readiness_map[row_key]
+    return evaluate_single_row_readiness(instance, scope='unit_report')
 
 
 class SubReportLaborSerializer(serializers.ModelSerializer):

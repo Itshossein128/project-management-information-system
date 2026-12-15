@@ -8,7 +8,12 @@ from rest_framework.views import APIView
 
 from master_data.models import ManagedContractType, OrganizationUnit, Unit
 from master_data.permissions import IsOrgRefWriterOrReadOnly
-from master_data.ref_serializers import ManagedContractTypeSerializer, OrganizationUnitSerializer, UnitSerializer
+from master_data.ref_serializers import (
+    ManagedContractTypeSerializer,
+    OrganizationUnitSerializer,
+    UnitAvailabilitySerializer,
+    UnitSerializer,
+)
 
 
 class OrganizationUnitListCreateView(APIView):
@@ -78,3 +83,15 @@ class UnitListCreateView(APIView):
         serializer.is_valid(raise_exception=True)
         obj = serializer.save()
         return Response(UnitSerializer(obj).data, status=status.HTTP_201_CREATED)
+
+
+class UnitAvailabilityView(APIView):
+    permission_classes = [IsAuthenticated, IsOrgRefWriterOrReadOnly]
+
+    @extend_schema(request=UnitAvailabilitySerializer, responses=UnitSerializer, tags=['Central Data'])
+    def patch(self, request, pk):
+        unit = get_object_or_404(Unit, pk=pk)
+        serializer = UnitAvailabilitySerializer(unit, data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(UnitSerializer(unit).data)

@@ -27,6 +27,7 @@ export type CreatableSelectProps = {
   searchPlaceholder?: string;
   addPlaceholder?: string;
   addLabel?: string;
+  allowCustom?: boolean;
   onCreateOption?: (
     query: string,
   ) => Promise<SelectOption | string | void> | SelectOption | string | void;
@@ -55,6 +56,7 @@ export function CreatableSelect({
   searchPlaceholder,
   addPlaceholder,
   addLabel,
+  allowCustom = true,
   onCreateOption,
   disabled,
   required,
@@ -117,7 +119,7 @@ export function CreatableSelect({
     [allOptions, normalizedQuery],
   );
 
-  const canAddCustom = query.trim() !== "" && !exactMatch;
+  const canAddCustom = allowCustom && query.trim() !== "" && !exactMatch;
 
   const selectedLabel =
     allOptions.find((opt) => opt.value === value)?.label ?? value;

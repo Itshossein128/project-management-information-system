@@ -107,6 +107,25 @@ Constraints:
   - UNIQUE (activity_id, report_date)
 ```
 
+#### `TechnicalApprovalLog` (Audit & Quantity-Basis Snapshot — Updated per CR-040-01)
+```text
+Table: technical_approval_logs
+PK: id (UUID)
+FK: progress_record_id -> schedule.ActivityProgress (CASCADE)
+FK: activity_id -> projects.Activity (CASCADE)
+FK: approved_by_id -> auth.User (SET_NULL, nullable)
+FK: measurement_version_id -> ActivityMeasurementVersion (SET_NULL, nullable)
+Fields:
+  - previous_approved_progress: DECIMAL(6, 3), nullable
+  - new_approved_progress: DECIMAL(6, 3)
+  - basis_total_quantity: DECIMAL(18, 4), nullable  <-- Immutable active ceiling snapshot at approval time
+  - approved_quantity: DECIMAL(18, 4), nullable     <-- Immutable approved cumulative quantity (= new_approved_progress * basis_total_quantity)
+  - basis: VARCHAR(30) ('inspection' | 'measurement' | 'test_result' | 'other')
+  - evidence_refs: JSONB
+  - notes: TEXT
+  - approved_at: TIMESTAMP WITH TIME ZONE
+```
+
 #### `IPCItem` (Contracts Domain)
 ```text
 Table: ipc_items
@@ -118,7 +137,7 @@ Fields:
   - unit: VARCHAR(40)
   - unit_price: DECIMAL(18, 2)
   - qty_previous: DECIMAL(18, 4)
-  - qty_current: DECIMAL(18, 4)  <-- Computed strictly from approved_progress delta
+  - qty_current: DECIMAL(18, 4)  <-- Computed strictly in quantity space from auditable TechnicalApprovalLog minus max(qty_previous, prior_approved_qty)
   - qty_cumulative: DECIMAL(18, 4)
   - amount_current: DECIMAL(18, 2)
   - amount_cumulative: DECIMAL(18, 2)
@@ -154,8 +173,14 @@ Each row is serialized with:
 
 ### 4. Integrity and Validation Invariants
 
-1. **Approved Measurement Invariant**: Progress entries (`ActivityProgress`, `DailyReportActivity`, `DisciplineSubReportActivity`) referencing an activity MUST reject writes if the activity has no approved `ActivityMeasurementVersion` (`measurement_not_approved`).
+1. **Approved Measurement Invariant & Strict Buildings Scope (Updated per CR-040-01)**:
+   - Direct progress writes (`ActivityProgress` via `POST progress/manual/`), direct consolidated `DailyReportActivity` writes (`POST daily-reports/{id}/activities/`), and **non-buildings specialty unit reports** (`electrical`, `mechanical`, etc.) MUST synchronously reject writes if the activity has no approved `ActivityMeasurementVersion` (`400 measurement_not_approved`), has an incompatible unit (`400 measurement_unit_mismatch`), or exceeds the exact 100% ceiling (`400 progress_exceeds_100`).
+   - **Workflow A2 Scope (`unit == 'buildings'` ONLY)**: Buildings unit report execution rows (`DisciplineSubReportActivity` where `sub_report.unit == 'buildings'`) MAY be saved once in `draft`/`rejected` (via section POST/PATCH, nested PATCH, or offline sync v2) and formally `submitted` without an approved `ActivityMeasurementVersion` (exposed as `pending_measurement_approval` with Technical Office next action). Final approval of **both** the Buildings unit report (`approve_unit_report`) and the consolidated `DailyReport` containing those rows (`approve_report`) MUST atomically validate approved measurement version, unit/method compatibility, and the exact 100% ceiling (`400`).
 2. **Weight Sum Invariant**: Weighted milestones MUST sum to 1.0 (100%) within `±0.01%` tolerance before approval (`incomplete_measurement_basis`).
-3. **No Clamping Invariant**: Any progress submission that would cause cumulative progress to exceed 100% of the active approved total quantity ceiling without an approved `ActivityQuantityChange` MUST be synchronously rejected with HTTP 400 and error code `progress_exceeds_100`.
-4. **Monetization Invariant**: In `auto_populate_ipc`, `qty_current = approved_progress_delta * total_quantity`. If `approved_progress` is null/0, `qty_current = 0` regardless of `actual_progress`.
-5. **Technical Approval Invariant**: Photo-only basis (`basis: "photo"`) is rejected with HTTP 400 `photo_not_technical_approval`. Technical approval requires user permission `approve_reports`.
+3. **Unified Exact 100% Ceiling & No Clamping Invariant**: All approval gates, progress recalculations, direct daily-report writes, and non-buildings unit writes MUST use the single exact `Decimal` comparison `exceeds_quantity_ceiling(cumulative, effective_total)` (zero slack above 100%, with unit conversion and approved `ActivityQuantityChange` included). Any value strictly greater than `effective_total` (e.g., `95 + 5.005` on ceiling `100`) MUST be rejected BEFORE any status transition with HTTP 400 and error code `progress_exceeds_100`, preserving entered user quantities for correction and leaving prior approved state untouched.
+4. **Date-Scoped Historical Recalculation Invariant**: `recalculate_activity_progress(report)` MUST aggregate only approved, current, non-deleted consolidated reports with `report_date <= report.report_date` for both `quantity_based` and `weighted_milestones` methods. Re-running recalculation on an earlier date MUST preserve that date's historical cumulative quantity/percentage, create no duplicate rows, and NEVER overwrite an existing supervisor technical approval (`approve=False`).
+5. **Monetization, Immutable Quantity Basis & Non-Double-Billing Invariant (Updated per CR-040-01)**:
+   - `DailyReport.APPROVED` writes only actual physical progress (`actual_progress`, `cumulative_quantity`, `approve=False`) and NEVER populates or overwrites `approved_progress` or supervisor approval metadata.
+   - `TechnicalApprovalLog` snapshots `measurement_version`, `basis_total_quantity`, and `approved_quantity` at approval time. Subsequent `ActivityQuantityChange` approvals NEVER retroactively inflate previously approved quantities. Legacy approvals recover their basis strictly from auditable evidence of that approval; if unverified, `qty_current = 0` and the item is flagged (`approval_basis_unverified`) rather than guessing from the current ceiling.
+   - In `auto_populate_ipc`, already-billed finalized prior IPC quantities (`qty_previous`) are deducted exactly once: `already_accounted = max(qty_previous, approved_cum_before)`, `qty_current = max(approved_cum_end - already_accounted, 0)`. Without a valid `TechnicalApprovalLog`, `qty_current = 0`. Finalized IPCs (`status != draft`) remain immutable.
+6. **Technical Approval & Measurement Approval Separation**: Photo-only basis (`basis: "photo"`) is rejected with HTTP 400 `photo_not_technical_approval`. Supervisor technical progress approval and report approval require `approve_reports`. Measurement method approval requires dedicated project-level permission `approve_measurement` (assignable to Technical Office without granting `approve_reports` or global admin access).
