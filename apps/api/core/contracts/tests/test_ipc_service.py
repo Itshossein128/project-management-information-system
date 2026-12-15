@@ -134,6 +134,36 @@ def test_auto_populate_uses_strictly_approved_progress_not_claimed(db, ipc, cont
     assert float(ipc.gross_amount) == pytest.approx(400000.0, rel=1e-3)
 
 
+@pytest.mark.parametrize("unverified_period", ["current", "previous"])
+def test_auto_populate_flags_unverified_quantity_basis(db, ipc, contract_item, activity, user, unverified_period):
+    for period, report_date, progress_pct in (
+        ("previous", date(2024, 2, 28), Decimal("0.10")),
+        ("current", date(2024, 3, 15), Decimal("0.40")),
+    ):
+        progress = ActivityProgress.objects.create(
+            activity=activity,
+            report_date=report_date,
+            actual_progress=progress_pct,
+            approved_progress=progress_pct,
+        )
+        basis = None if period == unverified_period else Decimal("100")
+        TechnicalApprovalLog.objects.create(
+            activity=activity,
+            progress=progress,
+            approved_by=user,
+            approved_progress=progress_pct,
+            basis_total_quantity=basis,
+        )
+
+    auto_populate_ipc(ipc.id)
+
+    item = ipc.items.get(contract_item=contract_item)
+    assert item.qty_current == Decimal("0")
+    assert item.amount_current == Decimal("0")
+    assert item.technical_approval_log_id is None
+    assert item.audit_warning_code == "approval_basis_unverified"
+
+
 def test_apply_deductions_retention_and_tax(db, ipc, contract):
     contract.advance_payment_pct = Decimal('0')
     contract.save(update_fields=['advance_payment_pct'])
