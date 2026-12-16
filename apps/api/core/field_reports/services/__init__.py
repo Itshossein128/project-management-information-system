@@ -151,8 +151,9 @@ def approve_report(report: DailyReport, user, *, request=None) -> DailyReport:
     )
 
     mark_correction_approved_for_report(report, user)
-    _publish_approved(report)
-    _enqueue_progress_recalc(report)
+    # A worker on another connection can only see the approved status after commit.
+    transaction.on_commit(lambda: _enqueue_progress_recalc(report))
+    transaction.on_commit(lambda: _publish_approved(report))
     _notify_approved(report)
     return report
 

@@ -26,7 +26,7 @@ def dr_base(project):
 class TestApprovalProgressE2E:
     def test_approve_updates_activity_progress(
         self, auth_client, project_approver_client, dr_base, project, user,
-        activity, approved_measurement,
+        activity, approved_measurement, django_capture_on_commit_callbacks,
     ):
         report = DailyReport.objects.create(
             project=project,
@@ -47,7 +47,8 @@ class TestApprovalProgressE2E:
 
         auth_client.post(f'{dr_base}{report.id}/submit/')
         auth_client.post(f'{dr_base}{report.id}/review/')
-        response = project_approver_client.post(f'{dr_base}{report.id}/approve/')
+        with django_capture_on_commit_callbacks(execute=True):
+            response = project_approver_client.post(f'{dr_base}{report.id}/approve/')
         assert response.status_code == status.HTTP_200_OK
         assert response.data['status'] == 'approved'
 

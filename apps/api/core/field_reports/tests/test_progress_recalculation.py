@@ -1,4 +1,5 @@
 import pytest
+from django.db import transaction
 
 from field_reports.models import (
     ActivityRowShift,
@@ -6,8 +7,45 @@ from field_reports.models import (
     DailyReportActivity,
     ReportStatus,
 )
+from field_reports.services import approve_report
 from field_reports.tasks import recalculate_activity_progress
 from schedule.models import ActivityProgress
+
+
+@pytest.mark.django_db(transaction=True)
+def test_approval_dispatches_progress_after_commit_only(project, user, monkeypatch):
+    report = DailyReport.objects.create(
+        project=project, report_date='2024-10-04', status=ReportStatus.SUBMITTED,
+        created_by=user, updated_by=user,
+    )
+    dispatched = []
+
+    def enqueue(report_id):
+        dispatched.append(('task', report_id, DailyReport.objects.get(pk=report_id).status))
+
+    def publish(publisher, topic, payload, **kwargs):
+        if topic == 'daily-report.approved':
+            report_id = payload['report_id']
+            dispatched.append(('event', report_id, DailyReport.objects.get(pk=report_id).status))
+
+    monkeypatch.setattr(recalculate_activity_progress, 'delay', enqueue)
+    monkeypatch.setattr('events.publisher.EventPublisher.publish', publish)
+
+    with transaction.atomic():
+        approve_report(report, user)
+        assert dispatched == []
+        transaction.set_rollback(True)
+    report.refresh_from_db()
+    assert report.status == ReportStatus.SUBMITTED
+    assert dispatched == []
+
+    with transaction.atomic():
+        approve_report(report, user)
+        assert dispatched == []
+    assert sorted(dispatched) == [
+        ('event', str(report.id), ReportStatus.APPROVED),
+        ('task', str(report.id), ReportStatus.APPROVED),
+    ]
 
 
 @pytest.mark.django_db

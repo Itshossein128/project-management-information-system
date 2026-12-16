@@ -439,7 +439,9 @@ class TestCR04001AuditRegressions:
         assert prog_p1.report_date == date(2026, 4, 20)
 
     # ------------------------------------------------------------------ R3
-    def test_r3_strict_unified_100_ceiling_rejects_95_plus_5_005_and_supports_units_and_change(self, project):
+    def test_r3_strict_unified_100_ceiling_rejects_95_plus_5_005_and_supports_units_and_change(
+        self, project, django_capture_on_commit_callbacks,
+    ):
         site_user, _, site_client = _member_client(
             project, username='site_r3', mobile='+989121003001', role_name='site_supervisor',
         )
@@ -568,9 +570,10 @@ class TestCR04001AuditRegressions:
         assert site_client.post(
             f'/api/v1/projects/{project.id}/daily-reports/{dr2.id}/submit/', {}, format='json',
         ).status_code == 200
-        assert approver_client.post(
-            f'/api/v1/projects/{project.id}/daily-reports/{dr2.id}/approve/', {}, format='json',
-        ).status_code == 200
+        with django_capture_on_commit_callbacks(execute=True):
+            assert approver_client.post(
+                f'/api/v1/projects/{project.id}/daily-reports/{dr2.id}/approve/', {}, format='json',
+            ).status_code == 200
         prog2 = ActivityProgress.objects.get(activity=act, report_date=date(2026, 5, 11))
         assert float(prog2.cumulative_quantity) == pytest.approx(100.0)
         assert float(prog2.actual_progress) == pytest.approx(1.0)

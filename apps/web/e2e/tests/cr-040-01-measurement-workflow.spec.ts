@@ -194,6 +194,19 @@ test.describe("CR-040-01 — Civil Unit Report A2 Workflow, Consolidated Approva
     await suppressTours(page);
     const { projectBase, projectId, activityId, headers } = await setupCr04001Project(page);
     const locationId = await createRebarLocation(page, projectId, headers);
+    async function readActivityProgress() {
+      const progress = await page.request.get(
+        `${API_BASE}/v1/projects/${projectId}/progress/activities/?as_of=${ONLINE_REPORT_DATE}`,
+        { headers },
+      );
+      expect(progress.ok(), await progress.text()).toBeTruthy();
+      const rows = (await progress.json()) as Array<{
+        activity_id: string;
+        actual_progress_pct: number;
+        approved_progress_pct: number;
+      }>;
+      return rows.find((row) => row.activity_id === activityId);
+    }
 
     // 1. Civil reporter opens Buildings unit report & saves «کاشت میلگرد فونداسیون» ONCE without approved measurement
     await page.goto(`${projectBase}/buildings?date=${ONLINE_REPORT_DATE}`);
@@ -308,6 +321,7 @@ test.describe("CR-040-01 — Civil Unit Report A2 Workflow, Consolidated Approva
     );
     await page.getByTestId("unit-activity-open-measurement").click();
     await measurementLoaded;
+    expect(new URL(page.url()).searchParams.get("measurement_activity")).toBe(activityId);
     await expect(page.getByTestId("measurement-focused-activity")).toHaveText("FND-RBR-01 — کاشت میلگرد فونداسیون");
     await page.locator('[data-tour="measurement-total-qty"] input').fill("100");
     await page.locator('[data-tour="measurement-unit"] button[role="combobox"]').click();
@@ -339,6 +353,7 @@ test.describe("CR-040-01 — Civil Unit Report A2 Workflow, Consolidated Approva
     await expect(page.getByTestId("unit-report-pending-measurement-banner")).toHaveCount(0);
     await page.locator("#button-approveUnitReport").click();
     await expect(page.locator("#button-approveUnitReport")).toBeHidden({ timeout: 15_000 });
+    expect(await readActivityProgress()).toMatchObject({ actual_progress_pct: 0, approved_progress_pct: 0 });
 
     // 5. Consolidated Daily Report approval via UI (`[data-testid="report-approve-btn"]`) NOW SUCCEEDS!
     await page.goto(`${projectBase}/daily-reports/${drId}/view`);
@@ -356,6 +371,10 @@ test.describe("CR-040-01 — Civil Unit Report A2 Workflow, Consolidated Approva
     await expect(page.getByTestId("report-approve-btn")).toBeHidden({ timeout: 15_000 });
     await expect(page.getByTestId("report-status-badge")).toContainText(/تأیید شده|تأییدشده|approved/i, {
       timeout: 15_000,
+    });
+    await expect.poll(readActivityProgress, { timeout: 45_000 }).toMatchObject({
+      actual_progress_pct: 20,
+      approved_progress_pct: 0,
     });
 
     // Independent server check: unit report still has strictly 1 row & consolidated report is approved

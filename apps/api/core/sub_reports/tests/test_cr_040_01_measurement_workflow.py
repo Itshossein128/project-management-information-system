@@ -131,7 +131,9 @@ def _open_buildings_report(client, project, report_date='2026-05-10'):
 
 @pytest.mark.django_db
 class TestCR04001WorkflowA2AndGovernance:
-    def test_scenario_1_and_2_pending_capture_dual_approval_gates_and_technical_office_rbac(self, project):
+    def test_scenario_1_and_2_pending_capture_dual_approval_gates_and_technical_office_rbac(
+        self, project, django_capture_on_commit_callbacks,
+    ):
         # Roles: civil site engineer, technical office, report/supervisor approver (without approve_measurement)
         site_user, _, site_client = _make_member_client(
             project, username='civil_engineer', mobile='+989120001001', role_name='site_supervisor',
@@ -272,7 +274,8 @@ class TestCR04001WorkflowA2AndGovernance:
         assert not ActivityProgress.objects.filter(activity=act).exists()
 
         # Consolidated DailyReport approval succeeds now and enters actual progress
-        ok_dr_approve = approver_client.post(dr_approve_url, {}, format='json')
+        with django_capture_on_commit_callbacks(execute=True):
+            ok_dr_approve = approver_client.post(dr_approve_url, {}, format='json')
         assert ok_dr_approve.status_code == 200, ok_dr_approve.data
         assert ok_dr_approve.data['status'] == ReportStatus.APPROVED
 
@@ -282,7 +285,9 @@ class TestCR04001WorkflowA2AndGovernance:
         assert prog.approved_progress is None
         assert DisciplineSubReportActivity.objects.filter(sub_report_id=report_id, is_deleted=False).count() == 1
 
-    def test_scenario_3_over_100_ceiling_unit_mismatch_and_correction_paths(self, project):
+    def test_scenario_3_over_100_ceiling_unit_mismatch_and_correction_paths(
+        self, project, django_capture_on_commit_callbacks,
+    ):
         site_user, _, site_client = _make_member_client(
             project, username='site_c3', mobile='+989120002001', role_name='site_supervisor',
         )
@@ -314,9 +319,10 @@ class TestCR04001WorkflowA2AndGovernance:
         ).status_code == 200
         dr1 = DailyReport.objects.get(project=project, report_date=date(2026, 5, 11), is_deleted=False)
         site_client.post(f'/api/v1/projects/{project.id}/daily-reports/{dr1.id}/submit/', {}, format='json')
-        assert approver_client.post(
-            f'/api/v1/projects/{project.id}/daily-reports/{dr1.id}/approve/', {}, format='json',
-        ).status_code == 200
+        with django_capture_on_commit_callbacks(execute=True):
+            assert approver_client.post(
+                f'/api/v1/projects/{project.id}/daily-reports/{dr1.id}/approve/', {}, format='json',
+            ).status_code == 200
         prog_day1 = ActivityProgress.objects.get(activity=act, report_date=date(2026, 5, 11))
         assert float(prog_day1.cumulative_quantity) == pytest.approx(95.0)
         assert float(prog_day1.actual_progress) == pytest.approx(0.95)
@@ -403,9 +409,10 @@ class TestCR04001WorkflowA2AndGovernance:
         assert site_client.post(
             f'/api/v1/projects/{project.id}/daily-reports/{dr2.id}/submit/', {}, format='json',
         ).status_code == 200
-        assert approver_client.post(
-            f'/api/v1/projects/{project.id}/daily-reports/{dr2.id}/approve/', {}, format='json',
-        ).status_code == 200
+        with django_capture_on_commit_callbacks(execute=True):
+            assert approver_client.post(
+                f'/api/v1/projects/{project.id}/daily-reports/{dr2.id}/approve/', {}, format='json',
+            ).status_code == 200
         prog_day2 = ActivityProgress.objects.get(activity=act, report_date=date(2026, 5, 12))
         assert float(prog_day2.cumulative_quantity) == pytest.approx(100.0)
         assert float(prog_day2.actual_progress) == pytest.approx(1.0)
@@ -426,7 +433,9 @@ class TestCR04001WorkflowA2AndGovernance:
             f'/api/v1/projects/{project.id}/units/buildings/daily-reports/{r3}/approve/', {}, format='json',
         ).status_code == 200
 
-    def test_scenario_4_ipc_requires_explicit_supervisor_technical_approval_and_preserves_finalized(self, project):
+    def test_scenario_4_ipc_requires_explicit_supervisor_technical_approval_and_preserves_finalized(
+        self, project, django_capture_on_commit_callbacks,
+    ):
         site_user, _, site_client = _make_member_client(
             project, username='site_c4', mobile='+989120003001', role_name='site_supervisor',
         )
@@ -518,9 +527,10 @@ class TestCR04001WorkflowA2AndGovernance:
         # DailyReport.APPROVED -> actual_progress = 50%, approved_progress STILL None, IPC STILL 0!
         dr = DailyReport.objects.get(project=project, report_date=date(2026, 5, 15), is_deleted=False)
         site_client.post(f'/api/v1/projects/{project.id}/daily-reports/{dr.id}/submit/', {}, format='json')
-        assert sup_client.post(
-            f'/api/v1/projects/{project.id}/daily-reports/{dr.id}/approve/', {}, format='json',
-        ).status_code == 200
+        with django_capture_on_commit_callbacks(execute=True):
+            assert sup_client.post(
+                f'/api/v1/projects/{project.id}/daily-reports/{dr.id}/approve/', {}, format='json',
+            ).status_code == 200
 
         prog = ActivityProgress.objects.get(activity=act, report_date=date(2026, 5, 15))
         assert float(prog.actual_progress) == pytest.approx(0.5)
