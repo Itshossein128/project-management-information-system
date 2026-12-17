@@ -183,20 +183,28 @@ export function resolveWarning(
   );
 }
 
-export function formatFaAmount(v: number | string | null | undefined) {
+export function formatFaAmount(v: number | string | null | undefined, language?: string) {
   if (v == null || v === "") return "—";
   const raw = String(v);
   const digits = raw.replace(".", "").replace("-", "").replace(/^0+/, "");
   if (digits.length > 15) return raw;
   const n = Number(raw);
   if (!Number.isFinite(n)) return raw;
-  return new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 8 }).format(n);
+  const locale = language?.startsWith("en") ? "en-US" : "fa-IR";
+  return new Intl.NumberFormat(locale, { maximumFractionDigits: 8 }).format(n);
 }
 
 export function asScore(v: number | string | null | undefined): number | null {
   if (v == null || v === "") return null;
   const n = typeof v === "number" ? v : Number(v);
   return Number.isFinite(n) ? n : null;
+}
+
+export function formatScore(v: number | string | null | undefined): string {
+  const n = asScore(v);
+  if (n == null) return "—";
+  const hundredths = Math.round((n + Number.EPSILON) * 100);
+  return (hundredths / 100).toFixed(hundredths % 10 === 0 ? 1 : 2);
 }
 
 export const STATUS_LABELS: Record<string, string> = {

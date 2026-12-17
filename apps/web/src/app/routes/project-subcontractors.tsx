@@ -6,11 +6,11 @@ import { Link, useNavigate, useParams } from "react-router";
 import { useAuth } from "@/app/contexts/auth-context";
 import { ProjectProvider, usePermission, useProject } from "@/app/contexts/project-context";
 import {
-  asScore,
   createSubcontractor,
   exportSubcontractorList,
   fetchSubcontractors,
   formatFaAmount,
+  formatScore,
   scoreColor,
 } from "@/app/lib/api/subcontractors";
 import { PATHS } from "@/app/routeVars";
@@ -41,7 +41,7 @@ const emptyForm = (): SubcontractorFormValue => ({
 });
 
 function SubcontractorsContent() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user } = useAuth();
   const { projectId, project, isLoading } = useProject();
   const navigate = useNavigate();
@@ -282,11 +282,11 @@ function SubcontractorsContent() {
                   <td className="px-3 py-2">{t(`pages.subcontractors.status${row.status[0]?.toUpperCase()}${row.status.slice(1)}`, row.status)}</td>
                   {canEval ? (
                     <td className={`px-3 py-2 font-medium ${scoreColor(row.latest_score)}`}>
-                      {asScore(row.latest_score)?.toFixed(1) ?? "—"}
+                      {formatScore(row.latest_score)}
                     </td>
                   ) : null}
                   {canCosts ? (
-                    <td className="px-3 py-2">{formatFaAmount(row.financial_summary?.outstanding)}</td>
+                    <td className="px-3 py-2">{formatFaAmount(row.financial_summary?.outstanding, i18n.language)}</td>
                   ) : null}
                   <td className="px-3 py-2">
                     <RiskBadgeTooltip riskFlag={row.risk_flag} reasons={row.risk_reasons} />

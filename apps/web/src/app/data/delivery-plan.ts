@@ -6,10 +6,11 @@ export type DeliveryPhase = { id: string; title: string; start: string; finish: 
 // R.0/A.6 review evidence: docs/delivery/delivery-plan-status-review-2026-11-11.md.
 // A.7 review evidence: docs/delivery/A7-delivery-plan-status-review-2026-11-18.md.
 // A.1 B04 review evidence: specs/060-a1-b04-filters-totals/implementation-evidence.md.
+// A.2 review evidence: specs/066-a2-contractor-management/evidence/acceptance.md.
 export const deliveryPlan: { baselineStart: string; finish: string; updatedAt: string; phases: DeliveryPhase[] } = {
   "baselineStart": "2026-11-04",
   "finish": "2027-03-10",
-  "updatedAt": "2026-12-11",
+  "updatedAt": "2026-12-17",
   "phases": [
     {
       "id": "R.0",
@@ -265,6 +266,7 @@ export const deliveryPlan: { baselineStart: string; finish: string; updatedAt: s
       "start": "2026-12-04",
       "finish": "2026-12-08",
       "acceptance": "2026-12-10",
+      "note": "پنج کار این مرحله با آزمون‌های API، مرورگر (فارسی و انگلیسی)، بررسی فایل‌های اکسل و شبیه‌سازی نقش‌های مختلف تأیید فنی شده‌اند. تأیید رسمی کارفرما هنوز ثبت نشده است. مرجع: specs/066-a2-contractor-management/evidence/acceptance.md.",
       "tasks": [
         {
           "id": "A.2-available-1",
@@ -274,35 +276,40 @@ export const deliveryPlan: { baselineStart: string; finish: string; updatedAt: s
         {
           "id": "A.2.01",
           "title": "نهایی‌کردن اطلاعات پرونده پیمانکار",
-          "status": "remaining",
+          "status": "implemented",
+          "note": "جدایی هویت مرجع در ذی‌نفعان از پروندهٔ عملیاتی پیمانکاران فرعی، ثبت بدون انتخاب ذی‌نفع و حفظ سابقهٔ ارزیابی، هشدار و ریسک پس از ویرایش تأیید شد.",
           "start": "2026-12-04",
           "finish": "2026-12-04"
         },
         {
           "id": "A.2.02",
           "title": "جست‌وجوی نام و اطلاعات تماس پیمانکار",
-          "status": "remaining",
+          "status": "implemented",
+          "note": "جست‌وجوی نام شرکت و نام رابط (با کنترل مجوز تماس)، فیلتر ترکیبی وضعیت و ریسک، یکسان‌سازی فاصله و ی/ک و عدم جست‌وجو روی شماره تلفن تأیید شد.",
           "start": "2026-12-04",
           "finish": "2026-12-05"
         },
         {
           "id": "A.2.03",
           "title": "دریافت خروجی فهرست و پرونده پیمانکار",
-          "status": "remaining",
+          "status": "implemented",
+          "note": "خروجی XLSX فهرست فیلترشده، فهرست خالی و پروندهٔ پیمانکار در فارسی و انگلیسی با ستون‌های متناسب با مجوز، دقت مالی و حفظ صفر ابتدای تلفن تأیید شد.",
           "start": "2026-12-05",
           "finish": "2026-12-07"
         },
         {
           "id": "A.2.04",
           "title": "کنترل ارتباط پیمانکار و قرارداد پروژه",
-          "status": "remaining",
+          "status": "implemented",
+          "note": "انتخاب‌گر و کنترل سرور برای قراردادهای فرعی حذف‌نشدهٔ همان پروژه در پنج وضعیت، رد پیوند نامعتبر با خطای 400 بدون تغییر داده و مدیریت پیوند نامعتبر قدیمی تأیید شد.",
           "start": "2026-12-07",
           "finish": "2026-12-07"
         },
         {
           "id": "A.2.05",
           "title": "بررسی ثبت، جست‌وجو و خروجی پرونده",
-          "status": "remaining",
+          "status": "implemented",
+          "note": "بستهٔ شواهد فنی دوپروژه و آزمون مرورگر با نقش‌های مختلف (مسئول قرارداد، مشاهده‌گر با/بدون خروجی، مدیر پروژهٔ ب، مدیر سازمان و جداسازی کش نشست) تکمیل شد؛ پذیرش رسمی کارفرما باز است.",
           "start": "2026-12-07",
           "finish": "2026-12-08"
         }

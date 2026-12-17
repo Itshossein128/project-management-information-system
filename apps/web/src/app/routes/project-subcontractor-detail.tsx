@@ -5,13 +5,13 @@ import { Link, useParams } from "react-router";
 import { useAuth } from "@/app/contexts/auth-context";
 import { ProjectProvider, usePermission, useProject } from "@/app/contexts/project-context";
 import {
-  asScore,
   computeOverallLive,
   createScore,
   createWarning,
   exportSubcontractorDossier,
   fetchSubcontractor,
   formatFaAmount,
+  formatScore,
   resolveWarning,
   scoreBg,
   scoreColor,
@@ -357,7 +357,7 @@ function SubcontractorDetailContent() {
                   {t("pages.subcontractors.contract")}:{" "}
                   {sub.contract_summary.contract_number || sub.contract_summary.counterparty}
                 </p>
-                {canCosts ? <p>{formatFaAmount(sub.contract_summary.effective_amount)}</p> : null}
+                {canCosts ? <p>{formatFaAmount(sub.contract_summary.effective_amount, i18n.language)}</p> : null}
               </>
             ) : (
               <p className="text-muted-foreground">{t("pages.subcontractors.noContract")}</p>
@@ -380,7 +380,7 @@ function SubcontractorDetailContent() {
             {canEval ? (
               <div className="flex items-center gap-3">
                 <span className={`text-4xl font-bold ${scoreColor(latest?.overall_score)}`}>
-                  {asScore(latest?.overall_score)?.toFixed(1) ?? "—"}
+                  {formatScore(latest?.overall_score)}
                 </span>
                 <span className="text-2xl text-muted-foreground">{trendIcon(sub.trend)}</span>
               </div>
@@ -444,7 +444,7 @@ function SubcontractorDetailContent() {
                           <td
                             className={`px-3 py-2 font-medium ${scoreBg(s.overall_score)} ${scoreColor(s.overall_score)}`}
                           >
-                            {asScore(s.overall_score)?.toFixed(1) ?? "—"}
+                            {formatScore(s.overall_score)}
                           </td>
                         </tr>
                       ))}
@@ -480,16 +480,16 @@ function SubcontractorDetailContent() {
                 ].map(([label, val]) => (
                   <div key={String(label)} className="rounded-lg border p-4">
                     <p className="text-sm text-muted-foreground">{label}</p>
-                    <p className="text-lg font-semibold">{formatFaAmount(val)}</p>
+                    <p className="text-lg font-semibold">{formatFaAmount(val, i18n.language)}</p>
                   </div>
                 ))}
               </div>
               <div className="rounded-lg border p-4">
                 <p className="mb-2 text-sm">
-                  {t("pages.subcontractors.advancePaid")}: {formatFaAmount(fin.advance_paid)} —{" "}
+                  {t("pages.subcontractors.advancePaid")}: {formatFaAmount(fin.advance_paid, i18n.language)} —{" "}
                   {t("pages.subcontractors.advanceRecovered")}:{" "}
-                  {formatFaAmount(fin.advance_recovered)} — {t("pages.subcontractors.advanceRemaining")}:{" "}
-                  {formatFaAmount(fin.advance_remaining)}
+                  {formatFaAmount(fin.advance_recovered, i18n.language)} — {t("pages.subcontractors.advanceRemaining")}:{" "}
+                  {formatFaAmount(fin.advance_remaining, i18n.language)}
                 </p>
                 <div className="h-3 overflow-hidden rounded-full bg-muted">
                   <div
@@ -520,8 +520,8 @@ function SubcontractorDetailContent() {
                       {(ipcs?.results ?? []).map((ipc) => (
                         <tr key={ipc.id} className="border-t">
                           <td className="px-3 py-2">{ipc.ipc_number}</td>
-                          <td className="px-3 py-2">{formatFaAmount(ipc.gross_amount)}</td>
-                          <td className="px-3 py-2">{formatFaAmount(ipc.net_amount ?? 0)}</td>
+                          <td className="px-3 py-2">{formatFaAmount(ipc.gross_amount, i18n.language)}</td>
+                          <td className="px-3 py-2">{formatFaAmount(ipc.net_amount ?? 0, i18n.language)}</td>
                           <td className="px-3 py-2">
                             {t(`pages.subcontractors.ipcStatuses.${ipc.status}`, ipc.status)}
                           </td>
@@ -582,9 +582,11 @@ function SubcontractorDetailContent() {
               onChange={setActivityTo}
               fieldClassName="min-w-[10rem]"
             />
-            <Button variant="secondary" onClick={exportExcel}>
-              {t("pages.subcontractors.exportActivities")}
-            </Button>
+            {canExport ? (
+              <Button variant="secondary" onClick={exportExcel}>
+                {t("pages.subcontractors.exportActivities")}
+              </Button>
+            ) : null}
           </div>
           {filteredActivities.length === 0 ? (
             <EmptyState title={t("pages.subcontractors.noActivities")} />
@@ -680,7 +682,7 @@ function SubcontractorDetailContent() {
           {liveOverall != null ? (
             <div className="rounded-lg bg-warning-50 p-4 text-center">
               <p className="text-sm text-warning-800">{t("pages.subcontractors.computedOverall")}</p>
-              <p className="text-2xl font-bold text-warning-900">{liveOverall.toFixed(1)}</p>
+              <p className="text-2xl font-bold text-warning-900">{formatScore(liveOverall)}</p>
             </div>
           ) : null}
           <TextArea
