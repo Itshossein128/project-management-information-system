@@ -44,25 +44,9 @@ function IPCDetailContent() {
   const refresh = () =>
     void qc.invalidateQueries({ queryKey: ["ipc", projectId, ipcId] });
 
-  if (projectLoading || isLoading) return <LoadingSkeleton rows={10} />;
-  if (!project) return <NotFoundState title={t("common.projectNotFound")} />;
-  if (!canView) {
-    return (
-      <AccessDenied
-        title={t("common.accessDenied")}
-        description={t("pages.ipc.accessDeniedDescription", {
-          defaultValue: "برای مشاهده صورت‌وضعیت‌ها به مجوز مربوطه نیاز است.",
-        })}
-      />
-    );
-  }
-  if (isError) return <QueryErrorState onRetry={() => void refetch()} />;
-  if (!ipc) return <NotFoundState title={t("pages.ipc.notFound", { defaultValue: "صدور موقت یافت نشد" })} />;
-
-  const canEditLines = canEditIpc && ipc.status === "draft";
-
   const { startTour } = useProductTour({
     tourId: "project-ipc-detail",
+    autoStart: !projectLoading && !isLoading && !isError && canView && Boolean(project && ipc),
     steps: [
       {
         element: '[data-tour="ipc-detail-header"]',
@@ -144,6 +128,23 @@ function IPCDetailContent() {
       },
     ],
   });
+
+  if (projectLoading || isLoading) return <LoadingSkeleton rows={10} />;
+  if (!project) return <NotFoundState title={t("common.projectNotFound")} />;
+  if (!canView) {
+    return (
+      <AccessDenied
+        title={t("common.accessDenied")}
+        description={t("pages.ipc.accessDeniedDescription", {
+          defaultValue: "برای مشاهده صورت‌وضعیت‌ها به مجوز مربوطه نیاز است.",
+        })}
+      />
+    );
+  }
+  if (isError) return <QueryErrorState onRetry={() => void refetch()} />;
+  if (!ipc) return <NotFoundState title={t("pages.ipc.notFound", { defaultValue: "صدور موقت یافت نشد" })} />;
+
+  const canEditLines = canEditIpc && ipc.status === "draft";
 
   return (
     <div className='space-y-6'>

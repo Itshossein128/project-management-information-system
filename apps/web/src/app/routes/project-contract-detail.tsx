@@ -69,28 +69,9 @@ function ContractDetailContent() {
     onError: (e: Error) => toast.error(e.message),
   });
 
-  if (projectLoading || isLoading) return <LoadingSkeleton rows={10} />;
-  if (!project) return <NotFoundState title={t("common.projectNotFound")} />;
-  if (!canView) {
-    return (
-      <AccessDenied
-        title={t("common.accessDenied")}
-        description={t("pages.contracts.accessDeniedDescription", {
-          defaultValue: "برای مشاهده قراردادها به مجوز مربوطه نیاز است.",
-        })}
-      />
-    );
-  }
-  if (isError) return <QueryErrorState onRetry={() => void refetch()} />;
-  if (!contract) return <NotFoundState title={t("pages.contracts.notFound", { defaultValue: "قرارداد یافت نشد" })} />;
-
-  const startEdit = () => {
-    setValues(contractDetailToForm(contract));
-    setEditing(true);
-  };
-
   const { startTour } = useProductTour({
     tourId: "project-contract-detail",
+    autoStart: !projectLoading && !isLoading && !isError && canView && Boolean(project && contract),
     steps: [
       {
         element: '[data-tour="contract-detail-header"]',
@@ -159,6 +140,26 @@ function ContractDetailContent() {
       },
     ],
   });
+
+  if (projectLoading || isLoading) return <LoadingSkeleton rows={10} />;
+  if (!project) return <NotFoundState title={t("common.projectNotFound")} />;
+  if (!canView) {
+    return (
+      <AccessDenied
+        title={t("common.accessDenied")}
+        description={t("pages.contracts.accessDeniedDescription", {
+          defaultValue: "برای مشاهده قراردادها به مجوز مربوطه نیاز است.",
+        })}
+      />
+    );
+  }
+  if (isError) return <QueryErrorState onRetry={() => void refetch()} />;
+  if (!contract) return <NotFoundState title={t("pages.contracts.notFound", { defaultValue: "قرارداد یافت نشد" })} />;
+
+  const startEdit = () => {
+    setValues(contractDetailToForm(contract));
+    setEditing(true);
+  };
 
   return (
     <div className='space-y-6'>
