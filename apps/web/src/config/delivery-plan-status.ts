@@ -27,10 +27,16 @@ export interface RouteDeliveryRule {
   /** Normalized pathname pattern (leading slash, no trailing slash, no query/hash). */
   pattern: RegExp;
   /**
-   * Delivery-plan phases that must all be 100% implemented for this route to be complete.
+   * Delivery-plan phases that must all be 100% implemented for this route to be complete
+   * (unless `taskIds` is provided to evaluate specific completed tasks within those phases).
    * An empty array marks an unmapped/secondary module as incomplete by default.
    */
   phases: readonly DeliveryPhaseId[];
+  /**
+   * Optional list of specific delivery-plan task IDs that govern completion for this route.
+   * When present and non-empty, the route is complete as soon as all listed tasks are `implemented`.
+   */
+  taskIds?: readonly string[];
 }
 
 export interface RouteDeliveryStatus {
@@ -104,11 +110,12 @@ export const ROUTE_DELIVERY_RULES: readonly RouteDeliveryRule[] = [
     phases: ["A.8"],
   },
 
-  // Project Specialty Departments / Unit Sub-reports (A.8)
+  // Project Specialty Departments / Unit Sub-reports (A.8 unit reporting tasks implemented)
   {
     pattern:
       /^\/projects\/[^/]+\/(?:buildings|mechanical|security|machinery|warehouse|electrical)$/,
     phases: ["A.8"],
+    taskIds: ["A.8-available-1", "A.8.01", "A.8.02", "A.8.03"],
   },
 
   // Project Settings, Access & Stakeholders
@@ -140,23 +147,52 @@ export function isDeliveryPhaseComplete(
   );
 }
 
-export function resolveRouteDeliveryPhases(path: string): readonly DeliveryPhaseId[] {
+export function isDeliveryTaskComplete(
+  taskId: string,
+  phases: readonly DeliveryPhase[],
+): boolean {
+  for (const phase of phases) {
+    const task = phase.tasks.find((item) => item.id === taskId);
+    if (task) return task.status === "implemented";
+  }
+  return false;
+}
+
+export function resolveRouteDeliveryRule(path: string): RouteDeliveryRule | undefined {
   const normalized = normalizeRoutePath(path);
-  const match = ROUTE_DELIVERY_RULES.find((rule) => rule.pattern.test(normalized));
-  return match?.phases ?? [];
+  return ROUTE_DELIVERY_RULES.find((rule) => rule.pattern.test(normalized));
+}
+
+export function resolveRouteDeliveryPhases(path: string): readonly DeliveryPhaseId[] {
+  return resolveRouteDeliveryRule(path)?.phases ?? [];
 }
 
 export function evaluateRouteDeliveryStatus(
   path: string,
   deliveryPhases: readonly DeliveryPhase[],
 ): RouteDeliveryStatus {
-  const phases = resolveRouteDeliveryPhases(path);
+  const rule = resolveRouteDeliveryRule(path);
+  const phases = rule?.phases ?? [];
   if (phases.length === 0) {
     return {
       status: "incomplete",
       incomplete: true,
       phases: [],
       incompletePhases: [],
+    };
+  }
+  if (rule?.taskIds && rule.taskIds.length > 0) {
+    const hasIncompleteTask = rule.taskIds.some(
+      (taskId) => !isDeliveryTaskComplete(taskId, deliveryPhases),
+    );
+    const incompletePhases = hasIncompleteTask
+      ? phases.filter((phaseId) => !isDeliveryPhaseComplete(phaseId, deliveryPhases))
+      : [];
+    return {
+      status: hasIncompleteTask ? "incomplete" : "complete",
+      incomplete: hasIncompleteTask,
+      phases,
+      incompletePhases: hasIncompleteTask && incompletePhases.length === 0 ? phases : incompletePhases,
     };
   }
   const incompletePhases = phases.filter(

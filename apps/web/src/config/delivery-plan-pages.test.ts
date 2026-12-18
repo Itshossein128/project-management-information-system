@@ -54,6 +54,12 @@ test("pages belonging exclusively to fully implemented phases (R.0, A.1, A.2, A.
     `/projects/${PID}/settings/access-history`,
     `/projects/${PID}/users`,
     `/projects/${PID}/job-positions`,
+    `/projects/${PID}/buildings`,
+    `/projects/${PID}/mechanical`,
+    `/projects/${PID}/security`,
+    `/projects/${PID}/machinery`,
+    `/projects/${PID}/warehouse`,
+    `/projects/${PID}/electrical`,
   ];
 
   for (const path of completePaths) {
@@ -93,12 +99,6 @@ test("pages in phases with remaining tasks (A.3, A.3.C, A.4, A.5, A.8, A.9, A.10
     [`/projects/${PID}/resource-allocations`, ["A.8"]],
     [`/projects/${PID}/leave-requests`, ["A.8"]],
     [`/projects/${PID}/overtime-requests`, ["A.8"]],
-    [`/projects/${PID}/buildings`, ["A.8"]],
-    [`/projects/${PID}/mechanical`, ["A.8"]],
-    [`/projects/${PID}/security`, ["A.8"]],
-    [`/projects/${PID}/machinery`, ["A.8"]],
-    [`/projects/${PID}/warehouse`, ["A.8"]],
-    [`/projects/${PID}/electrical`, ["A.8"]],
     [`/projects/${PID}/stakeholders`, ["A.3", "A.3.C"]],
   ];
 
@@ -146,15 +146,27 @@ test("completing a phase in deliveryPlan dynamically enables its mapped pages", 
     false,
   );
   assert.equal(
-    evaluateRouteDeliveryStatus(`/projects/${PID}/buildings`, updatedPhases).incomplete,
-    false,
-  );
-  assert.equal(
     evaluateRouteDeliveryStatus(`/projects/${PID}/concrete-operations`, updatedPhases).incomplete,
     false,
   );
   assert.equal(
     evaluateRouteDeliveryStatus(`/projects/${PID}/costs`, updatedPhases).incomplete,
+    true,
+  );
+
+  // Reverting an A.8 specialty unit task dynamically disables department routes again
+  const revertedUnitPhases = deliveryPlan.phases.map((phase) =>
+    phase.id === "A.8"
+      ? {
+          ...phase,
+          tasks: phase.tasks.map((task) =>
+            task.id === "A.8.01" ? { ...task, status: "remaining" as const } : task,
+          ),
+        }
+      : phase,
+  );
+  assert.equal(
+    evaluateRouteDeliveryStatus(`/projects/${PID}/buildings`, revertedUnitPhases).incomplete,
     true,
   );
 });
