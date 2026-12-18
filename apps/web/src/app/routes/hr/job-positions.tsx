@@ -1,9 +1,12 @@
 import { Button } from "@/components/form";
+import { ProductTourButton } from "@/components/tour/ProductTourButton";
+import { useProductTour } from "@/components/tour/useProductTour";
+import { buildHrJobPositionsTour } from "@/components/tour/completed-tours";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { useAuth } from "@/app/contexts/auth-context";
 import { PATHS } from "@/app/routeVars";
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 
 /**
  * Placeholder for job positions; extend when the API exists.
@@ -12,6 +15,12 @@ export default function HrJobPositionsPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { isAuthenticated, isLoading } = useAuth();
+  const tourSteps = useMemo(() => buildHrJobPositionsTour(t), [t]);
+  const { startTour } = useProductTour({
+    tourId: "hr-job-positions",
+    steps: tourSteps,
+    autoStart: false,
+  });
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
@@ -24,8 +33,8 @@ export default function HrJobPositionsPage() {
   }
 
   return (
-    <div className="page-main max-w-2xl" id="container-hrJobPositions">
-      <div className="mb-4">
+    <div className="page-main max-w-2xl" id="container-hrJobPositions" data-tour="hr-job-positions-overview">
+      <div className="mb-4 flex items-center justify-between gap-2">
         <Button
           id="button-backToHrHub"
           variant="ghost"
@@ -35,6 +44,7 @@ export default function HrJobPositionsPage() {
         >
           {t("common.back")}
         </Button>
+        <ProductTourButton onClick={startTour} />
       </div>
       <h1
         className="mb-2 text-xl font-semibold"

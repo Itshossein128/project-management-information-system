@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Lock, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   createProjectTemplate,
@@ -17,6 +17,9 @@ import { Label } from "@/components/ui/label";
 import { Modal } from "@/components/overlay/modal";
 import { useToast } from "@/components/ui/toast";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { ProductTourButton } from "@/components/tour/ProductTourButton";
+import { useProductTour } from "@/components/tour/useProductTour";
+import { buildSettingsTemplatesTour } from "@/components/tour/completed-tours";
 
 const PROJECT_TYPES: ProjectType[] = [
   "residential",
@@ -31,6 +34,12 @@ export default function SettingsTemplatesPage() {
   const { t } = useTranslation();
   const toast = useToast();
   const qc = useQueryClient();
+  const tourSteps = useMemo(() => buildSettingsTemplatesTour(t), [t]);
+  const { startTour } = useProductTour({
+    tourId: "settings-templates",
+    steps: tourSteps,
+    autoStart: false,
+  });
   const [createOpen, setCreateOpen] = useState(false);
   const [templateName, setTemplateName] = useState("");
   const [description, setDescription] = useState("");
@@ -76,15 +85,20 @@ export default function SettingsTemplatesPage() {
           { label: t("templates.title") },
         ]}
       />
-      <PageHeader
-        title={t("templates.title")}
-        subtitle={t("templates.subtitle")}
-        actions={
-          <Button variant="primary" onClick={() => setCreateOpen(true)}>
-            {t("templates.new")}
-          </Button>
-        }
-      />
+      <div data-tour="settings-templates-header">
+        <PageHeader
+          title={t("templates.title")}
+          subtitle={t("templates.subtitle")}
+          actions={
+            <div className="flex flex-wrap items-center gap-2">
+              <ProductTourButton onClick={startTour} />
+              <Button variant="primary" onClick={() => setCreateOpen(true)}>
+                {t("templates.new")}
+              </Button>
+            </div>
+          }
+        />
+      </div>
       <p className="mb-4 text-sm text-muted-foreground">
         {t("templates.immutabilityNote")}
       </p>
@@ -92,7 +106,7 @@ export default function SettingsTemplatesPage() {
       {isLoading ? (
         <p className="text-muted-foreground">{t("templates.loading")}</p>
       ) : (
-        <ul className="divide-y divide-border rounded-lg border border-border">
+        <ul data-tour="settings-templates-list" className="divide-y divide-border rounded-lg border border-border">
           {templates.map((tpl) => (
             <li
               key={tpl.template_id}

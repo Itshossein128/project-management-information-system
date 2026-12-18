@@ -11,11 +11,15 @@ import {
   Input,
   Label,
 } from "@/components/form";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 import { useAuth } from "@/app/contexts/auth-context";
 import { apiJson } from "@/app/lib/api-client";
 import { PATHS } from "@/app/routeVars";
+import { ProductTourButton } from "@/components/tour/ProductTourButton";
+import { useProductTour } from "@/components/tour/useProductTour";
+import { buildProjectSchemaSetupTour } from "@/components/tour/completed-tours";
 import { ROLES } from "@/config/roles";
 
 const FIELD_TYPES = [
@@ -58,8 +62,15 @@ interface FieldItem {
 }
 
 export default function BusinessSetupSchema() {
+  const { t } = useTranslation();
   const { businessId } = useParams();
   const { hasRole, isLoading } = useAuth();
+  const tourSteps = useMemo(() => buildProjectSchemaSetupTour(t), [t]);
+  const { startTour } = useProductTour({
+    tourId: "project-schema-setup",
+    steps: tourSteps,
+    autoStart: false,
+  });
   const [business, setBusiness] = useState<BusinessDetail | null>(null);
   const [tables, setTables] = useState<TableItem[]>([]);
   const [fieldsByTable, setFieldsByTable] = useState<
@@ -257,21 +268,24 @@ export default function BusinessSetupSchema() {
   return (
     <div className='page-shell-padded'>
       <div className='page-main mx-auto max-w-4xl !p-0'>
-        <div className='flex flex-wrap items-center gap-2 gap-y-1 sm:gap-3'>
-          <Link
-            to={`/${PATHS.BUSINESS}/setup`}
-            className='text-muted-foreground hover:underline'
-          >
-            Business setup
-          </Link>
-          <span className='text-muted-foreground'>/</span>
-          <h1 className='text-xl font-semibold'>
-            {business?.name ?? "Schema"}
-          </h1>
+        <div className='flex flex-wrap items-center justify-between gap-2 gap-y-1 sm:gap-3' data-tour="schema-setup-header">
+          <div className='flex flex-wrap items-center gap-2 gap-y-1 sm:gap-3'>
+            <Link
+              to={`/${PATHS.BUSINESS}/setup`}
+              className='text-muted-foreground hover:underline'
+            >
+              Business setup
+            </Link>
+            <span className='text-muted-foreground'>/</span>
+            <h1 className='text-xl font-semibold'>
+              {business?.name ?? "Schema"}
+            </h1>
+          </div>
+          <ProductTourButton onClick={startTour} />
         </div>
         {error && <p className='mt-2 text-destructive text-sm'>{error}</p>}
 
-        <section className='mt-6'>
+        <section className='mt-6' data-tour="schema-setup-tables">
           <h2 className='text-lg font-medium'>Tables</h2>
           <Button
             className='mt-2'

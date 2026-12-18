@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router";
 import Gantt from "frappe-gantt";
 import "frappe-gantt/dist/frappe-gantt.css";
@@ -23,6 +23,9 @@ import { Drawer } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/sprint-button";
 import { useToast } from "@/components/ui/toast";
 import { WbsEmptyBanner } from "@/components/wbs/wbs-empty-banner";
+import { ProductTourButton } from "@/components/tour/ProductTourButton";
+import { useProductTour } from "@/components/tour/useProductTour";
+import { buildProjectScheduleGanttTour } from "@/components/tour/completed-tours";
 
 function daysBetween(start: string | null, end: string | null): number | null {
   if (!start || !end) return null;
@@ -104,6 +107,12 @@ function GanttContent() {
   const [baselineId, setBaselineId] = useState("");
   const [selectedTask, setSelectedTask] = useState<GanttTask | null>(null);
   const [snapshotName, setSnapshotName] = useState("");
+  const tourSteps = useMemo(() => buildProjectScheduleGanttTour(t), [t]);
+  const { startTour } = useProductTour({
+    tourId: "project-schedule-gantt",
+    steps: tourSteps,
+    autoStart: false,
+  });
 
   const {
     data,
@@ -236,11 +245,15 @@ function GanttContent() {
           { label: t("pages.gantt.title") },
         ]}
       />
-      <PageHeader title={t("pages.gantt.title")} subtitle={project.project_name} />
+      <PageHeader
+        title={t("pages.gantt.title")}
+        subtitle={project.project_name}
+        actions={<ProductTourButton onClick={startTour} />}
+      />
 
       <WbsEmptyBanner projectId={projectId} />
 
-      <div className="flex flex-wrap items-end gap-3">
+      <div data-tour="gantt-toolbar" className="flex flex-wrap items-end gap-3">
         <Select
           name="gantt_baseline"
           label={t("schedule.baseline")}
@@ -322,7 +335,7 @@ function GanttContent() {
         </div>
       ) : null}
 
-      <section className="space-y-3 rounded-lg border p-4" data-testid="baseline-lock-panel">
+      <section className="space-y-3 rounded-lg border p-4" data-testid="baseline-lock-panel" data-tour="gantt-baselines">
         <h2 className="text-base font-medium">{t("schedule.baseline")}</h2>
         {baselines.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t("common.empty")}</p>
@@ -380,23 +393,27 @@ function GanttContent() {
         ) : null}
       </section>
 
-      {chartTasks.length === 0 ? (
-        <EmptyState
-          title={t("schedule.ganttEmptyTitle")}
-          description={t("schedule.ganttEmptyDescription")}
-        />
-      ) : (
-        <div
-          className="gantt-container overflow-x-auto rounded-lg border p-4"
-          ref={containerRef}
-        />
-      )}
+      <div data-tour="gantt-chart" className="space-y-4">
+        {chartTasks.length === 0 ? (
+          <EmptyState
+            title={t("schedule.ganttEmptyTitle")}
+            description={t("schedule.ganttEmptyDescription")}
+          />
+        ) : (
+          <div
+            className="gantt-container overflow-x-auto rounded-lg border p-4"
+            ref={containerRef}
+          />
+        )}
 
-      {showBaselineCompare && chartTasks.length > 0 ? (
-        <BaselineComparisonTable tasks={chartTasks} />
-      ) : null}
+        {showBaselineCompare && chartTasks.length > 0 ? (
+          <BaselineComparisonTable tasks={chartTasks} />
+        ) : null}
+      </div>
 
-      <ChangeRequestPanel projectId={projectId} canEdit={canEdit} />
+      <div data-tour="gantt-change-requests">
+        <ChangeRequestPanel projectId={projectId} canEdit={canEdit} />
+      </div>
 
       <style>{`
         .bar-critical .bar { fill: var(--palette-danger-600) !important; }

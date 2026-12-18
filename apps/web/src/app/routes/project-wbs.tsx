@@ -19,6 +19,9 @@ import {
 } from "@/components/layout/page-header";
 import { QueryErrorState } from "@/components/layout/query-error-state";
 import { Button } from "@/components/ui/sprint-button";
+import { ProductTourButton } from "@/components/tour/ProductTourButton";
+import { useProductTour } from "@/components/tour/useProductTour";
+import { buildProjectWbsTour } from "@/components/tour/completed-tours";
 
 function collectLeafPackages(nodes: WBSNode[]): WBSNode[] {
   return nodes.flatMap((n) =>
@@ -35,6 +38,12 @@ function ProjectWBSContent() {
   const qc = useQueryClient();
   const [mspOpen, setMspOpen] = useState(false);
   const [saveTemplateOpen, setSaveTemplateOpen] = useState(false);
+  const tourSteps = useMemo(() => buildProjectWbsTour(t), [t]);
+  const { startTour } = useProductTour({
+    tourId: "project-wbs",
+    steps: tourSteps,
+    autoStart: false,
+  });
 
   const { data: tree = [], isLoading, isError, error, refetch } = useQuery({
     queryKey: ["wbs", projectId],
@@ -71,6 +80,7 @@ function ProjectWBSContent() {
       {scheduleStatus ? (
         <section
           data-testid="wbs-schedule-summary"
+          data-tour="project-wbs-summary"
           aria-label={t("schedule.wbsSummaryTitle")}
           className="mb-6 grid gap-3 sm:grid-cols-3"
         >
@@ -94,30 +104,36 @@ function ProjectWBSContent() {
           ))}
         </section>
       ) : null}
-      <PageHeader
-        title={t("pages.wbs.title")}
-        subtitle={!canEditWBS ? t("common.readOnly") : undefined}
-        actions={
-          canEditWBS ? (
-            <div className='flex flex-wrap gap-2'>
-              <Button
-                variant='secondary'
-                onClick={() => setSaveTemplateOpen(true)}
-              >
-                {t("wbs.saveAsTemplate")}
-              </Button>
-              <Button
-                variant='secondary'
-                onClick={() => setMspOpen(true)}
-                data-testid="msp-import-btn"
-              >
-                {t("wbs.importFromMsp")}
-              </Button>
+      <div data-tour="project-wbs-header">
+        <PageHeader
+          title={t("pages.wbs.title")}
+          subtitle={!canEditWBS ? t("common.readOnly") : undefined}
+          actions={
+            <div className='flex flex-wrap items-center gap-2'>
+              <ProductTourButton onClick={startTour} />
+              {canEditWBS ? (
+                <>
+                  <Button
+                    variant='secondary'
+                    onClick={() => setSaveTemplateOpen(true)}
+                  >
+                    {t("wbs.saveAsTemplate")}
+                  </Button>
+                  <Button
+                    variant='secondary'
+                    onClick={() => setMspOpen(true)}
+                    data-testid="msp-import-btn"
+                  >
+                    {t("wbs.importFromMsp")}
+                  </Button>
+                </>
+              ) : null}
             </div>
-          ) : undefined
-        }
-      />
+          }
+        />
+      </div>
 
+      <div data-tour="project-wbs-tree">
       {isLoading ? (
         <LoadingSkeleton rows={10} />
       ) : isError ? (
@@ -158,6 +174,7 @@ function ProjectWBSContent() {
           </div>
         </div>
       )}
+      </div>
 
       {canEditWBS ? (
         <>

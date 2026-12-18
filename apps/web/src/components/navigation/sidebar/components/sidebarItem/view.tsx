@@ -3,6 +3,10 @@ import { Link, useLocation } from "react-router";
 import { ChevronDown } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/app/lib/utils";
+import {
+  DELIVERY_INCOMPLETE_NAV_CLASS,
+  getRouteDeliveryStatus,
+} from "@/config/delivery-plan-pages";
 import { ICONS, type IconName } from "@/components/icons";
 import type { NavigationChildItem } from "@/types/navigation";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -55,11 +59,19 @@ export const SidebarItem = ({
   }, [pathname, sectionActive]);
 
   if (navigableChildren.length) {
+    const allChildrenIncomplete = navigableChildren.every(
+      (child) => getRouteDeliveryStatus(child.path).incomplete,
+    );
     return (
       <Collapsible id={`container-sidebarItem-${name}`} open={open} onOpenChange={setOpen}>
         <CollapsibleTrigger
           id={`button-sidebarExpand-${name}`}
-          className={cn(itemClass, sectionActive && "bg-sidebar-accent font-semibold text-sidebar-accent-foreground")}
+          data-delivery-status={allChildrenIncomplete ? "incomplete" : "complete"}
+          className={cn(
+            itemClass,
+            sectionActive && "bg-sidebar-accent font-semibold text-sidebar-accent-foreground",
+            allChildrenIncomplete && DELIVERY_INCOMPLETE_NAV_CLASS,
+          )}
           onKeyDown={(event) => {
             if (event.key === "Escape" && open) {
               event.stopPropagation();
@@ -73,30 +85,48 @@ export const SidebarItem = ({
         </CollapsibleTrigger>
         <CollapsibleContent id={`list-sidebarSubnav-${name}`}>
           <ul aria-label={label} className="ms-5 mt-1 flex flex-col gap-0.5 border-s border-sidebar-border ps-3">
-            {navigableChildren.map((child, index) => (
-              <li key={child.path}>
-                <Link
-                  id={`button-sidebarSubnav-${name}-${index}`}
-                  to={normalizePath(child.path)}
-                  aria-current={currentChild === child ? "page" : undefined}
-                  className={cn(itemClass, "text-[13px] font-normal", currentChild === child && activeClass)}
-                >
-                  {child.labelI18nKey ? t(child.labelI18nKey, { defaultValue: child.label }) : child.label}
-                </Link>
-              </li>
-            ))}
+            {navigableChildren.map((child, index) => {
+              const childDelivery = getRouteDeliveryStatus(child.path);
+              return (
+                <li key={child.path}>
+                  <Link
+                    id={`button-sidebarSubnav-${name}-${index}`}
+                    to={normalizePath(child.path)}
+                    aria-current={currentChild === child ? "page" : undefined}
+                    data-delivery-status={childDelivery.status}
+                    data-delivery-phases={childDelivery.phases.join(",") || undefined}
+                    className={cn(
+                      itemClass,
+                      "text-[13px] font-normal",
+                      currentChild === child && activeClass,
+                      childDelivery.incomplete && DELIVERY_INCOMPLETE_NAV_CLASS,
+                    )}
+                  >
+                    {child.labelI18nKey ? t(child.labelI18nKey, { defaultValue: child.label }) : child.label}
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </CollapsibleContent>
       </Collapsible>
     );
   }
 
+  const itemDelivery = getRouteDeliveryStatus(path);
+
   return (
     <div id={`container-sidebarItem-${name}`}>
       <Link
         id={`button-sidebarNav-${name}`}
         to={normalizePath(path)}
-        className={cn(itemClass, active && activeClass)}
+        data-delivery-status={itemDelivery.status}
+        data-delivery-phases={itemDelivery.phases.join(",") || undefined}
+        className={cn(
+          itemClass,
+          active && activeClass,
+          itemDelivery.incomplete && DELIVERY_INCOMPLETE_NAV_CLASS,
+        )}
         aria-current={active ? normalizePath(pathname) === normalizePath(path) ? "page" : "location" : undefined}
       >
         <Icon aria-hidden="true" className="size-5 shrink-0" />

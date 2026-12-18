@@ -169,11 +169,16 @@ class ProjectDetailSerializer(serializers.ModelSerializer):
     can_view_status_undo_history = serializers.SerializerMethodField()
     status_undo_remediation = serializers.SerializerMethodField()
     can_edit_progress_weights = serializers.SerializerMethodField()
+    has_kickoff_charter = serializers.SerializerMethodField()
 
     def get_can_edit_progress_weights(self, obj):
         from projects.progress_weights import can_edit_progress_weights
         request = self.context.get('request')
         return bool(request and can_edit_progress_weights(obj, request.user))
+
+    def get_has_kickoff_charter(self, obj):
+        from projects.models import ProjectKickoffCharter
+        return ProjectKickoffCharter.objects.filter(project_id=obj.pk).exists()
 
     def _undo_has(self, obj, permission):
         from permissions.project import member_has_codename
@@ -241,6 +246,7 @@ class ProjectDetailSerializer(serializers.ModelSerializer):
             'progress_time_weight_override',
             'progress_cost_weight_override',
             'can_edit_progress_weights',
+            'has_kickoff_charter',
             'created_at',
             'updated_at',
         ]

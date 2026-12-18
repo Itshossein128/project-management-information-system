@@ -31,6 +31,33 @@ const TOURS = [
   { id: "project-contracts", path: "contracts" },
   { id: "project-contract-detail", path: "contracts/mock-contract-id" },
   { id: "project-ipc-detail", path: "ipcs/mock-ipc-id" },
+  { id: "project-overview", path: "overview" },
+  { id: "project-wbs", path: "wbs" },
+  { id: "project-activities", path: "activities" },
+  { id: "project-schedule-gantt", path: "schedule/gantt" },
+  { id: "project-settings", path: "settings" },
+  { id: "project-members", path: "settings/members" },
+  { id: "access-history", path: "settings/access-history" },
+  { id: "project-execution-locations", path: "execution-locations" },
+  { id: "project-weather", path: "weather" },
+  { id: "project-barriers", path: "barriers" },
+  { id: "project-subcontractors", path: "subcontractors" },
+  { id: "project-subcontractor-detail", path: "subcontractors/mock-sub-id" },
+  { id: "project-data-hub", path: "" },
+  { id: "business-users", path: "users" },
+  { id: "business-job-positions", path: "job-positions" },
+] as const;
+
+const GLOBAL_TOURS = [
+  { id: "delivery-plan", path: "/delivery-plan" },
+  { id: "project-list", path: "/projects" },
+  { id: "project-create-wizard", path: "/projects/new" },
+  { id: "hr-hub", path: "/hr" },
+  { id: "hr-users", path: "/hr/users" },
+  { id: "hr-job-positions", path: "/hr/job-positions" },
+  { id: "settings-roles", path: "/settings/roles" },
+  { id: "settings-org-refs", path: "/settings/org-refs" },
+  { id: "settings-templates", path: "/settings/templates" },
 ] as const;
 
 /** An untranslated step renders the raw i18n key instead of a sentence. */
@@ -99,11 +126,38 @@ test.describe("Product tours", () => {
         }),
       });
     });
+
+    await page.route(/\/api\/v1\/projects\/[^\/]+\/subcontractors\/mock-sub-id\//, async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          id: "mock-sub-id",
+          company_name: "Acme Subcontractor",
+          discipline: "Civil",
+          status: "active",
+          risk_flag: false,
+          risk_reasons: [],
+          performance_history: [],
+          warnings: [],
+          recent_activities: [],
+          financial_status: {
+            contract_amount: 0,
+            total_invoiced: 0,
+            total_paid: 0,
+            outstanding: 0,
+            advance_paid: 0,
+            advance_recovered: 0,
+          },
+        }),
+      });
+    });
   });
 
-  async function openTour(page: Page, tour: (typeof TOURS)[number]) {
+  async function openTour(page: Page, tour: { id: string; path: string }, isGlobal = false) {
     await markToursSeen(page, tour.id);
-    await page.goto(`${projectBase}/${tour.path}`);
+    const url = isGlobal ? tour.path : tour.path ? `${projectBase}/${tour.path}` : projectBase;
+    await page.goto(url);
     await startTourFromButton(page);
   }
 
@@ -135,6 +189,24 @@ test.describe("Product tours", () => {
       expect(new Set(targets).size, `duplicate anchors: ${targets.join(", ")}`).toBe(targets.length);
       const titles = steps.map((s) => s.title);
       expect(new Set(titles).size, `duplicate titles: ${titles.join(", ")}`).toBe(titles.length);
+    });
+  }
+
+  for (const tour of GLOBAL_TOURS) {
+    test(`${tour.id} global tour plays through every step with translated copy`, async ({ page }) => {
+      await openTour(page, tour, true);
+      const steps = await walkTourToEnd(page);
+
+      expect(steps.length).toBeGreaterThan(0);
+      for (const step of steps) {
+        expect(step.title, `step ${step.index} title`).not.toBe("");
+        expect(step.description, `step ${step.index} description`).not.toBe("");
+        expect(step.title, `step ${step.index} title is untranslated`).not.toMatch(RAW_I18N_KEY);
+        expect(step.description, `step ${step.index} description is untranslated`).not.toMatch(
+          RAW_I18N_KEY,
+        );
+        expect(step.target, `step ${step.index} highlighted no data-tour element`).not.toBeNull();
+      }
     });
   }
 

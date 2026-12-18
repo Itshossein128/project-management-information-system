@@ -16,6 +16,9 @@ import {
 } from "@/components/form";
 import { DataTable, ExcelImportModal, useGridState } from "@/components/grid";
 import { CreateHrUserModal } from "@/components/hr/create-hr-user-modal";
+import { ProductTourButton } from "@/components/tour/ProductTourButton";
+import { useProductTour } from "@/components/tour/useProductTour";
+import { buildHrUsersTour } from "@/components/tour/completed-tours";
 import { ROLES } from "@/config/roles";
 import type { ColumnDef } from "@tanstack/react-table";
 import { useEffect, useMemo, useState } from "react";
@@ -50,6 +53,12 @@ export default function HrUsersPage() {
   const navigate = useNavigate();
   const { isAuthenticated, isLoading, hasRole, user } = useAuth();
   const canAccess = hasRole(ROLES.HR) || hasRole(ROLES.ADMIN) || Boolean(user?.is_superuser);
+  const tourSteps = useMemo(() => buildHrUsersTour(t), [t]);
+  const { startTour } = useProductTour({
+    tourId: "hr-users",
+    steps: tourSteps,
+    autoStart: false,
+  });
 
   const [createOpen, setCreateOpen] = useState(false);
   const createUser = useCreateHrUser();
@@ -351,12 +360,17 @@ export default function HrUsersPage() {
           {t("common.back")}
         </Button>
       </div>
-      <h1 className='mb-1 text-xl font-semibold' id='text-hrUsersPageTitle'>
-        {t("hrUsers.title")}
-      </h1>
-      <p className='mb-6 text-muted-foreground' id='text-hrUsersPageSubtitle'>
-        {t("hrUsers.subtitle")}
-      </p>
+      <div className='mb-6 flex flex-wrap items-start justify-between gap-3' data-tour="hr-users-header">
+        <div>
+          <h1 className='mb-1 text-xl font-semibold' id='text-hrUsersPageTitle'>
+            {t("hrUsers.title")}
+          </h1>
+          <p className='text-muted-foreground' id='text-hrUsersPageSubtitle'>
+            {t("hrUsers.subtitle")}
+          </p>
+        </div>
+        <ProductTourButton onClick={startTour} />
+      </div>
 
       <Card id='container-hrUsersCard'>
         <CardHeader className='flex flex-col gap-3 space-y-0 pb-2 sm:flex-row sm:items-center sm:justify-between'>
@@ -368,6 +382,7 @@ export default function HrUsersPage() {
           </CardTitle>
           <div
             id='container-hrUsersHeaderActions'
+            data-tour="hr-users-actions"
             className='flex w-full flex-wrap items-center gap-2 sm:w-auto sm:justify-end'
           >
             {loading && (
@@ -404,6 +419,7 @@ export default function HrUsersPage() {
             </p>
           )}
 
+          <div data-tour="hr-users-table">
           <DataTable
             name='hrUsers'
             columns={columns}
@@ -422,6 +438,7 @@ export default function HrUsersPage() {
             totalCount={count}
             isLoading={loading}
           />
+          </div>
 
         </CardContent>
       </Card>

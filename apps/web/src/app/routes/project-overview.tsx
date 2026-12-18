@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   ArrowUpRight,
@@ -24,6 +24,11 @@ import { warmProjectCache } from "@/app/lib/offlineCache";
 import { isOfflineDBAvailable } from "@/app/lib/offlineDB";
 import { useToast } from "@/components/ui/toast";
 import { PATHS } from "@/app/routeVars";
+import { cn } from "@/app/lib/utils";
+import {
+  DELIVERY_INCOMPLETE_NAV_CLASS,
+  getRouteDeliveryStatus,
+} from "@/config/delivery-plan-pages";
 import {
   Badge,
   projectStatusBadge,
@@ -43,6 +48,9 @@ import { ProjectArchiveRestoreDialog } from "@/components/projects/ProjectArchiv
 import { ProjectStatusUndoHistory } from "@/components/projects/ProjectStatusUndoHistory";
 import { ProjectStatusUndoSection } from "@/components/projects/ProjectStatusUndoDialog";
 import { ProjectLifecycleBar } from "@/components/projects/ProjectLifecycleBar";
+import { ProductTourButton } from "@/components/tour/ProductTourButton";
+import { useProductTour } from "@/components/tour/useProductTour";
+import { buildProjectOverviewTour } from "@/components/tour/completed-tours";
 
 function getInitials(name?: string | null): string {
   const clean = (name ?? "").trim();
@@ -60,6 +68,12 @@ function OverviewContent() {
   const isOnline = useOnlineStatus();
   const toast = useToast();
   const warmedRef = useRef(false);
+  const tourSteps = useMemo(() => buildProjectOverviewTour(t), [t]);
+  const { startTour } = useProductTour({
+    tourId: "project-overview",
+    steps: tourSteps,
+    autoStart: false,
+  });
   const canViewDashboard = has("view_dashboard");
   const canViewCost = has("view_costs") || canViewDashboard;
   const canViewCash = has("view_cashflow") || canViewDashboard;
@@ -167,7 +181,7 @@ function OverviewContent() {
         ]}
       />
 
-      <header className="mb-5 flex flex-wrap items-start justify-between gap-4">
+      <header data-tour="project-overview-header" className="mb-5 flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0 space-y-1.5">
           <div className="flex flex-wrap items-center gap-2.5">
             <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-[1.75rem]">
@@ -187,6 +201,7 @@ function OverviewContent() {
           ) : null}
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <ProductTourButton onClick={startTour} />
           <Link
             to={`/${PATHS.PROJECT}/${projectId}/${PATHS.PROJECT_SETTINGS}/${PATHS.PROJECT_MEMBERS}`}
             className={buttonVariants({
@@ -222,7 +237,7 @@ function OverviewContent() {
         ) : null
       ) : null}
 
-      <div className="mb-6 grid grid-cols-1 gap-4 xl:grid-cols-[2fr_1fr]">
+      <div data-tour="project-overview-summary" className="mb-6 grid grid-cols-1 gap-4 xl:grid-cols-[2fr_1fr]">
         <section className="velora-surface p-5 sm:p-6">
           <dl className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
             <div className="space-y-1">
@@ -341,16 +356,23 @@ function OverviewContent() {
         </section>
       </div>
 
-      <section className="mb-6">
+      <section data-tour="project-overview-modules" className="mb-6">
         <h2 className="text-section-title mb-3">{t("project.modules")}</h2>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {MODULES.map((mod) => {
             const Icon = mod.icon;
+            const href = mod.href(projectId);
+            const delivery = getRouteDeliveryStatus(href);
             return (
               <Link
                 key={mod.key}
-                to={mod.href(projectId)}
-                className="velora-surface group flex items-center justify-between gap-3 p-4 transition-[border-color,box-shadow,transform] duration-150 hover:-translate-y-0.5 hover:border-brand-300/80 hover:shadow-md dark:hover:border-brand-700/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                to={href}
+                data-delivery-status={delivery.status}
+                data-delivery-phases={delivery.phases.join(",") || undefined}
+                className={cn(
+                  "velora-surface group flex items-center justify-between gap-3 p-4 transition-[border-color,box-shadow,transform] duration-150 hover:-translate-y-0.5 hover:border-brand-300/80 hover:shadow-md dark:hover:border-brand-700/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                  delivery.incomplete && DELIVERY_INCOMPLETE_NAV_CLASS,
+                )}
               >
                 <div className="flex min-w-0 items-center gap-3">
                   <span
@@ -372,7 +394,9 @@ function OverviewContent() {
         </div>
       </section>
 
-      <KickoffCharterPanel projectId={projectId} />
+      <div data-tour="project-overview-charter">
+        <KickoffCharterPanel projectId={projectId} />
+      </div>
 
       {showHistoryRow ? (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">

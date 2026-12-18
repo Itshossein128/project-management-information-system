@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
 import { ProjectProvider, useProject } from "@/app/contexts/project-context";
@@ -9,11 +10,20 @@ import {
 } from "@/components/layout/page-header";
 import { NotFoundState } from "@/components/layout/empty-state";
 import { WeatherLogGrid } from "@/components/weather/weather-log-grid";
+import { ProductTourButton } from "@/components/tour/ProductTourButton";
+import { useProductTour } from "@/components/tour/useProductTour";
+import { buildProjectWeatherTour } from "@/components/tour/completed-tours";
 
 function WeatherPageContent() {
   const { t } = useTranslation();
 
   const { projectId, project, isLoading } = useProject();
+  const tourSteps = useMemo(() => buildProjectWeatherTour(t), [t]);
+  const { startTour } = useProductTour({
+    tourId: "project-weather",
+    steps: tourSteps,
+    autoStart: false,
+  });
 
   if (isLoading) return <LoadingSkeleton rows={6} />;
   if (!project) return <NotFoundState title={t("common.projectNotFound")} />;
@@ -30,11 +40,16 @@ function WeatherPageContent() {
           { label: "وضعیت جوی" },
         ]}
       />
-      <PageHeader
-        title={t("pages.weather.title")}
-        subtitle={t("pages.weather.subtitle")}
-      />
-      <WeatherLogGrid projectId={projectId} />
+      <div data-tour="project-weather-header">
+        <PageHeader
+          title={t("pages.weather.title")}
+          subtitle={t("pages.weather.subtitle")}
+          actions={<ProductTourButton onClick={startTour} />}
+        />
+      </div>
+      <div data-tour="project-weather-grid">
+        <WeatherLogGrid projectId={projectId} />
+      </div>
     </>
   );
 }

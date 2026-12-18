@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Users } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { useAuth } from "@/app/contexts/auth-context";
 import { ProjectProvider, usePermission, useProject } from "@/app/contexts/project-context";
@@ -30,6 +30,9 @@ import {
 import { Drawer } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/sprint-button";
 import { useToast } from "@/components/ui/toast";
+import { ProductTourButton } from "@/components/tour/ProductTourButton";
+import { useProductTour } from "@/components/tour/useProductTour";
+import { buildProjectSubcontractorsTour } from "@/components/tour/completed-tours";
 
 const emptyForm = (): SubcontractorFormValue => ({
   company_name: "",
@@ -47,6 +50,12 @@ function SubcontractorsContent() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const toast = useToast();
+  const tourSteps = useMemo(() => buildProjectSubcontractorsTour(t), [t]);
+  const { startTour } = useProductTour({
+    tourId: "project-subcontractors",
+    steps: tourSteps,
+    autoStart: false,
+  });
   const { has, effective } = usePermission(projectId);
   const canView = has("view_contracts");
   const canEdit = effective.edit_contracts === true;
@@ -141,36 +150,39 @@ function SubcontractorsContent() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title={t("pages.subcontractors.title")}
-        subtitle={project.project_name}
-        actions={
-          <div className="flex flex-wrap gap-2">
-            {canExport ? (
-              <Button
-                variant="secondary"
-                data-testid="export-subcontractor-list"
-                disabled={isFetching || isError || downloading || !data}
-                onClick={() => void download()}
-              >
-                {t("pages.subcontractors.exportList")}
-              </Button>
-            ) : null}
-            {canEdit ? (
-              <Button
-                variant="primary"
-                onClick={() => {
-                  createMut.reset();
-                  setForm(emptyForm());
-                  setDrawerOpen(true);
-                }}
-              >
-                {t("pages.subcontractors.add")}
-              </Button>
-            ) : null}
-          </div>
-        }
-      />
+      <div data-tour="subcontractors-header">
+        <PageHeader
+          title={t("pages.subcontractors.title")}
+          subtitle={project.project_name}
+          actions={
+            <div className="flex flex-wrap items-center gap-2">
+              <ProductTourButton onClick={startTour} />
+              {canExport ? (
+                <Button
+                  variant="secondary"
+                  data-testid="export-subcontractor-list"
+                  disabled={isFetching || isError || downloading || !data}
+                  onClick={() => void download()}
+                >
+                  {t("pages.subcontractors.exportList")}
+                </Button>
+              ) : null}
+              {canEdit ? (
+                <Button
+                  variant="primary"
+                  onClick={() => {
+                    createMut.reset();
+                    setForm(emptyForm());
+                    setDrawerOpen(true);
+                  }}
+                >
+                  {t("pages.subcontractors.add")}
+                </Button>
+              ) : null}
+            </div>
+          }
+        />
+      </div>
 
       {atRisk > 0 ? (
         <div className="rounded-lg border border-warning-300 bg-warning-50 p-4 text-warning-900">
@@ -180,14 +192,14 @@ function SubcontractorsContent() {
         </div>
       ) : null}
 
-      <div className="grid gap-4 md:grid-cols-4">
+      <div data-tour="subcontractors-kpi" className="grid gap-4 md:grid-cols-4">
         <div className="rounded-lg border p-4"><p className="text-sm text-muted-foreground">{t("pages.subcontractors.resultCount", { count })}</p><p className="text-xl font-semibold" data-testid="subcontractor-count">{data ? count : "—"}</p></div>
         <div className="rounded-lg border p-4"><p className="text-sm text-muted-foreground">{t("pages.subcontractors.statusActive")}</p><p className="text-xl font-semibold text-success-600">{active}</p></div>
         <div className="rounded-lg border p-4"><p className="text-sm text-muted-foreground">{t("pages.subcontractors.atRisk")}</p><p className="text-xl font-semibold text-danger-600">{atRisk}</p></div>
         <div className="rounded-lg border p-4"><p className="text-sm text-muted-foreground">{t("pages.subcontractors.statusSuspended")}</p><p className="text-xl font-semibold text-warning-600">{suspended}</p></div>
       </div>
 
-      <div className="flex flex-wrap items-end gap-3">
+      <div data-tour="subcontractors-filters" className="flex flex-wrap items-end gap-3">
         <Field name="q" label={t("pages.subcontractors.search")} htmlFor="subcontractor-search" helpText={canContacts ? t("pages.subcontractors.searchCompanyOrContact") : t("pages.subcontractors.searchCompany")}>
           {() => (
             <Input
@@ -232,6 +244,7 @@ function SubcontractorsContent() {
         ) : null}
       </div>
 
+      <div data-tour="subcontractors-table">
       {loading ? (
         <LoadingSkeleton rows={4} />
       ) : isError ? (
@@ -305,6 +318,7 @@ function SubcontractorsContent() {
           </table>
         </div>
       )}
+      </div>
 
       <Drawer
         isOpen={drawerOpen}

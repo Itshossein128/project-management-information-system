@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/app/contexts/auth-context";
 import { ROLES } from "@/config/roles";
@@ -19,9 +19,18 @@ import { Button } from "@/components/ui/sprint-button";
 import { Input } from "@/components/form";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/components/ui/toast";
+import { ProductTourButton } from "@/components/tour/ProductTourButton";
+import { useProductTour } from "@/components/tour/useProductTour";
+import { buildSettingsOrgRefsTour } from "@/components/tour/completed-tours";
 
 export default function SettingsOrgRefsPage() {
   const { t, i18n } = useTranslation();
+  const tourSteps = useMemo(() => buildSettingsOrgRefsTour(t), [t]);
+  const { startTour } = useProductTour({
+    tourId: "settings-org-refs",
+    steps: tourSteps,
+    autoStart: false,
+  });
   const { user, hasRole } = useAuth();
   const canManage =
     Boolean(user?.is_superuser) ||
@@ -122,6 +131,7 @@ export default function SettingsOrgRefsPage() {
       />
       <PageHeader
         title={t("centralData.orgRefs", "مراجع سازمانی")}
+        actions={<ProductTourButton onClick={startTour} />}
         subtitle={
           canManage
             ? t(
@@ -135,7 +145,7 @@ export default function SettingsOrgRefsPage() {
         }
       />
 
-      <section className="mb-10 space-y-4">
+      <section className="mb-10 space-y-4" data-tour="org-refs-units">
         <h2 className="text-base font-semibold">
           {t("centralData.organizationUnits", "واحدهای سازمانی")}
         </h2>
@@ -195,7 +205,7 @@ export default function SettingsOrgRefsPage() {
         )}
       </section>
 
-      <section className="space-y-4">
+      <section className="space-y-4" data-tour="org-refs-contract-types">
         <h2 className="text-base font-semibold">
           {t("centralData.contractTypes", "انواع قرارداد")}
         </h2>
@@ -268,7 +278,7 @@ export default function SettingsOrgRefsPage() {
         )}
       </section>
 
-      <section id="measurement-units" className="mt-10 space-y-4">
+      <section id="measurement-units" data-tour="org-refs-measures" className="mt-10 space-y-4">
         <h2 className="text-base font-semibold">
           {t("centralData.measurementUnits", "واحدهای اندازه‌گیری")}
         </h2>

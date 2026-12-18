@@ -1,7 +1,11 @@
 import { useMemo, useState } from "react";
 import { CalendarDays, CheckCircle2, Circle, ListChecks, Search } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Input } from "@/components/ui/input";
 import { deliveryPlan } from "@/app/data/delivery-plan";
+import { ProductTourButton } from "@/components/tour/ProductTourButton";
+import { useProductTour } from "@/components/tour/useProductTour";
+import { buildDeliveryPlanTour } from "@/components/tour/completed-tours";
 
 export function meta() {
   return [{ title: "برنامه تحویل ولورا" }, { name: "robots", content: "noindex, nofollow" }];
@@ -14,8 +18,15 @@ const number = (value: number) => value.toLocaleString("fa-IR");
 type Filter = "all" | "implemented" | "remaining";
 
 export default function DeliveryPlanPage() {
+  const { t } = useTranslation();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
+  const tourSteps = useMemo(() => buildDeliveryPlanTour(t), [t]);
+  const { startTour } = useProductTour({
+    tourId: "delivery-plan",
+    steps: tourSteps,
+    autoStart: false,
+  });
   const phases = useMemo(() => {
     const term = query.trim().replace(/ي/g, "ی").replace(/ك/g, "ک").toLocaleLowerCase("fa");
     return deliveryPlan.phases.map((phase) => ({
@@ -29,11 +40,16 @@ export default function DeliveryPlanPage() {
 
   return (
     <div id="delivery-plan-page" dir="rtl" className="mx-auto w-full max-w-6xl space-y-7 p-4 text-start sm:p-6 lg:p-8 print:p-0">
-      <header className="space-y-3 border-b border-border pb-6">
-        <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-          <ListChecks className="size-4" aria-hidden="true" />
-          <span>مراحل تحویل سامانه</span>
-          <span className="rounded-full bg-primary/10 px-3 py-1 font-medium text-primary">سناریوی کمینه</span>
+      <header data-tour="delivery-plan-header" className="space-y-3 border-b border-border pb-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+            <ListChecks className="size-4" aria-hidden="true" />
+            <span>مراحل تحویل سامانه</span>
+            <span className="rounded-full bg-primary/10 px-3 py-1 font-medium text-primary">سناریوی کمینه</span>
+          </div>
+          <div className="print:hidden">
+            <ProductTourButton onClick={startTour} />
+          </div>
         </div>
         <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">برنامه تحویل ولورا</h1>
         <p className="max-w-3xl text-sm leading-7 text-muted-foreground">موارد تکمیل‌شده برای بررسی آماده‌اند. اگر در موردی که تکمیل شده مشکلی دیدید، به مسئول پروژه اطلاع دهید. موارد باقی‌مانده هنوز در دست اجرا هستند.</p>
@@ -44,13 +60,13 @@ export default function DeliveryPlanPage() {
         <p className="text-xs leading-6 text-muted-foreground">آخرین ثبت وضعیت: {formatDate(deliveryPlan.updatedAt)}. تاریخ‌ها مربوط به برنامه مبنا هستند و تکمیل هر مرحله به تأیید خروجی‌های آن وابسته است.</p>
       </header>
 
-      <section aria-label="خلاصه مراحل تحویل" className="grid grid-cols-3 divide-x divide-x-reverse divide-border rounded-xl border border-border bg-card py-4">
+      <section data-tour="delivery-plan-summary" aria-label="خلاصه مراحل تحویل" className="grid grid-cols-3 divide-x divide-x-reverse divide-border rounded-xl border border-border bg-card py-4">
         {[[deliveryPlan.phases.length, "مرحله تحویل"], [implemented, "قابلیت پیاده‌سازی‌شده"], [tasks.length - implemented, "کار نیازمند تکمیل"]].map(([count, label]) => (
           <div key={label} className="px-2 text-center sm:px-5"><div className="text-2xl font-semibold tabular-nums">{number(count as number)}</div><div className="mt-1 text-xs leading-6 text-muted-foreground sm:text-sm">{label}</div></div>
         ))}
       </section>
 
-      <section aria-label="جست‌وجو و نمایش کارها" className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between print:hidden">
+      <section data-tour="delivery-plan-filters" aria-label="جست‌وجو و نمایش کارها" className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between print:hidden">
         <div className="relative w-full sm:max-w-sm">
           <label htmlFor="delivery-task-search" className="sr-only">جست‌وجوی مرحله یا ریزکار</label>
           <Search className="pointer-events-none absolute right-3 top-3 size-4 text-muted-foreground" aria-hidden="true" />
@@ -64,7 +80,7 @@ export default function DeliveryPlanPage() {
       </section>
       <p className="text-xs leading-6 text-muted-foreground">«پیاده‌سازی‌شده» نشان‌دهنده قابلیت موجود است؛ تأیید نهایی هر مرحله به بررسی خروجی‌ها و تکمیل موارد باز آن وابسته است.</p>
 
-      <div className="space-y-5" aria-live="polite">
+      <div data-tour="delivery-plan-phases" className="space-y-5" aria-live="polite">
         {phases.map((phase) => (
           <section key={phase.id} id={`delivery-${phase.id.replaceAll('.', '-')}`} aria-labelledby={`phase-title-${phase.id}`} className="overflow-hidden rounded-xl border border-border bg-card print:break-inside-avoid">
             <header className="space-y-3 border-b border-border bg-muted/30 p-4 sm:p-5">

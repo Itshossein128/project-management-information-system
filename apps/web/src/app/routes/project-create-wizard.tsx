@@ -35,6 +35,9 @@ import { JalaliDatePicker } from "@/components/form/JalaliDatePicker";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { LayoutTemplate, Check, Building2, CalendarDays, Users } from "lucide-react";
+import { ProductTourButton } from "@/components/tour/ProductTourButton";
+import { useProductTour } from "@/components/tour/useProductTour";
+import { buildProjectCreateWizardTour } from "@/components/tour/completed-tours";
 
 interface DraftMember {
   user?: UserLookupResult;
@@ -56,6 +59,12 @@ export default function ProjectCreateWizardPage() {
   const navigate = useNavigate();
   const toast = useToast();
   const [step, setStep] = useState(1);
+  const tourSteps = useMemo(() => buildProjectCreateWizardTour(t), [t]);
+  const { startTour } = useProductTour({
+    tourId: "project-create-wizard",
+    steps: tourSteps,
+    autoStart: false,
+  });
   const [codeEdited, setCodeEdited] = useState(false);
   const [searched, setSearched] = useState(false);
 
@@ -242,15 +251,18 @@ export default function ProjectCreateWizardPage() {
           { label: t("projectWizard.breadcrumb") },
         ]}
       />
-      <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
+      <div className="mb-7 flex flex-wrap items-end justify-between gap-3" data-tour="project-wizard-header">
         <div>
           <PageHeader title={t("projectWizard.title")} />
           <p className="mt-1 text-sm leading-6 text-muted-foreground">{t("projectWizard.subtitle")}</p>
         </div>
-        <span className="rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">{t("projectWizard.stepProgress", { step, total: 3 })}</span>
+        <div className="flex flex-wrap items-center gap-2">
+          <ProductTourButton onClick={startTour} />
+          <span className="rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">{t("projectWizard.stepProgress", { step, total: 3 })}</span>
+        </div>
       </div>
 
-      <nav aria-label={t("projectWizard.title")} className="mb-6 grid grid-cols-3 gap-2 sm:gap-3">
+      <nav aria-label={t("projectWizard.title")} data-tour="project-wizard-stepper" className="mb-6 grid grid-cols-3 gap-2 sm:gap-3">
         {steps.map((label, i) => {
           const Icon = [Building2, CalendarDays, Users][i];
           const active = step === i + 1;
@@ -266,6 +278,7 @@ export default function ProjectCreateWizardPage() {
         })}
       </nav>
 
+      <div data-tour="project-wizard-form">
       {step === 1 && (
         <div className="space-y-5">
           <section className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-7">
@@ -632,6 +645,7 @@ export default function ProjectCreateWizardPage() {
           </div>
         </div>
       )}
+      </div>
     </main>
   );
 }

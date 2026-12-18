@@ -18,6 +18,9 @@ import {
   Label,
 } from "@/components/form";
 import { DataTable, useGridState } from "@/components/grid";
+import { ProductTourButton } from "@/components/tour/ProductTourButton";
+import { useProductTour } from "@/components/tour/useProductTour";
+import { buildBusinessJobPositionsTour } from "@/components/tour/completed-tours";
 import type { ColumnDef } from "@tanstack/react-table";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -34,6 +37,12 @@ export default function BusinessJobPositionsPage() {
   const { businessId } = useParams();
   const navigate = useNavigate();
   const { isAuthenticated, isLoading } = useAuth();
+  const tourSteps = useMemo(() => buildBusinessJobPositionsTour(t), [t]);
+  const { startTour } = useProductTour({
+    tourId: "business-job-positions",
+    steps: tourSteps,
+    autoStart: false,
+  });
 
   const [business, setBusiness] = useState<BusinessDetail | null>(null);
   const [businessError, setBusinessError] = useState<string | null>(null);
@@ -234,7 +243,7 @@ export default function BusinessJobPositionsPage() {
       className='page-shell'
       id='container-businessJobPositionsPage'
     >
-      <header className='page-route-header'>
+      <header className='page-route-header' data-tour="business-job-positions-header">
         <div className='page-route-header-inner'>
           <div className='page-route-header-title'>
             <Button
@@ -254,6 +263,7 @@ export default function BusinessJobPositionsPage() {
             </h1>
           </div>
           <div className='page-route-header-actions'>
+            <ProductTourButton onClick={startTour} />
             <Button
               id='button-toggleJobPositionForm'
               type='button'
@@ -427,6 +437,7 @@ export default function BusinessJobPositionsPage() {
           )}
         </div>
 
+        <div data-tour="business-job-positions-table">
         <DataTable
           name='businessJobPositions'
           columns={columns}
@@ -443,6 +454,7 @@ export default function BusinessJobPositionsPage() {
           totalCount={count}
           isLoading={loadingJobs}
         />
+        </div>
       </main>
     </div>
   );

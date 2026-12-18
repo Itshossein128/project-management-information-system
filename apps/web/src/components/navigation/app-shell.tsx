@@ -1,6 +1,10 @@
 import { useShellStore } from "@/app/store/shellStore";
 import { cn } from "@/app/lib/utils";
 import { isRTL } from "@/app/lib/i18n";
+import {
+  DELIVERY_INCOMPLETE_PAGE_CLASS,
+  getRouteDeliveryStatus,
+} from "@/config/delivery-plan-pages";
 import { AppShellHeader } from "@/components/navigation/app-shell-header";
 import { Sidebar } from "@/components/navigation/sidebar";
 import { ProjectNavigation } from "@/components/navigation/project-navigation";
@@ -27,6 +31,7 @@ export function AppShell() {
   const closeMobileNav = useShellStore((s) => s.closeMobileNav);
   const rtl = isRTL();
   const desktop = useSyncExternalStore(subscribeDesktop, desktopSnapshot, serverDesktopSnapshot);
+  const routeDelivery = getRouteDeliveryStatus(location.pathname);
 
   useAutoSync();
 
@@ -79,7 +84,15 @@ export function AppShell() {
           className="app-aurora min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain [scrollbar-gutter:stable]"
         >
           <ProjectNavigation />
-          <div key={location.pathname} className="page-enter">
+          <div
+            key={location.pathname}
+            data-delivery-status={routeDelivery.status}
+            data-delivery-phases={routeDelivery.phases.join(",") || undefined}
+            className={cn(
+              "page-enter",
+              routeDelivery.incomplete && DELIVERY_INCOMPLETE_PAGE_CLASS,
+            )}
+          >
             <Outlet />
           </div>
         </main>

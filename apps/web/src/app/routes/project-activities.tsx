@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
 import { ProjectProvider, useProject } from "@/app/contexts/project-context";
@@ -8,11 +9,20 @@ import { NotFoundState } from "@/components/layout/empty-state";
 import { QueryErrorState } from "@/components/layout/query-error-state";
 import { WorkingCalendarPanel } from "@/components/schedule/WorkingCalendarPanel";
 import { WbsEmptyBanner } from "@/components/wbs/wbs-empty-banner";
+import { ProductTourButton } from "@/components/tour/ProductTourButton";
+import { useProductTour } from "@/components/tour/useProductTour";
+import { buildProjectActivitiesTour } from "@/components/tour/completed-tours";
 
 function ActivitiesPageContent() {
   const { t } = useTranslation();
 
   const { projectId, project, isLoading, isError, error, refetch } = useProject();
+  const tourSteps = useMemo(() => buildProjectActivitiesTour(t), [t]);
+  const { startTour } = useProductTour({
+    tourId: "project-activities",
+    steps: tourSteps,
+    autoStart: false,
+  });
 
   if (isLoading) return <LoadingSkeleton rows={6} />;
   if (isError) return <QueryErrorState error={error} onRetry={refetch} />;
@@ -30,17 +40,22 @@ function ActivitiesPageContent() {
           { label: t("nav.projectActivities") },
         ]}
       />
-      <PageHeader
-        title={t("pages.activities.title")}
-        subtitle={t("pages.activities.subtitle")}
-      />
+      <div data-tour="project-activities-header">
+        <PageHeader
+          title={t("pages.activities.title")}
+          subtitle={t("pages.activities.subtitle")}
+          actions={<ProductTourButton onClick={startTour} />}
+        />
+      </div>
       <div className="mb-4">
         <WbsEmptyBanner projectId={projectId} />
       </div>
-      <div className="mb-6">
+      <div className="mb-6" data-tour="project-activities-calendar">
         <WorkingCalendarPanel projectId={projectId} />
       </div>
-      <ActivitiesGrid projectId={projectId} />
+      <div data-tour="project-activities-grid">
+        <ActivitiesGrid projectId={projectId} />
+      </div>
     </>
   );
 }

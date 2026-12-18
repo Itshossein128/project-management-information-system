@@ -313,6 +313,12 @@
   --sidebar-accent-foreground: var(--palette-brand-900);
   --sidebar-border: var(--palette-neutral-200);
   --sidebar-ring: var(--palette-brand-400);
+
+  --delivery-incomplete-opacity: 0.58;
+  --delivery-incomplete-hover-opacity: 0.8;
+  --delivery-incomplete-page-opacity: 0.72;
+  --delivery-incomplete-surface: color-mix(in oklch, var(--muted) 55%, transparent);
+  --delivery-incomplete-border: color-mix(in oklch, var(--muted-foreground) 32%, transparent);
 }
 
 /* -------------------------------------------------
@@ -377,6 +383,12 @@
   --sidebar-accent-foreground: var(--palette-neutral-100);
   --sidebar-border: oklch(1 0 0 / 0.1);
   --sidebar-ring: var(--palette-brand-400);
+
+  --delivery-incomplete-opacity: 0.54;
+  --delivery-incomplete-hover-opacity: 0.78;
+  --delivery-incomplete-page-opacity: 0.7;
+  --delivery-incomplete-surface: color-mix(in oklch, var(--muted) 45%, transparent);
+  --delivery-incomplete-border: color-mix(in oklch, var(--muted-foreground) 36%, transparent);
 }
 
 .dark .card-interactive:hover {
@@ -743,6 +755,58 @@
 
 button {
   cursor: pointer;
+}
+
+/* -------------------------------------------------
+   DELIVERY-PLAN INCOMPLETE PAGES (VISUAL DISABLED STYLE)
+   Routes with remaining delivery-plan tasks remain interactive
+   for review and testing, while displaying a distinct muted/disabled style.
+-------------------------------------------------- */
+.delivery-nav-incomplete {
+  opacity: var(--delivery-incomplete-opacity);
+  color: var(--muted-foreground);
+  background-color: var(--delivery-incomplete-surface);
+  border: 1px dashed var(--delivery-incomplete-border);
+  filter: grayscale(0.65);
+  transition:
+    opacity var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard);
+}
+
+.delivery-nav-incomplete:where(:hover, :focus-visible) {
+  opacity: var(--delivery-incomplete-hover-opacity);
+  color: var(--muted-foreground);
+  transform: none;
+}
+
+.delivery-nav-incomplete:hover:not(:focus-visible) {
+  box-shadow: none;
+}
+
+.delivery-nav-incomplete:is([aria-current="page"], [aria-current="location"]) {
+  opacity: var(--delivery-incomplete-hover-opacity);
+  background-color: var(--muted);
+  color: var(--muted-foreground);
+  border-color: var(--delivery-incomplete-border);
+}
+
+.delivery-page-incomplete {
+  min-block-size: 100%;
+  opacity: var(--delivery-incomplete-page-opacity);
+  background-color: var(--delivery-incomplete-surface);
+  box-shadow: inset 0 3px 0 0 var(--delivery-incomplete-border);
+  filter: grayscale(0.55) saturate(0.45);
+}
+
+@media (forced-colors: active) {
+  .delivery-nav-incomplete,
+  .delivery-page-incomplete {
+    opacity: 1;
+    filter: none;
+    color: GrayText;
+    border-style: dashed;
+  }
 }
 
 /* driver.js popovers use `all: unset` plus a Helvetica stack, so they skip app fonts. */

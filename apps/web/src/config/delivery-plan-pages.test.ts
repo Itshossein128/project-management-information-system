@@ -1,0 +1,166 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { deliveryPlan } from "../app/data/delivery-plan.ts";
+import {
+  evaluateRouteDeliveryStatus,
+  isDeliveryPhaseComplete,
+  normalizeRoutePath,
+} from "./delivery-plan-status.ts";
+
+const PID = "11111111-1111-4111-8111-111111111111";
+
+test("strict phase completion matches current delivery-plan.ts task statuses", () => {
+  for (const id of ["R.0", "A.6", "A.7", "A.1", "A.2"]) {
+    assert.equal(isDeliveryPhaseComplete(id, deliveryPlan.phases), true, `${id} should be complete`);
+  }
+  for (const id of ["A.8", "A.3", "A.4", "A.9", "A.3.C", "A.5", "A.10", "A.11", "A.12"]) {
+    assert.equal(isDeliveryPhaseComplete(id, deliveryPlan.phases), false, `${id} should be incomplete`);
+  }
+});
+
+test("pages belonging exclusively to fully implemented phases (R.0, A.1, A.2, A.6, A.7) are enabled", () => {
+  const completePaths = [
+    "delivery-plan",
+    "/delivery-plan",
+    "/home",
+    "projects",
+    "/projects/new",
+    "/projects/setup",
+    "hr",
+    "/hr/users",
+    "/hr/job-positions",
+    "settings/org-refs",
+    "settings/templates",
+    "settings/roles",
+    "settings/access-history",
+    `/projects/${PID}`,
+    `/projects/${PID}/setup`,
+    `/projects/${PID}/tables/custom_table`,
+    `/projects/${PID}/overview`,
+    `/projects/${PID}/wbs`,
+    `/projects/${PID}/activities`,
+    `/projects/${PID}/schedule/gantt`,
+    `/projects/${PID}/daily-reports`,
+    `/projects/${PID}/daily-reports/new`,
+    `/projects/${PID}/daily-reports/abc/edit?tab=manpower`,
+    `/projects/${PID}/daily-reports/abc/view/`,
+    `/projects/${PID}/execution-locations`,
+    `/projects/${PID}/weather`,
+    `/projects/${PID}/barriers`,
+    `/projects/${PID}/subcontractors`,
+    `/projects/${PID}/subcontractors/sub-1`,
+    `/projects/${PID}/settings`,
+    `/projects/${PID}/settings/members`,
+    `/projects/${PID}/settings/access-history`,
+    `/projects/${PID}/users`,
+    `/projects/${PID}/job-positions`,
+  ];
+
+  for (const path of completePaths) {
+    const result = evaluateRouteDeliveryStatus(path, deliveryPlan.phases);
+    assert.equal(result.incomplete, false, `${path} should be complete`);
+    assert.equal(result.status, "complete");
+    assert.deepEqual(result.incompletePhases, []);
+  }
+});
+
+test("pages in phases with remaining tasks (A.3, A.3.C, A.4, A.5, A.8, A.9, A.10) are incomplete", () => {
+  const incompleteCases: Array<[string, string[]]> = [
+    ["/portfolio/dashboard", ["A.10"]],
+    ["/portfolio/liquidity", ["A.5", "A.10"]],
+    [`/projects/${PID}/dashboard`, ["A.10"]],
+    [`/projects/${PID}/standard-reports`, ["A.10"]],
+    [`/projects/${PID}/schedule/status`, ["A.8"]],
+    [`/projects/${PID}/progress`, ["A.8"]],
+    [`/projects/${PID}/activity-log`, ["A.8"]],
+    [`/projects/${PID}/sync-conflicts`, ["A.8"]],
+    [`/projects/${PID}/concrete-operations`, ["A.8"]],
+    [`/projects/${PID}/contracts`, ["A.5"]],
+    [`/projects/${PID}/contracts/new`, ["A.5"]],
+    [`/projects/${PID}/contracts/c-1`, ["A.5"]],
+    [`/projects/${PID}/ipcs/i-1`, ["A.5"]],
+    [`/projects/${PID}/documents`, ["A.4", "A.9"]],
+    [`/projects/${PID}/decisions-workflow`, ["A.9"]],
+    [`/projects/${PID}/cash-flow`, ["A.5"]],
+    [`/projects/${PID}/costs`, ["A.5"]],
+    [`/projects/${PID}/material-balance`, ["A.8"]],
+    [`/projects/${PID}/equipment-utilization`, ["A.8"]],
+    [`/projects/${PID}/equipment-log`, ["A.8"]],
+    [`/projects/${PID}/labor-productivity`, ["A.8"]],
+    [`/projects/${PID}/personnel-summary`, ["A.8"]],
+    [`/projects/${PID}/manpower`, ["A.8"]],
+    [`/projects/${PID}/labor-camp`, ["A.8"]],
+    [`/projects/${PID}/resource-allocations`, ["A.8"]],
+    [`/projects/${PID}/leave-requests`, ["A.8"]],
+    [`/projects/${PID}/overtime-requests`, ["A.8"]],
+    [`/projects/${PID}/buildings`, ["A.8"]],
+    [`/projects/${PID}/mechanical`, ["A.8"]],
+    [`/projects/${PID}/security`, ["A.8"]],
+    [`/projects/${PID}/machinery`, ["A.8"]],
+    [`/projects/${PID}/warehouse`, ["A.8"]],
+    [`/projects/${PID}/electrical`, ["A.8"]],
+    [`/projects/${PID}/stakeholders`, ["A.3", "A.3.C"]],
+  ];
+
+  for (const [path, expectedIncompletePhases] of incompleteCases) {
+    const result = evaluateRouteDeliveryStatus(path, deliveryPlan.phases);
+    assert.equal(result.incomplete, true, `${path} should be incomplete`);
+    assert.equal(result.status, "incomplete");
+    assert.deepEqual(result.incompletePhases, expectedIncompletePhases);
+  }
+});
+
+test("unmapped secondary modules and unknown routes default to incomplete", () => {
+  const unmappedPaths = [
+    `/projects/${PID}/decision-support`,
+    `/projects/${PID}/risk-register`,
+    `/projects/${PID}/quality-hse`,
+    `/projects/${PID}/alerts`,
+    `/projects/${PID}/procurement`,
+    `/projects/${PID}/procurement/new`,
+    `/projects/${PID}/procurement/req/req-1`,
+    `/projects/${PID}/economic`,
+    `/projects/${PID}/some-future-page`,
+  ];
+
+  for (const path of unmappedPaths) {
+    const result = evaluateRouteDeliveryStatus(path, deliveryPlan.phases);
+    assert.equal(result.incomplete, true, `${path} should be incomplete`);
+    assert.deepEqual(result.phases, []);
+    assert.deepEqual(result.incompletePhases, []);
+  }
+});
+
+test("completing a phase in deliveryPlan dynamically enables its mapped pages", () => {
+  const updatedPhases = deliveryPlan.phases.map((phase) =>
+    phase.id === "A.8"
+      ? {
+          ...phase,
+          tasks: phase.tasks.map((task) => ({ ...task, status: "implemented" as const })),
+        }
+      : phase,
+  );
+
+  assert.equal(
+    evaluateRouteDeliveryStatus(`/projects/${PID}/progress`, updatedPhases).incomplete,
+    false,
+  );
+  assert.equal(
+    evaluateRouteDeliveryStatus(`/projects/${PID}/buildings`, updatedPhases).incomplete,
+    false,
+  );
+  assert.equal(
+    evaluateRouteDeliveryStatus(`/projects/${PID}/concrete-operations`, updatedPhases).incomplete,
+    false,
+  );
+  assert.equal(
+    evaluateRouteDeliveryStatus(`/projects/${PID}/costs`, updatedPhases).incomplete,
+    true,
+  );
+});
+
+test("normalizeRoutePath strips query strings, hashes, duplicate slashes, and trailing slashes", () => {
+  assert.equal(normalizeRoutePath("projects/123/costs/?x=1#top"), "/projects/123/costs");
+  assert.equal(normalizeRoutePath("///delivery-plan/"), "/delivery-plan");
+  assert.equal(normalizeRoutePath("/"), "/");
+});

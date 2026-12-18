@@ -1,8 +1,11 @@
 import { useAuth } from "@/app/contexts/auth-context";
 import { PATHS } from "@/app/routeVars";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/form";
+import { ProductTourButton } from "@/components/tour/ProductTourButton";
+import { useProductTour } from "@/components/tour/useProductTour";
+import { buildHrHubTour } from "@/components/tour/completed-tours";
 import { ROLES } from "@/config/roles";
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
 
@@ -16,6 +19,12 @@ export default function HrHubPage() {
   const { isAuthenticated, isLoading, hasRole } = useAuth();
   const canHr = hasRole(ROLES.HR) || hasRole(ROLES.ADMIN);
   const canBusinessSetup = hasRole(ROLES.BUSINESS_SETUP);
+  const tourSteps = useMemo(() => buildHrHubTour(t), [t]);
+  const { startTour } = useProductTour({
+    tourId: "hr-hub",
+    steps: tourSteps,
+    autoStart: false,
+  });
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
@@ -29,16 +38,22 @@ export default function HrHubPage() {
 
   return (
     <main className='page-main' id='container-hrHub'>
-      <h1 className='mb-1 text-xl font-semibold' id='text-hrHubTitle'>
-        {t("hrHub.title")}
-      </h1>
-      <p className='mb-6 text-muted-foreground' id='text-hrHubSubtitle'>
-        {t("hrHub.subtitle")}
-      </p>
+      <div className='mb-6 flex flex-wrap items-start justify-between gap-3' data-tour="hr-hub-header">
+        <div>
+          <h1 className='mb-1 text-xl font-semibold' id='text-hrHubTitle'>
+            {t("hrHub.title")}
+          </h1>
+          <p className='text-muted-foreground' id='text-hrHubSubtitle'>
+            {t("hrHub.subtitle")}
+          </p>
+        </div>
+        <ProductTourButton onClick={startTour} />
+      </div>
 
       <div
         className='grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4'
         id='grid-hrHubCards'
+        data-tour="hr-hub-cards"
       >
         {canHr && (
           <>

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { ApiRequestError } from "@/app/lib/api-client";
@@ -32,12 +32,21 @@ import { Breadcrumb, PageHeader } from "@/components/layout/page-header";
 import { QueryErrorState } from "@/components/layout/query-error-state";
 import { useToast } from "@/components/ui/toast";
 import { useActiveProjectPermission } from "@/app/contexts/project-context";
+import { ProductTourButton } from "@/components/tour/ProductTourButton";
+import { useProductTour } from "@/components/tour/useProductTour";
+import { buildProjectMembersTour } from "@/components/tour/completed-tours";
 
 export default function ProjectMembersPage() {
   const { t, i18n } = useTranslation();
   const { projectId = "" } = useParams();
   const { has } = useActiveProjectPermission(projectId);
   const canManageMembers = has("manage_members");
+  const tourSteps = useMemo(() => buildProjectMembersTour(t), [t]);
+  const { startTour } = useProductTour({
+    tourId: "project-members",
+    steps: tourSteps,
+    autoStart: false,
+  });
   const toast = useToast();
   const qc = useQueryClient();
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -199,22 +208,29 @@ export default function ProjectMembersPage() {
           { label: t("projectMembers.breadcrumb") },
         ]}
       />
-      <PageHeader
-        title={t("projectMembers.title")}
-        actions={canManageMembers ? (
-          <Button
-            variant='primary'
-            onClick={() => {
-              setEditMember(null);
-              setDrawerOpen(true);
-            }}
-          >
-            {t("projectMembers.add")}
-          </Button>
-        ) : undefined}
-      />
+      <div data-tour="project-members-header">
+        <PageHeader
+          title={t("projectMembers.title")}
+          actions={
+            <div className='flex flex-wrap items-center gap-2'>
+              <ProductTourButton onClick={startTour} />
+              {canManageMembers ? (
+                <Button
+                  variant='primary'
+                  onClick={() => {
+                    setEditMember(null);
+                    setDrawerOpen(true);
+                  }}
+                >
+                  {t("projectMembers.add")}
+                </Button>
+              ) : null}
+            </div>
+          }
+        />
+      </div>
 
-      {canManageMembers || changes.length > 0 ? <section className="mb-6 rounded-lg border border-border p-4">
+      {canManageMembers || changes.length > 0 ? <section data-tour="project-members-local-roles" className="mb-6 rounded-lg border border-border p-4">
         {canManageMembers ? <h2 className="mb-2 text-sm font-medium">{t("projectMembers.localRole")}</h2> : null}
         {canManageMembers ? <form
           className="flex flex-wrap gap-2"
@@ -381,7 +397,7 @@ export default function ProjectMembersPage() {
           ) : undefined}
         />
       ) : (
-        <>
+        <div data-tour="project-members-table">
         <label className="mb-3 block text-sm">
           <span className="mb-1 block">{t("projectMembers.searchTeam")}</span>
           <input
@@ -403,7 +419,7 @@ export default function ProjectMembersPage() {
           rowKey={(r) => r.id ?? r.user_id ?? r.invited_email ?? r.full_name}
           emptyMessage={t("projectMembers.empty")}
         />
-        </>
+        </div>
       )}
 
       <AddMemberDrawer

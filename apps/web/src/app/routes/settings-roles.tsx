@@ -28,6 +28,9 @@ import { useToast } from "@/components/ui/toast";
 import { useAuth } from "@/app/contexts/auth-context";
 import { ROLES } from "@/config/roles";
 import { formatPermissionLabel } from "@/app/lib/permission-labels";
+import { ProductTourButton } from "@/components/tour/ProductTourButton";
+import { useProductTour } from "@/components/tour/useProductTour";
+import { buildSettingsRolesTour } from "@/components/tour/completed-tours";
 
 export default function SettingsRolesPage() {
   const { t } = useTranslation();
@@ -35,6 +38,12 @@ export default function SettingsRolesPage() {
   const qc = useQueryClient();
   const { hasRole } = useAuth();
   const canManage = hasRole(ROLES.ADMIN) || hasRole(ROLES.HR);
+  const tourSteps = useMemo(() => buildSettingsRolesTour(t), [t]);
+  const { startTour } = useProductTour({
+    tourId: "settings-roles",
+    steps: tourSteps,
+    autoStart: false,
+  });
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [draftPermissions, setDraftPermissions] = useState<Set<string>>(
@@ -174,18 +183,23 @@ export default function SettingsRolesPage() {
           { label: t("roles.breadcrumb") },
         ]}
       />
-      <PageHeader
-        title={t("roles.title")}
-        subtitle={t("roles.subtitle")}
-        actions={
-          <Button variant='primary' onClick={() => setCreateOpen(true)}>
-            {t("roles.create")}
-          </Button>
-        }
-      />
+      <div data-tour="settings-roles-header">
+        <PageHeader
+          title={t("roles.title")}
+          subtitle={t("roles.subtitle")}
+          actions={
+            <div className='flex flex-wrap items-center gap-2'>
+              <ProductTourButton onClick={startTour} />
+              <Button variant='primary' onClick={() => setCreateOpen(true)}>
+                {t("roles.create")}
+              </Button>
+            </div>
+          }
+        />
+      </div>
 
       <div className='grid gap-6 lg:grid-cols-[280px_1fr]'>
-        <aside className='rounded-lg border border-border'>
+        <aside className='rounded-lg border border-border' data-tour="settings-roles-list">
           {rolesLoading ? (
             <p className='p-4 text-sm text-muted-foreground'>
               {t("templates.loading")}
@@ -228,7 +242,7 @@ export default function SettingsRolesPage() {
           )}
         </aside>
 
-        <section className='rounded-lg border border-border p-4'>
+        <section className='rounded-lg border border-border p-4' data-tour="settings-roles-matrix">
           {!selectedRole ? (
             <p className='text-sm text-muted-foreground'>
               {t("roles.selectRole")}

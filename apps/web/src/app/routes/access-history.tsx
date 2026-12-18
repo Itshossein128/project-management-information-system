@@ -1,11 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useParams } from "react-router";
 import { useTranslation } from "react-i18next";
 
 import { formatAccessAction, formatAccessPayload } from "@/app/lib/access-history-format";
 import { fetchAccessChanges } from "@/app/lib/api/members";
 import { formatLocaleDateTime } from "@/app/lib/jalali-utils";
+import { ProductTourButton } from "@/components/tour/ProductTourButton";
+import { useProductTour } from "@/components/tour/useProductTour";
+import { buildAccessHistoryTour } from "@/components/tour/completed-tours";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -13,6 +16,12 @@ export default function AccessHistoryPage() {
   const { projectId } = useParams();
   const organization = !projectId;
   const { t, i18n } = useTranslation();
+  const tourSteps = useMemo(() => buildAccessHistoryTour(t), [t]);
+  const { startTour } = useProductTour({
+    tourId: "access-history",
+    steps: tourSteps,
+    autoStart: false,
+  });
   const [subject, setSubject] = useState("");
   const [actor, setActor] = useState("");
   const [project, setProject] = useState("");
@@ -36,8 +45,12 @@ export default function AccessHistoryPage() {
 
   return (
     <section className="space-y-4">
-      <h1 className="text-xl font-semibold">{t("projectMembers.historyTitle")}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-2" data-tour="access-history-header">
+        <h1 className="text-xl font-semibold">{t("projectMembers.historyTitle")}</h1>
+        <ProductTourButton onClick={startTour} />
+      </div>
       <form
+        data-tour="access-history-filters"
         className="grid gap-2 md:grid-cols-4"
         onSubmit={(event) => {
           event.preventDefault();
@@ -55,7 +68,7 @@ export default function AccessHistoryPage() {
         <Button type="submit">{t("projectMembers.applyFilters")}</Button>
       </form>
       {query.isError ? <p className="text-sm text-destructive">{t("projectMembers.historyForbidden")}</p> : null}
-      <ul className="space-y-2 text-sm">
+      <ul className="space-y-2 text-sm" data-tour="access-history-list">
         {(query.data?.results ?? []).map((row) => (
           <li key={row.id} className="rounded border border-border p-3">
             <p>{formatLocaleDateTime(row.created_at, i18n.language)} — {row.actor_name || t("projectMembers.unknownValue")} — {row.subject_name || row.role_name || t("projectMembers.unknownValue")}</p>

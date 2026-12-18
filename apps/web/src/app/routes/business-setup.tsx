@@ -14,10 +14,14 @@ import {
 import { DataTable, useGridState } from "@/components/grid";
 import type { ColumnDef } from "@tanstack/react-table";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
 import { useAuth } from "@/app/contexts/auth-context";
 import { apiJson } from "@/app/lib/api-client";
 import { PATHS } from "@/app/routeVars";
+import { ProductTourButton } from "@/components/tour/ProductTourButton";
+import { useProductTour } from "@/components/tour/useProductTour";
+import { buildBusinessSetupTour } from "@/components/tour/completed-tours";
 import { ROLES } from "@/config/roles";
 
 export interface BusinessItem {
@@ -36,8 +40,15 @@ interface BusinessesListResponse {
 }
 
 export default function BusinessSetup() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { hasRole, isLoading } = useAuth();
+  const tourSteps = useMemo(() => buildBusinessSetupTour(t), [t]);
+  const { startTour } = useProductTour({
+    tourId: "business-setup",
+    steps: tourSteps,
+    autoStart: false,
+  });
   const [businesses, setBusinesses] = useState<BusinessItem[]>([]);
   const [count, setCount] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -191,19 +202,24 @@ export default function BusinessSetup() {
   return (
     <div className='page-shell-padded'>
       <div className='page-main mx-auto  !p-0'>
-        <h1
-          id='text-pageTitle-businessSetup'
-          className='text-lg font-semibold sm:text-xl'
-        >
-          Business setup
-        </h1>
-        <p
-          id='text-pageDescription-businessSetup'
-          className='mt-2 text-muted-foreground text-sm'
-        >
-          Create and edit businesses. Each business can have its own tables and
-          fields.
-        </p>
+        <div className='flex flex-wrap items-start justify-between gap-3' data-tour="business-setup-header">
+          <div>
+            <h1
+              id='text-pageTitle-businessSetup'
+              className='text-lg font-semibold sm:text-xl'
+            >
+              Business setup
+            </h1>
+            <p
+              id='text-pageDescription-businessSetup'
+              className='mt-2 text-muted-foreground text-sm'
+            >
+              Create and edit businesses. Each business can have its own tables and
+              fields.
+            </p>
+          </div>
+          <ProductTourButton onClick={startTour} />
+        </div>
 
         {error && (
           <p
@@ -216,6 +232,7 @@ export default function BusinessSetup() {
 
         <div
           id='container-businessSetupToolbar'
+          data-tour="business-setup-actions"
           className='mt-6 flex justify-end'
         >
           <Button id='button-addBusiness' type='button' onClick={goToCreate}>
@@ -304,7 +321,7 @@ export default function BusinessSetup() {
           </Card>
         )}
 
-        <div id='container-businessesGrid' className='mt-6'>
+        <div id='container-businessesGrid' data-tour="business-setup-table" className='mt-6'>
           <DataTable
             name='businesses'
             columns={columns}

@@ -40,6 +40,9 @@ import { AccessDenied, NotFoundState } from "@/components/layout/empty-state";
 import { Breadcrumb, LoadingSkeleton, PageHeader } from "@/components/layout/page-header";
 import { Modal } from "@/components/overlay/modal";
 import { useToast } from "@/components/ui/toast";
+import { ProductTourButton } from "@/components/tour/ProductTourButton";
+import { useProductTour } from "@/components/tour/useProductTour";
+import { buildExecutionLocationsTour } from "@/components/tour/completed-tours";
 
 interface LocationFormState {
   parent: string;
@@ -138,6 +141,12 @@ function ExecutionLocationsContent() {
   const { t, i18n } = useTranslation();
   const isRtl = (i18n.language || "fa").startsWith("fa");
   const { projectId, project, isLoading: projectLoading } = useProject();
+  const tourSteps = useMemo(() => buildExecutionLocationsTour(t), [t]);
+  const { startTour } = useProductTour({
+    tourId: "project-execution-locations",
+    steps: tourSteps,
+    autoStart: false,
+  });
   const { has } = usePermission(projectId);
   const canView = has("view_project");
   const toast = useToast();
@@ -422,26 +431,31 @@ function ExecutionLocationsContent() {
         ]}
       />
 
-      <PageHeader
-        title={t("executionLocations.title", "موقعیت اجرای فعالیت")}
-        subtitle={t(
-          "executionLocations.subtitle",
-          "تعریف و مدیریت ساختار شکست مکانی پروژه (LBS) شامل قطعه، فاز، بلوک، طبقه، زون، فضا و محور/تراز.",
-        )}
-        actions={
-          canManage ? (
-            <Button
-              type="button"
-              size="sm"
-              onClick={openCreateRoot}
-              data-testid="add-root-location-btn"
-            >
-              <Plus className="size-4" aria-hidden="true" />
-              {t("executionLocations.addRoot", "افزودن موقعیت جدید")}
-            </Button>
-          ) : null
-        }
-      />
+      <div data-tour="execution-locations-header">
+        <PageHeader
+          title={t("executionLocations.title", "موقعیت اجرای فعالیت")}
+          subtitle={t(
+            "executionLocations.subtitle",
+            "تعریف و مدیریت ساختار شکست مکانی پروژه (LBS) شامل قطعه، فاز، بلوک، طبقه، زون، فضا و محور/تراز.",
+          )}
+          actions={
+            <div className="flex flex-wrap items-center gap-2">
+              <ProductTourButton onClick={startTour} />
+              {canManage ? (
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={openCreateRoot}
+                  data-testid="add-root-location-btn"
+                >
+                  <Plus className="size-4" aria-hidden="true" />
+                  {t("executionLocations.addRoot", "افزودن موقعیت جدید")}
+                </Button>
+              ) : null}
+            </div>
+          }
+        />
+      </div>
 
       {!canManage ? (
         <div
@@ -456,7 +470,7 @@ function ExecutionLocationsContent() {
       ) : null}
 
       {/* Toolbar: Search, Type Filter, Status Filter, Expand/Collapse */}
-      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-3.5 shadow-xs">
+      <div data-tour="execution-locations-toolbar" className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-3.5 shadow-xs">
         <div className="relative min-w-[220px] flex-1">
           <Search
             className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
@@ -534,6 +548,7 @@ function ExecutionLocationsContent() {
       </div>
 
       {/* Location Tree List */}
+      <div data-tour="execution-locations-tree">
       {isLoading ? (
         <LoadingSkeleton />
       ) : isError ? (
@@ -753,6 +768,7 @@ function ExecutionLocationsContent() {
           </div>
         </div>
       )}
+      </div>
 
       {/* Create / Edit Modal */}
       <Modal

@@ -4,6 +4,7 @@
   "source_groups": [
     {"pattern": ".specify/memory/constitution.md", "kind": "governance", "status": "project_policy"},
     {"pattern": "knowledge/articles/*.md", "kind": "interpretation_guide", "status": "proposed"},
+    {"pattern": "knowledge/pmi/*.md", "kind": "external_standard_interpretation", "status": "proposed_not_stakeholder_requirement"},
     {"pattern": "knowledge/sources/*.md", "kind": "stakeholder_statement", "status": "unreviewed"},
     {"pattern": "knowledge/sources/*.txt", "kind": "stakeholder_statement", "status": "unreviewed"},
     {"pattern": "knowledge/sources/*.docx", "kind": "stakeholder_statement", "status": "unreviewed"},

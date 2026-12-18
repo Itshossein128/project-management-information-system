@@ -1,6 +1,6 @@
 import { ProjectArchiveRestoreManager } from "@/components/projects/ProjectArchiveRestoreManager";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useParams, useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import { ProjectProvider, usePermission } from "@/app/contexts/project-context";
@@ -36,6 +36,9 @@ import {
 } from "@/components/form";
 import { Button } from "@/components/ui/sprint-button";
 import { useToast } from "@/components/ui/toast";
+import { ProductTourButton } from "@/components/tour/ProductTourButton";
+import { useProductTour } from "@/components/tour/useProductTour";
+import { buildProjectSettingsTour } from "@/components/tour/completed-tours";
 
 function ProjectSettingsContent() {
   const { projectId } = useParams();
@@ -45,6 +48,12 @@ function ProjectSettingsContent() {
   const toast = useToast();
   const qc = useQueryClient();
   const { has } = usePermission(id);
+  const tourSteps = useMemo(() => buildProjectSettingsTour(t), [t]);
+  const { startTour } = useProductTour({
+    tourId: "project-settings",
+    steps: tourSteps,
+    autoStart: false,
+  });
 
   const { data: project, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["project", id],
@@ -279,6 +288,7 @@ function ProjectSettingsContent() {
       />
       <PageHeader
         title={t("projectSettings.title", "تنظیمات پروژه")}
+        actions={<ProductTourButton onClick={startTour} />}
         subtitle={
           canEdit || canEditProgressWeights
             ? undefined
@@ -288,7 +298,7 @@ function ProjectSettingsContent() {
 
       {(project.can_edit_manager_for_restore || project.status_undo_remediation?.can_edit_manager) ? <ProjectArchiveRestoreManager project={project} /> : null}
 
-      <form onSubmit={handleSubmit} className='mx-auto max-w-2xl space-y-4'>
+      <form onSubmit={handleSubmit} data-tour="project-settings-form" className='mx-auto max-w-2xl space-y-4'>
         <div>
           <Label htmlFor='input-projectName'>
             {t("projectSettings.projectName", "نام پروژه")}
@@ -569,6 +579,7 @@ function ProjectSettingsContent() {
         className='mx-auto mt-10 max-w-2xl space-y-4 border-t pt-8'
         aria-labelledby='project-settings-progress-weights-title'
         data-testid='project-settings-progress-weights'
+        data-tour="project-settings-weights"
       >
         <div className='space-y-1'>
           <h2 id='project-settings-progress-weights-title' className='text-base font-semibold'>
@@ -713,7 +724,7 @@ function ProjectSettingsContent() {
         )}
       </section>
 
-      <section className='mx-auto mt-10 max-w-2xl space-y-3 border-t pt-8'>
+      <section data-tour="project-settings-capabilities" className='mx-auto mt-10 max-w-2xl space-y-3 border-t pt-8'>
         <h2 className='text-base font-semibold'>
           {t("projectSettings.capabilities", "قابلیت‌ها")}
         </h2>
@@ -759,7 +770,7 @@ function ProjectSettingsContent() {
         )}
       </section>
 
-      <section className='mx-auto mt-10 max-w-2xl space-y-3 border-t pt-8'>
+      <section data-tour="project-settings-fiscal-locks" className='mx-auto mt-10 max-w-2xl space-y-3 border-t pt-8'>
         <h2 className='text-base font-semibold'>
           {t("projectSettings.fiscalLock", "قفل دوره مالی")}
         </h2>

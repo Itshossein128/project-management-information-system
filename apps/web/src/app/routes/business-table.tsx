@@ -1,7 +1,10 @@
 import { useTranslation } from "react-i18next";
 import { Button, Input, Label } from "@/components/form";
 import { GridPagination } from "@/components/grid";
-import { useEffect, useRef, useState } from "react";
+import { ProductTourButton } from "@/components/tour/ProductTourButton";
+import { useProductTour } from "@/components/tour/useProductTour";
+import { buildProjectDataTableTour } from "@/components/tour/completed-tours";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { useAuth } from "src/app/contexts/auth-context";
 import { useActiveProjectPermission } from "@/app/contexts/project-context";
@@ -43,6 +46,12 @@ export default function BusinessTablePage() {
   const { businessId, tableSlug } = useParams();
   const navigate = useNavigate();
   const { isAuthenticated, isLoading } = useAuth();
+  const tourSteps = useMemo(() => buildProjectDataTableTour(t), [t]);
+  const { startTour } = useProductTour({
+    tourId: "project-data-table",
+    steps: tourSteps,
+    autoStart: false,
+  });
   const { has: projectWrite } = useActiveProjectPermission(businessId ?? "");
   const [schema, setSchema] = useState<TableSchema | null>(null);
   const [rows, setRows] = useState<Record<string, unknown>[]>([]);
@@ -262,7 +271,7 @@ export default function BusinessTablePage() {
 
   return (
     <div className='page-shell'>
-      <header className='page-route-header'>
+      <header className='page-route-header' data-tour="data-table-header">
         <div className='page-route-header-inner'>
           <div className='page-route-header-title'>
             <Button
@@ -275,6 +284,9 @@ export default function BusinessTablePage() {
             <h1 className='min-w-0 truncate text-base font-semibold sm:text-lg'>
               {schema?.name ?? tableSlug}
             </h1>
+          </div>
+          <div className='page-route-header-actions'>
+            <ProductTourButton onClick={startTour} />
           </div>
         </div>
       </header>
@@ -332,7 +344,7 @@ export default function BusinessTablePage() {
                 </div>
               </form>
             )}
-            <div className='mb-4 flex flex-wrap items-center justify-between gap-2'>
+            <div data-tour="data-table-toolbar" className='mb-4 flex flex-wrap items-center justify-between gap-2'>
               <p className='text-muted-foreground text-sm'>
                 {total} row{total !== 1 ? "s" : ""}
               </p>
@@ -369,7 +381,7 @@ export default function BusinessTablePage() {
                 )}
               </div>
             </div>
-            <div className='overflow-x-auto rounded-md border bg-background'>
+            <div data-tour="data-table-grid" className='overflow-x-auto rounded-md border bg-background'>
               <table className='w-full text-sm'>
                 <thead>
                   <tr className='border-b bg-muted/50'>

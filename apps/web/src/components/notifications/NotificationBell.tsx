@@ -10,7 +10,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 export function NotificationBell() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user } = useAuth();
   const enabled = Boolean(user);
   const { data: unread = 0 } = useUnreadCount(enabled);
@@ -18,8 +18,14 @@ export function NotificationBell() {
 
   if (!enabled) return null;
 
+  const locale = i18n.resolvedLanguage ?? i18n.language ?? "fa";
+  const numberFormatter = new Intl.NumberFormat(locale, { useGrouping: false });
+  const formattedUnread = numberFormatter.format(unread);
+  const badgeText =
+    unread > 99 ? `${numberFormatter.format(99)}+` : formattedUnread;
+
   const bellLabel = unread > 0
-    ? `${t("notifications.title")} (${unread})`
+    ? `${t("notifications.title")} (${formattedUnread})`
     : t("notifications.title");
 
   return (
@@ -40,9 +46,9 @@ export function NotificationBell() {
               {unread > 0 ? (
                 <span
                   aria-hidden="true"
-                  className="absolute -inset-e-1 -top-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-background bg-danger-500 px-1 text-[10px] font-semibold leading-none text-white"
+                  className="pointer-events-none absolute -top-1.5 -end-1.5 inline-flex h-[18px] min-w-[18px] select-none items-center justify-center rounded-full bg-danger-500 px-1 text-[10px] font-bold leading-none tabular-nums text-white shadow-xs ring-2 ring-background"
                 >
-                  {unread > 99 ? "99+" : unread}
+                  {badgeText}
                 </span>
               ) : null}
             </button>

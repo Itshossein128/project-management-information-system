@@ -19,7 +19,12 @@ import { useTranslation } from "react-i18next";
 import { fetchPortfolioSummary } from "@/app/lib/api/central-data";
 import { fetchProjects, type ProjectListItem } from "@/app/lib/api/projects";
 import { formatDisplayDate } from "@/app/lib/jalali-utils";
+import { cn } from "@/app/lib/utils";
 import { PATHS } from "@/app/routeVars";
+import {
+  DELIVERY_INCOMPLETE_NAV_CLASS,
+  getRouteDeliveryStatus,
+} from "@/config/delivery-plan-pages";
 import {
   Badge,
   projectStatusBadge,
@@ -34,12 +39,21 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/layout/empty-state";
 import { PageHeader } from "@/components/layout/page-header";
 import { QueryErrorState } from "@/components/layout/query-error-state";
+import { ProductTourButton } from "@/components/tour/ProductTourButton";
+import { useProductTour } from "@/components/tour/useProductTour";
+import { buildProjectListTour } from "@/components/tour/completed-tours";
 
 const overview = (project: ProjectListItem) =>
   `/${PATHS.PROJECT}/${project.project_id}/${PATHS.PROJECT_OVERVIEW}`;
 
 export default function ProjectListPage() {
   const { t, i18n } = useTranslation();
+  const tourSteps = useMemo(() => buildProjectListTour(t), [t]);
+  const { startTour } = useProductTour({
+    tourId: "project-list",
+    steps: tourSteps,
+    autoStart: false,
+  });
   const [searchParams, setSearchParams] = useSearchParams();
   const search = searchParams.get("search")?.trim() ?? "";
   const status = searchParams.get("status") ?? "";
@@ -303,24 +317,30 @@ export default function ProjectListPage() {
 
   return (
     <div className="w-full min-w-0 px-4 py-5 sm:px-6 sm:py-6">
-      <PageHeader
-        className="mb-5 items-center gap-3"
-        title={t("project.title")}
-        subtitle={t("project.subtitle")}
-        actions={
-          <Link
-            className={buttonVariants({ className: "min-h-11 rounded-lg px-4" })}
-            to={`/${PATHS.PROJECT}/${PATHS.PROJECT_NEW}`}
-          >
-            <Plus className="size-4" aria-hidden="true" />
-            {t("project.create")}
-          </Link>
-        }
-      />
+      <div data-tour="project-list-header">
+        <PageHeader
+          className="mb-5 items-center gap-3"
+          title={t("project.title")}
+          subtitle={t("project.subtitle")}
+          actions={
+            <div className="flex flex-wrap items-center gap-2">
+              <ProductTourButton onClick={startTour} />
+              <Link
+                className={buttonVariants({ className: "min-h-11 rounded-lg px-4" })}
+                to={`/${PATHS.PROJECT}/${PATHS.PROJECT_NEW}`}
+              >
+                <Plus className="size-4" aria-hidden="true" />
+                {t("project.create")}
+              </Link>
+            </div>
+          }
+        />
+      </div>
 
       <section
         className="mb-5 space-y-3"
         data-testid="portfolio-summary"
+        data-tour="project-list-summary"
         aria-label={t("project.list.overview")}
         aria-busy={portfolioPending}
       >
@@ -385,34 +405,54 @@ export default function ProjectListPage() {
           ))}
         </dl>
         <div className="flex flex-wrap items-center gap-2.5">
-          <Link
-            className="velora-chip-link group"
-            to={`/${PATHS.EXECUTIVE_DASHBOARD}`}
-            data-testid="portfolio-dashboard-link"
-          >
-            <LayoutDashboard className="size-4 text-primary" aria-hidden="true" />
-            <span>{t("dashboard.executiveTitle")}</span>
-            <ArrowUpRight
-              className="size-3.5 text-muted-foreground transition-transform duration-150 group-hover:-translate-y-0.5 ltr:group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
-              aria-hidden="true"
-            />
-          </Link>
-          <Link
-            className="velora-chip-link group"
-            to={`/${PATHS.PORTFOLIO_LIQUIDITY}`}
-            data-testid="portfolio-liquidity-link"
-          >
-            <Wallet className="size-4 text-success-600 dark:text-success-400" aria-hidden="true" />
-            <span>{t("pages.portfolioLiquidity.title")}</span>
-            <ArrowUpRight
-              className="size-3.5 text-muted-foreground transition-transform duration-150 group-hover:-translate-y-0.5 ltr:group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
-              aria-hidden="true"
-            />
-          </Link>
+          {(() => {
+            const dashboardPath = `/${PATHS.EXECUTIVE_DASHBOARD}`;
+            const dashboardDelivery = getRouteDeliveryStatus(dashboardPath);
+            const liquidityPath = `/${PATHS.PORTFOLIO_LIQUIDITY}`;
+            const liquidityDelivery = getRouteDeliveryStatus(liquidityPath);
+            return (
+              <>
+                <Link
+                  className={cn(
+                    "velora-chip-link group",
+                    dashboardDelivery.incomplete && DELIVERY_INCOMPLETE_NAV_CLASS,
+                  )}
+                  to={dashboardPath}
+                  data-delivery-status={dashboardDelivery.status}
+                  data-delivery-phases={dashboardDelivery.phases.join(",") || undefined}
+                  data-testid="portfolio-dashboard-link"
+                >
+                  <LayoutDashboard className="size-4 text-primary" aria-hidden="true" />
+                  <span>{t("dashboard.executiveTitle")}</span>
+                  <ArrowUpRight
+                    className="size-3.5 text-muted-foreground transition-transform duration-150 group-hover:-translate-y-0.5 ltr:group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
+                    aria-hidden="true"
+                  />
+                </Link>
+                <Link
+                  className={cn(
+                    "velora-chip-link group",
+                    liquidityDelivery.incomplete && DELIVERY_INCOMPLETE_NAV_CLASS,
+                  )}
+                  to={liquidityPath}
+                  data-delivery-status={liquidityDelivery.status}
+                  data-delivery-phases={liquidityDelivery.phases.join(",") || undefined}
+                  data-testid="portfolio-liquidity-link"
+                >
+                  <Wallet className="size-4 text-success-600 dark:text-success-400" aria-hidden="true" />
+                  <span>{t("pages.portfolioLiquidity.title")}</span>
+                  <ArrowUpRight
+                    className="size-3.5 text-muted-foreground transition-transform duration-150 group-hover:-translate-y-0.5 ltr:group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
+                    aria-hidden="true"
+                  />
+                </Link>
+              </>
+            );
+          })()}
         </div>
       </section>
 
-      <section aria-label={t("project.list.directory")} className="space-y-4">
+      <section aria-label={t("project.list.directory")} data-tour="project-list-directory" className="space-y-4">
         <div className="velora-surface p-4 sm:p-5">
           <form
             role="search"

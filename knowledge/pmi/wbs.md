@@ -1,0 +1,8 @@
+# Practice Standard for Work Breakdown Structures, Third Edition (PMI, 2019)
+Source: `dokumen.pub_practice-standard-for-work-breakdown-structures-3nbsped-1628256192-9781628256192.pdf`. Source locators: printed §1.3 p.5; §2.2 p.13, §2.3 p.30, §2.4 p.33, §2.5 p.41, §2.6 p.48; §3.3 p.65; §4.2 p.75, §4.4 p.84; §5.2 p.88, §5.3 p.96.
+
+## WBS decomposition and coverage
+Interpretation: organize scope by meaningful hierarchical decomposition, with appropriate granularity and consistent representation. The structure must support understanding the entirety of the agreed work rather than duplicating it. For Velora: distinguish parent/child hierarchy from activity dependency edges, BoQ financial classification, execution location and organization chart. Treat codes as display/identity decisions separately from stable IDs. Do not assume WBS leaves always have one activity or contractor.
+
+## WBS quality and evolution
+Design checks: detect cycles, orphaned children, duplicate sibling codes, cross-project parent IDs and descendants of an invalid reparenting target. Capture work-package scope, acceptance and responsibility if required; flag ambiguous overlap or gaps for human review. Scope changes should preserve approved versions and avoid silent reassignment of cost/measurement history. Test create/reorder/move/delete, permissions, concurrency, imported hierarchies and consistency of roll-ups. Quantitative completeness of scope cannot be proven from tree traversal alone: compare to approved scope and stakeholder acceptance. References: §3.3, §4.4 and §5.3 above. These checks are candidate software invariants, not claimed verbatim PMI mandates.

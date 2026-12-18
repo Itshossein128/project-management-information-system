@@ -42,6 +42,9 @@ import {
   headerToPayload,
   ReportHeader,
 } from "./ReportHeader";
+import { ProductTourButton } from "@/components/tour/ProductTourButton";
+import { useProductTour } from "@/components/tour/useProductTour";
+import { buildDailyReportEditTour } from "@/components/tour/completed-tours";
 
 type TabKey =
   | "activities"
@@ -94,6 +97,12 @@ export function DailyReportForm({
   const queryClient = useQueryClient();
   const { has } = usePermission(projectId);
   const canApprove = has("approve_reports");
+  const tourSteps = useMemo(() => buildDailyReportEditTour(t), [t]);
+  const { startTour } = useProductTour({
+    tourId: "project-daily-report-edit",
+    steps: tourSteps,
+    autoStart: false,
+  });
 
   const [header, setHeader] = useState<HeaderState>(emptyHeaderState());
   const [activeTab, setActiveTab] = useState<TabKey>("activities");
@@ -286,12 +295,15 @@ export function DailyReportForm({
 
   return (
     <div className="space-y-5" data-testid="daily-report-form">
-      <Breadcrumb
-        items={[
-          { label: "گزارش‌های روزانه", href: listHref },
-          { label: `گزارش ${isoToJalali(header.report_date)}` },
-        ]}
-      />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Breadcrumb
+          items={[
+            { label: "گزارش‌های روزانه", href: listHref },
+            { label: `گزارش ${isoToJalali(header.report_date)}` },
+          ]}
+        />
+        <ProductTourButton onClick={startTour} />
+      </div>
 
       {!isOnline ? (
         <div className="flex items-center gap-2 rounded-lg border border-warning-300 bg-warning-50 px-4 py-2 text-sm text-warning-900 dark:bg-warning-950/30 dark:text-warning-200">
@@ -327,7 +339,7 @@ export function DailyReportForm({
       ) : null}
 
       {editable ? (
-        <div className="flex justify-end">
+        <div className="flex justify-end" data-tour="daily-report-save-header">
           <button
             type="button"
             onClick={() => {
@@ -355,7 +367,7 @@ export function DailyReportForm({
       )}
 
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as TabKey)} className="w-full" dir={i18n.dir()}>
-        <div className="rounded-xl border border-border bg-card">
+        <div className="rounded-xl border border-border bg-card" data-tour="daily-report-tabs">
           <TabsList className="flex h-auto flex-wrap justify-start gap-1 rounded-none border-b border-border bg-transparent p-2">
             {TABS.map((t) => (
               <TabsTrigger

@@ -6,6 +6,10 @@ import { useTranslation } from "react-i18next";
 import { fetchProject } from "@/app/lib/api/projects";
 import { isRTL } from "@/app/lib/i18n";
 import { cn } from "@/app/lib/utils";
+import {
+  DELIVERY_INCOMPLETE_NAV_CLASS,
+  getRouteDeliveryStatus,
+} from "@/config/delivery-plan-pages";
 import { ICONS } from "@/components/icons";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useProjectNavigation } from "./hooks/useNavigation";
@@ -41,11 +45,23 @@ export function ProjectNavigation() {
           const Icon = ICONS[item.icon];
           const children = item.children?.filter((child) => !child.path.includes(":")) ?? [];
           const currentChild = children.filter((child) => pathname === toPath(child.path) || (!child.activeExact && pathname.startsWith(`${toPath(child.path)}/`))).sort((a, b) => b.path.length - a.path.length)[0];
+          const allChildrenIncomplete =
+            children.length > 0 &&
+            children.every((child) => getRouteDeliveryStatus(child.path).incomplete);
           return (
             <li key={item.labelI18nKey ?? item.path} className="shrink-0">
               <Popover open={openSection === item.path} onOpenChange={(open) => setOpenSection(open ? item.path : null)}>
                 <PopoverTrigger asChild>
-                  <button type="button" aria-current={currentChild ? "location" : undefined} className={cn("flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none", currentChild && "bg-secondary font-semibold text-secondary-foreground ring-1 ring-inset ring-brand-200 dark:ring-brand-800")}>
+                  <button
+                    type="button"
+                    aria-current={currentChild ? "location" : undefined}
+                    data-delivery-status={allChildrenIncomplete ? "incomplete" : "complete"}
+                    className={cn(
+                      "flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
+                      currentChild && "bg-secondary font-semibold text-secondary-foreground ring-1 ring-inset ring-brand-200 dark:ring-brand-800",
+                      allChildrenIncomplete && DELIVERY_INCOMPLETE_NAV_CLASS,
+                    )}
+                  >
                     <Icon aria-hidden="true" className="size-4" />
                     {label}
                     <ChevronDown aria-hidden="true" className="size-3.5" />
@@ -61,13 +77,27 @@ export function ProjectNavigation() {
                     </div>
                   ) : (
                     <ul aria-label={label} className="space-y-0.5">
-                      {children.map((child) => (
-                        <li key={child.path}>
-                          <Link to={toPath(child.path)} onClick={() => setOpenSection(null)} aria-current={currentChild === child ? "page" : undefined} className={cn("flex min-h-11 items-center rounded-md px-3 py-2 text-sm hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", currentChild === child && "bg-primary font-medium text-primary-foreground hover:bg-primary")}>
-                            {child.labelI18nKey ? t(child.labelI18nKey, { defaultValue: child.label }) : child.label}
-                          </Link>
-                        </li>
-                      ))}
+                      {children.map((child) => {
+                        const childDelivery = getRouteDeliveryStatus(child.path);
+                        return (
+                          <li key={child.path}>
+                            <Link
+                              to={toPath(child.path)}
+                              onClick={() => setOpenSection(null)}
+                              aria-current={currentChild === child ? "page" : undefined}
+                              data-delivery-status={childDelivery.status}
+                              data-delivery-phases={childDelivery.phases.join(",") || undefined}
+                              className={cn(
+                                "flex min-h-11 items-center rounded-md px-3 py-2 text-sm hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                                currentChild === child && "bg-primary font-medium text-primary-foreground hover:bg-primary",
+                                childDelivery.incomplete && DELIVERY_INCOMPLETE_NAV_CLASS,
+                              )}
+                            >
+                              {child.labelI18nKey ? t(child.labelI18nKey, { defaultValue: child.label }) : child.label}
+                            </Link>
+                          </li>
+                        );
+                      })}
                     </ul>
                   )}
                 </PopoverContent>

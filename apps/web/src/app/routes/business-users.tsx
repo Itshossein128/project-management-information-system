@@ -11,6 +11,9 @@ import { PATHS } from "src/app/routeVars";
 import { useAssignmentsForBusinessQuery } from "@/app/hooks/queries";
 import type { UserBusinessAssignment } from "@/app/lib/api-types";
 import { AssignmentDetailModal } from "@/components/assignments/assignment-detail-modal";
+import { ProductTourButton } from "@/components/tour/ProductTourButton";
+import { useProductTour } from "@/components/tour/useProductTour";
+import { buildBusinessUsersTour } from "@/components/tour/completed-tours";
 
 interface BusinessDetail {
   id: string;
@@ -23,6 +26,12 @@ export default function BusinessUsersPage() {
   const { businessId } = useParams();
   const navigate = useNavigate();
   const { isAuthenticated, isLoading } = useAuth();
+  const tourSteps = useMemo(() => buildBusinessUsersTour(t), [t]);
+  const { startTour } = useProductTour({
+    tourId: "business-users",
+    steps: tourSteps,
+    autoStart: false,
+  });
   const [business, setBusiness] = useState<BusinessDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -147,7 +156,7 @@ export default function BusinessUsersPage() {
         onOpenChange={setDetailOpen}
         assignment={detailAssignment}
       />
-      <header className='page-route-header'>
+      <header className='page-route-header' data-tour="business-users-header">
         <div className='page-route-header-inner'>
           <div className='page-route-header-title'>
             <Button
@@ -167,6 +176,9 @@ export default function BusinessUsersPage() {
                 name: business?.name ?? "—",
               })}
             </h1>
+          </div>
+          <div className='page-route-header-actions'>
+            <ProductTourButton onClick={startTour} />
           </div>
         </div>
       </header>
@@ -191,6 +203,7 @@ export default function BusinessUsersPage() {
         {business && (
           <section
             id='container-businessTeam'
+            data-tour="business-users-table"
             className='mb-4'
             aria-labelledby='text-teamHeading'
           >

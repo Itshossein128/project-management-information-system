@@ -2959,6 +2959,252 @@
       "deductionsDesc": "Review statutory and contractual deductions including advance recovery, retention, taxes, and social security.",
       "collectionsTitle": "Collections & Payments Panel",
       "collectionsDesc": "Record and track received payments, cash receipts, and collection transactions for this IPC."
+    },
+    "deliveryPlan": {
+      "title": "Velora Delivery Plan Guide",
+      "headerTitle": "Delivery Baseline & Scope",
+      "headerDesc": "Review the baseline start date, target completion date, and last status update recorded for Velora's delivery phases.",
+      "summaryTitle": "Delivery Progress Counters",
+      "summaryDesc": "Track total delivery phases, implemented deliverables ready for review, and remaining tasks still in progress.",
+      "filtersTitle": "Search & Status Filters",
+      "filtersDesc": "Search across phases and tasks or filter by All, Implemented, and Remaining to focus on specific deliverables.",
+      "phasesTitle": "Phases & Deliverable Checklists",
+      "phasesDesc": "Inspect each phase's schedule window, acceptance deadline, scope notes, and individual task statuses."
+    },
+    "hrHub": {
+      "title": "HR & Administration Hub Guide",
+      "headerTitle": "HR Workspace Overview",
+      "headerDesc": "This hub groups organization-level user directory, job position definitions, and data administration tools based on your role.",
+      "cardsTitle": "Available HR & Setup Modules",
+      "cardsDesc": "Open any module card to manage user accounts, review assignments, or configure organization data structures."
+    },
+    "hrUsers": {
+      "title": "User Directory Guide",
+      "headerTitle": "Organization Users Directory",
+      "headerDesc": "View every registered account across the organization along with roles, project assignments, join date, and active status.",
+      "actionsTitle": "Create & Bulk Import Users",
+      "actionsDesc": "Add a single user directly or import multiple accounts from an Excel spreadsheet with validation.",
+      "tableTitle": "Users Table & Account Status",
+      "tableDesc": "Search, sort, inspect full project assignments, and activate, deactivate, or suspend user accounts inline."
+    },
+    "hrJobPositions": {
+      "title": "Organization Job Positions Guide",
+      "overviewTitle": "Job Positions Workspace",
+      "overviewDesc": "This screen serves as the organization-level entry point for job positions. Use Back to return to the HR Hub or manage project-specific job positions inside each project."
+    },
+    "settingsRoles": {
+      "title": "Roles & Permissions Guide",
+      "headerTitle": "Roles Management Header",
+      "headerDesc": "Define project roles and control module permissions across Velora. Create custom roles when built-in system roles need tailored scopes.",
+      "listTitle": "System & Custom Roles List",
+      "listDesc": "Select any role to inspect its permissions. Locked system roles are protected from editing, while custom roles can be modified or removed.",
+      "matrixTitle": "Permissions Matrix & Impact Check",
+      "matrixDesc": "Toggle permissions grouped by module and save changes. Velora checks how many active assignments are affected before applying updates."
+    },
+    "accessHistory": {
+      "title": "Access Change History Guide",
+      "headerTitle": "Access Audit Trail",
+      "headerDesc": "Review a chronological audit log of role, membership, and permission changes across the organization or within a single project.",
+      "filtersTitle": "Audit Filters",
+      "filtersDesc": "Filter records by affected user, acting administrator, date range, or project to trace a specific access change.",
+      "listTitle": "Before & After Change Records",
+      "listDesc": "Each entry records timestamp, actor, target user or role, action origin, and exact before/after payloads."
+    },
+    "projectMembers": {
+      "title": "Project Members & Local Roles Guide",
+      "headerTitle": "Project Team & Invitations",
+      "headerDesc": "Manage who has access to this project. Click Add Member to assign existing users or invite new members with specific project roles.",
+      "localRolesTitle": "Project-Local Roles & Recent Changes",
+      "localRolesDesc": "Create project-scoped custom roles, adjust their permissions, and review recent access changes or open the full access history.",
+      "tableTitle": "Team Roster & Status Controls",
+      "tableDesc": "Search team members by name, phone, or email, edit assigned roles, update member status, or deactivate access."
+    },
+    "businessUsers": {
+      "title": "Project Team Assignments Guide",
+      "headerTitle": "Project Team Directory",
+      "headerDesc": "Inspect users assigned to this project along with their job positions and assignment status.",
+      "tableTitle": "Assignments Table & Details",
+      "tableDesc": "Search and sort team assignments, open full assignment details, or jump directly to the project's job positions."
+    },
+    "businessJobPositions": {
+      "title": "Project Job Positions Guide",
+      "headerTitle": "Job Positions Header & Add Action",
+      "headerDesc": "Define standardized job positions for this project. Use the Add button to open the creation form.",
+      "tableTitle": "Job Positions Directory",
+      "tableDesc": "Search, sort, edit labels and display order, or remove unused job positions from this project."
+    },
+    "projectList": {
+      "title": "Projects Portfolio Directory Guide",
+      "headerTitle": "Projects Workspace & Creation",
+      "headerDesc": "Browse all projects you can access or launch the New Project wizard to register a project from scratch or a template.",
+      "summaryTitle": "Portfolio Summary & Quick Links",
+      "summaryDesc": "Review active project counts and aggregated budget/actual figures by currency, with quick links to portfolio views.",
+      "directoryTitle": "Search, Filter & Export Projects",
+      "directoryDesc": "Search by project code or name, filter by lifecycle status, export selected rows to CSV, or open any project's overview."
+    },
+    "projectCreateWizard": {
+      "title": "Project Registration Wizard Guide",
+      "headerTitle": "New Project Registration",
+      "headerDesc": "Register a project in three guided steps. The indicator shows your current step before creating the project draft.",
+      "stepperTitle": "3-Step Progress Bar",
+      "stepperDesc": "Move sequentially through Basic Info, Schedule Dates & WBS Template selection, and Initial Team & Project Manager assignment.",
+      "formTitle": "Step Details & Validation",
+      "formDesc": "Complete the required fields for the active step. Selecting a WBS template automatically seeds the project's work breakdown structure on creation."
+    },
+    "businessSetup": {
+      "title": "Data Administration Guide",
+      "headerTitle": "Projects & Custom Schemas Overview",
+      "headerDesc": "Administer projects and their custom data tables and fields from one place.",
+      "actionsTitle": "Register New Project",
+      "actionsDesc": "Launch the project creation workflow to register a new project before defining custom tables.",
+      "tableTitle": "Projects Schema Directory",
+      "tableDesc": "Search projects, edit project names inline, or open Tables & Fields to customize each project's schema."
+    },
+    "settingsOrgRefs": {
+      "title": "Organization References Guide",
+      "unitsTitle": "Organization Units Catalog",
+      "unitsDesc": "Maintain the master list of organization units used as owning units across projects.",
+      "contractTypesTitle": "Contract Types Catalog",
+      "contractTypesDesc": "Define bilingual contract type codes and names available during project registration and contract setup.",
+      "measuresTitle": "Measurement Units Catalog",
+      "measuresDesc": "Add measurement units with symbols and enable or disable availability without breaking historical project records."
+    },
+    "settingsTemplates": {
+      "title": "Project WBS Templates Guide",
+      "headerTitle": "Templates Library & Creation",
+      "headerDesc": "Create reusable WBS templates by project type so new projects can start with a consistent work breakdown structure.",
+      "listTitle": "System & Custom Templates",
+      "listDesc": "Review WBS node counts for each template. Locked system templates cannot be deleted, while custom templates can be managed here."
+    },
+    "projectOverview": {
+      "title": "Project Overview Guide",
+      "headerTitle": "Project Identity & Status",
+      "headerDesc": "Check the project code, lifecycle status badge, and jump straight to project settings or member administration.",
+      "summaryTitle": "Contract Metadata & Active Team",
+      "summaryDesc": "Review employer, contractor, contract value, baseline start/finish dates, scope summary, and active project members.",
+      "modulesTitle": "Quick Module Launchpad",
+      "modulesDesc": "Jump directly to WBS, Weather, Gantt Schedule, Daily Reports, Costs, Contracts, and Documents from one grid.",
+      "charterTitle": "Kickoff Charter & Lifecycle History",
+      "charterDesc": "Track charter approval readiness, status undo logs, and archive/restore audit history."
+    },
+    "projectSettings": {
+      "title": "Project Settings Guide",
+      "formTitle": "Project Profile & Protected Fields",
+      "formDesc": "Update project metadata, contract references, and parties. Protected baseline fields lock automatically after activation and require a change request.",
+      "weightsTitle": "Progress Time vs. Cost Weights",
+      "weightsDesc": "Inspect or override the time/cost weighting ratio used for physical progress reconciliation, with contract reference traceability.",
+      "capabilitiesTitle": "Project Module Capabilities",
+      "capabilitiesDesc": "Enable or disable optional project modules. Disabling a capability blocks new writes while preserving historical data.",
+      "fiscalLocksTitle": "Fiscal Period Locks",
+      "fiscalLocksDesc": "Lock closed fiscal date ranges with an audit reason to prevent backdated financial edits."
+    },
+    "projectWbs": {
+      "title": "Work Breakdown Structure (WBS) Guide",
+      "headerTitle": "WBS Actions: Save Template & MSP/P6 Import",
+      "headerDesc": "Import a full WBS and schedule directly from MS Project / Primavera P6 files, or save the current WBS as a reusable organization template.",
+      "summaryTitle": "Schedule Health Summary",
+      "summaryDesc": "Monitor critical-path validity, milestone count, and active schedule delays directly above the WBS tree.",
+      "treeTitle": "Interactive WBS Hierarchy",
+      "treeDesc": "Expand, edit, or organize WBS levels and leaf work packages, and review package metadata warnings before tracking progress."
+    },
+    "projectActivities": {
+      "title": "Project Activities & Calendar Guide",
+      "headerTitle": "Activities Schedule Workspace",
+      "headerDesc": "Manage the full list of planned project activities, durations, dates, and predecessor/successor relationships.",
+      "calendarTitle": "Working Calendar & Holidays",
+      "calendarDesc": "Configure working weekdays and official project holidays so duration and schedule calculations stay accurate.",
+      "gridTitle": "Activities Grid & Dependencies",
+      "gridDesc": "Add, edit, filter, and link activities to WBS work packages and inspect critical-path scheduling fields."
+    },
+    "projectScheduleGantt": {
+      "title": "Gantt Chart & Baselines Guide",
+      "toolbarTitle": "Gantt Controls & PDF Export",
+      "toolbarDesc": "Switch baselines, change time scale (Day/Week/Month/Year), jump to Today, isolate critical-path tasks, toggle baseline comparison, or export PDF.",
+      "baselinesTitle": "Baseline Snapshots & Approval Lock",
+      "baselinesDesc": "Create named schedule baseline snapshots and lock approved baselines so variance tracking stays anchored.",
+      "chartTitle": "Interactive Gantt & Variance Table",
+      "chartDesc": "Click any task bar to open its detail drawer, and compare planned, actual, forecast, and baseline dates in the table below.",
+      "changeRequestsTitle": "Schedule Change Requests",
+      "changeRequestsDesc": "Submit, review, and track formal baseline schedule change requests for this project."
+    },
+    "projectDataHub": {
+      "title": "Project Data & Tables Hub Guide",
+      "cardsTitle": "Team & Job Position Shortcuts",
+      "cardsDesc": "Jump to project team assignments or customize project job positions.",
+      "assignmentsTitle": "Project Assignments Directory",
+      "assignmentsDesc": "Search, sort, and inspect user assignments, job positions, and status records for this project.",
+      "tablesTitle": "Custom Project Data Tables",
+      "tablesDesc": "Open any custom table defined for this project to browse, add, import, or export structured rows."
+    },
+    "projectSchemaSetup": {
+      "title": "Custom Tables & Fields Builder Guide",
+      "headerTitle": "Project Schema Context",
+      "headerDesc": "Shows which project schema you are editing, with a quick link back to Data Administration.",
+      "tablesTitle": "Tables & Custom Fields Manager",
+      "tablesDesc": "Create or edit custom tables and define typed fields (String, Number, Date, Boolean, Reference) with required rules."
+    },
+    "projectDataTable": {
+      "title": "Custom Data Table Guide",
+      "headerTitle": "Table Header & Navigation",
+      "headerDesc": "Identifies the active custom table and returns you to the Project Data & Tables hub.",
+      "toolbarTitle": "Excel Import/Export & Add Row",
+      "toolbarDesc": "Export all rows to Excel, bulk-import validated rows from an .xlsx file, or open the inline Add Row form.",
+      "gridTitle": "Table Records & Pagination",
+      "gridDesc": "Browse paginated rows according to the table's custom fields and remove rows when you have edit permission."
+    },
+    "projectDailyReportEdit": {
+      "title": "Daily Report Editor Guide",
+      "approvalTitle": "Workflow & Approval Status Bar",
+      "approvalDesc": "Track the report's workflow state and submit, review, approve, or reject the report according to your role permissions.",
+      "headerTitle": "Report Date, Shift & Weather Header",
+      "headerDesc": "Set or review the Jalali report date, work shift, site status, inactivity reason, weather condition, temperatures, and general notes.",
+      "saveTitle": "Save Header Changes",
+      "saveDesc": "Save header updates with temperature validation (and automatic offline queueing if your connection drops).",
+      "tabsTitle": "Specialized Report Sections",
+      "tabsDesc": "Switch across Activities, Labor, Equipment, Materials, Concrete, Labor Camp, and Incidents tabs to enter or review daily records."
+    },
+    "projectExecutionLocations": {
+      "title": "Execution Locations (LBS) Guide",
+      "headerTitle": "Location Breakdown Structure Header",
+      "headerDesc": "Define the project's hierarchical execution locations (site, phase, block, floor, zone, space) used across daily reports.",
+      "toolbarTitle": "Search, Filters & Tree Controls",
+      "toolbarDesc": "Search by title, code, axis, or path, filter by location type or active status, and expand or collapse the entire tree.",
+      "treeTitle": "Hierarchical Location Tree",
+      "treeDesc": "Add child locations up to 6 levels deep, edit grid axes and elevations, toggle active availability, or remove unused nodes."
+    },
+    "projectWeather": {
+      "title": "Site Weather Log Guide",
+      "headerTitle": "Weather Log Overview",
+      "headerDesc": "Review and record daily site weather conditions and temperatures linked to project execution.",
+      "gridTitle": "Weather Records Grid",
+      "gridDesc": "Inspect historical daily weather entries, temperature ranges, and weather impact notes across the project."
+    },
+    "projectBarriers": {
+      "title": "Site Barriers & Obstacles Guide",
+      "headerTitle": "Barriers & Constraints Overview",
+      "headerDesc": "Track site impediments, delays, and operational obstacles affecting field execution.",
+      "gridTitle": "Barriers Register & Follow-Up",
+      "gridDesc": "Create, filter, update severity and responsibility, and close resolved site barriers."
+    },
+    "projectSubcontractors": {
+      "title": "Subcontractors Management Guide",
+      "headerTitle": "Subcontractors Actions & Excel Export",
+      "headerDesc": "Register new project subcontractors or export the currently filtered subcontractor list to Excel.",
+      "kpiTitle": "Subcontractor Status Counters",
+      "kpiDesc": "Monitor total matching subcontractors alongside Active, At-Risk, and Suspended counts at a glance.",
+      "filtersTitle": "Search, Status & Risk Filters",
+      "filtersDesc": "Search by company or contact name (subject to contact permissions), filter by status, or isolate at-risk subcontractors.",
+      "tableTitle": "Subcontractors Directory",
+      "tableDesc": "Review discipline, status, latest evaluation score, financial balance, and risk indicators, or click a row to open the full dossier."
+    },
+    "projectSubcontractorDetail": {
+      "title": "Subcontractor Dossier Guide",
+      "headerTitle": "Subcontractor Profile, Contract & Export",
+      "headerDesc": "Inspect status and risk badges, linked project contract summary, edit profile details, or export the full subcontractor dossier to Excel.",
+      "tabsTitle": "Dossier Sections",
+      "tabsDesc": "Switch between Performance evaluations, Financial & IPC status, Formal Warnings, and Field Activities logged in daily reports.",
+      "panelTitle": "Active Dossier Workspace",
+      "panelDesc": "Record new performance scores, issue or resolve formal warnings, inspect financial balances, or filter and export field activities."
     }
   },
   "reportFilters": {

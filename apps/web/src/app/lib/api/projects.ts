@@ -34,6 +34,7 @@ export interface ProjectDetail extends ProjectListItem {
   progress_time_weight_override?: string | number | null;
   progress_cost_weight_override?: string | number | null;
   can_edit_progress_weights?: boolean;
+  has_kickoff_charter?: boolean;
   can_resume_with_confirmation?: boolean;
   can_undo_completion?: boolean;
   can_view_status_undo_history?: boolean;

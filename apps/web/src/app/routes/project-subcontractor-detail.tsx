@@ -44,6 +44,9 @@ import { Drawer } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/sprint-button";
 import { useToast } from "@/components/ui/toast";
 import { Tabs, TabsContent as ShadcnTabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ProductTourButton } from "@/components/tour/ProductTourButton";
+import { useProductTour } from "@/components/tour/useProductTour";
+import { buildProjectSubcontractorDetailTour } from "@/components/tour/completed-tours";
 
 type Tab = "performance" | "financial" | "warnings" | "activities";
 
@@ -61,6 +64,12 @@ function SubcontractorDetailContent() {
   const { subId = "" } = useParams();
   const qc = useQueryClient();
   const toast = useToast();
+  const tourSteps = useMemo(() => buildProjectSubcontractorDetailTour(t), [t]);
+  const { startTour } = useProductTour({
+    tourId: "project-subcontractor-detail",
+    steps: tourSteps,
+    autoStart: false,
+  });
   const { has, effective } = usePermission(projectId);
   const canView = has("view_contracts");
   const canEdit = effective.edit_contracts === true;
@@ -294,7 +303,7 @@ function SubcontractorDetailContent() {
         ]}
       />
 
-      <div className="rounded-lg border p-6">
+      <div data-tour="subcontractor-detail-header" className="rounded-lg border p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold">{sub.company_name}</h1>
@@ -308,7 +317,8 @@ function SubcontractorDetailContent() {
               {sub.risk_flag ? <RiskBadge reasons={sub.risk_reasons} /> : null}
             </div>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <ProductTourButton onClick={startTour} />
             {canExport ? (
               <Button
                 variant="secondary"
@@ -367,7 +377,7 @@ function SubcontractorDetailContent() {
       </div>
 
       <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)} className="w-full" dir={i18n.dir()}>
-        <TabsList className="mb-4">
+        <TabsList className="mb-4" data-tour="subcontractor-detail-tabs">
           {tabs.map(([key, label]) => (
             <TabsTrigger key={key} value={key}>
               {label}
@@ -375,6 +385,7 @@ function SubcontractorDetailContent() {
           ))}
         </TabsList>
 
+        <div data-tour="subcontractor-detail-panel">
         <ShadcnTabsContent value="performance" className="space-y-6 mt-0">
           <div className="flex flex-wrap items-center justify-between gap-4">
             {canEval ? (
@@ -627,6 +638,7 @@ function SubcontractorDetailContent() {
             </div>
           )}
         </ShadcnTabsContent>
+        </div>
       </Tabs>
 
       <Drawer

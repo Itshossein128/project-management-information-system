@@ -9,8 +9,11 @@ import {
   CardTitle,
 } from "@/components/form";
 import { DataTable, useGridState } from "@/components/grid";
+import { ProductTourButton } from "@/components/tour/ProductTourButton";
+import { useProductTour } from "@/components/tour/useProductTour";
+import { buildProjectDataHubTour } from "@/components/tour/completed-tours";
 import type { ColumnDef } from "@tanstack/react-table";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router";
 import { useAuth } from "src/app/contexts/auth-context";
@@ -63,6 +66,12 @@ export default function BusinessPage() {
   const { businessId } = useParams();
   const navigate = useNavigate();
   const { isAuthenticated, isLoading } = useAuth();
+  const tourSteps = useMemo(() => buildProjectDataHubTour(t), [t]);
+  const { startTour } = useProductTour({
+    tourId: "project-data-hub",
+    steps: tourSteps,
+    autoStart: false,
+  });
   const [business, setBusiness] = useState<BusinessDetail | null>(null);
   const [tables, setTables] = useState<TableItem[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -230,6 +239,9 @@ export default function BusinessPage() {
               {business?.name ?? "Business"}
             </h1>
           </div>
+          <div className='page-route-header-actions'>
+            {business ? <ProductTourButton onClick={startTour} /> : null}
+          </div>
         </div>
       </header>
 
@@ -250,6 +262,7 @@ export default function BusinessPage() {
             <div
               className='mb-6 grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4'
               id='grid-businessProjectCards'
+              data-tour="project-data-hub-cards"
             >
               <Link
                 id='link-businessProjectUsers'
@@ -299,7 +312,7 @@ export default function BusinessPage() {
               </Link>
             </div>
 
-            <section id='container-businessAssignments' className='mb-8'>
+            <section id='container-businessAssignments' data-tour="project-data-hub-assignments" className='mb-8'>
               <div className='mb-3 flex flex-wrap items-center justify-between gap-2'>
                 <h2
                   id='text-businessAssignmentsTitle'
@@ -346,6 +359,7 @@ export default function BusinessPage() {
               />
             </section>
 
+            <div data-tour="project-data-hub-tables">
             <h2 id='text-tablesHeading' className='mb-4 text-xl font-medium'>
               {t("businessProject.tablesHeading")}
             </h2>
@@ -387,6 +401,7 @@ export default function BusinessPage() {
                 {t("businessProject.noTables")}
               </p>
             )}
+            </div>
           </>
         )}
       </main>
