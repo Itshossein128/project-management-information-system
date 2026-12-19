@@ -1,0 +1,116 @@
+---
+title: نقشه پیاده‌سازی ماژول تدارکات
+description: جزئیات معماری، مدل‌های پیشنهادی، ماشین وضعیت، Endpointها، استراتژی مهاجرت و تخمین زمانی مندرج در سند برنامه پیاده‌سازی تدارکات.
+---
+
+<Callout type="info" title="منبع">
+  **نوع:** `project_document` (`approval_unknown`)  
+  **مسیر:** `docs/طرح اولیه و نیازمندی‌های سیستم (System Requirements)/تدارکات و درخواست‌های خرید (Procurement & Requisitions)/برنامه پیاده‌سازی ماژول تدارکات (Procurement Implementation Plan).md`  
+  **منبع اولیه ذکرشده داخل سند:** `درخواست خرید ها.docx`
+</Callout>
+
+<Callout type="warn" title="توجه درباره تاریخ‌مصرف تحلیل شکاف داخل سند">
+  بخش «تحلیل وضعیت موجود» داخل این سند مربوط به زمان **پیش از ایجاد اپ جدید `procurement`** بوده است. وضعیت واقعی امروز کد در فصل [وضعیت کد و تحلیل شکاف](/docs/codebase-status) به‌طور مجزا مستند شده است.
+</Callout>
+
+## ۱. مدل‌های داده‌ای طراحی‌شده در سند
+
+تمامی مدل‌ها (به جز `ApprovalLog`) از `AuditSoftDeleteModel` ارث‌بری می‌کنند تا Audit Trail داشته باشند:
+
+| مدل | نقش | فیلدهای کلیدی |
+| :--- | :--- | :--- |
+| `Block` | مرکز هزینه و انبار مجازی مستقل | `project`, `block_code`, `block_name`, `wbs`, `budget`, `is_active` |
+| `RequisitionHeader` | سرتیتر درخواست خرید چندآیتمی | `project`, `block`, `requisition_number`, `requisition_type` (`planned` / `fast_track` / `post_facto`), `priority`, `urgency`, `status` (۱۰ وضعیت), `requested_by`, `request_date`, `required_by_date`, `is_grn_provisional`, `notes` |
+| `RequisitionItem` | ردیف‌های کالا داخل درخواست | `header`, `line_number`, `material`, `wbs_node`, `requested_qty`, `approved_qty`, `purchased_qty`, `status` (`pending`/`approved`/`on_hold`/`ordered`/`delivered`/`cancelled`), `assigned_to`, `notes` |
+| `ApprovalLog` | ردپای خطی تأییدها | `requisition`, `step_from`, `step_to`, `action` (`approve`/`reject`/`return`), `performed_by`, `performed_at`, `comments` |
+| `InventoryAllocation` | قفل‌گذاری موجودی سطح بلوک | `requisition_item`, `block`, `material`, `allocated_qty`, `received_qty`, `issued_qty`, `mr_tag` (`[MR-ID]-[Block-ID]`) |
+| `InternalTransfer` | انتقال بین‌بلوکی با تأیید PM | `source_block`, `target_block`, `material`, `quantity`, `reason`, `approved_by`, `approved_at`, `status`, `cost_adjustment_notes` |
+
+## ۲. نقش‌های لازم در ماشین وضعیت ۸مرحله‌ای (`STEP_REQUIRED_ROLES`)
+
+| مرحله | نقش مجاز در سند |
+| :--- | :--- |
+| `draft` | `block_engineer` |
+| `technical_review` | `technical_office` |
+| `workshop_approval` | `workshop_supervisor` |
+| `control_check` | `project_controller` |
+| `pm_approval` | `project_manager` |
+| `procurement_queue` | `procurement_officer` |
+| `hq_control_approval` | `hq_project_controller` |
+| `final_approval` | `ceo_or_pm_budget` |
+
+### منطق `Gate 1` در مرحله `control_check`
+
+```python
+total_requested = RequisitionItem.objects.filter(
+    header__block=requisition.block,
+    material=item.material,
+    status__in=['pending', 'approved', 'ordered'],
+).aggregate(total=Sum('requested_qty'))['total'] or 0
+
+budget_qty = item.material.estimated_total_qty or 0
+if total_requested > budget_qty:
+    raise ValidationError(...)
+```
+
+## ۳. API Endpointهای طراحی‌شده در سند
+
+### درخواست خرید (`Requisition APIs`)
+| Method | Endpoint | عملکرد |
+| :--- | :--- | :--- |
+| `POST` | `/api/v1/projects/{pid}/requisitions/` | ایجاد درخواست (`Draft`) |
+| `GET` | `/api/v1/projects/{pid}/requisitions/` | لیست درخواست‌ها (فیلتر بلوک/وضعیت) |
+| `GET` | `/api/v1/projects/{pid}/requisitions/{id}/` | جزئیات درخواست و آیتم‌ها |
+| `PATCH` | `/api/v1/projects/{pid}/requisitions/{id}/` | ویرایش (فقط در `Draft`) |
+| `POST` | `/api/v1/projects/{pid}/requisitions/{id}/submit/` | ارسال به مرحله بعد |
+| `POST` | `/api/v1/projects/{pid}/requisitions/{id}/approve/` | تأیید مرحله فعلی |
+| `POST` | `/api/v1/projects/{pid}/requisitions/{id}/reject/` | رد درخواست |
+
+### تدارکات (`Procurement APIs`)
+| Method | Endpoint | عملکرد |
+| :--- | :--- | :--- |
+| `POST` | `/api/v1/projects/{pid}/requisitions/{id}/assign-items/` | تفکیک ردیفی به کارپردازان |
+| `POST` | `/api/v1/projects/{pid}/requisitions/{id}/partial-approve/` | تأیید جزئی آیتم‌ها |
+| `PATCH` | `/api/v1/projects/{pid}/requisition-items/{id}/hold/` | تغییر وضعیت به `On-Hold` |
+
+### قفل انبار و انتقال (`Inventory Lock APIs`)
+| Method | Endpoint | عملکرد |
+| :--- | :--- | :--- |
+| `POST` | `/api/v1/projects/{pid}/blocks/{bid}/grn/` | ثبت رسید انبار + تگ‌گذاری |
+| `POST` | `/api/v1/projects/{pid}/blocks/{bid}/issue/` | صدور حواله مصرف (با `Hard Stop`) |
+| `GET` | `/api/v1/projects/{pid}/blocks/{bid}/stock/` | موجودی رزروشده بلوک |
+| `POST` | `/api/v1/projects/{pid}/transfers/` | ثبت سند انتقال بین‌بلوکی |
+
+### گزارش‌ها (`Reporting APIs`)
+- `GET /api/v1/projects/{pid}/reports/liquidity/` — داشبورد نقدینگی (`On-Hold`)
+- `GET /api/v1/projects/{pid}/reports/material-deviation/` — انحراف متریال (درخواستی / خریداری‌شده / مصرف‌شده به تفکیک بلوک)
+- `GET /api/v1/projects/{pid}/reports/audit-trail/` — زمان هر امضا، تأخیرها و مسیر طی‌شده
+- `GET /api/v1/projects/{pid}/reports/procurement-status/` — آیتم‌های هر کارپرداز و پیشرفت خرید
+
+## ۴. استراتژی مهاجرت و سازگاری عقب‌رو
+
+1. ایجاد اپ جدید `procurement` به‌صورت مستقل.
+2. حفظ مدل‌های قدیمی `MaterialRequest` و `PurchaseOrder` در `apps/api/core/resources/models.py` (به‌عنوان `deprecated`، نه حذف) برای جلوگیری از ازبین‌رفتن داده‌های قبلی.
+3. نوشتن اسکریپت انتقال داده (`Data Migration`) در صورت نیاز.
+4. استفاده از Feature Flag برای سوئیچ تدریجی.
+
+## ۵. تخمین زمانی سند اولیه
+
+| فاز | شرح | مدت تخمینی |
+| :--- | :--- | :--- |
+| فاز ۱ | مدل‌های داده‌ای + migrations | ۳ تا ۴ روز |
+| فاز ۲ | State Machine + Approval Engine | ۴ تا ۵ روز |
+| فاز ۳ | منطق تدارکات (split/partial/hold) | ۳ تا ۴ روز |
+| فاز ۴ | قفل‌گذاری موجودی بلوکی | ۴ تا ۵ روز |
+| فاز ۵ | API Endpoints + Serializers + Tests | ۵ تا ۶ روز |
+| فاز ۶ | گزارشات و داشبورد (Backend) | ۳ تا ۴ روز |
+| فاز ۷ | فرانت‌اند React | ۷ تا ۱۰ روز |
+| **مجموع** | | **۲۹ تا ۳۸ روز کاری** |
+
+## ۶. چک‌لیست تصمیم‌گیری‌های باز در انتهای سند
+
+- آیا مدل `Block` به‌عنوان FK روی `Project` ساخته شود یا از `WBS` سطح ۱ استفاده شود؟
+- آیا سیستم نوتیفیکیشن فعلی برای `Fast-Track` کافی است؟
+- آیا نقش‌های کاربری (`roles`) در سیستم `permissions` فعلی تعریف شده‌اند؟
+- آیا جریان `Post-Facto` نیاز به مسیر تأیید متفاوت دارد؟
+- بررسی مدل `SpaceMaterialRequest` در `inventory` — آیا باید با سیستم جدید ادغام شود؟

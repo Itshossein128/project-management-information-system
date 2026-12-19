@@ -1,0 +1,59 @@
+---
+title: مرور جامع مستندات تأمین و خرید
+description: جمع‌آوری یکپارچه و تفکیک‌شده‌ی تمام شواهد مربوط به ماژول تأمین و خرید (Procurement) در پروژه Velora از RAG ترکیبی، ۵ PDF محلی PMI و وضعیت واقعی کد.
+---
+
+<Callout type="warn" title="وضعیت درخواست و تفکیک منابع">
+  عبارت کارفرما («بخش تامین خرید رو کامل کن») نیازمند شفاف‌سازی دامنه است. این مستندات صرفاً **شواهد جمع‌آوری‌شده** از پایگاه‌های دانش را به‌تفکیک منبع نمایش می‌دهد و بدون تأیید کارفرما، مجوز یا جایگزین نیازمندی مصوب محسوب نمی‌شود.
+</Callout>
+
+## مشخصات بازیابی (RAG & Local Indexes)
+
+اطلاعات این مجموعه در تاریخ **۱۹ دسامبر ۲۰۲۶** از دو پایگاه داده محلی و به‌روز استخراج شده است:
+
+| پایگاه داده / ایندکس | مسیر / ابزار | حالت | وضعیت |
+| :--- | :--- | :--- | :--- |
+| **ایندکس اصلی Hybrid Semantic پروژه** | `.knowledge/index.sqlite3` (`scripts/knowledge/cli.py`) | `hybrid` (`text-embedding-qwen3-embedding-0.6b` · `1024` بعد) | `fresh: true` · `abstained: false` · **`2,896` سند / `20,677` چانک** |
+| **ایندکس محلی صفحات PDFهای PMI** | `.knowledge/pmi-pages.sqlite3` (`scripts/knowledge/pmi_pages.py`) | SQLite FTS5 خصوصی | `SHA-256` منطبق · **`5` فایل PDF / `1,436` صفحه فیزیکی** |
+| **بررسی مستقیم کد مخزن** | `apps/api/core/` و `apps/web/src/` | مشاهده مستقیم سورس | تأیید در سطح سورس (نه تست زمان اجرا) |
+
+## راهنمای تفکیک ۴ لایه منبع
+
+در تمام صفحات این مستندات، هر مورد دقیقاً برچسب یکی از ۴ لایه زیر را دارد تا **درخواست کارفرما**، **اسناد داخلی**، **استاندارد خارجی** و **کد واقعی** با هم اشتباه نشوند:
+
+| لایه منبع | برچسب نوع در RAG | معنا و محدوده اعتبار |
+| :--- | :--- | :--- |
+| **۱. داکیومنت‌های داخل پروژه** | `project_document` / `feature_design` / `documented_behavior` | اسناد نیازمندی، PRD، بلوپرینت، SpecKit و درخت تصمیم داخل مخزن `building-management`. وضعیت تصویب برخی اسناد `approval_unknown` است. |
+| **۲. یادداشت‌های تفسیری PMI داخل مخزن** | `external_standard_interpretation` | یادداشت‌های پژوهشی در `knowledge/pmi/*.md` با وضعیت `proposed_not_stakeholder_requirement` — پیشنهاد تفسیری، نه الزام کارفرما. |
+| **۳. منابع PDF محلی PMI** | `.knowledge/pmi-pages.sqlite3` | ارجاع دقیق فصل/بخش/صفحه به ۵ کتاب رسمی PMI در `/home/hossein/Downloads/Documents/`. متن کامل کتاب‌ها برای رعایت حق تکثیر کپی نشده است. |
+| **۴. کد پیاده‌سازی‌شده فعلی** | `implementation` | مشاهده مستقیم فایل‌های Python و TypeScript در مخزن؛ بیانگر وجود در سورس است، نه اثبات رفتار زمان اجرا. |
+
+## نقشه سریع مستندات
+
+<Cards>
+  <Card
+    title="۱. داکیومنت‌های داخل پروژه"
+    description="PRD تدارکات بلوکی، نقشه پیاده‌سازی، ماژول ۱۷ طرح اولیه، بلوپرینت، Spec 012 و درخت تصمیم."
+    href="/docs/project-docs"
+  />
+  <Card
+    title="۲. منابع PDF محلی PMI"
+    description="فهرست ۵ PDF، فصل ۱۲ Construction Extension، ضمیمه X4 در PMBOK 8، Process Groups، WBS و Scheduling."
+    href="/docs/pmi-pdfs"
+  />
+  <Card
+    title="۳. وضعیت واقعی کد و تحلیل شکاف"
+    description="بررسی اپ procurement و resources، ماتریس مقایسه سه‌جانبه و ابهام‌های نیازمند تصمیم کارفرما."
+    href="/docs/codebase-status/gap-matrix"
+  />
+  <Card
+    title="سوالات باز پیش از شروع پیاده‌سازی"
+    description="انتخاب دامنه بین RFQ، PO چندآیتمی، اتصال زمان‌بندی و بستن گپ‌های مالی Spec 012."
+    href="/docs/codebase-status/open-questions"
+  />
+</Cards>
+
+## جمع‌بندی اجرایی در یک نگاه
+
+- **آنچه در کد موجود است:** هسته درخواست خرید چندآیتمی (`RequisitionHeader` / `RequisitionItem`)، بلوک‌های مستقل (`Block`)، ماشین وضعیت ۸ مرحله‌ای صلب، تفکیک ردیفی بین کارپردازان (`assign-items`)، تأیید جزئی و وضعیت `ON_HOLD`، قفل‌گذاری انبار سطح بلوک (`InventoryAllocation`، `GRN`، `issue`، `stock`)، انتقال بین‌بلوکی (`InternalTransfer`)، تبدیل به `Commitment` و ۴ گزارش (`liquidity`, `material-deviation`, `audit-trail`, `procurement-status`).
+- **شکاف‌های اصلی در مقایسه با اسناد پروژه و PMI:** هیچ مدل و UI برای **استعلام قیمت (RFQ) / مقایسه پیشنهادهای تأمین‌کنندگان (Quotes)** وجود ندارد، مدل **سفارش خرید چندآیتمی (PO)** در اپ `procurement` نیست و مسیرهای PO ثبت نشده‌اند، و گزارش‌های **خریدهای تأخیردار** و **تأثیر تأخیر تأمین بر برنامه زمان‌بندی (WBS Activity Needed Date)** پیاده‌سازی نشده‌اند.

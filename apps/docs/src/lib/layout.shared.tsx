@@ -1,0 +1,35 @@
+import type { BaseLayoutProps } from 'fumadocs-ui/layouts/shared';
+import { appName } from './shared';
+
+export function baseOptions(): BaseLayoutProps {
+  return {
+    nav: {
+      title: (
+        <span className="inline-flex items-center gap-2.5 font-semibold tracking-tight">
+          <span
+            aria-hidden="true"
+            className="inline-flex size-7 items-center justify-center rounded-lg bg-fd-primary text-xs font-bold text-fd-primary-foreground shadow-sm"
+          >
+            V
+          </span>
+          <span>{appName}</span>
+        </span>
+      ),
+    },
+    links: [
+      {
+        text: 'مستندات',
+        url: '/docs',
+        active: 'nested-url',
+      },
+      {
+        text: 'ماتریس شکاف‌ها',
+        url: '/docs/codebase-status/gap-matrix',
+      },
+      {
+        text: 'منابع PMI',
+        url: '/docs/pmi-pdfs',
+      },
+    ],
+  };
+}

@@ -1,0 +1,32 @@
+---
+title: فهرست ۵ فایل PDF محلی PMI
+description: وضعیت ایندکس محلی PDFهای PMI در .knowledge/pmi-pages.sqlite3، خلاصه محتوای فارسی بازنویسی‌شده هر صفحه و تفکیک از ایندکس اصلی Hybrid Semantic.
+---
+
+<Callout type="warn" title="منبع استاندارد خارجی و رعایت حق تکثیر">
+  این ۵ فایل PDF در مسیر `/home/hossein/Downloads/Documents/` قرار دارند و با **SQLite FTS5** در ایندکس خصوصی `.knowledge/pmi-pages.sqlite3` نمایه شده‌اند. برای رعایت حق تکثیر و اطلاعات مجوز، **متن اصلی/کپی‌شده کتاب‌ها در این اپ قرار داده نشده است**؛ در عوض، در هر صفحه از این بخش **خلاصه جامع، دقیق و بازنویسی‌شده به فارسی** از محتوای واقعی همان صفحات (با ارجاع دقیق بخش و شماره صفحه چاپی/PDF) آورده شده است.
+</Callout>
+
+## جدول وضعیت ایندکس PDFها
+
+| فایل PDF | حجم | صفحات فیزیکی | وضعیت در `pmi-pages.sqlite3` | تطابق `SHA-256` |
+| :--- | :---: | :---: | :---: | :---: |
+| `pmbokguide_eighthed_eng.pdf` | 15.80 MB | 401 | ایندکس‌شده | منطبق |
+| `processgroupspracticeguide_eng.pdf` | 8.59 MB | 367 | ایندکس‌شده | منطبق |
+| `Construction Extension to the PMBOK.pdf` | 5.83 MB | 232 | ایندکس‌شده | منطبق |
+| `practice-standard-for-scheduling-thirdnbsped-9781628255614-1628255617_compress.pdf` | 4.98 MB | 222 | ایندکس‌شده | منطبق |
+| `dokumen.pub_practice-standard-for-work-breakdown-structures-3nbsped-1628256192-9781628256192.pdf` | 4.93 MB | 214 | ایندکس‌شده | منطبق |
+| **مجموع** | **40.13 MB** | **1,436** | **کامل** | **۵ از ۵** |
+
+## تفاوت دو ایندکس در پروژه
+
+| ایندکس | فایل دیتابیس | محتوا |
+| :--- | :--- | :--- |
+| **جست‌وجوگر محلی صفحات PDF** | `.knowledge/pmi-pages.sqlite3` | متن کامل صفحات (فقط محلی و gitignored). ابزار MCP (`pmi_page_search`) فقط عنوان، مسیر، شماره صفحه فیزیکی و امتیاز رتبه‌بندی را برمی‌گرداند. |
+| **ایندکس اصلی Hybrid Semantic** | `.knowledge/index.sqlite3` | **۰ چانک از PDF خام**؛ فقط ۶ یادداشت تفسیری `knowledge/pmi/*.md` (مجموعاً `23` چانک) با نوع `external_standard_interpretation`. |
+
+<Cards>
+  <Card title="Construction Extension (2016)" href="/docs/pmi-pdfs/construction-extension" description="محتوای کامل و بازنویسی‌شده فصل ۱۲ (چاپی ۱۱۳–۱۳۲ / PDF ۱۲۸–۱۴۷): روش‌های تحویل، RFQ/RFP، پیش‌ارزیابی، DRO Log، کنترل و پرداخت." />
+  <Card title="PMBOK 8th Edition (2025)" href="/docs/pmi-pdfs/pmbok-8" description="محتوای کامل و بازنویسی‌شده Appendix X4 (چاپی ۲۴۵–۲۵۳ / PDF ۳۵۰–۳۵۸): استراتژی، مناقصه، ۶ روش انتخاب، مدل‌های قرارداد و ADR." />
+  <Card title="Process Groups، WBS و Scheduling" href="/docs/pmi-pdfs/process-groups-wbs-scheduling" description="ورودی/ابزار/خروجی کامل ۳ فرایند استاندارد، ۱۰ گام اجرایی، درخت نمونه WBS و اتصال زمان‌بندی." />
+</Cards>

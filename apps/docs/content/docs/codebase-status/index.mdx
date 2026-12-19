@@ -1,0 +1,100 @@
+---
+title: وضعیت واقعی کد (apps/api و apps/web)
+description: خلاصه آنچه هم‌اکنون در سورس مخزن building-management برای ماژول تدارکات پیاده‌سازی شده و شکاف‌های مشاهده‌شده در سطح کد.
+---
+
+<Callout type="info" title="حد اعتبار این صفحه">
+  موارد این صفحه بر اساس **مشاهده مستقیم سورس** (`implementation`) در تاریخ ۱۹ دسامبر ۲۰۲۶ ثبت شده‌اند و به‌تنهایی اثبات تست یا صحت زمان اجرا نیستند.
+</Callout>
+
+## ۱. اپ جدید `apps/api/core/procurement/`
+
+### مدل‌های موجود (`apps/api/core/procurement/models/`)
+| فایل مدل | توضیح |
+| :--- | :--- |
+| `block.py` | مدل `Block` (انبار مجازی و مرکز هزینه مستقل، شامل `BlockKind.STANDARD` و `WORKSHOP` با محدودیت یکتایی در پروژه) |
+| `requisition.py` | مدل‌های `RequisitionHeader` (`planned` / `fast_track` / `post_facto`، `scope`: `block` / `workshop`، ۱۰ وضعیت) و `RequisitionItem` (`pending` / `approved` / `on_hold` / `ordered` / `delivered` / `cancelled`، فیلد `assigned_to`) |
+| `approval.py` | ثبت لاگ تأییدها (`ApprovalLog`) |
+| `inventory_allocation.py` | قفل‌گذاری موجودی سطح بلوک (`allocated_qty`, `received_qty`, `issued_qty`, `mr_tag` با `CheckConstraint` برای `issued_qty <= received_qty`) |
+| `internal_transfer.py` | سند انتقال بین‌بلوکی (`InternalTransfer`) |
+
+### سرویس‌های موجود (`apps/api/core/procurement/services/`)
+- `approval_engine.py` — ماشین وضعیت `BLOCK_WORKFLOW_TRANSITIONS` (مسیر ترتیبی بلوکی، با `approve`/`reject`/`return` و چک گیت)
+- `requisition_service.py` — تفکیک ردیفی (`assign_items`) و تأیید جزئی (`partial_approve_items`)
+- `inventory_lock_service.py` — ثبت رسید انبار (`record_grn`) و قفل بلوکی
+- `transfer_service.py` — انتقال بین‌بلوکی
+- `fast_track_notify.py` — اطلاع‌رسانی درخواست‌های فورس‌ماژور
+- `workflow_timeline_service.py` — تایملاین گردش کار
+- `workshop_block_service.py` — مدیریت بلوک کارگاه
+
+### Endpointهای ثبت‌شده در `apps/api/core/procurement/urls.py`
+
+تمام مسیرها زیر `/api/v1/projects/{project_pk}/` قرار دارند:
+
+```http
+# Blocks
+GET/POST          /blocks/
+GET/PATCH/DELETE  /blocks/{id}/
+
+# Block-level inventory lock
+POST              /blocks/{block_pk}/grn/
+POST              /blocks/{block_pk}/issue/
+GET               /blocks/{block_pk}/stock/
+
+# Requisitions & workflow
+GET/POST          /requisitions/
+GET/PATCH/DELETE  /requisitions/{id}/
+POST              /requisitions/{id}/submit/
+POST              /requisitions/{id}/approve/
+POST              /requisitions/{id}/reject/
+POST              /requisitions/{id}/return/
+GET               /requisitions/{id}/approval-logs/
+POST              /requisitions/{id}/assign-items/
+POST              /requisitions/{id}/partial-approve/
+POST              /requisitions/{id}/create-commitment/
+
+# Requisition items
+PATCH             /requisition-items/{id}/hold/
+
+# Inter-block transfers
+GET/POST          /transfers/
+GET               /transfers/{id}/
+POST              /transfers/{id}/approve/
+POST              /transfers/{id}/reject/
+
+# Reports
+GET               /reports/liquidity/
+GET               /reports/material-deviation/
+GET               /reports/audit-trail/
+GET               /reports/procurement-status/
+```
+
+### صفحات فرانت‌اند موجود (`apps/web/src/app/routes/procurement/`)
+- `procurement-list.tsx`، `procurement-new.tsx`، `procurement-detail.tsx`
+- `procurement-blocks.tsx`، `procurement-inventory.tsx`، `procurement-transfers.tsx`
+- `procurement-officer.tsx`، `procurement-reports.tsx`
+- کامپوننت `ProcurementWorkflowStepper.tsx`
+
+<Callout type="warn" title="وضعیت در Delivery Plan">
+  در فایل `apps/web/src/config/delivery-plan-status.ts` (خط `103`)، الگوی مسیر `/projects/:id/procurement` دارای `phases: []` است؛ یعنی هنوز به هیچ فاز تحویل فعالی متصل نشده است.
+</Callout>
+
+---
+
+## ۲. اپ قدیمی موازی (`apps/api/core/resources/`)
+
+در فایل `apps/api/core/resources/models.py` مدل‌های قدیمی زیر همچنان فعال‌اند:
+
+- **`Supplier`** (سرو‌شده از طریق `SupplierViewSet` در `cost_control/views.py`)
+- **`Material`** (شامل `estimated_total_qty`, `qty_per_block`, `min_stock_level`, `block_type`)
+- **`InventoryTransaction`** (فقط `block_ref` به‌صورت متن آزاد)
+- **`MaterialRequest`** (تک‌آیتمی با ۵ وضعیت ساده: `pending` → `approved` → `ordered` → `delivered` → `cancelled`)
+- **`PurchaseOrder`** (`OneToOne` با `MaterialRequest` قدیمی، دارای `supplier`, `po_number`, `order_date`, `expected_delivery_date`, `actual_delivery_date`, `ordered_qty`, `unit_price`)
+
+---
+
+## ۳. مواردی که در جست‌وجوی کد پیدا نشدند (شکاف‌های واقعی)
+
+- **مدل `RFQ` / `Quote` / `Bid` / مقایسه قیمت تأمین‌کنندگان (`Supplier comparison`):** هیچ کلاسی با نام `Quote`، `RFQ`، `Bid` یا `Vendor` در `apps/api/core/` پیدا نشد.
+- **مدل `purchase_order.py` چندآیتمی در اپ `procurement`:** وجود ندارد (`po_views.py` وجود دارد اما شامل `assign_items`, `partial_approve`, `GRN`, `issue`, `transfers` است و مسیرهای `PO` در `procurement/urls.py` ثبت نشده‌اند).
+- **گزارش‌های تحلیلی غایب در `procurement/urls.py`:** گزارش **خریدهای تأخیردار**، **مقایسه قیمت تأمین‌کنندگان** و **تأثیر تأخیر تأمین بر برنامه زمان‌بندی (`WBS Activity Needed Date`)**.

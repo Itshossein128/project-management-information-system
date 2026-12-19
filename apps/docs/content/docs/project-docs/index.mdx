@@ -1,0 +1,40 @@
+---
+title: فهرست داکیومنت‌های داخل پروژه
+description: مرور تمام اسناد داخلی مخزن building-management که به ماژول تأمین و خرید اشاره دارند، همراه با برچسب وضعیت اعتبار.
+---
+
+<Callout type="info" title="منشأ این بخش">
+  تمامی موارد این فصل منحصراً از فایل‌های داخل مخزن `building-management` (`docs/`، `reports_documentation/`، `specs/` و `knowledge/pmi/`) بازیابی شده‌اند.
+</Callout>
+
+## فهرست منابع داخلی بازیابی‌شده
+
+| عنوان سند | مسیر در مخزن | نوع در RAG | وضعیت |
+| :--- | :--- | :--- | :--- |
+| **نیازمندی‌های سیستم تدارکات بلوکی (PRD)** | `docs/طرح اولیه و نیازمندی‌های سیستم (System Requirements)/تدارکات و درخواست‌های خرید (Procurement & Requisitions)/نیازمندی‌های سیستم تدارکات و خریدهای تفکیک‌شده (MR & Traceability).md` | `project_document` | `approval_unknown` |
+| **نقشه پیاده‌سازی ماژول تدارکات** | `docs/طرح اولیه و نیازمندی‌های سیستم (System Requirements)/تدارکات و درخواست‌های خرید (Procurement & Requisitions)/برنامه پیاده‌سازی ماژول تدارکات (Procurement Implementation Plan).md` | `project_document` | `approval_unknown` |
+| **طرح اولیه سیستم کنترل پروژه (ماژول ۱۷)** | `docs/طرح اولیه و نیازمندی‌های سیستم (System Requirements)/سیستم کنترل پروژه و اتوماسیون (Integrated Project Control System)/طرح اولیه سیستم کنترل پروژه (بخش دوم- ماژول‌های مالی و تکمیلی ۱۱ تا ۲۶).md` (خطوط `307–354`) | `project_document` | `approval_unknown` |
+| **چرخه اطلاعات و عملیات کنترل پروژه (§9.5 و §13)** | `docs/طرح اولیه و نیازمندی‌های سیستم (System Requirements)/سیستم کنترل پروژه و اتوماسیون (Integrated Project Control System)/چرخه اطلاعات و عملیات کنترل پروژه (بخش سوم- چرخه‌ها، محاسبات پیشرفت و فرمول‌ها).md` (و نسخه متناظر در `reports_documentation/01-core-requirements-and-excel-blueprints/`) | `project_document` / `feature_design` | `approval_unknown` / `implementation_not_implied` |
+| **بلوپرینت مهندسی Velora (Module 12)** | `docs/مهندسی و معماری نرم‌افزار (Engineering & Blueprint)/معماری و نقشه محدوده سیستم (Architecture & Scope Map)/بلوپرینت مهندسی Velora (Engineering Blueprint).md` (خطوط `826–832`, `917`, `1055`) | `project_document` | `approval_unknown` |
+| **Cost Commitment & Payment (Spec 012)** | `specs/012-cost-commitment-payment/spec.md` (+ `data-model.md`, `contracts/requisition-to-commitment.md`, `tasks.md`) | `feature_design` | `implementation_not_implied` |
+| **درخت تصمیم تدارکات** | `docs/decision-tree/login/submit-valid-credentials/select-project/[navigate-procurement]/` | `documented_behavior` | `requires_runtime_verification` |
+| **یادداشت‌های تفسیری PMI داخل مخزن** | `knowledge/pmi/README.md`, `construction.md`, `process-groups.md` | `external_standard_interpretation` | `proposed_not_stakeholder_requirement` |
+
+## سایر اسناد اشاره‌شده در بازیابی RAG
+
+در نتایج اولیه RAG، اسناد زیر نیز به‌دلیل ارتباط غیرمستقیم با زنجیره کارگاهی و مالی ظاهر شدند:
+
+- `specs/043-warehouse-department-reports/tasks.md` — گزارش‌های دپارتمان انبار
+- `reports_documentation/05-department-and-warehouse-reports/department-activity-records.md` — ثبت فعالیت دپارتمان‌ها و انبار
+- `specs/046-a6-p2-project-roles/role-matrix.md` — ماتریس نقش‌های پروژه
+- `specs/024-decision-execution-records/contracts/execution-api.md` — ثبت تصمیمات و اجرا
+- `specs/066-a2-contractor-management/plan.md` — مدیریت پیمانکاران
+- `specs/033-daily-sections-grid/contracts/unit-report-sections-api.md` — بخش‌های گزارش روزانه
+- `docs/مهندسی و معماری نرم‌افزار (Engineering & Blueprint)/تصمیمات معماری و فرم‌ها (Architecture Decisions & Forms)/مستندات فرم‌های اکسل شیراز (Shiraz Excel Forms Documentation).md` (و نسخه متناظر در `reports_documentation/`)
+
+<Cards>
+  <Card title="PRD تدارکات بلوکی" href="/docs/project-docs/block-based-prd" description="ساختار ۴سطحی، ۳ نوع MR، ماشین وضعیت ۸مرحله‌ای و قفل موجودی بلوک." />
+  <Card title="نقشه پیاده‌سازی" href="/docs/project-docs/implementation-plan" description="مدل‌ها، APIها، گیت‌های کنترلی، مهاجرت و تخمین زمانی ۲۹ تا ۳۸ روز کاری." />
+  <Card title="ماژول ۱۷ و بلوپرینت" href="/docs/project-docs/module-17-and-blueprint" description="۲۲ داده ورودی، ۱۰ خروجی، دسترسی‌های §9.5 و Module 12 بلوپرینت." />
+  <Card title="Spec 012 — تعهد هزینه" href="/docs/project-docs/spec-012-cost-commitment" description="چرخه بررسی فنی/مالی، Commitment، ActualCost و جلوگیری از پرداخت تکراری." />
+</Cards>
