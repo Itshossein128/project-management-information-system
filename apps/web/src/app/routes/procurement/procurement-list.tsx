@@ -174,6 +174,12 @@ function ProcurementListContent() {
           <Link to={`/${PATHS.PROJECT}/${projectId}/${PATHS.PROJECT_PROCUREMENT_REPORTS}`}>
             <Button variant="outline">{t("pages.procurement.workshop.reports")}</Button>
           </Link>
+          <Link to={`/${PATHS.PROJECT}/${projectId}/${PATHS.PROJECT_PROCUREMENT_QUOTES}`}>
+            <Button variant="outline">استعلام قیمت (RFQ)</Button>
+          </Link>
+          <Link to={`/${PATHS.PROJECT}/${projectId}/${PATHS.PROJECT_PROCUREMENT_ORDERS}`}>
+            <Button variant="outline">سفارش‌های خرید (PO)</Button>
+          </Link>
           <Link to={`/${PATHS.PROJECT}/${projectId}/${PATHS.PROJECT_PROCUREMENT_TRANSFERS}`}>
             <Button variant="outline">{t("pages.procurement.transfers.nav")}</Button>
           </Link>

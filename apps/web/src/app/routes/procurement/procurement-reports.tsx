@@ -11,6 +11,11 @@ import {
   fetchMaterialDeviationReport,
   fetchAuditTrailReport,
   fetchRequisitions,
+  fetchDelayedPurchasesReport,
+  fetchSupplierPerformanceReport,
+  fetchPaymentObligationsReport,
+  fetchUpcomingNeedsReport,
+  fetchScheduleImpactReport,
   type ApprovalLog,
   type RequisitionScope,
 } from "~/lib/api/procurement";
@@ -158,6 +163,36 @@ function ReportsDashboardContent() {
     enabled: activeTab === "audit",
   });
 
+  const { data: delayed, isLoading: loadDelayed } = useQuery({
+    queryKey: ["reportDelayed", projectId],
+    queryFn: () => fetchDelayedPurchasesReport(projectId),
+    enabled: activeTab === "delayed",
+  });
+
+  const { data: suppliersRep, isLoading: loadSuppliers } = useQuery({
+    queryKey: ["reportSuppliers", projectId],
+    queryFn: () => fetchSupplierPerformanceReport(projectId),
+    enabled: activeTab === "suppliers",
+  });
+
+  const { data: obligations, isLoading: loadObligations } = useQuery({
+    queryKey: ["reportObligations", projectId],
+    queryFn: () => fetchPaymentObligationsReport(projectId),
+    enabled: activeTab === "obligations",
+  });
+
+  const { data: upcoming, isLoading: loadUpcoming } = useQuery({
+    queryKey: ["reportUpcoming", projectId],
+    queryFn: () => fetchUpcomingNeedsReport(projectId, 30),
+    enabled: activeTab === "upcoming",
+  });
+
+  const { data: scheduleImpact, isLoading: loadSchedule } = useQuery({
+    queryKey: ["reportScheduleImpact", projectId],
+    queryFn: () => fetchScheduleImpactReport(projectId),
+    enabled: activeTab === "schedule",
+  });
+
   const sortedLogs = useMemo(() => {
     const logs = audit?.logs ?? [];
     return [...logs].sort(
@@ -174,11 +209,16 @@ function ReportsDashboardContent() {
         <ProductTourButton onClick={startTour} />
       </div>
 
-      <div className="flex border-b border-border" data-tour="reports-tabs">
+      <div className="flex overflow-x-auto border-b border-border" data-tour="reports-tabs">
         {[
           { id: "liquidity", label: t("pages.procurement.approval.tabLiquidity") },
           { id: "deviation", label: t("pages.procurement.approval.tabDeviation") },
           { id: "audit", label: t("pages.procurement.approval.tabAudit") },
+          { id: "delayed", label: "خریدهای تأخیردار" },
+          { id: "suppliers", label: "تأمین‌کنندگان" },
+          { id: "obligations", label: "تعهدات پرداخت" },
+          { id: "upcoming", label: "نیازهای آتی مصالح" },
+          { id: "schedule", label: "تأثیر بر زمان‌بندی" },
         ].map((tab) => (
           <button
             key={tab.id}
@@ -362,6 +402,217 @@ function ReportsDashboardContent() {
                 ) : (
                   <AuditLogTable logs={sortedLogs} projectId={projectId} />
                 )}
+              </div>
+            )}
+          </div>
+        )}
+
+        {activeTab === "delayed" && (
+          <div className="space-y-4">
+            {loadDelayed ? (
+              <LoadingSkeleton rows={5} />
+            ) : (delayed?.items?.length ?? 0) === 0 ? (
+              <p className="py-8 text-center text-sm text-muted-foreground">خرید تأخیرداری ثبت نشده است.</p>
+            ) : (
+              <div className="overflow-x-auto rounded-lg border border-border">
+                <table className="w-full text-sm text-start">
+                  <thead className="bg-muted/50">
+                    <tr>
+                      <th className="px-3 py-2 text-start">شماره PO</th>
+                      <th className="px-3 py-2 text-start">تأمین‌کننده</th>
+                      <th className="px-3 py-2 text-start">تحویل برنامه‌ای</th>
+                      <th className="px-3 py-2 text-start">تحویل واقعی</th>
+                      <th className="px-3 py-2 text-start">روز تأخیر</th>
+                      <th className="px-3 py-2 text-start">علت تأخیر</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {delayed.items.map((row: any) => (
+                      <tr key={row.po_id} className="border-t border-border">
+                        <td className="px-3 py-2 font-medium">{row.po_number}</td>
+                        <td className="px-3 py-2">{row.supplier_name}</td>
+                        <td className="px-3 py-2">{row.expected_delivery_date}</td>
+                        <td className="px-3 py-2">{row.actual_delivery_date || "تحویل‌نشده"}</td>
+                        <td className="px-3 py-2 font-semibold text-red-600">{row.delay_days}</td>
+                        <td className="px-3 py-2">{row.delay_reason || "—"}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
+
+        {activeTab === "suppliers" && (
+          <div className="space-y-4">
+            {loadSuppliers ? (
+              <LoadingSkeleton rows={5} />
+            ) : (suppliersRep?.suppliers?.length ?? 0) === 0 ? (
+              <p className="py-8 text-center text-sm text-muted-foreground">داده‌ای برای تأمین‌کنندگان موجود نیست.</p>
+            ) : (
+              <div className="overflow-x-auto rounded-lg border border-border">
+                <table className="w-full text-sm text-start">
+                  <thead className="bg-muted/50">
+                    <tr>
+                      <th className="px-3 py-2 text-start">تأمین‌کننده</th>
+                      <th className="px-3 py-2 text-start">تعداد استعلام</th>
+                      <th className="px-3 py-2 text-start">تعداد PO</th>
+                      <th className="px-3 py-2 text-start">جمع مبلغ PO</th>
+                      <th className="px-3 py-2 text-start">تحویل به‌موقع</th>
+                      <th className="px-3 py-2 text-start">میانگین تأخیر (روز)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {suppliersRep.suppliers.map((s: any) => (
+                      <tr key={s.supplier_id} className="border-t border-border">
+                        <td className="px-3 py-2 font-medium">{s.supplier_name}</td>
+                        <td className="px-3 py-2">{s.quote_count}</td>
+                        <td className="px-3 py-2">{s.po_count}</td>
+                        <td className="px-3 py-2">{Number(s.total_po_amount).toLocaleString()}</td>
+                        <td className="px-3 py-2">{s.on_time_delivery_rate == null ? "—" : `${s.on_time_delivery_rate}%`}</td>
+                        <td className="px-3 py-2">{s.avg_delay_days}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
+
+        {activeTab === "obligations" && (
+          <div className="space-y-4">
+            {loadObligations ? (
+              <LoadingSkeleton rows={5} />
+            ) : (
+              <>
+                <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+                  <div className="rounded-lg border border-border bg-card p-4">
+                    <p className="text-xs text-muted-foreground">مجموع سفارش‌ها</p>
+                    <p className="text-lg font-bold">{Number(obligations?.total_po_amount ?? 0).toLocaleString()}</p>
+                  </div>
+                  <div className="rounded-lg border border-border bg-card p-4">
+                    <p className="text-xs text-muted-foreground">متعهدشده (Commitment)</p>
+                    <p className="text-lg font-bold">{Number(obligations?.total_committed_amount ?? 0).toLocaleString()}</p>
+                  </div>
+                  <div className="rounded-lg border border-border bg-card p-4">
+                    <p className="text-xs text-muted-foreground">پرداخت‌شده</p>
+                    <p className="text-lg font-bold text-emerald-600">{Number(obligations?.total_paid_amount ?? 0).toLocaleString()}</p>
+                  </div>
+                  <div className="rounded-lg border border-border bg-card p-4">
+                    <p className="text-xs text-muted-foreground">مانده تعهد پرداخت</p>
+                    <p className="text-lg font-bold text-amber-600">{Number(obligations?.total_remaining_balance ?? 0).toLocaleString()}</p>
+                  </div>
+                </div>
+                {(obligations?.items?.length ?? 0) > 0 && (
+                  <div className="overflow-x-auto rounded-lg border border-border">
+                    <table className="w-full text-sm text-start">
+                      <thead className="bg-muted/50">
+                        <tr>
+                          <th className="px-3 py-2 text-start">شماره PO</th>
+                          <th className="px-3 py-2 text-start">تأمین‌کننده</th>
+                          <th className="px-3 py-2 text-start">تعهد</th>
+                          <th className="px-3 py-2 text-start">مبلغ کل</th>
+                          <th className="px-3 py-2 text-start">پرداخت‌شده</th>
+                          <th className="px-3 py-2 text-start">مانده</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {obligations.items.map((r: any) => (
+                          <tr key={r.po_id} className="border-t border-border">
+                            <td className="px-3 py-2 font-medium">{r.po_number}</td>
+                            <td className="px-3 py-2">{r.supplier_name}</td>
+                            <td className="px-3 py-2">{r.commitment_number || "—"}</td>
+                            <td className="px-3 py-2">{Number(r.total_amount).toLocaleString()}</td>
+                            <td className="px-3 py-2">{Number(r.paid_amount).toLocaleString()}</td>
+                            <td className="px-3 py-2 font-semibold">{Number(r.remaining_balance).toLocaleString()}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        )}
+
+        {activeTab === "upcoming" && (
+          <div className="space-y-4">
+            {loadUpcoming ? (
+              <LoadingSkeleton rows={5} />
+            ) : (upcoming?.items?.length ?? 0) === 0 ? (
+              <p className="py-8 text-center text-sm text-muted-foreground">نیاز آتی مصالح در ۳۰ روز آینده ثبت نشده است.</p>
+            ) : (
+              <div className="overflow-x-auto rounded-lg border border-border">
+                <table className="w-full text-sm text-start">
+                  <thead className="bg-muted/50">
+                    <tr>
+                      <th className="px-3 py-2 text-start">درخواست</th>
+                      <th className="px-3 py-2 text-start">بلوک</th>
+                      <th className="px-3 py-2 text-start">کالا</th>
+                      <th className="px-3 py-2 text-start">فعالیت</th>
+                      <th className="px-3 py-2 text-start">باقیمانده</th>
+                      <th className="px-3 py-2 text-start">تاریخ نیاز</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {upcoming.items.map((r: any, idx: number) => (
+                      <tr key={`${r.requisition_id}-${idx}`} className="border-t border-border">
+                        <td className="px-3 py-2 font-medium">{r.requisition_number}</td>
+                        <td className="px-3 py-2">{r.block_code}</td>
+                        <td className="px-3 py-2">{r.material_name}</td>
+                        <td className="px-3 py-2">{r.activity_code || "—"}</td>
+                        <td className="px-3 py-2">{r.remaining_qty}</td>
+                        <td className="px-3 py-2">{r.needed_date || "—"}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
+
+        {activeTab === "schedule" && (
+          <div className="space-y-4">
+            {loadSchedule ? (
+              <LoadingSkeleton rows={5} />
+            ) : (scheduleImpact?.items?.length ?? 0) === 0 ? (
+              <p className="py-8 text-center text-sm text-muted-foreground">قلم خرید متصل به فعالیت زمان‌بندی‌شده وجود ندارد.</p>
+            ) : (
+              <div className="overflow-x-auto rounded-lg border border-border">
+                <table className="w-full text-sm text-start">
+                  <thead className="bg-muted/50">
+                    <tr>
+                      <th className="px-3 py-2 text-start">سند</th>
+                      <th className="px-3 py-2 text-start">کالا</th>
+                      <th className="px-3 py-2 text-start">فعالیت</th>
+                      <th className="px-3 py-2 text-start">تاریخ نیاز فعالیت</th>
+                      <th className="px-3 py-2 text-start">تحویل برنامه‌ای/واقعی</th>
+                      <th className="px-3 py-2 text-start">لغزش (روز)</th>
+                      <th className="px-3 py-2 text-start">ریسک</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {scheduleImpact.items.map((r: any, idx: number) => (
+                      <tr key={idx} className="border-t border-border">
+                        <td className="px-3 py-2 font-medium">{r.po_number}</td>
+                        <td className="px-3 py-2">{r.material_name}</td>
+                        <td className="px-3 py-2">{r.activity_code} — {r.activity_name}</td>
+                        <td className="px-3 py-2">{r.activity_needed_date}</td>
+                        <td className="px-3 py-2">{r.expected_or_actual_delivery || "—"}</td>
+                        <td className={`px-3 py-2 font-semibold ${r.schedule_slip_days > 0 ? "text-red-600" : "text-emerald-600"}`}>
+                          {r.schedule_slip_days}
+                        </td>
+                        <td className="px-3 py-2">
+                          {r.critical_impact ? "بحرانی" : r.at_risk ? "در معرض تأخیر" : "ایمن"}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             )}
           </div>

@@ -82,6 +82,8 @@ class BlockSerializer(serializers.ModelSerializer):
 class RequisitionItemSerializer(serializers.ModelSerializer):
     material_name = serializers.CharField(source='material.material_name', read_only=True)
     material_code = serializers.CharField(source='material.material_code', read_only=True)
+    activity_code = serializers.CharField(source='activity.activity_code', read_only=True, default=None)
+    activity_name = serializers.CharField(source='activity.activity_name', read_only=True, default=None)
     assigned_to_name = serializers.SerializerMethodField()
     status_display = serializers.CharField(source='get_status_display', read_only=True)
     line_number = serializers.IntegerField(required=False)
@@ -90,10 +92,14 @@ class RequisitionItemSerializer(serializers.ModelSerializer):
         model = RequisitionItem
         fields = [
             'id', 'line_number', 'material', 'material_name', 'material_code',
-            'wbs_node', 'requested_qty', 'approved_qty', 'purchased_qty',
+            'wbs_node', 'activity', 'activity_code', 'activity_name', 'reason',
+            'requested_qty', 'approved_qty', 'purchased_qty',
             'status', 'status_display', 'assigned_to', 'assigned_to_name', 'notes',
         ]
-        read_only_fields = ['id', 'purchased_qty', 'status_display', 'material_name', 'material_code']
+        read_only_fields = [
+            'id', 'purchased_qty', 'status_display',
+            'material_name', 'material_code', 'activity_code', 'activity_name',
+        ]
 
     def get_assigned_to_name(self, obj):
         if obj.assigned_to:

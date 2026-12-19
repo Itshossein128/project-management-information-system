@@ -135,6 +135,15 @@ class RequisitionItem(AuditSoftDeleteModel):
         blank=True,
         related_name='requisition_items',
     )
+    activity = models.ForeignKey(
+        'projects.Activity',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='requisition_items',
+        help_text='Linked schedule activity to determine needed date and delay impact',
+    )
+    reason = models.TextField(blank=True, default='', help_text='Reason for request (Module 17 #9)')
     requested_qty = models.DecimalField(max_digits=18, decimal_places=4)
     approved_qty = models.DecimalField(max_digits=18, decimal_places=4, null=True, blank=True)
     purchased_qty = models.DecimalField(max_digits=18, decimal_places=4, default=0)

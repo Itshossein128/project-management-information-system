@@ -203,7 +203,19 @@ def transition(
 
     requisition.status = next_status
     requisition.updated_by = performed_by
-    requisition.save(update_fields=['status', 'updated_by', 'updated_at'])
+    update_fields = ['status', 'updated_by', 'updated_at']
+    if next_status == RequisitionStatus.APPROVED and requisition.is_grn_provisional:
+        requisition.is_grn_provisional = False
+        update_fields.append('is_grn_provisional')
+    requisition.save(update_fields=update_fields)
+
+    if next_status == RequisitionStatus.APPROVED:
+        from procurement.models import InventoryAllocation
+
+        InventoryAllocation.objects.filter(
+            requisition_item__header=requisition,
+            is_provisional=True,
+        ).update(is_provisional=False)
 
     if current_status == RequisitionStatus.DRAFT and action == 'approve':
         notify_fast_track_requisition(requisition)

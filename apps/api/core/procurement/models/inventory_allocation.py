@@ -26,6 +26,10 @@ class InventoryAllocation(AuditSoftDeleteModel):
         max_length=120,
         help_text='[MR-ID]-[Block-ID] tag for block-level inventory tracing',
     )
+    is_provisional = models.BooleanField(
+        default=False,
+        help_text='Held provisional until post-facto requisition completes approvals',
+    )
 
     class Meta:
         db_table = 'procurement_inventory_allocations'

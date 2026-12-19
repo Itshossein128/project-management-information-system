@@ -14,11 +14,11 @@ class InventoryAllocationSerializer(serializers.ModelSerializer):
         model = InventoryAllocation
         fields = [
             'id', 'requisition_item', 'block', 'block_code',
-            'material', 'material_name', 'mr_tag',
+            'material', 'material_name', 'mr_tag', 'is_provisional',
             'allocated_qty', 'received_qty', 'issued_qty', 'available_qty',
             'created_at', 'updated_at',
         ]
-        read_only_fields = ['id', 'mr_tag', 'created_at', 'updated_at']
+        read_only_fields = ['id', 'mr_tag', 'is_provisional', 'created_at', 'updated_at']
 
     def get_available_qty(self, obj):
         return obj.received_qty - obj.issued_qty

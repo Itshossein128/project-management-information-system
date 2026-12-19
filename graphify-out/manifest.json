@@ -3846,10 +3846,10 @@
     "semantic_hash": "74bf28b49575409304eead913b9512c2"
   },
   "apps/web/src/app/lib/api/procurement.ts": {
-    "mtime": 1790339484.714765,
-    "seen": 1792294651.869292,
-    "ast_hash": "5ffb3232dc4cc98ecbbc8e7c2cfa8dca",
-    "semantic_hash": "5ffb3232dc4cc98ecbbc8e7c2cfa8dca"
+    "mtime": 1797712576.8127744,
+    "seen": 1797713410.00978,
+    "ast_hash": "3c8a4cc027995490b3fe88f865883250",
+    "semantic_hash": ""
   },
   "apps/web/src/app/lib/api/progress.ts": {
     "mtime": 1797367169.4701314,
@@ -4020,9 +4020,9 @@
     "semantic_hash": "0b24dfc65dc814c835201e81011a1a9a"
   },
   "apps/web/src/app/routeVars.ts": {
-    "mtime": 1797263046.0855584,
-    "seen": 1797264111.5778883,
-    "ast_hash": "e7931971b403607c4b9a595e1540e7c8",
+    "mtime": 1797712987.8507712,
+    "seen": 1797713410.0126863,
+    "ast_hash": "1c3333014940ea9ef3616d8bd456f079",
     "semantic_hash": ""
   },
   "apps/web/src/app/routes.ts": {
@@ -4092,9 +4092,9 @@
     "semantic_hash": ""
   },
   "apps/web/src/app/routes/business-setup.routes.ts": {
-    "mtime": 1797263046.1005595,
-    "seen": 1797264111.5784671,
-    "ast_hash": "f14e20b4427909a79bf0db9f77f6ad31",
+    "mtime": 1797712987.8777711,
+    "seen": 1797713410.0139885,
+    "ast_hash": "982e8a96e109ab4d138b287752efe502",
     "semantic_hash": ""
   },
   "apps/web/src/app/routes/business-setup.tsx": {
@@ -5460,10 +5460,10 @@
     "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
   },
   "apps/api/core/procurement/models/__init__.py": {
-    "mtime": 1790339484.7037652,
-    "seen": 1790851303.5784588,
-    "ast_hash": "734adf202e7d163bb4a92380b588d914",
-    "semantic_hash": "734adf202e7d163bb4a92380b588d914"
+    "mtime": 1797710536.7650287,
+    "seen": 1797713409.974039,
+    "ast_hash": "19795a2e753fe69fe182843eaf177cdf",
+    "semantic_hash": ""
   },
   "apps/api/core/procurement/models/approval.py": {
     "mtime": 1790339484.7037652,
@@ -5484,16 +5484,16 @@
     "semantic_hash": "a1638b44608a56b8b5d69bc8393b519c"
   },
   "apps/api/core/procurement/models/inventory_allocation.py": {
-    "mtime": 1791579285.1006603,
-    "seen": 1792294651.8575058,
-    "ast_hash": "39d4f1fdd6f3ed4fa2316c142dd3b63a",
-    "semantic_hash": "39d4f1fdd6f3ed4fa2316c142dd3b63a"
+    "mtime": 1797710536.6850286,
+    "seen": 1797713409.9744692,
+    "ast_hash": "506507c51001f9bf5b9cd1e198e80e2b",
+    "semantic_hash": ""
   },
   "apps/api/core/procurement/models/requisition.py": {
-    "mtime": 1790339484.7037652,
-    "seen": 1790851303.5784733,
-    "ast_hash": "2b8d2c623cc998dd044d2aa3f8668933",
-    "semantic_hash": "2b8d2c623cc998dd044d2aa3f8668933"
+    "mtime": 1797710536.7060287,
+    "seen": 1797713409.9744706,
+    "ast_hash": "5eb6d2c3e50553a0240842d44d876868",
+    "semantic_hash": ""
   },
   "apps/api/core/procurement/permissions.py": {
     "mtime": 1793921546.7686079,
@@ -5514,16 +5514,16 @@
     "semantic_hash": "0445d2e69f3afb25a9868ef017a48cd6"
   },
   "apps/api/core/procurement/serializers/po_serializers.py": {
-    "mtime": 1791579285.1006603,
-    "seen": 1792294651.857761,
-    "ast_hash": "6c5f63cda20d49322c8074c0ae915fa6",
-    "semantic_hash": "6c5f63cda20d49322c8074c0ae915fa6"
+    "mtime": 1797710917.9144378,
+    "seen": 1797713409.974619,
+    "ast_hash": "0cea93be1652dd29acbe5e7a957bef14",
+    "semantic_hash": ""
   },
   "apps/api/core/procurement/serializers/requisition_serializers.py": {
-    "mtime": 1792512223.7688727,
-    "seen": 1792662501.165759,
-    "ast_hash": "2e52d1af1fedaac830ed9c8be9cb8fe1",
-    "semantic_hash": "2e52d1af1fedaac830ed9c8be9cb8fe1"
+    "mtime": 1797710917.8914378,
+    "seen": 1797713409.9746203,
+    "ast_hash": "d04ad94111867bbb9a54f53a37ae716e",
+    "semantic_hash": ""
   },
   "apps/api/core/procurement/services/__init__.py": {
     "mtime": 1790339484.704765,
@@ -5532,16 +5532,16 @@
     "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
   },
   "apps/api/core/procurement/services/approval_engine.py": {
-    "mtime": 1790339484.704765,
-    "seen": 1792294651.8578243,
-    "ast_hash": "4da11b101d40732b55001fc06b76394a",
-    "semantic_hash": "4da11b101d40732b55001fc06b76394a"
+    "mtime": 1797710655.7591548,
+    "seen": 1797713409.9746726,
+    "ast_hash": "98831c32ec61ea7f62067c8813c9101b",
+    "semantic_hash": ""
   },
   "apps/api/core/procurement/services/inventory_lock_service.py": {
-    "mtime": 1791579285.1006603,
-    "seen": 1792294651.8578277,
-    "ast_hash": "f247ef9e28765ec6b0f5a6accd1cec0f",
-    "semantic_hash": "f247ef9e28765ec6b0f5a6accd1cec0f"
+    "mtime": 1797710655.7321546,
+    "seen": 1797713409.974723,
+    "ast_hash": "973801501b8491793489d7608ce8c131",
+    "semantic_hash": ""
   },
   "apps/api/core/procurement/services/requisition_service.py": {
     "mtime": 1790339484.704765,
@@ -5622,10 +5622,10 @@
     "semantic_hash": "e81a8585a7c183e3b817e7ed45e1311b"
   },
   "apps/api/core/procurement/urls.py": {
-    "mtime": 1791579285.1046603,
-    "seen": 1792294651.8583083,
-    "ast_hash": "8555bc8a183aac0e07656be8683941a1",
-    "semantic_hash": "8555bc8a183aac0e07656be8683941a1"
+    "mtime": 1797711116.6951663,
+    "seen": 1797713409.9755664,
+    "ast_hash": "92cee3a546a01ee212a4329f8f030f16",
+    "semantic_hash": ""
   },
   "apps/api/core/procurement/views/__init__.py": {
     "mtime": 1790339484.705765,
@@ -5688,10 +5688,10 @@
     "semantic_hash": "275b06eeacac9597bdcff6e1764a7669"
   },
   "apps/web/src/app/routes/procurement/procurement-list.tsx": {
-    "mtime": 1790339484.7167652,
-    "seen": 1792294651.8724058,
-    "ast_hash": "0ddbc1eac71e5bb080ebcb8109140d1b",
-    "semantic_hash": "0ddbc1eac71e5bb080ebcb8109140d1b"
+    "mtime": 1797713074.664378,
+    "seen": 1797713410.0156822,
+    "ast_hash": "b16b283e1168f184b0fc0e480b8d98df",
+    "semantic_hash": ""
   },
   "apps/web/src/app/routes/procurement/procurement-new.tsx": {
     "mtime": 1790339484.7167652,
@@ -5706,10 +5706,10 @@
     "semantic_hash": "68c37b33ad5fd8ee1f54983afed5a189"
   },
   "apps/web/src/app/routes/procurement/procurement-reports.tsx": {
-    "mtime": 1790339484.7167652,
-    "seen": 1792294651.87241,
-    "ast_hash": "1bcb66a3101d8c19de851ef7d13da946",
-    "semantic_hash": "1bcb66a3101d8c19de851ef7d13da946"
+    "mtime": 1797713116.1527605,
+    "seen": 1797713410.015799,
+    "ast_hash": "b907d4b4b4df4621cf714035e93e296c",
+    "semantic_hash": ""
   },
   "apps/web/src/components/procurement/ProcurementWorkflowStepper.tsx": {
     "mtime": 1796580096.3414505,
@@ -8664,10 +8664,10 @@
     "semantic_hash": "416b527a13b404da75a961aff36e2d1d"
   },
   "apps/api/core/procurement/tests/test_requisition_create_commitment.py": {
-    "mtime": 1791579285.1016603,
-    "seen": 1792294651.8581312,
-    "ast_hash": "ebbda9e78c551120907744e6bd7ae5af",
-    "semantic_hash": "ebbda9e78c551120907744e6bd7ae5af"
+    "mtime": 1797713032.5436742,
+    "seen": 1797713409.9753318,
+    "ast_hash": "7686857bbde5e4aff4531aeb8eb546cf",
+    "semantic_hash": ""
   },
   "apps/api/core/procurement/tests/test_transfer_api.py": {
     "mtime": 1791579285.1046603,
@@ -26844,9 +26844,9 @@
     "semantic_hash": ""
   },
   "apps/docs/content/docs/codebase-status/gap-matrix.mdx": {
-    "mtime": 1797698398.9633327,
-    "seen": 1797699708.419302,
-    "ast_hash": "85ade074bc230a6c6ea0cf2b163a1f5f",
+    "mtime": 1797713203.5380719,
+    "seen": 1797713410.0672624,
+    "ast_hash": "63cc17978fa9147dc270fdb7b9a295ae",
     "semantic_hash": ""
   },
   "apps/docs/content/docs/codebase-status/index.mdx": {
@@ -26868,27 +26868,27 @@
     "semantic_hash": ""
   },
   "apps/docs/content/docs/pmi-pdfs/construction-extension.mdx": {
-    "mtime": 1797698270.5149064,
-    "seen": 1797699708.4193077,
-    "ast_hash": "0d0e4c10085f8ead2846d917068600eb",
+    "mtime": 1797701497.0146098,
+    "seen": 1797713410.0674114,
+    "ast_hash": "639813569997a6fa0c6e140abad2af98",
     "semantic_hash": ""
   },
   "apps/docs/content/docs/pmi-pdfs/index.mdx": {
-    "mtime": 1797698270.482906,
-    "seen": 1797699708.4193096,
-    "ast_hash": "f99a54eae8d47c68cafe4d014dc5cb80",
+    "mtime": 1797701496.9956098,
+    "seen": 1797713410.0674138,
+    "ast_hash": "c9679c26830e7d28367e2dbc5d49e93a",
     "semantic_hash": ""
   },
   "apps/docs/content/docs/pmi-pdfs/pmbok-8.mdx": {
-    "mtime": 1797698270.5459065,
-    "seen": 1797699708.4193113,
-    "ast_hash": "99bce52d079e8e0e6538243901684028",
+    "mtime": 1797701497.0366101,
+    "seen": 1797713410.0674164,
+    "ast_hash": "2cbb7814a67a1e88235c3577d608ae72",
     "semantic_hash": ""
   },
   "apps/docs/content/docs/pmi-pdfs/process-groups-wbs-scheduling.mdx": {
-    "mtime": 1797698270.5699065,
-    "seen": 1797699708.419313,
-    "ast_hash": "37d9c7c21b74d3c3a23072fd3702514f",
+    "mtime": 1797701497.0686104,
+    "seen": 1797713410.067418,
+    "ast_hash": "0d667aafddb4f526116ea93d0bdf7918",
     "semantic_hash": ""
   },
   "apps/docs/content/docs/project-docs/block-based-prd.mdx": {
@@ -26931,6 +26931,60 @@
     "mtime": 1797698983.4882574,
     "seen": 1797699708.5208595,
     "ast_hash": "fd1de92d00146c89564de48f20ed3222",
+    "semantic_hash": ""
+  },
+  "apps/api/core/procurement/migrations/0005_purchaseorder_supplierquote_and_more.py": {
+    "mtime": 1797711233.991032,
+    "seen": 1797713409.9739459,
+    "ast_hash": "32e9ad942f46d6eac5ff086ac7a35dde",
+    "semantic_hash": ""
+  },
+  "apps/api/core/procurement/models/sourcing.py": {
+    "mtime": 1797710536.7310288,
+    "seen": 1797713409.9744725,
+    "ast_hash": "aa400cf7f67db4d9b19c1ad20a765f9c",
+    "semantic_hash": ""
+  },
+  "apps/api/core/procurement/serializers/sourcing_serializers.py": {
+    "mtime": 1797710917.938438,
+    "seen": 1797713409.974622,
+    "ast_hash": "9bd7b197f219f509404d6998833f441a",
+    "semantic_hash": ""
+  },
+  "apps/api/core/procurement/services/sourcing_service.py": {
+    "mtime": 1797713082.5782773,
+    "seen": 1797713409.9747717,
+    "ast_hash": "651cfde05e2406bd98cce84e4a99ceea",
+    "semantic_hash": ""
+  },
+  "apps/api/core/procurement/tests/test_sourcing_po_and_reports.py": {
+    "mtime": 1797713032.4886744,
+    "seen": 1797713409.9753342,
+    "ast_hash": "6ea0a197d486147f32cf89ec84a100f2",
+    "semantic_hash": ""
+  },
+  "apps/api/core/procurement/views/extended_report_views.py": {
+    "mtime": 1797711116.6581671,
+    "seen": 1797713409.9757082,
+    "ast_hash": "7d92511c8c7b159b2a4fafc628bc55df",
+    "semantic_hash": ""
+  },
+  "apps/api/core/procurement/views/sourcing_views.py": {
+    "mtime": 1797713032.4426744,
+    "seen": 1797713409.975852,
+    "ast_hash": "5a6c54ea63b19358797aa1e3db7d61e1",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/routes/procurement/procurement-orders.tsx": {
+    "mtime": 1797713074.613385,
+    "seen": 1797713410.0157933,
+    "ast_hash": "7b0763262ff859f6cc05bfee150d2739",
+    "semantic_hash": ""
+  },
+  "apps/web/src/app/routes/procurement/procurement-quotes.tsx": {
+    "mtime": 1797713164.2406976,
+    "seen": 1797713410.0157964,
+    "ast_hash": "3d2eadf4d850a39503f1c936ac8b9caf",
     "semantic_hash": ""
   },
   "pnpm-lock.yaml": {

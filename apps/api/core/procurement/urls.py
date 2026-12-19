@@ -62,6 +62,23 @@ from procurement.views import (
     TransferRejectView,
 )
 from procurement.views.create_commitment_view import CreateCommitmentFromRequisitionView
+from procurement.views.extended_report_views import (
+    DelayedPurchasesReportView,
+    PaymentObligationsReportView,
+    ProcurementOverviewReportView,
+    ScheduleImpactReportView,
+    SupplierPerformanceReportView,
+    UpcomingNeedsReportView,
+)
+from procurement.views.sourcing_views import (
+    PurchaseOrderCreateCommitmentView,
+    PurchaseOrderDeliveryView,
+    PurchaseOrderViewSet,
+    QuoteCompareView,
+    QuoteCreatePOView,
+    QuoteSelectView,
+    SupplierQuoteViewSet,
+)
 
 # Block CRUD
 block_list = BlockViewSet.as_view({'get': 'list', 'post': 'create'})
@@ -74,6 +91,14 @@ req_detail = RequisitionHeaderViewSet.as_view({'get': 'retrieve', 'patch': 'part
 # Transfer CRUD
 transfer_list = InternalTransferViewSet.as_view({'get': 'list', 'post': 'create'})
 transfer_detail = InternalTransferViewSet.as_view({'get': 'retrieve'})
+
+# Supplier Quote (RFQ) CRUD
+quote_list = SupplierQuoteViewSet.as_view({'get': 'list', 'post': 'create'})
+quote_detail = SupplierQuoteViewSet.as_view({'get': 'retrieve', 'patch': 'partial_update', 'delete': 'destroy'})
+
+# Multi-item Purchase Order CRUD
+po_list = PurchaseOrderViewSet.as_view({'get': 'list', 'post': 'create'})
+po_detail = PurchaseOrderViewSet.as_view({'get': 'retrieve', 'patch': 'partial_update', 'delete': 'destroy'})
 
 # These are registered under projects/<project_pk>/ in projects/urls.py (or config/urls.py)
 urlpatterns = [
@@ -105,6 +130,19 @@ urlpatterns = [
     # ---- Requisition items ----
     path('requisition-items/<uuid:pk>/hold/', RequisitionItemHoldView.as_view(), name='procurement-item-hold'),
 
+    # ---- Supplier Quotes (RFQ Comparison) ----
+    path('quotes/', quote_list, name='procurement-quote-list'),
+    path('quotes/compare/', QuoteCompareView.as_view(), name='procurement-quote-compare'),
+    path('quotes/<uuid:pk>/', quote_detail, name='procurement-quote-detail'),
+    path('quotes/<uuid:pk>/select/', QuoteSelectView.as_view(), name='procurement-quote-select'),
+    path('quotes/<uuid:pk>/create-po/', QuoteCreatePOView.as_view(), name='procurement-quote-create-po'),
+
+    # ---- Multi-item Purchase Orders ----
+    path('purchase-orders/', po_list, name='procurement-po-list'),
+    path('purchase-orders/<uuid:pk>/', po_detail, name='procurement-po-detail'),
+    path('purchase-orders/<uuid:pk>/record-delivery/', PurchaseOrderDeliveryView.as_view(), name='procurement-po-record-delivery'),
+    path('purchase-orders/<uuid:pk>/create-commitment/', PurchaseOrderCreateCommitmentView.as_view(), name='procurement-po-create-commitment'),
+
     # ---- Inter-block transfers ----
     path('transfers/', transfer_list, name='procurement-transfer-list'),
     path('transfers/<uuid:pk>/', transfer_detail, name='procurement-transfer-detail'),
@@ -116,4 +154,10 @@ urlpatterns = [
     path('reports/material-deviation/', MaterialDeviationReportView.as_view(), name='procurement-report-deviation'),
     path('reports/audit-trail/', AuditTrailReportView.as_view(), name='procurement-report-audit'),
     path('reports/procurement-status/', ProcurementStatusReportView.as_view(), name='procurement-report-status'),
+    path('reports/procurement-overview/', ProcurementOverviewReportView.as_view(), name='procurement-report-overview'),
+    path('reports/delayed-purchases/', DelayedPurchasesReportView.as_view(), name='procurement-report-delayed'),
+    path('reports/supplier-performance/', SupplierPerformanceReportView.as_view(), name='procurement-report-suppliers'),
+    path('reports/schedule-impact/', ScheduleImpactReportView.as_view(), name='procurement-report-schedule-impact'),
+    path('reports/payment-obligations/', PaymentObligationsReportView.as_view(), name='procurement-report-obligations'),
+    path('reports/upcoming-needs/', UpcomingNeedsReportView.as_view(), name='procurement-report-upcoming-needs'),
 ]

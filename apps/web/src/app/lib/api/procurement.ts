@@ -35,6 +35,10 @@ export interface RequisitionItem {
   material_name: string;
   material_code: string;
   wbs_node: string | null;
+  activity?: string | null;
+  activity_code?: string | null;
+  activity_name?: string | null;
+  reason?: string;
   requested_qty: string;
   approved_qty: string | null;
   purchased_qty: string;
@@ -393,5 +397,299 @@ export async function fetchAuditTrailReport(projectId: string, params?: Record<s
 
 export async function fetchProcurementStatusReport(projectId: string) {
   const { data } = await client.get<any>(`/v1/projects/${projectId}/reports/procurement-status/`);
+  return data;
+}
+
+// ---------- Supplier Quotes (RFQ Comparison) ----------
+export interface SupplierQuoteItem {
+  id: string;
+  requisition_item: string;
+  line_number: number;
+  material_code: string;
+  material_name: string;
+  offered_qty: string;
+  unit_price: string;
+  line_total: string;
+  lead_time_days: number | null;
+  notes: string;
+}
+
+export interface SupplierQuote {
+  id: string;
+  project: string;
+  requisition: string;
+  requisition_number: string;
+  supplier: string;
+  supplier_name: string;
+  quote_number: string;
+  quote_date: string;
+  valid_until: string | null;
+  currency: string;
+  payment_terms: string;
+  expected_delivery_date: string | null;
+  status: 'received' | 'shortlisted' | 'selected' | 'rejected';
+  status_display: string;
+  is_selected: boolean;
+  total_amount: string;
+  notes: string;
+  items: SupplierQuoteItem[];
+  created_at: string;
+}
+
+export interface QuoteComparisonQuote {
+  id: string;
+  quote_number: string;
+  supplier_id: string;
+  supplier_name: string;
+  quote_date: string;
+  valid_until: string | null;
+  currency: string;
+  payment_terms: string;
+  expected_delivery_date: string | null;
+  status: string;
+  is_selected: boolean;
+  total_amount: number;
+  quoted_item_count: number;
+  is_lowest_total: boolean;
+  is_fastest_delivery: boolean;
+}
+
+export interface QuoteComparisonOffer {
+  quote_id: string;
+  supplier_name: string;
+  offered_qty: number | null;
+  unit_price: number | null;
+  line_total: number | null;
+  lead_time_days: number | null;
+  is_lowest_price: boolean;
+}
+
+export interface QuoteComparisonRow {
+  requisition_item_id: string;
+  line_number: number;
+  material_code: string;
+  material_name: string;
+  requested_qty: number;
+  approved_qty: number | null;
+  activity_code: string | null;
+  lowest_unit_price: number | null;
+  offers: QuoteComparisonOffer[];
+}
+
+export interface QuoteComparisonResponse {
+  requisition_id: string;
+  requisition_number: string;
+  quote_count: number;
+  quotes: QuoteComparisonQuote[];
+  items: QuoteComparisonRow[];
+}
+
+export async function fetchSupplierQuotes(
+  projectId: string,
+  params?: { requisition?: string; supplier?: string },
+): Promise<SupplierQuote[]> {
+  const { data } = await client.get<any>(`/v1/projects/${projectId}/quotes/`, { params });
+  return normalizeList<SupplierQuote>(data);
+}
+
+export async function createSupplierQuote(
+  projectId: string,
+  payload: {
+    requisition: string;
+    supplier: string;
+    quote_number?: string;
+    quote_date: string;
+    valid_until?: string | null;
+    currency?: string;
+    payment_terms?: string;
+    expected_delivery_date?: string | null;
+    notes?: string;
+    items: Array<{
+      requisition_item: string;
+      offered_qty: string | number;
+      unit_price: string | number;
+      lead_time_days?: number | null;
+      notes?: string;
+    }>;
+  },
+): Promise<SupplierQuote> {
+  const { data } = await client.post<SupplierQuote>(`/v1/projects/${projectId}/quotes/`, payload);
+  return data;
+}
+
+export async function compareSupplierQuotes(
+  projectId: string,
+  requisitionId: string,
+): Promise<QuoteComparisonResponse> {
+  const { data } = await client.get<QuoteComparisonResponse>(
+    `/v1/projects/${projectId}/quotes/compare/`,
+    { params: { requisition: requisitionId } },
+  );
+  return data;
+}
+
+export async function selectSupplierQuote(
+  projectId: string,
+  quoteId: string,
+): Promise<SupplierQuote> {
+  const { data } = await client.post<SupplierQuote>(
+    `/v1/projects/${projectId}/quotes/${quoteId}/select/`,
+  );
+  return data;
+}
+
+export async function createPOFromQuote(
+  projectId: string,
+  quoteId: string,
+  payload?: { order_date?: string; expected_delivery_date?: string | null; notes?: string },
+): Promise<ProcurementPO> {
+  const { data } = await client.post<ProcurementPO>(
+    `/v1/projects/${projectId}/quotes/${quoteId}/create-po/`,
+    payload ?? {},
+  );
+  return data;
+}
+
+// ---------- Multi-item Purchase Orders ----------
+export interface ProcurementPOItem {
+  id: string;
+  requisition_item: string | null;
+  material: string;
+  material_code: string;
+  material_name: string;
+  wbs_node: string | null;
+  wbs_code: string | null;
+  activity: string | null;
+  activity_code: string | null;
+  activity_name: string | null;
+  activity_needed_date: string | null;
+  ordered_qty: string;
+  delivered_qty: string;
+  unit_price: string;
+  line_total: string;
+  expected_delivery_date: string | null;
+  actual_delivery_date: string | null;
+  delay_days: number;
+  delivery_status: string;
+  delivery_status_display: string;
+  delay_reason: string;
+  notes: string;
+}
+
+export interface ProcurementPOFinancials {
+  total_amount: number;
+  committed_amount: number;
+  paid_amount: number;
+  remaining_balance: number;
+  payment_status: 'unpaid' | 'partial' | 'paid';
+}
+
+export interface ProcurementPO {
+  id: string;
+  project: string;
+  po_number: string;
+  requisition: string | null;
+  requisition_number: string | null;
+  supplier: string;
+  supplier_name: string;
+  selected_quote: string | null;
+  quote_number: string | null;
+  contract: string | null;
+  commitment: string | null;
+  order_date: string;
+  expected_delivery_date: string | null;
+  actual_delivery_date: string | null;
+  delay_days: number;
+  currency: string;
+  payment_terms: string;
+  total_amount: string;
+  payment_status: 'unpaid' | 'partial' | 'paid';
+  payment_status_display: string;
+  delivery_status: 'draft' | 'ordered' | 'partially_delivered' | 'delivered' | 'cancelled';
+  delivery_status_display: string;
+  delay_reason: string;
+  notes: string;
+  financials: ProcurementPOFinancials;
+  items: ProcurementPOItem[];
+  created_at: string;
+}
+
+export async function fetchPurchaseOrders(
+  projectId: string,
+  params?: { delivery_status?: string; supplier?: string; requisition?: string },
+): Promise<ProcurementPO[]> {
+  const { data } = await client.get<any>(`/v1/projects/${projectId}/purchase-orders/`, { params });
+  return normalizeList<ProcurementPO>(data);
+}
+
+export async function recordPODelivery(
+  projectId: string,
+  poId: string,
+  payload: {
+    actual_delivery_date?: string;
+    delay_reason?: string;
+    post_grn?: boolean;
+    deliveries: Array<{
+      po_item_id: string;
+      delivered_qty: string | number;
+      actual_delivery_date?: string;
+      delay_reason?: string;
+    }>;
+  },
+): Promise<ProcurementPO> {
+  const { data } = await client.post<ProcurementPO>(
+    `/v1/projects/${projectId}/purchase-orders/${poId}/record-delivery/`,
+    payload,
+  );
+  return data;
+}
+
+export async function createCommitmentFromPO(
+  projectId: string,
+  poId: string,
+  payload: { commitment_number: string; commitment_date?: string; description?: string },
+): Promise<any> {
+  const { data } = await client.post(
+    `/v1/projects/${projectId}/purchase-orders/${poId}/create-commitment/`,
+    payload,
+  );
+  return data;
+}
+
+export async function fetchSuppliers(projectId: string): Promise<Array<{ id: string; supplier_name: string; supplier_code: string }>> {
+  const { data } = await client.get<any>(`/v1/projects/${projectId}/suppliers/`);
+  return normalizeList(data);
+}
+
+// ---------- Extended Module 17 Reports ----------
+export async function fetchDelayedPurchasesReport(projectId: string) {
+  const { data } = await client.get<any>(`/v1/projects/${projectId}/reports/delayed-purchases/`);
+  return data;
+}
+
+export async function fetchSupplierPerformanceReport(projectId: string) {
+  const { data } = await client.get<any>(`/v1/projects/${projectId}/reports/supplier-performance/`);
+  return data;
+}
+
+export async function fetchScheduleImpactReport(projectId: string) {
+  const { data } = await client.get<any>(`/v1/projects/${projectId}/reports/schedule-impact/`);
+  return data;
+}
+
+export async function fetchPaymentObligationsReport(projectId: string) {
+  const { data } = await client.get<any>(`/v1/projects/${projectId}/reports/payment-obligations/`);
+  return data;
+}
+
+export async function fetchUpcomingNeedsReport(projectId: string, days = 30) {
+  const { data } = await client.get<any>(`/v1/projects/${projectId}/reports/upcoming-needs/`, {
+    params: { days },
+  });
+  return data;
+}
+
+export async function fetchProcurementOverviewReport(projectId: string) {
+  const { data } = await client.get<any>(`/v1/projects/${projectId}/reports/procurement-overview/`);
   return data;
 }

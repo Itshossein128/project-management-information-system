@@ -82,7 +82,25 @@ def test_create_commitment_from_approved(auth_client, project, user, block):
     assert body['requisition'] == str(req.id)
     assert body['payment_terms'] == 'Per PO'
     assert body['status'] == 'draft'
-    approve = auth_client.post(
+    from authentication.models import User
+    from master_data.models import ProjectMember, ProjectMemberRole, Role, RolePermission
+    from rest_framework.test import APIClient
+
+    approver = User.objects.create_user(
+        username='cost_second_approver',
+        password='pw',
+        full_name='Second Approver',
+    )
+    role, _ = Role.objects.get_or_create(role_name='cost_approver', defaults={'description': 'Approver'})
+    RolePermission.objects.get_or_create(role=role, permission_codename='edit_costs')
+    RolePermission.objects.get_or_create(role=role, permission_codename='approve_costs')
+    member, _ = ProjectMember.objects.get_or_create(
+        project=project, user=approver, defaults={'status': 'active'}
+    )
+    ProjectMemberRole.objects.get_or_create(member=member, role=role)
+    approver_client = APIClient()
+    approver_client.force_authenticate(user=approver)
+    approve = approver_client.post(
         f'/api/v1/projects/{project.id}/commitments/{body["id"]}/approve/'
     )
     assert approve.status_code == status.HTTP_200_OK, approve.content
