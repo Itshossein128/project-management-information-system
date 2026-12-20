@@ -298,8 +298,9 @@ def test_full_rfq_compare_select_po_delivery_commitment_and_reports(auth_client,
     assert sch['items'][0]['critical_impact'] is True
 
     # 7. Partial delivery then full late delivery posts GRN & shows up in delayed-purchases report
-    po_item_1 = po['items'][0]['id']
-    po_item_2 = po['items'][1]['id']
+    by_req_item = {it['requisition_item']: it['id'] for it in po['items']}
+    po_item_1 = by_req_item[str(proc_env['item_1'].id)]
+    po_item_2 = by_req_item[str(proc_env['item_2'].id)]
     partial_resp = auth_client.post(
         f'{base}/purchase-orders/{po["id"]}/record-delivery/',
         {

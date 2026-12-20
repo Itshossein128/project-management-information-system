@@ -273,6 +273,7 @@ class PurchaseOrderItem(AuditSoftDeleteModel):
 
     class Meta:
         db_table = 'procurement_purchase_order_items'
+        ordering = ['created_at', 'id']
         constraints = [
             models.CheckConstraint(
                 check=models.Q(ordered_qty__gt=0),

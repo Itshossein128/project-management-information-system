@@ -6,13 +6,13 @@ import { ROLES } from "./roles";
  * Daily work first; organization configuration and access management last.
  */
 export const mainSidebarNavigation: NavigationItem[] = [
-  {
-    label: "برنامه تحویل ولورا",
-    section: "workspace",
-    icon: "projects",
-    path: "delivery-plan",
-    activeExact: true,
-  },
+  // {
+  //   label: "برنامه تحویل ولورا",
+  //   section: "workspace",
+  //   icon: "projects",
+  //   path: "delivery-plan",
+  //   activeExact: true,
+  // },
   {
     label: "Projects",
     section: "workspace",
