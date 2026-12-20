@@ -44,6 +44,28 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter web typecheck
       - run: pnpm --filter web build
+      - name: Build and smoke-test the production docs image
+        timeout-minutes: 10
+        run: |
+          docker build --file apps/docs/Dockerfile --tag velora-docs:ci .
+          container=$(docker run --detach --publish 127.0.0.1:13070:3000 velora-docs:ci)
+          cleanup() {
+            if [ "$1" -ne 0 ]; then
+              docker logs "$container" || true
+            fi
+            docker rm --force "$container" >/dev/null || true
+          }
+          trap 'cleanup "$?"' EXIT
+          base=http://127.0.0.1:13070/docs
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent --max-time 2 "$base/api/health" | jq -e '.status == "ok"' >/dev/null; then
+              test "$(curl --silent --show-error --max-time 5 --output /dev/null --write-out '%{http_code}' "$base/login")" = 200
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "Docs did not become healthy at $base/api/health" >&2
+          exit 1
 
   api:
     runs-on: ubuntu-latest
