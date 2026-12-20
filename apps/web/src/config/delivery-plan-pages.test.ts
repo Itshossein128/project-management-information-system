@@ -60,6 +60,16 @@ test("pages belonging exclusively to fully implemented phases (R.0, A.1, A.2, A.
     `/projects/${PID}/machinery`,
     `/projects/${PID}/warehouse`,
     `/projects/${PID}/electrical`,
+    `/projects/${PID}/procurement`,
+    `/projects/${PID}/procurement/new`,
+    `/projects/${PID}/procurement/req/req-1`,
+    `/projects/${PID}/procurement/officer`,
+    `/projects/${PID}/procurement/inventory`,
+    `/projects/${PID}/procurement/reports`,
+    `/projects/${PID}/procurement/blocks`,
+    `/projects/${PID}/procurement/transfers`,
+    `/projects/${PID}/procurement/quotes`,
+    `/projects/${PID}/procurement/orders`,
   ];
 
   for (const path of completePaths) {
@@ -116,9 +126,6 @@ test("unmapped secondary modules and unknown routes default to incomplete", () =
     `/projects/${PID}/risk-register`,
     `/projects/${PID}/quality-hse`,
     `/projects/${PID}/alerts`,
-    `/projects/${PID}/procurement`,
-    `/projects/${PID}/procurement/new`,
-    `/projects/${PID}/procurement/req/req-1`,
     `/projects/${PID}/economic`,
     `/projects/${PID}/some-future-page`,
   ];

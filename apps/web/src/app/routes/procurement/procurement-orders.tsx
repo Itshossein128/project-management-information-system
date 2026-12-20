@@ -1,5 +1,8 @@
+import { useProductTour } from "@/components/tour/useProductTour";
+import { ProductTourButton } from "@/components/tour/ProductTourButton";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Breadcrumb, LoadingSkeleton, PageHeader } from "@/components/layout/page-header";
@@ -14,6 +17,33 @@ import { PATHS } from "~/routeVars";
 import { formatDisplayDate } from "@/app/lib/jalali-utils";
 
 function OrdersContent() {
+  const { t } = useTranslation();
+  const { startTour } = useProductTour({
+    tourId: "procurement-orders",
+    steps: [
+      {
+        element: "[data-tour='orders-filter']",
+        popover: {
+          title: t("tour.procurementOrders.step1Title"),
+          description: t("tour.procurementOrders.step1Desc"),
+        },
+      },
+      {
+        element: "[data-tour='orders-list']",
+        popover: {
+          title: t("tour.procurementOrders.step2Title"),
+          description: t("tour.procurementOrders.step2Desc"),
+        },
+      },
+      {
+        element: "[data-tour='orders-delivery-panel']",
+        popover: {
+          title: t("tour.procurementOrders.step3Title"),
+          description: t("tour.procurementOrders.step3Desc"),
+        },
+      },
+    ],
+  });
   const { projectId, project, isLoading } = useProject();
   const { has } = usePermission(projectId);
   const canView = has("view_procurement");
@@ -86,16 +116,19 @@ function OrdersContent() {
           title="سفارش‌های خرید چندآیتمی (PO)"
           subtitle="پیگیری تحویل برنامه‌ای و واقعی، تأخیر تأمین، تعهد هزینه و مانده پرداخت"
         />
-        <Link to={`/${PATHS.PROJECT}/${projectId}/${PATHS.PROJECT_PROCUREMENT_QUOTES}`}>
-          <Button variant="outline">استعلام قیمت و مقایسه (RFQ)</Button>
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <ProductTourButton onClick={startTour} />
+          <Link to={`/${PATHS.PROJECT}/${projectId}/${PATHS.PROJECT_PROCUREMENT_QUOTES}`}>
+            <Button variant="outline">استعلام قیمت و مقایسه (RFQ)</Button>
+          </Link>
+        </div>
       </div>
 
       {feedback && (
         <div className="rounded-lg border border-border bg-muted/40 px-4 py-2 text-sm">{feedback}</div>
       )}
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3" data-tour="orders-filter">
         <select
           className="rounded-md border px-3 py-2 text-sm"
           value={statusFilter}
@@ -108,14 +141,15 @@ function OrdersContent() {
         </select>
       </div>
 
-      {loadingOrders ? (
-        <LoadingSkeleton rows={6} />
-      ) : orders.length === 0 ? (
-        <p className="rounded-lg border border-border p-8 text-center text-sm text-muted-foreground">
-          سفارش خریدی ثبت نشده است. از بخش استعلام قیمت (RFQ) می‌توانید سفارش خرید صادر کنید.
-        </p>
-      ) : (
-        <div className="overflow-x-auto rounded-lg border border-border">
+      <div data-tour="orders-list">
+        {loadingOrders ? (
+          <LoadingSkeleton rows={6} />
+        ) : orders.length === 0 ? (
+          <p className="rounded-lg border border-border p-8 text-center text-sm text-muted-foreground">
+            سفارش خریدی ثبت نشده است. از بخش استعلام قیمت (RFQ) می‌توانید سفارش خرید صادر کنید.
+          </p>
+        ) : (
+          <div className="overflow-x-auto rounded-lg border border-border">
           <table className="w-full text-sm text-start">
             <thead className="bg-muted/50">
               <tr>
@@ -176,10 +210,11 @@ function OrdersContent() {
             </tbody>
           </table>
         </div>
-      )}
+        )}
+      </div>
 
       {activePO && (
-        <div className="space-y-4 rounded-lg border-2 border-primary/30 bg-card p-5">
+        <div className="space-y-4 rounded-lg border-2 border-primary/30 bg-card p-5" data-tour="orders-delivery-panel">
           <div className="flex items-center justify-between">
             <h3 className="text-base font-semibold">ثبت تحویل برای {activePO.po_number}</h3>
             <Button variant="ghost" size="sm" onClick={() => setActivePO(null)}>

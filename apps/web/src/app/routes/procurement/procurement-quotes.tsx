@@ -1,5 +1,8 @@
+import { useProductTour } from "@/components/tour/useProductTour";
+import { ProductTourButton } from "@/components/tour/ProductTourButton";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Breadcrumb, LoadingSkeleton, PageHeader } from "@/components/layout/page-header";
@@ -17,6 +20,33 @@ import { PATHS } from "~/routeVars";
 import { formatDisplayDate } from "@/app/lib/jalali-utils";
 
 function QuotesContent() {
+  const { t } = useTranslation();
+  const { startTour } = useProductTour({
+    tourId: "procurement-quotes",
+    steps: [
+      {
+        element: "[data-tour='quotes-req-picker']",
+        popover: {
+          title: t("tour.procurementQuotes.step1Title"),
+          description: t("tour.procurementQuotes.step1Desc"),
+        },
+      },
+      {
+        element: "[data-tour='quotes-entry-form']",
+        popover: {
+          title: t("tour.procurementQuotes.step2Title"),
+          description: t("tour.procurementQuotes.step2Desc"),
+        },
+      },
+      {
+        element: "[data-tour='quotes-compare-table']",
+        popover: {
+          title: t("tour.procurementQuotes.step3Title"),
+          description: t("tour.procurementQuotes.step3Desc"),
+        },
+      },
+    ],
+  });
   const { projectId, project, isLoading } = useProject();
   const { has } = usePermission(projectId);
   const canView = has("view_procurement");
@@ -119,16 +149,19 @@ function QuotesContent() {
           title="استعلام قیمت و مقایسه تأمین‌کنندگان (RFQ)"
           subtitle="ثبت قیمت‌های پیشنهادی، مقایسه کنار هم و انتخاب تأمین‌کننده منتخب"
         />
-        <Link to={`/${PATHS.PROJECT}/${projectId}/${PATHS.PROJECT_PROCUREMENT_ORDERS}`}>
-          <Button variant="outline">مدیریت سفارش‌های خرید (PO)</Button>
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <ProductTourButton onClick={startTour} />
+          <Link to={`/${PATHS.PROJECT}/${projectId}/${PATHS.PROJECT_PROCUREMENT_ORDERS}`}>
+            <Button variant="outline">مدیریت سفارش‌های خرید (PO)</Button>
+          </Link>
+        </div>
       </div>
 
       {feedback && (
         <div className="rounded-lg border border-border bg-muted/40 px-4 py-2 text-sm">{feedback}</div>
       )}
 
-      <div className="rounded-lg border border-border bg-card p-4">
+      <div className="rounded-lg border border-border bg-card p-4" data-tour="quotes-req-picker">
         <label className="flex max-w-md flex-col gap-1 text-sm">
           <span className="font-medium">انتخاب درخواست خرید (MR)</span>
           <select
@@ -147,7 +180,7 @@ function QuotesContent() {
       </div>
 
       {selectedReqId && canEdit && reqDetail?.items && reqDetail.items.length > 0 && (
-        <div className="space-y-4 rounded-lg border border-border bg-card p-4">
+        <div className="space-y-4 rounded-lg border border-border bg-card p-4" data-tour="quotes-entry-form">
           <h3 className="text-base font-semibold">ثبت پیشنهاد قیمت جدید</h3>
           <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
             <select
@@ -249,7 +282,7 @@ function QuotesContent() {
       )}
 
       {selectedReqId && (
-        <div className="space-y-3">
+        <div className="space-y-3" data-tour="quotes-compare-table">
           <h3 className="text-base font-semibold">جدول مقایسه کنار هم تأمین‌کنندگان</h3>
           {loadingCmp ? (
             <LoadingSkeleton rows={4} />

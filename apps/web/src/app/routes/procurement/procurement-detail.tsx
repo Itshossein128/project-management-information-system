@@ -420,7 +420,14 @@ function ProcurementDetailContent() {
                 <tr key={item.id} className="border-t border-border">
                   <td className="px-3 py-2">{item.line_number}</td>
                   <td className="px-3 py-2">
-                    {item.material_code} — {item.material_name}
+                    <div>{item.material_code} — {item.material_name}</div>
+                    {(item.activity_code || item.reason) && (
+                      <div className="mt-0.5 text-xs text-muted-foreground">
+                        {item.activity_code ? `فعالیت: ${item.activity_code}` : null}
+                        {item.activity_code && item.reason ? " · " : null}
+                        {item.reason ? `علت: ${item.reason}` : null}
+                      </div>
+                    )}
                   </td>
                   <td className="px-3 py-2">{item.requested_qty}</td>
                   <td className="px-3 py-2">

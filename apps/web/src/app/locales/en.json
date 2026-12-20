@@ -2829,6 +2829,24 @@
       "step3Title": "PM Approval",
       "step3Desc": "Approval adjusts both blocks’ allocations. Rejection leaves stock locked on the source block."
     },
+    "procurementQuotes": {
+      "title": "RFQ & Supplier Comparison Tour",
+      "step1Title": "Select Purchase Requisition",
+      "step1Desc": "Pick an MR to load its line items and any submitted supplier quotes.",
+      "step2Title": "Record Supplier Quote",
+      "step2Desc": "Enter the supplier, quote number, expected delivery date, payment terms, and unit price per item.",
+      "step3Title": "Side-by-Side Comparison & PO",
+      "step3Desc": "Lowest unit price, lowest total, and fastest delivery are highlighted. Select the winner and issue a multi-item PO."
+    },
+    "procurementOrders": {
+      "title": "Multi-item Purchase Orders Tour",
+      "step1Title": "Filter Delivery Status",
+      "step1Desc": "Filter orders by ordered, partially delivered, or delivered status.",
+      "step2Title": "Orders & Financial Balance",
+      "step2Desc": "Review total, paid amount, remaining balance, expected delivery, and delay days, or create a linked Commitment.",
+      "step3Title": "Record Delivery & Post GRN",
+      "step3Desc": "Record newly delivered quantities and any delay reason to automatically post a block-level GRN."
+    },
     "projectAlerts": {
       "title": "Alert Center Tour",
       "step1Title": "Project Alert Center",

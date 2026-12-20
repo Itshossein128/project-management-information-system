@@ -37,6 +37,10 @@ export interface RouteDeliveryRule {
    * When present and non-empty, the route is complete as soon as all listed tasks are `implemented`.
    */
   taskIds?: readonly string[];
+  /**
+   * Explicitly marks a standalone module (outside `delivery-plan.ts` phases) as complete and enabled.
+   */
+  complete?: boolean;
 }
 
 export interface RouteDeliveryStatus {
@@ -100,7 +104,7 @@ export const ROUTE_DELIVERY_RULES: readonly RouteDeliveryRule[] = [
   { pattern: /^\/projects\/[^/]+\/cash-flow$/, phases: ["A.5"] },
   { pattern: /^\/projects\/[^/]+\/costs$/, phases: ["A.5"] },
   { pattern: /^\/projects\/[^/]+\/material-balance$/, phases: ["A.8"] },
-  { pattern: /^\/projects\/[^/]+\/procurement(?:\/.*)?$/, phases: [] },
+  { pattern: /^\/projects\/[^/]+\/procurement(?:\/.*)?$/, phases: [], complete: true },
   { pattern: /^\/projects\/[^/]+\/economic$/, phases: [] },
 
   // Project Resources (A.8)
@@ -173,6 +177,14 @@ export function evaluateRouteDeliveryStatus(
 ): RouteDeliveryStatus {
   const rule = resolveRouteDeliveryRule(path);
   const phases = rule?.phases ?? [];
+  if (rule?.complete) {
+    return {
+      status: "complete",
+      incomplete: false,
+      phases,
+      incompletePhases: [],
+    };
+  }
   if (phases.length === 0) {
     return {
       status: "incomplete",

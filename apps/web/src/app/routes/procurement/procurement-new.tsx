@@ -9,6 +9,8 @@ import { PageHeader, Breadcrumb } from "@/components/layout/page-header";
 import { ProjectProvider, useProject } from "~/contexts/project-context";
 import { fetchBlocks, createRequisition, type RequisitionScope } from "~/lib/api/procurement";
 import { fetchMaterials } from "~/lib/api/materials";
+import { fetchWBSFlat } from "@/app/lib/api/wbs";
+import { fetchActivities } from "@/app/lib/api/activities";
 import { PATHS } from "~/routeVars";
 import { useToast } from "@/components/ui/toast";
 
@@ -105,7 +107,9 @@ function ProcurementNewContent() {
   const [urgency, setUrgency] = useState("");
   const [notes, setNotes] = useState("");
   const [isGrnProvisional, setIsGrnProvisional] = useState(false);
-  const [items, setItems] = useState([{ material: "", requested_qty: "", notes: "" }]);
+  const [items, setItems] = useState([
+    { material: "", requested_qty: "", wbs_node: "", activity: "", reason: "", notes: "" },
+  ]);
 
   const { data: blocks = [] } = useQuery({
     queryKey: ["blocks", projectId, "standard"],
@@ -117,7 +121,20 @@ function ProcurementNewContent() {
     queryFn: () => fetchMaterials(projectId),
   });
 
+  const { data: wbsNodes = [] } = useQuery({
+    queryKey: ["wbs-flat", projectId],
+    queryFn: () => fetchWBSFlat(projectId),
+    enabled: Boolean(projectId),
+  });
+
+  const { data: activitiesPage } = useQuery({
+    queryKey: ["activities", projectId, "procurement-picker"],
+    queryFn: () => fetchActivities(projectId, { per_page: 200 }),
+    enabled: Boolean(projectId),
+  });
+
   const materials = Array.isArray(rawMaterials) ? rawMaterials : ((rawMaterials as any)?.results ?? []);
+  const activities = activitiesPage?.results ?? [];
 
   const createMut = useMutation({
     mutationFn: (payload: any) => createRequisition(projectId, payload),
@@ -153,6 +170,9 @@ function ProcurementNewContent() {
       items: validItems.map((i: any) => ({
         material: i.material,
         requested_qty: parseFloat(i.requested_qty),
+        wbs_node: i.wbs_node || null,
+        activity: i.activity || null,
+        reason: i.reason || "",
         notes: i.notes,
       })),
     };
@@ -164,7 +184,11 @@ function ProcurementNewContent() {
     createMut.mutate(payload);
   };
 
-  const addItem = () => setItems([...items, { material: "", requested_qty: "", notes: "" }]);
+  const addItem = () =>
+    setItems([
+      ...items,
+      { material: "", requested_qty: "", wbs_node: "", activity: "", reason: "", notes: "" },
+    ]);
   const removeItem = (idx: number) => setItems(items.filter((_, i) => i !== idx));
 
   if (!project) return null;
@@ -373,6 +397,60 @@ function ProcurementNewContent() {
                   >
                     {t("common.delete")}
                   </Button>
+                </div>
+                <div className="grid w-full grid-cols-1 gap-3 border-t border-border/60 pt-3 md:grid-cols-3">
+                  <label className="flex flex-col gap-1 text-sm">
+                    <span>کد WBS مرتبط (اختیاری)</span>
+                    <select
+                      className="rounded-md border px-3 py-2"
+                      value={item.wbs_node}
+                      onChange={(e: any) => {
+                        const newItems = [...items];
+                        newItems[idx].wbs_node = e.target.value;
+                        setItems(newItems);
+                      }}
+                    >
+                      <option value="">— انتخاب سرفصل WBS —</option>
+                      {wbsNodes.map((node) => (
+                        <option key={node.wbs_id} value={node.wbs_id}>
+                          {node.wbs_code} - {node.wbs_name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="flex flex-col gap-1 text-sm">
+                    <span>فعالیت زمان‌بندی مرتبط (اختیاری)</span>
+                    <select
+                      className="rounded-md border px-3 py-2"
+                      value={item.activity}
+                      onChange={(e: any) => {
+                        const newItems = [...items];
+                        newItems[idx].activity = e.target.value;
+                        setItems(newItems);
+                      }}
+                    >
+                      <option value="">— اتصال به فعالیت برنامه —</option>
+                      {activities.map((act) => (
+                        <option key={act.activity_id} value={act.activity_id}>
+                          {act.activity_code} - {act.activity_name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="flex flex-col gap-1 text-sm">
+                    <span>علت درخواست (اختیاری)</span>
+                    <input
+                      type="text"
+                      className="rounded-md border px-3 py-2"
+                      placeholder="مثلاً نیاز جبهه کاری فونداسیون"
+                      value={item.reason}
+                      onChange={(e: any) => {
+                        const newItems = [...items];
+                        newItems[idx].reason = e.target.value;
+                        setItems(newItems);
+                      }}
+                    />
+                  </label>
                 </div>
               </div>
             ))}
