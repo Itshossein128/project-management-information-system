@@ -21,11 +21,11 @@ class PrepareDocsAuthTests(unittest.TestCase):
         self.addCleanup(directory.cleanup)
         self.env = Path(directory.name) / ".env"
 
-    def run_helper(self, **env):
+    def run_helper(self, bootstrap_password="", **env):
         out = StringIO()
         with redirect_stdout(out):
             prepare_docs_auth.prepare_auth(
-                {"services": {"docs": {"environment": env}}}, self.env
+                {"services": {"docs": {"environment": env}}}, self.env, bootstrap_password
             )
         return out.getvalue()
 
@@ -56,3 +56,26 @@ class PrepareDocsAuthTests(unittest.TestCase):
         self.env.write_text("# keep\n")
         self.run_helper(DOCS_PASSWORD_SCRYPT="fixture-salt:" + "ab" * 32)
         self.assertIn("DOCS_SESSION_SECRET=", self.env.read_text())
+
+    def test_bootstrap_persists_literal_password_without_disclosure(self):
+        self.env.write_text("# keep\nexport DOCS_PASSWORD=\n")
+        fixture = "۱۲۳-test-${UNCHANGED} # literal"
+        output = self.run_helper(bootstrap_password=fixture)
+        saved = self.env.read_text()
+        self.assertIn(f"DOCS_PASSWORD='{fixture}'\n", saved)
+        self.assertEqual(saved.count("DOCS_PASSWORD="), 1)
+        self.assertIn("DOCS_SESSION_SECRET=", saved)
+        self.assertNotIn(fixture, output)
+        self.assertEqual(stat.S_IMODE(self.env.stat().st_mode), 0o600)
+
+    def test_bootstrap_does_not_replace_server_password(self):
+        self.env.write_text("DOCS_PASSWORD=existing-test-fixture\n")
+        self.run_helper(bootstrap_password="different-fixture", DOCS_PASSWORD="existing-test-fixture")
+        self.assertIn("DOCS_PASSWORD=existing-test-fixture\n", self.env.read_text())
+        self.assertNotIn("different-fixture", self.env.read_text())
+
+    def test_unsafe_bootstrap_format_leaves_file_intact(self):
+        self.env.write_text("# keep\n")
+        with self.assertRaisesRegex(SystemExit, "supported single-line value"):
+            self.run_helper(bootstrap_password="fixture\nOTHER_VAR=bad")
+        self.assertEqual(self.env.read_text(), "# keep\n")

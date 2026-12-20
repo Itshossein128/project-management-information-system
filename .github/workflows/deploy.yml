@@ -77,6 +77,8 @@ jobs:
 
       - name: Deploy via SSH
         uses: appleboy/ssh-action@v1.2.5
+        env:
+          DOCS_BOOTSTRAP_PASSWORD: ${{ secrets.DOCS_PASSWORD }}
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USERNAME }}
@@ -85,6 +87,7 @@ jobs:
           password: ${{ secrets.SSH_PASSWORD || '' }}
           port: ${{ secrets.SSH_PORT || 22 }}
           command_timeout: 20m
+          envs: DOCS_BOOTSTRAP_PASSWORD
           script: |
             set -eo pipefail
             echo "==> Navigating to application directory..."
@@ -113,6 +116,7 @@ jobs:
             # The server .env is the persistent source of docs credentials.
             unset DOCS_PASSWORD DOCS_PASSWORD_SCRYPT DOCS_SESSION_SECRET
             "${compose[@]}" config --format json | python3 ops/production/prepare-docs-auth.py
+            unset DOCS_BOOTSTRAP_PASSWORD
             "${compose[@]}" config --quiet
 
             backup_dir="$previous_backup"
