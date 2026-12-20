@@ -14,7 +14,7 @@ COPY apps/docs/package.json ./apps/docs/
 RUN pnpm install --frozen-lockfile --prod --filter docs
 
 FROM docs-base AS build-env
-ARG NEXT_PUBLIC_SITE_URL=https://www.toop-e-ghelgheli-2.ir
+ARG NEXT_PUBLIC_SITE_URL=https://www.velora-project-management.ir
 ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY pnpm-workspace.yaml package.json pnpm-lock.yaml .npmrc ./

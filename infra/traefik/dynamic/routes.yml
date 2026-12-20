@@ -103,6 +103,9 @@ http:
       tls:
         certResolver: letsencrypt
         domains:
+          - main: "www.velora-project-management.ir"
+            sans:
+              - "velora-project-management.ir"
           - main: "www.toop-e-ghelgheli-2.ir"
             sans:
               - "toop-e-ghelgheli-2.ir"

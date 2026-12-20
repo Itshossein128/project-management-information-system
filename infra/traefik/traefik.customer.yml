@@ -7,6 +7,9 @@ entryPoints:
       tls:
         certResolver: letsencrypt
         domains:
+          - main: "www.velora-project-management.ir"
+            sans:
+              - "velora-project-management.ir"
           - main: "www.toop-e-ghelgheli-2.ir"
             sans:
               - "toop-e-ghelgheli-2.ir"
@@ -14,7 +17,7 @@ entryPoints:
 certificatesResolvers:
   letsencrypt:
     acme:
-      email: admin@toop-e-ghelgheli-2.ir
+      email: admin@velora-project-management.ir
       storage: /etc/traefik/acme.json
       httpChallenge:
         entryPoint: web
