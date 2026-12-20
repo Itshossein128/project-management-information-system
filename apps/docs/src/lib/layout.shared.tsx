@@ -32,6 +32,10 @@ export function baseOptions(): BaseLayoutProps {
         url: '/docs/pmi-pdfs',
       },
       {
+        text: 'دیتابیس',
+        url: '/docs/database-schema',
+      },
+      {
         type: 'custom',
         secondary: true,
         children: <LogoutButton />,

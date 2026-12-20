@@ -9,6 +9,8 @@
     "---۲. منابع PDF محلی PMI---",
     "pmi-pdfs",
     "---۳. وضعیت کد و تحلیل شکاف---",
-    "codebase-status"
+    "codebase-status",
+    "---۴. ساختار دیتابیس---",
+    "database-schema"
   ]
 }
