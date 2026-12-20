@@ -1,4 +1,5 @@
 import type { BaseLayoutProps } from 'fumadocs-ui/layouts/shared';
+import { LogoutButton } from '@/components/logout-button';
 import { appName } from './shared';
 
 export function baseOptions(): BaseLayoutProps {
@@ -29,6 +30,11 @@ export function baseOptions(): BaseLayoutProps {
       {
         text: 'منابع PMI',
         url: '/docs/pmi-pdfs',
+      },
+      {
+        type: 'custom',
+        secondary: true,
+        children: <LogoutButton />,
       },
     ],
   };

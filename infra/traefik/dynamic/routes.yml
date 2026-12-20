@@ -69,6 +69,24 @@ http:
       service: storage
       priority: 75
 
+    docs-login:
+      rule: PathPrefix(`/docs/api/auth/login`)
+      entryPoints:
+        - web
+        - websecure
+      middlewares:
+        - login-ratelimit
+      service: docs
+      priority: 100
+
+    docs:
+      rule: Path(`/docs`) || PathPrefix(`/docs/`)
+      entryPoints:
+        - web
+        - websecure
+      service: docs
+      priority: 85
+
     web-http:
       rule: PathPrefix(`/`)
       entryPoints:
@@ -98,6 +116,10 @@ http:
       loadBalancer:
         servers:
           - url: http://velora-web:3000
+    docs:
+      loadBalancer:
+        servers:
+          - url: http://velora-docs:3000
     storage:
       loadBalancer:
         servers:

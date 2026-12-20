@@ -24,6 +24,8 @@ apps/api/venv
 apps/web/node_modules
 apps/web/build
 apps/web/.react-router
+apps/docs/node_modules
+apps/docs/.next
 
 # Generated validation/build artifacts
 coverage/

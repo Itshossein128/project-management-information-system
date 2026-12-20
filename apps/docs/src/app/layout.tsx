@@ -60,6 +60,11 @@ export default function Layout({ children }: LayoutProps<'/'>) {
       <body className="flex flex-col min-h-screen antialiased" dir="rtl">
         <RootProvider
           dir="rtl"
+          search={{
+            options: {
+              api: '/docs/api/search',
+            },
+          }}
           i18n={{
             locale: 'fa',
             translations: faTranslations,

@@ -18,7 +18,7 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
   if (!page) notFound();
 
   const { body: MDX, toc } = await page.data.load();
-  const markdownUrl = `${page.url}.md`;
+  const markdownUrl = `/docs${page.url}.md`;
 
   return (
     <DocsPage toc={toc} full={page.data.full}>
@@ -51,7 +51,7 @@ export async function generateMetadata(props: PageProps<'/docs/[[...slug]]'>): P
     title: page.data.title,
     description: page.data.description,
     openGraph: {
-      images: getPageImageUrl(page).url,
+      images: `/docs${getPageImageUrl(page).url}`,
     },
   };
 }

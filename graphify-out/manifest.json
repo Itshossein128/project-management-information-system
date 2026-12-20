@@ -7200,9 +7200,9 @@
     "semantic_hash": "927813b12efa618546aa3c1ac4978edb"
   },
   "docker-compose.customer.yml": {
-    "mtime": 1796058003.340299,
-    "seen": 1796493530.8269758,
-    "ast_hash": "60243a55393b8686549e78ee11f43dda",
+    "mtime": 1797713673.5840576,
+    "seen": 1797737315.8914964,
+    "ast_hash": "6ebf74d77ab194862a019a832d59a120",
     "semantic_hash": ""
   },
   "docker-compose.yml": {
@@ -7230,10 +7230,10 @@
     "semantic_hash": "47249184e235f049d2319222ed7c239e"
   },
   "infra/traefik/dynamic/routes.yml": {
-    "mtime": 1793640975.3086014,
-    "seen": 1793722433.2963498,
-    "ast_hash": "41be7ce4743016eb5ebb0b48af81bdc8",
-    "semantic_hash": "41be7ce4743016eb5ebb0b48af81bdc8"
+    "mtime": 1797713673.5770578,
+    "seen": 1797737315.8942268,
+    "ast_hash": "0e38d903239fbcc8769f62cda813cd0d",
+    "semantic_hash": ""
   },
   "infra/traefik/dynamic/services.yml": {
     "mtime": 1783875970.4460216,
@@ -7680,9 +7680,9 @@
     "semantic_hash": "c466f74d3580d569ec0d1d531576c101"
   },
   ".github/workflows/deploy.yml": {
-    "mtime": 1795980993.9559479,
-    "seen": 1796493530.74461,
-    "ast_hash": "c2a729c31bf29fcf345e4c5d5877a317",
+    "mtime": 1797713673.5980566,
+    "seen": 1797737315.7933028,
+    "ast_hash": "4a0ab7a1f77f92f4a34fdf33f45ec318",
     "semantic_hash": ""
   },
   ".specify/memory/constitution.md": {
@@ -9852,9 +9852,9 @@
     "semantic_hash": "6f85a7bfb3a6638b9b8766652709bb38"
   },
   "docker-compose.production.yml": {
-    "mtime": 1796058003.342299,
-    "seen": 1796493530.8269782,
-    "ast_hash": "aff1bf0cd888ce0ec8021202547d4cb4",
+    "mtime": 1797713673.5900571,
+    "seen": 1797737315.8914988,
+    "ast_hash": "e88f2a399bbd8a64d81c89db4bca8a54",
     "semantic_hash": ""
   },
   "docs/decision-support-component-inventory.md": {
@@ -26712,9 +26712,9 @@
     "semantic_hash": ""
   },
   "apps/docs/next.config.mjs": {
-    "mtime": 1797697381.4814057,
-    "seen": 1797699708.3498273,
-    "ast_hash": "9893d7aac08f432d2d8177574a51c623",
+    "mtime": 1797713625.392034,
+    "seen": 1797737315.8578017,
+    "ast_hash": "ee5a163b5d089bb041e0815abfe03b40",
     "semantic_hash": ""
   },
   "apps/docs/package.json": {
@@ -26748,9 +26748,9 @@
     "semantic_hash": ""
   },
   "apps/docs/src/app/docs/[[...slug]]/page.tsx": {
-    "mtime": 1797698983.642264,
-    "seen": 1797699708.3498366,
-    "ast_hash": "b0dd5cfbe2c84e6687156a4cdb5563f3",
+    "mtime": 1797713659.6159027,
+    "seen": 1797737315.8580582,
+    "ast_hash": "f133895a92ff8bd28c40720e988065a1",
     "semantic_hash": ""
   },
   "apps/docs/src/app/docs/layout.tsx": {
@@ -26760,9 +26760,9 @@
     "semantic_hash": ""
   },
   "apps/docs/src/app/layout.tsx": {
-    "mtime": 1797698983.4542558,
-    "seen": 1797699708.3498394,
-    "ast_hash": "df934822f3ad057f29055d9a56109348",
+    "mtime": 1797713659.5879045,
+    "seen": 1797737315.8581097,
+    "ast_hash": "620e8af1ec286437b80d9fb1bc43c1c4",
     "semantic_hash": ""
   },
   "apps/docs/src/app/llms-full.txt/route.ts": {
@@ -26802,9 +26802,9 @@
     "semantic_hash": ""
   },
   "apps/docs/src/lib/layout.shared.tsx": {
-    "mtime": 1797698411.4323728,
-    "seen": 1797699708.349851,
-    "ast_hash": "100db22d5c4e83f9cbb0e4392c8ae420",
+    "mtime": 1797713659.593904,
+    "seen": 1797737315.858415,
+    "ast_hash": "d481bee62257058915d0488ac4496f1d",
     "semantic_hash": ""
   },
   "apps/docs/src/lib/shared.ts": {
@@ -26820,9 +26820,9 @@
     "semantic_hash": ""
   },
   "apps/docs/src/proxy.ts": {
-    "mtime": 1797697381.4804058,
-    "seen": 1797699708.349855,
-    "ast_hash": "8d51de2b89b4e8b0495f66c14ced096a",
+    "mtime": 1797713760.2441058,
+    "seen": 1797737315.858506,
+    "ast_hash": "983a2ed49df2082187ee908cedf53046",
     "semantic_hash": ""
   },
   "apps/docs/tsconfig.json": {
@@ -26985,6 +26985,48 @@
     "mtime": 1797713164.2406976,
     "seen": 1797713410.0157964,
     "ast_hash": "3d2eadf4d850a39503f1c936ac8b9caf",
+    "semantic_hash": ""
+  },
+  "apps/docs/src/app/api/auth/login/route.ts": {
+    "mtime": 1797713625.4120328,
+    "seen": 1797737315.8579988,
+    "ast_hash": "85c601f602473d35326176650511b7fa",
+    "semantic_hash": ""
+  },
+  "apps/docs/src/app/api/auth/logout/route.ts": {
+    "mtime": 1797713625.4230323,
+    "seen": 1797737315.8580015,
+    "ast_hash": "da2944b98fdeddb59944e78d9d1e0ade",
+    "semantic_hash": ""
+  },
+  "apps/docs/src/app/api/health/route.ts": {
+    "mtime": 1797713625.4340315,
+    "seen": 1797737315.8580031,
+    "ast_hash": "794c21ac9eeade9ea3fc4288ddefaea5",
+    "semantic_hash": ""
+  },
+  "apps/docs/src/app/login/page.tsx": {
+    "mtime": 1797713643.4868963,
+    "seen": 1797737315.8582594,
+    "ast_hash": "86fec017c3b5600dfd8ebbdbcbafe5b4",
+    "semantic_hash": ""
+  },
+  "apps/docs/src/components/login-form.tsx": {
+    "mtime": 1797713643.4748971,
+    "seen": 1797737315.8583167,
+    "ast_hash": "e4e5478506c16d5d0f5f7760d6a98b85",
+    "semantic_hash": ""
+  },
+  "apps/docs/src/components/logout-button.tsx": {
+    "mtime": 1797713643.4818966,
+    "seen": 1797737315.8583183,
+    "ast_hash": "487d0a9e3e1e3385738a8884072f6c9f",
+    "semantic_hash": ""
+  },
+  "apps/docs/src/lib/auth.ts": {
+    "mtime": 1797713643.4698975,
+    "seen": 1797737315.8583672,
+    "ast_hash": "4a75ae59b6fe5ea17ded61bea3c3c573",
     "semantic_hash": ""
   },
   "pnpm-lock.yaml": {

@@ -88,6 +88,19 @@ services:
       retries: 3
       start_period: 30s
 
+  docs:
+    image: ${VELORA_DOCS_IMAGE:-ipcas-docs}
+    build:
+      args:
+        NEXT_PUBLIC_SITE_URL: ${FRONTEND_URL:?Set FRONTEND_URL to the public application URL}
+    logging: *app-logging
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/docs/api/health').then(r => { if (!r.ok) process.exit(1); }).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
   worker:
     image: ${VELORA_API_IMAGE:-ipcas-api}
     environment: *api-environment
