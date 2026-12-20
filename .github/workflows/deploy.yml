@@ -85,9 +85,8 @@ jobs:
           password: ${{ secrets.SSH_PASSWORD || '' }}
           port: ${{ secrets.SSH_PORT || 22 }}
           command_timeout: 20m
-          script_stop: true
           script: |
-            set -e
+            set -eo pipefail
             echo "==> Navigating to application directory..."
             cd /opt/building-management
             exec 9>/var/lock/velora-deploy.lock
@@ -111,6 +110,9 @@ jobs:
             export VELORA_API_IMAGE="ipcas-api:${RELEASE_SHA}"
             export VELORA_WEB_IMAGE="ipcas-web:${RELEASE_SHA}"
             export VELORA_DOCS_IMAGE="ipcas-docs:${RELEASE_SHA}"
+            # The server .env is the persistent source of docs credentials.
+            unset DOCS_PASSWORD DOCS_PASSWORD_SCRYPT DOCS_SESSION_SECRET
+            "${compose[@]}" config --format json | python3 ops/production/prepare-docs-auth.py
             "${compose[@]}" config --quiet
 
             backup_dir="$previous_backup"
@@ -141,4 +143,5 @@ jobs:
             "${compose[@]}" exec -T api python manage.py shell < ops/production/check-import-runtime.py
             curl --fail --silent --show-error --max-time 10 http://127.0.0.1/api/health/
             curl --fail --silent --show-error --max-time 10 http://127.0.0.1/docs/api/health
+            test "$(curl --silent --show-error --max-time 10 --output /dev/null --write-out '%{http_code}' http://127.0.0.1/docs/login)" = 200
             "${compose[@]}" ps
