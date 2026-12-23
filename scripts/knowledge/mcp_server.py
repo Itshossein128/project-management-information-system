@@ -18,10 +18,17 @@ CLI_SCRIPT = ROOT / "scripts" / "knowledge" / "cli.py"
 PMI_PAGES_SCRIPT = ROOT / "scripts" / "knowledge" / "pmi_pages.py"
 
 PROTOCOL_VERSION = "2025-06-18"
-SERVER_INFO = {"name": "velora-knowledge-mcp", "version": "0.1.0"}
+SERVER_INFO = {"name": "velora-knowledge-mcp", "version": "0.2.0"}
 MAX_REQUEST_BYTES = 128 * 1024
 MAX_QUERY_CHARS = 2000
 MAX_TIMEOUT_SECONDS = 90
+REINDEX_TIMEOUT_SECONDS = 300
+
+RAG_PRIORITY_RULE = (
+    "Client documents in docs/ (client_docs_evidence) are authoritative primary requirements "
+    "and ALWAYS take precedence over indexed book PDFs and PMI notes (book_guidance). "
+    "Use book_guidance strictly for advisory methodology guidance and better decision-making."
+)
 
 TOOLS: list[dict[str, Any]] = [
     {
@@ -75,6 +82,39 @@ TOOLS: list[dict[str, Any]] = [
             "properties": {
                 "query": {"type": "string", "minLength": 1, "maxLength": MAX_QUERY_CHARS},
                 "limit": {"type": "integer", "minimum": 1, "maximum": 20},
+            },
+        },
+    },
+    {
+        "name": "velora_knowledge_reindex",
+        "description": "Check freshness and incrementally rebuild Velora's hybrid RAG index (using LM Studio embeddings) and PMI PDF page locator index when stale or forced.",
+        "inputSchema": {
+            "type": "object",
+            "additionalProperties": True,
+            "properties": {
+                "force": {"type": "boolean"},
+                "reindex_pmi": {"type": "boolean"},
+                "query": {"type": "string", "maxLength": MAX_QUERY_CHARS},
+                "input": {"type": "string", "maxLength": MAX_QUERY_CHARS},
+                "prompt": {"type": "string", "maxLength": MAX_QUERY_CHARS},
+            },
+        },
+    },
+    {
+        "name": "velora_knowledge_rag_bundle",
+        "description": "Retrieve a priority-tiered hybrid RAG bundle for the workflow prompt: client docs/ documents as primary evidence and PMI book notes/PDF page locators strictly as advisory guidance.",
+        "inputSchema": {
+            "type": "object",
+            "additionalProperties": True,
+            "properties": {
+                "query": {"type": "string", "minLength": 1, "maxLength": MAX_QUERY_CHARS},
+                "input": {"type": "string", "maxLength": MAX_QUERY_CHARS},
+                "prompt": {"type": "string", "maxLength": MAX_QUERY_CHARS},
+                "limit": {"type": "integer", "minimum": 1, "maximum": 20},
+                "max_chars": {"type": "integer", "minimum": 500, "maximum": 40000},
+                "pmi_limit": {"type": "integer", "minimum": 1, "maximum": 20},
+                "lexical": {"type": "boolean"},
+                "allow_stale": {"type": "boolean"},
             },
         },
     },
@@ -156,6 +196,59 @@ def _run_python_json(script: Path, cmd_args: list[str], cwd: Path, timeout: int 
     return json.loads(stdout)
 
 
+def _extract_optional_query(args: dict[str, Any]) -> str | None:
+    def _pick(val: Any) -> str | None:
+        if isinstance(val, str):
+            trimmed = val.strip()
+            if trimmed and "\x00" not in trimmed:
+                return trimmed[:MAX_QUERY_CHARS]
+        elif isinstance(val, dict):
+            for key in ("query", "input", "prompt", "text", "value", "request", "message"):
+                found = _pick(val.get(key))
+                if found:
+                    return found
+        return None
+
+    for key in ("query", "input", "prompt", "value", "request"):
+        found = _pick(args.get(key))
+        if found:
+            return found
+    node_results = args.get("nodeResults")
+    if isinstance(node_results, dict):
+        for val in node_results.values():
+            found = _pick(val)
+            if found:
+                return found
+    return None
+
+
+def _pmi_index_needs_rebuild(root: Path, force: bool = False) -> bool:
+    import hashlib
+    import sqlite3
+
+    db_path = root / ".knowledge" / "pmi-pages.sqlite3"
+    pmi_source_dir = Path("/home/hossein/Downloads/Documents")
+    if not pmi_source_dir.is_dir():
+        return False
+    if force or not db_path.is_file():
+        return True
+    try:
+        with sqlite3.connect(f"{db_path.as_uri()}?mode=ro", uri=True) as con:
+            rows = con.execute("select filename, sha256 from sources").fetchall()
+        if not rows:
+            return True
+        for filename, expected_sha in rows:
+            pdf = pmi_source_dir / filename
+            if not pdf.is_file():
+                continue
+            actual = hashlib.sha256(pdf.read_bytes()).hexdigest()
+            if actual != expected_sha:
+                return True
+        return False
+    except (sqlite3.Error, OSError):
+        return True
+
+
 def run_tool(name: str, arguments: Any, *, root: Path = ROOT) -> dict[str, Any]:
     if arguments is None:
         args: dict[str, Any] = {}
@@ -196,6 +289,134 @@ def run_tool(name: str, arguments: Any, *, root: Path = ROOT) -> dict[str, Any]:
         limit = _optional_int(args, "limit", 1, 20) or 5
         payload = _run_python_json(pmi_script, ["search", query, "--limit", str(limit)], root)
         return {"results": payload if isinstance(payload, list) else []}
+
+    if name == "velora_knowledge_reindex":
+        force = _optional_bool(args, "force")
+        reindex_pmi = _optional_bool(args, "reindex_pmi")
+        passthrough_query = _extract_optional_query(args)
+
+        status_before: dict[str, Any] | None = None
+        needs_main_reindex = force
+        if not needs_main_reindex:
+            try:
+                raw_status = _run_python_json(cli_script, ["status"], root)
+                if isinstance(raw_status, dict):
+                    status_before = raw_status
+                    fresh = bool((raw_status.get("freshness") or {}).get("fresh"))
+                    mode = raw_status.get("mode")
+                    needs_main_reindex = (not fresh) or (mode != "hybrid")
+                else:
+                    needs_main_reindex = True
+            except RuntimeError:
+                needs_main_reindex = True
+
+        main_result: dict[str, Any]
+        if needs_main_reindex:
+            rebuilt = _run_python_json(cli_script, ["index", "--semantic"], root, timeout=REINDEX_TIMEOUT_SECONDS)
+            main_result = rebuilt if isinstance(rebuilt, dict) else {"result": rebuilt}
+        else:
+            main_result = status_before or {}
+
+        pmi_reindexed = False
+        pmi_result: dict[str, Any] | None = None
+        if _pmi_index_needs_rebuild(root, force=reindex_pmi):
+            raw_pmi = _run_python_json(pmi_script, ["index"], root, timeout=REINDEX_TIMEOUT_SECONDS)
+            pmi_reindexed = True
+            pmi_result = raw_pmi if isinstance(raw_pmi, dict) else {"result": raw_pmi}
+
+        freshness_info = main_result.get("freshness") if isinstance(main_result.get("freshness"), dict) else {"fresh": True, "changed_paths": []}
+        out: dict[str, Any] = {
+            "fresh": bool(freshness_info.get("fresh", True)),
+            "reindexed": needs_main_reindex,
+            "pmiReindexed": pmi_reindexed,
+            "mode": main_result.get("mode", "hybrid"),
+            "embeddingModel": main_result.get("embedding_model"),
+            "documents": main_result.get("documents"),
+            "chunks": main_result.get("chunks"),
+            "newEmbeddings": main_result.get("new_embeddings", 0),
+            "changedPaths": freshness_info.get("changed_paths", []),
+        }
+        if pmi_result is not None:
+            out["pmiIndex"] = pmi_result
+        if passthrough_query:
+            out["query"] = passthrough_query
+        return out
+
+    if name == "velora_knowledge_rag_bundle":
+        query = _extract_optional_query(args)
+        if not query:
+            raise ValueError("velora_knowledge_rag_bundle requires a non-empty query/input/prompt.")
+        limit = _optional_int(args, "limit", 1, 20) or 12
+        max_chars = _optional_int(args, "max_chars", 500, 40000) or 18000
+        pmi_limit = _optional_int(args, "pmi_limit", 1, 20) or 5
+        lexical = _optional_bool(args, "lexical")
+        allow_stale = _optional_bool(args, "allow_stale")
+
+        cmd_args = ["context", query, "--format", "json", "--limit", str(limit), "--max-chars", str(max_chars)]
+        if lexical:
+            cmd_args.append("--lexical")
+        if allow_stale:
+            cmd_args.append("--allow-stale")
+        ctx = _run_python_json(cli_script, cmd_args, root)
+        if not isinstance(ctx, dict):
+            ctx = {"evidence": []}
+
+        pmi_pages: list[dict[str, Any]] = []
+        pmi_queries: list[str] = [query]
+        # English PMI PDFs won't match Persian-only queries via FTS AND; fall back to matched English concepts / Latin tokens.
+        import re as _re
+        concept_en_terms = [
+            str(c.get("name_en")).strip()
+            for c in (ctx.get("concept_candidates") or [])
+            if isinstance(c, dict) and isinstance(c.get("name_en"), str) and str(c.get("name_en")).strip()
+        ]
+        latin_tokens = _re.findall(r"[A-Za-z][A-Za-z0-9_-]{1,}", query)
+        if concept_en_terms:
+            pmi_queries.append(concept_en_terms[0])
+        if latin_tokens:
+            pmi_queries.append(" ".join(latin_tokens[:4]))
+        for candidate_q in dict.fromkeys(pmi_queries):
+            try:
+                raw_pmi = _run_python_json(pmi_script, ["search", candidate_q, "--limit", str(pmi_limit)], root)
+                if isinstance(raw_pmi, list) and raw_pmi:
+                    pmi_pages = raw_pmi
+                    break
+            except (RuntimeError, ValueError, subprocess.TimeoutExpired, json.JSONDecodeError):
+                continue
+
+        evidence_list = ctx.get("evidence") if isinstance(ctx.get("evidence"), list) else []
+        client_docs: list[dict[str, Any]] = []
+        project_context: list[dict[str, Any]] = []
+        pmi_notes: list[dict[str, Any]] = []
+        for item in evidence_list:
+            if not isinstance(item, dict):
+                continue
+            tier = item.get("authority_tier")
+            path = str(item.get("path") or "").replace("\\", "/")
+            kind = str(item.get("kind") or "")
+            if tier == "client_docs" or path.startswith("docs/") or kind in ("project_document", "stakeholder_document", "stakeholder_statement"):
+                client_docs.append(item)
+            elif tier == "book_guidance" or path.startswith("knowledge/pmi/") or kind == "external_standard_interpretation":
+                pmi_notes.append(item)
+            else:
+                project_context.append(item)
+
+        return {
+            "query": query,
+            "priority_rule": RAG_PRIORITY_RULE,
+            "retrieval_mode": ctx.get("retrieval_mode"),
+            "freshness": ctx.get("freshness"),
+            "retrieval_assessment": ctx.get("retrieval_assessment"),
+            "concept_candidates": ctx.get("concept_candidates", []),
+            "clarifying_questions": ctx.get("clarifying_questions", []),
+            "client_docs_evidence": client_docs,
+            "project_context_evidence": project_context,
+            "book_guidance": {
+                "advisory_only": True,
+                "pmi_notes": pmi_notes,
+                "pmi_pdf_pages": pmi_pages,
+            },
+        }
 
     raise KeyError(f"Unknown tool: {name}")
 

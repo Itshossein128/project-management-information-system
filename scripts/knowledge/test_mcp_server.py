@@ -32,8 +32,48 @@ class McpServerTests(unittest.TestCase):
         names = [t["name"] for t in resp["result"]["tools"]]
         self.assertEqual(
             names,
-            ["velora_knowledge_status", "velora_knowledge_context", "velora_knowledge_query", "pmi_page_search"],
+            [
+                "velora_knowledge_status",
+                "velora_knowledge_context",
+                "velora_knowledge_query",
+                "pmi_page_search",
+                "velora_knowledge_reindex",
+                "velora_knowledge_rag_bundle",
+            ],
         )
+
+    def test_rag_bundle_separates_client_docs_and_book_guidance(self) -> None:
+        fake_ctx = {
+            "retrieval_mode": "hybrid",
+            "freshness": {"fresh": True},
+            "retrieval_assessment": {"status": "supported_context"},
+            "concept_candidates": [],
+            "clarifying_questions": [],
+            "evidence": [
+                {"path": "docs/req.md", "kind": "project_document", "authority_tier": "client_docs", "text": "Client req"},
+                {"path": "knowledge/pmi/wbs.md", "kind": "external_standard_interpretation", "authority_tier": "book_guidance", "text": "PMI advice"},
+                {"path": "apps/api/core/a.py", "kind": "implementation", "authority_tier": "project_context", "text": "code"},
+            ],
+        }
+        fake_pmi = [{"title": "WBS Standard", "source": "/x.pdf", "physical_pdf_page": 10, "rank_score": -1.2}]
+        with patch.object(mcp_server, "_run_python_json", side_effect=[fake_ctx, fake_pmi]):
+            resp, _ = mcp_server.dispatch_rpc(
+                {
+                    "jsonrpc": "2.0",
+                    "id": 7,
+                    "method": "tools/call",
+                    "params": {"name": "velora_knowledge_rag_bundle", "arguments": {"input": "WBS schedule"}},
+                }
+            )
+        assert resp is not None
+        self.assertFalse(resp["result"]["isError"])
+        sc = resp["result"]["structuredContent"]
+        self.assertEqual(len(sc["client_docs_evidence"]), 1)
+        self.assertEqual(sc["client_docs_evidence"][0]["path"], "docs/req.md")
+        self.assertEqual(len(sc["project_context_evidence"]), 1)
+        self.assertTrue(sc["book_guidance"]["advisory_only"])
+        self.assertEqual(len(sc["book_guidance"]["pmi_notes"]), 1)
+        self.assertEqual(len(sc["book_guidance"]["pmi_pdf_pages"]), 1)
 
     def test_unknown_tool_returns_rpc_error(self) -> None:
         resp, _ = mcp_server.dispatch_rpc(
