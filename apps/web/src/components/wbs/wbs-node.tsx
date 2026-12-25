@@ -29,9 +29,9 @@ import { isIncompleteWorkPackage } from "./wbs-package-meta-warning";
 
 const UNDO_DURATION_MS = 10_000;
 
-// Hidden until hover/focus on pointer devices; always visible on touch devices.
+// Subtle on idle pointer desktop for clear discoverability; full opacity on hover/focus/touch.
 const revealClasses =
-  "sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 sm:focus-visible:opacity-100 [@media(hover:none)]:opacity-100";
+  "sm:opacity-45 sm:transition-opacity sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 sm:focus-visible:opacity-100 [@media(hover:none)]:opacity-100";
 const NO_RESPONSIBLE = "__none__";
 const STATUS_STYLES: Record<string, string> = {
   draft: "border-border bg-muted text-muted-foreground",

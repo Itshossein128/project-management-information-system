@@ -206,18 +206,18 @@ function ProjectWBSContent() {
   const isTreeEmpty = !isLoading && !isError && tree.length === 0;
 
   return (
-    <div className="space-y-4 sm:space-y-5">
+    <div className="mx-auto w-full max-w-[1360px] space-y-4 sm:space-y-5">
       {/* 1. Editorial Accent Header Card */}
       <header
         data-tour="project-wbs-header"
         className="relative overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm"
       >
         <div className="h-1 w-full bg-gradient-to-l from-brand-700 via-brand-600 to-safety-500" />
-        <div className="space-y-3 p-4 sm:p-5">
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex min-w-0 items-start gap-3 sm:items-center">
-              <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-brand-500/25 bg-brand-500/12 text-brand-700 sm:size-11 dark:text-brand-300">
-                <FolderTree className="size-5" aria-hidden="true" />
+        <div className="p-4 sm:px-6 sm:py-5">
+          <div className="flex flex-col gap-3.5 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex min-w-0 items-start gap-3.5 sm:items-center">
+              <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-brand-500/25 bg-brand-500/12 text-brand-700 sm:size-12 sm:rounded-2xl dark:text-brand-300">
+                <FolderTree className="size-5 sm:size-6" aria-hidden="true" />
               </div>
               <div className="min-w-0">
                 <nav
@@ -262,6 +262,11 @@ function ProjectWBSContent() {
                     </span>
                   ) : null}
                 </div>
+                <p className="mt-0.5 hidden text-xs text-muted-foreground sm:block">
+                  {isFa
+                    ? "مدیریت سلسله‌مراتبی محدوده پروژه، بسته‌های کاری، وزن‌ها، مسئولان و معیارهای پذیرش"
+                    : "Manage hierarchical project scope, work packages, physical weights, owners, and acceptance criteria"}
+                </p>
               </div>
             </div>
 
@@ -269,23 +274,17 @@ function ProjectWBSContent() {
               <ProductTourButton onClick={startTour} />
               {canEditWBS ? (
                 <>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    disabled={tree.length === 0}
-                    title={
-                      tree.length === 0
-                        ? isFa
-                          ? "ابتدا حداقل یک گره WBS ایجاد کنید"
-                          : "Create at least one WBS node first"
-                        : undefined
-                    }
-                    className="min-h-10 rounded-xl text-xs sm:min-h-9"
-                    onClick={() => setSaveTemplateOpen(true)}
-                  >
-                    <BookmarkPlus className="size-4" aria-hidden="true" />
-                    {t("wbs.saveAsTemplate")}
-                  </Button>
+                  {tree.length > 0 ? (
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      className="min-h-10 rounded-xl text-xs sm:min-h-9"
+                      onClick={() => setSaveTemplateOpen(true)}
+                    >
+                      <BookmarkPlus className="size-4" aria-hidden="true" />
+                      {t("wbs.saveAsTemplate")}
+                    </Button>
+                  ) : null}
                   <Button
                     variant="primary"
                     size="sm"
@@ -309,14 +308,31 @@ function ProjectWBSContent() {
           data-testid="wbs-schedule-summary"
           data-tour="project-wbs-summary"
           aria-label={t("schedule.wbsSummaryTitle")}
-          className="grid grid-cols-3 gap-2 sm:gap-3 lg:grid-cols-4"
+          className="grid grid-cols-3 gap-2 sm:gap-3 lg:grid-cols-12"
         >
-          {/* Critical path status */}
-          <div className="col-span-3 flex items-start justify-between gap-3 rounded-2xl border border-border/80 bg-card p-3.5 shadow-xs sm:p-4 lg:col-span-1">
-            <div className="min-w-0">
-              <p className="text-xs text-muted-foreground">{t("schedule.wbsSummaryTitle")}</p>
+          {/* Critical path status (6/12 on desktop so full Persian sentence stays 1 crisp line) */}
+          <div className="col-span-3 flex items-center gap-3.5 rounded-2xl border border-border/80 bg-card p-3.5 shadow-xs sm:px-4 sm:py-3.5 lg:col-span-6">
+            <div
+              className={`flex size-10 shrink-0 items-center justify-center rounded-xl border ${
+                isTreeEmpty
+                  ? "border-border bg-muted/60 text-muted-foreground"
+                  : criticalValid
+                    ? "border-success-500/20 bg-success-500/10 text-success-700 dark:text-success-400"
+                    : "border-warning-500/20 bg-warning-500/10 text-warning-700 dark:text-warning-400"
+              }`}
+            >
+              {criticalValid ? (
+                <CheckCircle2 className="size-4.5" aria-hidden="true" />
+              ) : (
+                <AlertTriangle className="size-4.5" aria-hidden="true" />
+              )}
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-[11px] font-medium text-muted-foreground sm:text-xs">
+                {t("schedule.wbsSummaryTitle")}
+              </p>
               <p
-                className={`mt-1 text-sm font-bold leading-snug sm:text-base ${
+                className={`mt-0.5 text-sm font-bold leading-snug ${
                   isTreeEmpty
                     ? "text-muted-foreground"
                     : criticalValid
@@ -329,68 +345,62 @@ function ProjectWBSContent() {
                   : t("schedule.criticalPathNotValid")}
               </p>
               {isTreeEmpty ? (
-                <p className="mt-1 text-[11px] text-muted-foreground">
+                <p className="mt-0.5 text-[11px] text-muted-foreground">
                   {isFa
                     ? "پس از تعریف WBS و فعالیت‌ها محاسبه می‌شود"
                     : "Calculated after defining WBS & activities"}
                 </p>
               ) : null}
             </div>
-            <div
-              className={`flex size-9 shrink-0 items-center justify-center rounded-xl border ${
-                isTreeEmpty
-                  ? "border-border bg-muted/60 text-muted-foreground"
-                  : criticalValid
-                    ? "border-success-500/20 bg-success-500/10 text-success-700 dark:text-success-400"
-                    : "border-warning-500/20 bg-warning-500/10 text-warning-700 dark:text-warning-400"
-              }`}
-            >
-              {criticalValid ? (
-                <CheckCircle2 className="size-4" aria-hidden="true" />
-              ) : (
-                <AlertTriangle className="size-4" aria-hidden="true" />
-              )}
-            </div>
           </div>
 
-          {/* Work packages / nodes */}
-          <div className="flex items-center justify-between gap-2 rounded-2xl border border-border/80 bg-card p-3 shadow-xs sm:p-4">
+          {/* Work packages */}
+          <div className="flex items-center gap-3 rounded-2xl border border-border/80 bg-card p-3 shadow-xs sm:px-4 sm:py-3.5 lg:col-span-2">
+            <div className="hidden size-10 shrink-0 items-center justify-center rounded-xl border border-brand-500/20 bg-brand-500/10 text-brand-700 sm:flex dark:text-brand-300">
+              <Layers className="size-4.5" aria-hidden="true" />
+            </div>
             <div className="min-w-0">
               <p className="truncate text-[11px] text-muted-foreground sm:text-xs">
                 {isFa ? "بسته‌های کاری" : "Work Packages"}
               </p>
-              <p className="mt-1 text-lg font-bold tabular-nums text-foreground sm:text-2xl">
+              <p className="mt-0.5 text-lg font-bold tabular-nums text-foreground sm:text-xl">
                 {leafPackages.length}
               </p>
-            </div>
-            <div className="hidden size-9 shrink-0 items-center justify-center rounded-xl border border-brand-500/20 bg-brand-500/10 text-brand-700 sm:flex dark:text-brand-300">
-              <Layers className="size-4" aria-hidden="true" />
             </div>
           </div>
 
           {/* Milestones */}
-          <div className="flex items-center justify-between gap-2 rounded-2xl border border-border/80 bg-card p-3 shadow-xs sm:p-4">
+          <div className="flex items-center gap-3 rounded-2xl border border-border/80 bg-card p-3 shadow-xs sm:px-4 sm:py-3.5 lg:col-span-2">
+            <div className="hidden size-10 shrink-0 items-center justify-center rounded-xl border border-info-500/20 bg-info-500/10 text-info-700 sm:flex dark:text-info-400">
+              <Flag className="size-4.5" aria-hidden="true" />
+            </div>
             <div className="min-w-0">
               <p className="truncate text-[11px] text-muted-foreground sm:text-xs">
                 {t("schedule.colMilestone")}
               </p>
-              <p className="mt-1 text-lg font-bold tabular-nums text-foreground sm:text-2xl">
+              <p className="mt-0.5 text-lg font-bold tabular-nums text-foreground sm:text-xl">
                 {milestonesCount}
               </p>
-            </div>
-            <div className="hidden size-9 shrink-0 items-center justify-center rounded-xl border border-info-500/20 bg-info-500/10 text-info-700 sm:flex dark:text-info-400">
-              <Flag className="size-4" aria-hidden="true" />
             </div>
           </div>
 
           {/* Baseline delays */}
-          <div className="flex items-center justify-between gap-2 rounded-2xl border border-border/80 bg-card p-3 shadow-xs sm:p-4">
+          <div className="flex items-center gap-3 rounded-2xl border border-border/80 bg-card p-3 shadow-xs sm:px-4 sm:py-3.5 lg:col-span-2">
+            <div
+              className={`hidden size-10 shrink-0 items-center justify-center rounded-xl border sm:flex ${
+                delaysCount > 0
+                  ? "border-danger-500/20 bg-danger-500/10 text-danger-700 dark:text-danger-400"
+                  : "border-border bg-muted/60 text-muted-foreground"
+              }`}
+            >
+              <Clock className="size-4.5" aria-hidden="true" />
+            </div>
             <div className="min-w-0">
               <p className="truncate text-[11px] text-muted-foreground sm:text-xs">
                 {isFa ? "تأخیر مبنا" : t("schedule.colDelay")}
               </p>
               <p
-                className={`mt-1 text-lg font-bold tabular-nums sm:text-2xl ${
+                className={`mt-0.5 text-lg font-bold tabular-nums sm:text-xl ${
                   delaysCount > 0
                     ? "text-danger-700 dark:text-danger-400"
                     : "text-foreground"
@@ -398,15 +408,6 @@ function ProjectWBSContent() {
               >
                 {delaysCount}
               </p>
-            </div>
-            <div
-              className={`hidden size-9 shrink-0 items-center justify-center rounded-xl border sm:flex ${
-                delaysCount > 0
-                  ? "border-danger-500/20 bg-danger-500/10 text-danger-700 dark:text-danger-400"
-                  : "border-border bg-muted/60 text-muted-foreground"
-              }`}
-            >
-              <Clock className="size-4" aria-hidden="true" />
             </div>
           </div>
         </section>
@@ -420,26 +421,14 @@ function ProjectWBSContent() {
           <QueryErrorState error={error} onRetry={() => void refetch()} />
         ) : tree.length === 0 ? (
           canEditWBS ? (
-            <div className="space-y-4">
-              <div
-                className="flex items-start gap-2.5 rounded-2xl border border-info-500/25 bg-info-500/8 px-4 py-3 text-sm text-foreground"
-                data-testid="wbs-empty-warning"
-                role="status"
-              >
-                <FolderTree
-                  className="mt-0.5 size-4 shrink-0 text-info-700 dark:text-info-400"
-                  aria-hidden="true"
-                />
-                <p className="leading-relaxed">{t("wbs.emptyWarning")}</p>
-              </div>
-              <WbsEmptyState
-                projectId={projectId}
-                onOpenImport={() => setMspOpen(true)}
-                onCreated={() =>
-                  void qc.invalidateQueries({ queryKey: ["wbs", projectId] })
-                }
-              />
-            </div>
+            <WbsEmptyState
+              projectId={projectId}
+              warningText={t("wbs.emptyWarning")}
+              onOpenImport={() => setMspOpen(true)}
+              onCreated={() =>
+                void qc.invalidateQueries({ queryKey: ["wbs", projectId] })
+              }
+            />
           ) : (
             <EmptyState
               title={t("pages.wbs.empty")}
@@ -629,6 +618,12 @@ function ProjectWBSContent() {
                   </div>
                 </div>
               ) : null}
+
+              {/* Desktop Tree Column Header */}
+              <div className="hidden items-center justify-between border-b border-border/60 bg-muted/15 px-4 py-2 text-xs font-medium text-muted-foreground sm:flex">
+                <span>{isFa ? "کد و عنوان گره WBS" : "WBS Code & Title"}</span>
+                <span>{isFa ? "وزن فیزیکی و عملیات" : "Weight & Actions"}</span>
+              </div>
 
               {/* Tree Nodes */}
               <div role="tree" data-testid="wbs-tree">
