@@ -35,6 +35,7 @@ export interface ProjectDetail extends ProjectListItem {
   progress_cost_weight_override?: string | number | null;
   can_edit_progress_weights?: boolean;
   has_kickoff_charter?: boolean;
+  has_independent_approver?: boolean | null;
   can_resume_with_confirmation?: boolean;
   can_undo_completion?: boolean;
   can_view_status_undo_history?: boolean;
@@ -161,6 +162,10 @@ export function deleteProject(projectId: string) {
 
 export function submitProject(projectId: string) {
   return apiJson<ProjectDetail>(`${base(projectId)}/submit/`, { method: "POST" });
+}
+
+export function withdrawProject(projectId: string) {
+  return apiJson<ProjectDetail>(`${base(projectId)}/withdraw/`, { method: "POST" });
 }
 
 export function approveProject(projectId: string) {

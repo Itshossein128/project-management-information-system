@@ -13,12 +13,14 @@ import {
   rejectProject,
   submitProject,
   suspendProject,
+  withdrawProject,
 } from "@/app/lib/api/projects";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
 
 type LifecycleAction =
   | "submit"
+  | "withdraw"
   | "approve"
   | "reject"
   | "suspend"
@@ -37,11 +39,13 @@ export function ProjectLifecycleBar({ project }: Props) {
   const { has } = usePermission(project.project_id);
   const canEdit = has("edit_project");
   const canApprove = has("approve_project");
+  const canManageMembers = has("manage_members");
   const isSubmitter = Boolean(
     project.approval_submitted_by &&
       user?.id &&
       String(project.approval_submitted_by) === String(user.id),
   );
+  const missingIndependentApprover = project.has_independent_approver === false;
 
   const run = useMutation({
     mutationFn: async (action: LifecycleAction) => {
@@ -49,6 +53,8 @@ export function ProjectLifecycleBar({ project }: Props) {
       switch (action) {
         case "submit":
           return submitProject(id);
+        case "withdraw":
+          return withdrawProject(id);
         case "approve":
           return approveProject(id);
         case "reject":
@@ -118,6 +124,24 @@ export function ProjectLifecycleBar({ project }: Props) {
           ) : <p>{t("project.activationContactEditor")}</p>}
         </div>
       ) : null}
+      {missingIndependentApprover &&
+      ((canEdit && status === "draft") || (isSubmitter && status === "pending_approval")) ? (
+        <div
+          role="status"
+          data-testid="project-no-approver-warning"
+          className="flex w-full flex-wrap items-center justify-between gap-2 rounded-md border border-amber-500/40 bg-amber-50/80 px-3 py-2 text-xs text-amber-950 dark:bg-amber-950/40 dark:text-amber-100"
+        >
+          <span>{t("project.noApproverWarning")}</span>
+          {canManageMembers ? (
+            <Link
+              to={`/${PATHS.PROJECT}/${project.project_id}/${PATHS.PROJECT_SETTINGS}/${PATHS.PROJECT_MEMBERS}`}
+              className="inline-flex shrink-0 rounded font-semibold underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {t("project.manageProjectMembers")}
+            </Link>
+          ) : null}
+        </div>
+      ) : null}
       {canEdit && status === "draft" ? (
         <Button
           type="button"
@@ -130,15 +154,29 @@ export function ProjectLifecycleBar({ project }: Props) {
           {t("project.submitForApproval", "ارسال برای تصویب")}
         </Button>
       ) : null}
-      {canApprove && status === "pending_approval" ? (
-        isSubmitter ? (
+      {status === "pending_approval" && isSubmitter ? (
+        <>
           <span
             className="text-xs text-muted-foreground"
             data-testid="project-sod-hint"
           >
             {t("project.sodApprovalHint")}
           </span>
-        ) : (
+          {canEdit ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={busy}
+              data-testid="project-withdraw-btn"
+              onClick={() => run.mutate("withdraw")}
+            >
+              {t("project.withdrawSubmission", "لغو ارسال")}
+            </Button>
+          ) : null}
+        </>
+      ) : null}
+      {canApprove && status === "pending_approval" && !isSubmitter ? (
         <>
           <Button
             type="button"
@@ -161,7 +199,6 @@ export function ProjectLifecycleBar({ project }: Props) {
             {t("project.reject", "رد")}
           </Button>
         </>
-        )
       ) : null}
       {canEdit && status === "active" ? (
         <>

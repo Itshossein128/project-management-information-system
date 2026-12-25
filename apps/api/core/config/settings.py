@@ -424,3 +424,9 @@ RATELIMIT_ENABLE = True
 RATELIMIT_VIEW = 'authentication.ratelimit_handlers.ratelimit_view'
 
 DAILY_REPORT_EXCEL_RANGE_MAX_DAYS = int(os.environ.get('DAILY_REPORT_EXCEL_RANGE_MAX_DAYS', '31'))
+
+# Single-tenant deployment onboarding & registration posture:
+# Public self-registration is closed by default after initial admin setup;
+# operators may set INITIAL_SETUP_TOKEN to gate the one-time /api/auth/setup/ endpoint.
+ALLOW_PUBLIC_REGISTRATION = os.environ.get('ALLOW_PUBLIC_REGISTRATION', 'false').lower() in ('1', 'true', 'yes')
+INITIAL_SETUP_TOKEN = os.environ.get('INITIAL_SETUP_TOKEN', '').strip()

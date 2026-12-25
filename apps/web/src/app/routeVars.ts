@@ -6,6 +6,7 @@ export const ROUTES = {
   INDEX: "routes/index.tsx",
   LOGIN: "routes/login.tsx",
   REGISTER: "routes/register.tsx",
+  SETUP: "routes/setup.tsx",
   FORGOT_PASSWORD: "routes/forgot-password.tsx",
   RESET_PASSWORD: "routes/reset-password.tsx",
   AUTH_LAYOUT: "routes/_auth.tsx",
@@ -98,6 +99,7 @@ export const ROUTES = {
 export const PATHS = {
   LOGIN: "login",
   REGISTER: "register",
+  SETUP: "setup",
   FORGOT_PASSWORD: "forgot-password",
   RESET_PASSWORD: "reset-password",
   HOME: "home",

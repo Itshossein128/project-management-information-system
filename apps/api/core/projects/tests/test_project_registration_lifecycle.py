@@ -1,8 +1,15 @@
 import pytest
+from django.contrib.auth.models import Group
 from rest_framework import status
 from rest_framework.test import APIClient
 
-from master_data.models import MemberStatus, ProjectMember, ProjectMemberRole
+from master_data.models import (
+    MemberStatus,
+    ProjectMember,
+    ProjectMemberPermissionOverride,
+    ProjectMemberRole,
+    Role,
+)
 from permissions.constants import PERMISSIONS
 from projects.models import Project, ProjectStatus
 from projects.services import create_project_with_creator
@@ -22,7 +29,8 @@ class TestProjectRegistrationLifecycle:
         ):
             assert code in values
 
-    def test_create_defaults_to_draft(self, auth_client):
+    def test_create_defaults_to_draft(self, auth_client, user):
+        user.groups.add(Group.objects.get_or_create(name='manager')[0])
         response = auth_client.post(
             '/api/v1/projects/',
             {
@@ -164,7 +172,8 @@ class TestProjectRegistrationLifecycle:
         response = auth_client.post(f'/api/v1/projects/{project.id}/approve/')
         assert response.status_code == status.HTTP_400_BAD_REQUEST
 
-    def test_duplicate_code(self, auth_client, project):
+    def test_duplicate_code(self, auth_client, user, project):
+        user.groups.add(Group.objects.get_or_create(name='manager')[0])
         response = auth_client.post(
             '/api/v1/projects/',
             {
@@ -176,3 +185,151 @@ class TestProjectRegistrationLifecycle:
             format='json',
         )
         assert response.status_code == status.HTTP_400_BAD_REQUEST
+
+    def test_withdraw_returns_pending_project_to_draft_for_submitter_only(
+        self, auth_client, user, django_user_model, project_manager_role
+    ):
+        project = create_project_with_creator(
+            creator=user,
+            project_code='LIFE-WD-001',
+            project_name='Withdraw Test',
+            employer='E',
+            start_date='2024-01-01',
+        )
+        other_editor = django_user_model.objects.create_user(
+            username='life-other-editor',
+            mobile='+989121230801',
+            password='password',
+        )
+        other_member = ProjectMember.objects.create(
+            project=project,
+            user=other_editor,
+            status=MemberStatus.ACTIVE,
+        )
+        ProjectMemberRole.objects.create(member=other_member, role=project_manager_role)
+        other_client = APIClient()
+        other_client.force_authenticate(user=other_editor)
+
+        # Cannot withdraw before submission
+        before_submit = auth_client.post(f'/api/v1/projects/{project.id}/withdraw/')
+        assert before_submit.status_code == status.HTTP_400_BAD_REQUEST
+
+        submit = auth_client.post(f'/api/v1/projects/{project.id}/submit/')
+        assert submit.status_code == status.HTTP_200_OK
+        assert submit.data['status'] == 'pending_approval'
+
+        # Another member (even with edit_project) cannot withdraw someone else's submission
+        not_submitter = other_client.post(f'/api/v1/projects/{project.id}/withdraw/')
+        assert not_submitter.status_code == status.HTTP_400_BAD_REQUEST
+        assert not_submitter.data['error']['code'] == 'only_submitter_can_withdraw'
+
+        # Original submitter can withdraw back to draft
+        withdrawn = auth_client.post(f'/api/v1/projects/{project.id}/withdraw/')
+        assert withdrawn.status_code == status.HTTP_200_OK
+        assert withdrawn.data['status'] == 'draft'
+        assert withdrawn.data['approval_submitted_by'] is None
+        project.refresh_from_db()
+        assert project.status == ProjectStatus.DRAFT
+        assert project.approval_submitted_by_id is None
+
+    def test_withdraw_requires_edit_project_permission(self, auth_client, user, django_user_model):
+        project = create_project_with_creator(
+            creator=user,
+            project_code='LIFE-WD-002',
+            project_name='Withdraw Perm Test',
+            employer='E',
+            start_date='2024-01-01',
+        )
+        auth_client.post(f'/api/v1/projects/{project.id}/submit/')
+
+        viewer = django_user_model.objects.create_user(
+            username='life-viewer',
+            mobile='+989121230802',
+            password='password',
+        )
+        ProjectMember.objects.create(
+            project=project,
+            user=viewer,
+            status=MemberStatus.ACTIVE,
+        )
+        viewer_client = APIClient()
+        viewer_client.force_authenticate(user=viewer)
+
+        forbidden = viewer_client.post(f'/api/v1/projects/{project.id}/withdraw/')
+        assert forbidden.status_code == status.HTTP_403_FORBIDDEN
+
+    def test_has_independent_approver_reflects_other_active_approvers(
+        self, auth_client, user, django_user_model, project_manager_role
+    ):
+        project = create_project_with_creator(
+            creator=user,
+            project_code='LIFE-APP-001',
+            project_name='Approver Check',
+            employer='E',
+            start_date='2024-01-01',
+            scope_description='Full scope',
+            contract_amount=5000,
+        )
+        detail = auth_client.get(f'/api/v1/projects/{project.id}/')
+        assert detail.status_code == status.HTTP_200_OK
+        assert detail.data['has_independent_approver'] is False
+
+        other = django_user_model.objects.create_user(
+            username='life-peer',
+            mobile='+989121230803',
+            password='password',
+        )
+        other_member = ProjectMember.objects.create(
+            project=project,
+            user=other,
+            status=MemberStatus.ACTIVE,
+        )
+        viewer_role, _ = Role.objects.get_or_create(role_name='viewer')
+        ProjectMemberRole.objects.create(member=other_member, role=viewer_role)
+
+        # Peer without approve_project does not qualify
+        assert auth_client.get(f'/api/v1/projects/{project.id}/').data['has_independent_approver'] is False
+
+        # Explicit grant makes peer an independent approver
+        override = ProjectMemberPermissionOverride.objects.create(
+            member=other_member,
+            permission_codename='approve_project',
+            is_granted=True,
+        )
+        assert auth_client.get(f'/api/v1/projects/{project.id}/').data['has_independent_approver'] is True
+
+        # Inactive membership disqualifies peer
+        other_member.status = MemberStatus.INACTIVE
+        other_member.save(update_fields=['status'])
+        assert auth_client.get(f'/api/v1/projects/{project.id}/').data['has_independent_approver'] is False
+
+        # Re-activate membership but deny override alongside PM role
+        other_member.status = MemberStatus.ACTIVE
+        other_member.save(update_fields=['status'])
+        ProjectMemberRole.objects.create(member=other_member, role=project_manager_role)
+        override.is_granted = False
+        override.save(update_fields=['is_granted'])
+        assert auth_client.get(f'/api/v1/projects/{project.id}/').data['has_independent_approver'] is False
+
+        # Remove deny override -> qualifies again
+        override.delete()
+        assert auth_client.get(f'/api/v1/projects/{project.id}/').data['has_independent_approver'] is True
+
+        # Disabled user account disqualifies peer
+        other.is_active = False
+        other.save(update_fields=['is_active'])
+        assert auth_client.get(f'/api/v1/projects/{project.id}/').data['has_independent_approver'] is False
+
+        # Re-enable, submit, and approve -> active project returns None
+        other.is_active = True
+        other.save(update_fields=['is_active'])
+        submitted = auth_client.post(f'/api/v1/projects/{project.id}/submit/')
+        assert submitted.status_code == status.HTTP_200_OK
+        assert submitted.data['has_independent_approver'] is True
+
+        approver_client = APIClient()
+        approver_client.force_authenticate(user=other)
+        approved = approver_client.post(f'/api/v1/projects/{project.id}/approve/')
+        assert approved.status_code == status.HTTP_200_OK
+        assert approved.data['status'] == 'active'
+        assert approved.data['has_independent_approver'] is None

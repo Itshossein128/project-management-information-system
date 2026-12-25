@@ -13,6 +13,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { Link, redirect, useNavigate, useSearchParams } from "react-router";
+import { fetchSetupStatus } from "@/app/lib/api/setup";
 import { useAuth } from "src/app/contexts/auth-context";
 import { getAccessTokenFromRequest } from "src/app/lib/auth-storage";
 
@@ -42,11 +43,32 @@ export default function Login() {
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<LoginField, string>>>({});
   const [submitting, setSubmitting] = useState(false);
   const [interactive, setInteractive] = useState(false);
+  const [allowPublicRegistration, setAllowPublicRegistration] = useState(false);
 
   const phoneRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => setInteractive(true), []);
+
+  useEffect(() => {
+    if (isAuthenticated) return;
+    let cancelled = false;
+    fetchSetupStatus()
+      .then((data) => {
+        if (cancelled) return;
+        if (data.needs_setup) {
+          navigate("/setup", { replace: true });
+          return;
+        }
+        setAllowPublicRegistration(Boolean(data.allow_public_registration));
+      })
+      .catch(() => {
+        // Keep login usable if setup status is temporarily unreachable.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isAuthenticated, navigate]);
 
   useEffect(() => {
     if (!isLoading && isAuthenticated) {
@@ -225,12 +247,18 @@ export default function Login() {
             )}
             {busy ? t("login.signingIn") : t("common.signIn")}
           </Button>
-          <p className="auth-switch-prompt">
-            <span>{t("login.noAccount")}</span>
-            <Link to="/register" className="auth-switch-link">
-              {t("login.registerLink")}
-            </Link>
-          </p>
+          {allowPublicRegistration ? (
+            <p className="auth-switch-prompt">
+              <span>{t("login.noAccount")}</span>
+              <Link to="/register" className="auth-switch-link">
+                {t("login.registerLink")}
+              </Link>
+            </p>
+          ) : (
+            <p className="auth-switch-prompt text-center" data-testid="login-managed-accounts-hint">
+              <span>{t("login.contactAdminForAccount")}</span>
+            </p>
+          )}
         </CardFooter>
       </form>
     </AuthPage>

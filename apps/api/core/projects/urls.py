@@ -105,6 +105,7 @@ urlpatterns = [
 
     # Lifecycle (FR-PRJ)
     path('<uuid:project_pk>/submit/', ProjectViewSet.as_view({'post': 'submit'}), name='project-submit'),
+    path('<uuid:project_pk>/withdraw/', ProjectViewSet.as_view({'post': 'withdraw'}), name='project-withdraw'),
     path('<uuid:project_pk>/approve/', ProjectViewSet.as_view({'post': 'approve'}), name='project-approve'),
     path('<uuid:project_pk>/reject/', ProjectViewSet.as_view({'post': 'reject'}), name='project-reject'),
     path('<uuid:project_pk>/suspend/', ProjectViewSet.as_view({'post': 'suspend'}), name='project-suspend'),

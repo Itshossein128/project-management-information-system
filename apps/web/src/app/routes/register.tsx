@@ -13,6 +13,7 @@ import {
   PasswordInput,
 } from "@/components/form";
 import { AuthPage } from "@/components/layout/auth-page";
+import { fetchSetupStatus } from "@/app/lib/api/setup";
 import { apiFetch } from "~/lib/api-client";
 import { useAuth } from "src/app/contexts/auth-context";
 import type { AuthUser } from "src/app/lib/auth-types";
@@ -57,6 +58,8 @@ export default function Register() {
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<RegisterField, string>>>({});
   const [submitting, setSubmitting] = useState(false);
+  const [policyLoading, setPolicyLoading] = useState(true);
+  const [registrationAllowed, setRegistrationAllowed] = useState(false);
 
   const fieldRefs = useRef<Record<RegisterField, HTMLInputElement | null>>({
     phone_number: null,
@@ -71,6 +74,29 @@ export default function Register() {
       navigate("/home", { replace: true });
     }
   }, [isLoading, isAuthenticated, navigate]);
+
+  useEffect(() => {
+    if (isAuthenticated) return;
+    let cancelled = false;
+    fetchSetupStatus()
+      .then((data) => {
+        if (cancelled) return;
+        if (data.needs_setup) {
+          navigate("/setup", { replace: true });
+          return;
+        }
+        setRegistrationAllowed(Boolean(data.allow_public_registration));
+      })
+      .catch(() => {
+        if (!cancelled) setRegistrationAllowed(false);
+      })
+      .finally(() => {
+        if (!cancelled) setPolicyLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isAuthenticated, navigate]);
 
   function validateField(
     field: RegisterField,
@@ -220,7 +246,7 @@ export default function Register() {
     }
   }
 
-  if (isAuthenticated) {
+  if (isAuthenticated || policyLoading) {
     return (
       <div className="flex min-h-svh items-center justify-center p-4">
         <Loader2
@@ -229,6 +255,26 @@ export default function Register() {
         />
         <span className="sr-only">{t("register.creating")}</span>
       </div>
+    );
+  }
+
+  if (!registrationAllowed) {
+    return (
+      <AuthPage>
+        <CardHeader className="space-y-1.5">
+          <h1 className="auth-title">{t("register.disabledTitle")}</h1>
+          <CardDescription className="leading-relaxed">
+            {t("register.disabledDescription")}
+          </CardDescription>
+        </CardHeader>
+        <CardFooter className="flex flex-col gap-3">
+          <Link to="/login" className="w-full">
+            <Button type="button" className="w-full">
+              {t("forgotPassword.backToSignIn")}
+            </Button>
+          </Link>
+        </CardFooter>
+      </AuthPage>
     );
   }
 

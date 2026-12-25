@@ -5,9 +5,12 @@ Designed so you can apply these per route/endpoint/operation later.
 """
 from typing import cast
 
+from django.utils.translation import gettext_lazy as _
 from rest_framework import permissions
 
 from .models import User
+
+PROJECT_CREATOR_GROUPS = ('admin', 'manager', 'business-setup')
 
 
 class IsInGroup(permissions.BasePermission):
@@ -97,6 +100,20 @@ class IsOrganizationalAccountAdmin(permissions.BasePermission):
         if user.is_superuser:
             return True
         return user.groups.filter(name__in=('admin', 'hr')).exists()
+
+
+class CanCreateProject(permissions.BasePermission):
+    """Allow project creation only to superusers or authorized organizational groups."""
+
+    message = _('You do not have permission to create projects.')
+
+    def has_permission(self, request, view) -> bool:
+        if not request.user or not request.user.is_authenticated:
+            return False
+        user = cast(User, request.user)
+        if user.is_superuser:
+            return True
+        return user.groups.filter(name__in=PROJECT_CREATOR_GROUPS).exists()
 
 
 # Apply per view when you add route/endpoint/operation checks, e.g.:

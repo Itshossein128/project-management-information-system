@@ -92,6 +92,7 @@ export default function ProjectMembersPage() {
       toast.success(t("projectMembers.deactivateSuccess"));
       setDeactivateTarget(null);
       void qc.invalidateQueries({ queryKey: ["members", projectId] });
+      void qc.invalidateQueries({ queryKey: ["project", projectId] });
     },
     onError: () => toast.error(t("projectMembers.deactivateError")),
   });
@@ -176,6 +177,7 @@ export default function ProjectMembersPage() {
                   void updateMember(projectId, row.user_id!, { status: event.target.value }).then(() => {
                     void qc.invalidateQueries({ queryKey: ["members", projectId] });
                     void qc.invalidateQueries({ queryKey: ["access-changes", projectId] });
+                    void qc.invalidateQueries({ queryKey: ["project", projectId] });
                   }).catch((error: Error) => toast.error(error.message));
                 }}
               >

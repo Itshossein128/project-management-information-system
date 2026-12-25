@@ -3,6 +3,8 @@ from django.urls import path
 from rest_framework_simplejwt.views import TokenBlacklistView, TokenVerifyView
 
 from .views import (
+    SetupStatusView,
+    InitialSetupView,
     UserRegistrationView,
     LoginView,
     LogoutView,
@@ -23,6 +25,10 @@ app_name = 'authentication'
 
 # Authentication endpoints
 urlpatterns = [
+    # One-time single-tenant initial administrator setup
+    path('setup/status/', SetupStatusView.as_view(), name='setup-status'),
+    path('setup/', InitialSetupView.as_view(), name='initial-setup'),
+
     # User Registration
     path('register/', UserRegistrationView.as_view(), name='register'),
 

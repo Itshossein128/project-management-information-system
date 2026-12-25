@@ -456,6 +456,24 @@ msgstr "یک واحد سازمانی نمی‌تواند والد خودش با�
 msgid "The person who submitted this project cannot approve it."
 msgstr "کسی که این پروژه را برای تأیید فرستاده نمی‌تواند خودش آن را تأیید کند."
 
+msgid "Only the person who submitted this project can withdraw it."
+msgstr "فقط کسی که این پروژه را برای تأیید فرستاده می‌تواند ارسال آن را لغو کند."
+
+msgid "Initial administrator setup has already been completed."
+msgstr "راه‌اندازی اولیه مدیر سازمان قبلاً انجام شده است."
+
+msgid "A valid initial setup token is required."
+msgstr "وارد کردن کد راه‌اندازی اولیه معتبر الزامی است."
+
+msgid "Initial administrator setup must be completed first."
+msgstr "ابتدا باید راه‌اندازی اولیه مدیر سازمان انجام شود."
+
+msgid "Public self-registration is disabled. Contact your organization administrator."
+msgstr "ثبت‌نام عمومی غیرفعال است. برای دریافت حساب کاربری با مدیر سیستم یا منابع انسانی سازمان تماس بگیرید."
+
+msgid "You do not have permission to create projects."
+msgstr "اجازه ایجاد پروژه جدید را ندارید."
+
 msgid "Cannot replace a schedule that has progress recorded."
 msgstr "نمی‌توان برنامه‌ای را جایگزین کرد که پیشرفت ثبت‌شده دارد."
 

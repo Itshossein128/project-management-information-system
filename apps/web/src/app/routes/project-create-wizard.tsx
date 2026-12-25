@@ -2,7 +2,9 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
+import { useAuth } from "@/app/contexts/auth-context";
 import { addMember } from "@/app/lib/api/members";
+import { ROLES } from "@/config/roles";
 import {
   asList,
   fetchContractTypes,
@@ -56,6 +58,12 @@ function suggestCode(name: string) {
 
 export default function ProjectCreateWizardPage() {
   const { t, i18n } = useTranslation();
+  const { hasRole, user } = useAuth();
+  const canCreateProjects =
+    Boolean(user?.is_superuser) ||
+    hasRole(ROLES.ADMIN) ||
+    hasRole(ROLES.MANAGER) ||
+    hasRole(ROLES.BUSINESS_SETUP);
   const navigate = useNavigate();
   const toast = useToast();
   const [step, setStep] = useState(1);
@@ -242,6 +250,31 @@ export default function ProjectCreateWizardPage() {
     t("projectWizard.stepDates"),
     t("projectWizard.stepTeam"),
   ];
+
+  if (!canCreateProjects) {
+    return (
+      <main className="page-main page-shell mx-auto max-w-2xl px-4 py-12">
+        <div
+          role="alert"
+          data-testid="project-create-forbidden"
+          className="rounded-xl border border-border bg-card p-6 shadow-xs space-y-3"
+        >
+          <h1 className="text-lg font-semibold text-foreground">
+            {t("projectWizard.forbiddenTitle")}
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            {t("projectWizard.forbiddenDescription")}
+          </p>
+          <Link
+            to={`/${PATHS.PROJECT}`}
+            className="inline-flex text-sm font-medium text-primary underline underline-offset-4"
+          >
+            {t("project.title")}
+          </Link>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="page-main page-shell mx-auto px-4 py-8 sm:px-6 [&_input]:h-11 [&_input]:rounded-lg [&_input]:border-border [&_input]:bg-background [&_select]:min-h-11 [&_select]:rounded-lg [&_select]:focus-visible:outline-none [&_select]:focus-visible:ring-2 [&_select]:focus-visible:ring-ring">
@@ -436,10 +469,10 @@ export default function ProjectCreateWizardPage() {
             </Select>
           </div>
           <div>
-            <Label htmlFor="wizard-measurement-unit">{t("centralData.measurementUnit")}</Label>
-            <Select dir={i18n.dir()} value={form.measurement_unit || "__none__"} onValueChange={value => setForm(f => ({ ...f, measurement_unit: value === "__none__" ? null : value }))}>
-              <SelectTrigger id="wizard-measurement-unit" data-testid="wizard-measurement-unit"><SelectValue /></SelectTrigger>
-              <SelectContent><SelectItem value="__none__">{t("projectWizard.notSelected")}</SelectItem>{measurementUnits.map(u => <SelectItem key={u.id} value={u.id}>{u.unit_name} ({u.unit_symbol})</SelectItem>)}</SelectContent>
+            <Label className="mb-2.5 leading-5" htmlFor="wizard-measurement-unit">{t("centralData.measurementUnit")}</Label>
+            <Select dir={i18n.dir()} value={form.measurement_unit || "__none__"} onValueChange={(value) => setForm((f) => ({ ...f, measurement_unit: value === "__none__" ? null : value }))}>
+              <SelectTrigger id="wizard-measurement-unit" data-testid="wizard-measurement-unit" className="h-11 w-full rounded-lg border-border bg-background data-[size=default]:h-11"><SelectValue /></SelectTrigger>
+              <SelectContent position="popper"><SelectItem value="__none__">{t("projectWizard.notSelected")}</SelectItem>{measurementUnits.map((u) => <SelectItem key={u.id} value={u.id}>{u.unit_name} ({u.unit_symbol})</SelectItem>)}</SelectContent>
             </Select>
           </div>
           <div className="space-y-2" data-testid="wizard-project-manager">
