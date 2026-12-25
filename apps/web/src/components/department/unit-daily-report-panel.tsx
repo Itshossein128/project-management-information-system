@@ -938,6 +938,14 @@ export function UnitDailyReportPanel({
                 </Button>
               ) : null}
 
+              {report.status === "submitted" && !reportVersion && !report.capabilities.can_approve &&
+              [report.audit.prepared_by, report.audit.submitted_by].some(
+                (person) => person && String(person.id) === getStoredActorId(),
+              ) ? (
+                <p className="text-sm text-muted-foreground" data-testid="unit-independent-approval">
+                  {t("businessDepartment.unitReport.independentApproval")}
+                </p>
+              ) : null}
               {report.capabilities.can_approve ? (
                 <Button
                   id="button-approveUnitReport"
@@ -1184,6 +1192,7 @@ export function UnitDailyReportPanel({
               {unitSupportsActivitiesSection(unit) ? (
                 <TabsContent value="activities" data-testid="unit-section-activities" className="mt-3">
                   <SectionActivities
+                    key={report.id}
                     businessId={businessId}
                     unit={unit}
                     report={report}

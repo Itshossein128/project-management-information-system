@@ -817,3 +817,238 @@ class TestExecutionLocationConcurrency:
             assert results['create'] == 201
             assert parent.is_deleted is False
             assert child_exists is True
+
+
+class TestExecutionLocationVoiceRequirements:
+    def test_create_without_code_or_blank_code_generates_meaningful_unique_codes(
+        self, auth_client, project
+    ):
+        r_parcel1 = auth_client.post(
+            _locations_url(project.id),
+            {
+                'name': 'قطعه ۱۰',
+                'location_type': ExecutionLocationType.PARCEL,
+            },
+            format='json',
+        )
+        assert r_parcel1.status_code == 201, r_parcel1.data
+        assert r_parcel1.data['code'] == 'P10'
+
+        r_parcel2 = auth_client.post(
+            _locations_url(project.id),
+            {
+                'code': '   ',
+                'name': 'قطعه ۱۰',
+                'location_type': ExecutionLocationType.PARCEL,
+            },
+            format='json',
+        )
+        assert r_parcel2.status_code == 201, r_parcel2.data
+        assert r_parcel2.data['code']
+        assert r_parcel2.data['code'] != r_parcel1.data['code']
+
+        r_block = auth_client.post(
+            _locations_url(project.id),
+            {
+                'parent': r_parcel1.data['id'],
+                'name': 'بلوک ۳۲',
+                'location_type': ExecutionLocationType.BLOCK,
+            },
+            format='json',
+        )
+        assert r_block.status_code == 201, r_block.data
+        assert r_block.data['code'] == 'B32'
+
+        r_floor = auth_client.post(
+            _locations_url(project.id),
+            {
+                'parent': r_block.data['id'],
+                'name': 'طبقه ۲',
+                'location_type': ExecutionLocationType.FLOOR,
+            },
+            format='json',
+        )
+        assert r_floor.status_code == 201, r_floor.data
+        assert r_floor.data['code'] == 'F2'
+
+        r_unit = auth_client.post(
+            _locations_url(project.id),
+            {
+                'parent': r_floor.data['id'],
+                'name': 'واحد ۱',
+                'location_type': ExecutionLocationType.UNIT,
+            },
+            format='json',
+        )
+        assert r_unit.status_code == 201, r_unit.data
+        assert r_unit.data['code'] == 'U1'
+        assert r_unit.data['children_count'] == 0
+
+        r_space = auth_client.post(
+            _locations_url(project.id),
+            {
+                'parent': r_unit.data['id'],
+                'name': 'دیوار آشپزخانه',
+                'location_type': ExecutionLocationType.SPACE,
+            },
+            format='json',
+        )
+        assert r_space.status_code == 201, r_space.data
+        assert r_space.data['code'].startswith('S-')
+        assert r_space.data['spatial_breakdown'] == {
+            'parcel': 'قطعه ۱۰',
+            'block': 'بلوک ۳۲',
+            'floor': 'طبقه ۲',
+            'zone': 'واحد ۱ / دیوار آشپزخانه',
+        }
+
+    def test_edit_preserves_existing_and_explicit_codes(self, auth_client, project):
+        r_create = auth_client.post(
+            _locations_url(project.id),
+            {
+                'name': 'قطعه ۸',
+                'location_type': ExecutionLocationType.PARCEL,
+            },
+            format='json',
+        )
+        assert r_create.status_code == 201
+        loc_id = r_create.data['id']
+        assigned_code = r_create.data['code']
+        assert assigned_code == 'P8'
+
+        # PATCH without code preserves assigned code
+        r_patch = auth_client.patch(
+            _locations_url(project.id, loc_id),
+            {'name': 'قطعه ۸ (اصلاحی)'},
+            format='json',
+        )
+        assert r_patch.status_code == 200
+        assert r_patch.data['code'] == assigned_code
+
+        # PATCH with blank code preserves existing code
+        r_patch_blank = auth_client.patch(
+            _locations_url(project.id, loc_id),
+            {
+                'code': '',
+                'name': 'قطعه ۸ (دوم)',
+                'location_type': ExecutionLocationType.PARCEL,
+            },
+            format='json',
+        )
+        assert r_patch_blank.status_code == 200, r_patch_blank.data
+        assert r_patch_blank.data['code'] == assigned_code
+
+        # Explicit code update succeeds
+        r_explicit = auth_client.patch(
+            _locations_url(project.id, loc_id),
+            {'code': 'P8-EXPLICIT'},
+            format='json',
+        )
+        assert r_explicit.status_code == 200
+        assert r_explicit.data['code'] == 'P8-EXPLICIT'
+
+    def test_partial_chains_allowed_without_forced_children(self, auth_client, project):
+        r_parcel = auth_client.post(
+            _locations_url(project.id),
+            {'name': 'قطعه ۱۰', 'location_type': ExecutionLocationType.PARCEL},
+            format='json',
+        )
+        assert r_parcel.status_code == 201
+
+        r_equip = auth_client.post(
+            _locations_url(project.id),
+            {
+                'parent': r_parcel.data['id'],
+                'name': 'تجهیز کارگاه برق',
+                'location_type': ExecutionLocationType.ZONE,
+            },
+            format='json',
+        )
+        assert r_equip.status_code == 201
+
+        r_foundation = auth_client.post(
+            _locations_url(project.id),
+            {
+                'parent': r_parcel.data['id'],
+                'name': 'فونداسیون',
+                'location_type': ExecutionLocationType.ZONE,
+            },
+            format='json',
+        )
+        assert r_foundation.status_code == 201
+        assert r_foundation.data['spatial_breakdown'] == {
+            'parcel': 'قطعه ۱۰',
+            'block': None,
+            'floor': None,
+            'zone': 'فونداسیون',
+        }
+
+        r_outdoor = auth_client.post(
+            _locations_url(project.id),
+            {'name': 'محوطه', 'location_type': ExecutionLocationType.OUTDOOR},
+            format='json',
+        )
+        assert r_outdoor.status_code == 201
+        assert r_outdoor.data['children_count'] == 0
+
+    def test_list_search_ignores_grid_axis_and_elevation(self, auth_client, project):
+        r = auth_client.post(
+            _locations_url(project.id),
+            {
+                'code': 'S-99',
+                'name': 'اتاق نمونه',
+                'location_type': ExecutionLocationType.SPACE,
+                'grid_axis': 'AXIS-ONLY-99',
+                'elevation': '+99.9m',
+            },
+            format='json',
+        )
+        assert r.status_code == 201
+
+        r_axis = auth_client.get(f'{_locations_url(project.id)}?search=AXIS-ONLY-99')
+        assert r_axis.status_code == 200
+        assert len(r_axis.data['results']) == 0
+
+        r_elev = auth_client.get(f'{_locations_url(project.id)}?search=%2B99.9m')
+        assert r_elev.status_code == 200
+        assert len(r_elev.data['results']) == 0
+
+        r_name = auth_client.get(f'{_locations_url(project.id)}?search=اتاق')
+        assert r_name.status_code == 200
+        assert len(r_name.data['results']) == 1
+
+
+@pytest.mark.django_db(transaction=True, serialized_rollback=True)
+class TestExecutionLocationVoiceConcurrency:
+    def test_concurrent_blank_code_creates_never_collide(self, project, user):
+        barrier = threading.Barrier(2)
+        results = []
+
+        def _create():
+            close_old_connections()
+            try:
+                client = _auth_client_for(user)
+                barrier.wait(timeout=5)
+                resp = client.post(
+                    _locations_url(project.id),
+                    {
+                        'name': 'خواب ۱',
+                        'location_type': ExecutionLocationType.SPACE,
+                    },
+                    format='json',
+                )
+                results.append((resp.status_code, resp.data.get('code')))
+            finally:
+                close_old_connections()
+
+        t1 = threading.Thread(target=_create)
+        t2 = threading.Thread(target=_create)
+        t1.start()
+        t2.start()
+        t1.join(timeout=15)
+        t2.join(timeout=15)
+
+        assert len(results) == 2
+        assert all(status == 201 for status, _ in results), results
+        codes = [code for _, code in results]
+        assert codes[0] and codes[1] and codes[0] != codes[1]

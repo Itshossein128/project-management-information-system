@@ -21,6 +21,7 @@ from common.jalali import gregorian_to_jalali, parse_date_optional
 from config.exceptions import CodedValidationError, ConflictError
 from config.pagination import DefaultPageNumberPagination
 from permissions.project import CanReadReportExport, HasProjectPermission, IsProjectMember, active_member_has_codename
+from permissions.report_approval import is_project_manager_report_approver
 from projects.models import Project, Stakeholder
 from field_reports.models import (
     DailyReport,
@@ -549,16 +550,20 @@ class DailyReportViewSet(WorkflowViewSetMixin, viewsets.ModelViewSet):
     def _approver_is_contributor(instance, user) -> bool:
         """Preparer, creator, submitter, or correction requester cannot approve.
 
-        Applies to superusers as well; there is no break-glass exception.
+        Active project_manager on the project (with effective approve_reports) may
+        approve their own created/prepared/submitted report, but still cannot
+        approve a correction they requested. Superusers have no break-glass.
         """
         uid = getattr(user, 'id', None)
         if uid is None:
             return False
-        if uid in {instance.submitted_by_id, instance.prepared_by_id, instance.created_by_id}:
-            return True
-        return DailyReportCorrectionRequest.objects.filter(
+        if DailyReportCorrectionRequest.objects.filter(
             result_report_id=instance.pk, requested_by_id=uid, is_deleted=False,
-        ).exists()
+        ).exists():
+            return True
+        if uid in {instance.submitted_by_id, instance.prepared_by_id, instance.created_by_id}:
+            return not is_project_manager_report_approver(user, instance.project_id)
+        return False
 
     @transaction.atomic
     def _approve(self, instance, request):

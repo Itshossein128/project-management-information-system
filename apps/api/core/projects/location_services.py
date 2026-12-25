@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from dataclasses import dataclass
+import re
 from typing import Iterable, Optional
 
 from django.utils.translation import get_language
@@ -118,9 +119,66 @@ BLOCK_SLOT_TYPES = frozenset({ExecutionLocationType.BLOCK})
 FLOOR_SLOT_TYPES = frozenset({ExecutionLocationType.FLOOR})
 ZONE_SLOT_TYPES = frozenset({
     ExecutionLocationType.ZONE,
+    ExecutionLocationType.UNIT,
     ExecutionLocationType.SPACE,
     ExecutionLocationType.OUTDOOR,
 })
+
+_LOCATION_TYPE_CODE_PREFIX: dict[str, str] = {
+    ExecutionLocationType.PARCEL: 'P',
+    ExecutionLocationType.PHASE: 'PH',
+    ExecutionLocationType.BLOCK: 'B',
+    ExecutionLocationType.FLOOR: 'F',
+    ExecutionLocationType.UNIT: 'U',
+    ExecutionLocationType.ZONE: 'Z',
+    ExecutionLocationType.SPACE: 'S',
+    ExecutionLocationType.OUTDOOR: 'O',
+}
+_DIGIT_TRANSLATION = str.maketrans('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩', '01234567890123456789')
+
+
+def generate_unique_location_code(project_id, location_type: str, name: str) -> str:
+    """
+    Generate a stable, meaningful, project-unique active code for an ExecutionLocation.
+    Callers must hold the project row lock inside transaction.atomic().
+    """
+    prefix = _LOCATION_TYPE_CODE_PREFIX.get(location_type, 'L')
+    existing_lower = {
+        c.lower()
+        for c in ExecutionLocation.objects.filter(
+            project_id=project_id,
+            is_deleted=False,
+            is_active=True,
+        ).values_list('code', flat=True)
+        if c
+    }
+
+    normalized_name = (name or '').translate(_DIGIT_TRANSLATION)
+    digits = ''.join(re.findall(r'\d+', normalized_name))
+    if digits:
+        base = f'{prefix}{digits}'[:40]
+        if base.lower() not in existing_lower:
+            return base
+        suffix = 2
+        while f'{base}-{suffix}'.lower() in existing_lower:
+            suffix += 1
+        return f'{base}-{suffix}'[:50]
+
+    ascii_words = re.findall(r'[A-Za-z0-9]+', normalized_name)
+    if ascii_words:
+        slug = '-'.join(ascii_words).upper()[:30]
+        base = f'{prefix}-{slug}'[:40]
+        if base.lower() not in existing_lower:
+            return base
+        suffix = 2
+        while f'{base}-{suffix}'.lower() in existing_lower:
+            suffix += 1
+        return f'{base}-{suffix}'[:50]
+
+    seq = 1
+    while f'{prefix}-{seq}'.lower() in existing_lower:
+        seq += 1
+    return f'{prefix}-{seq}'
 
 
 @dataclass(frozen=True)

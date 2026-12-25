@@ -12,6 +12,7 @@ class ExecutionLocationType(models.TextChoices):
     PHASE = 'phase', 'Phase / Work Front'
     BLOCK = 'block', 'Block / Building'
     FLOOR = 'floor', 'Floor / Level'
+    UNIT = 'unit', 'Unit'
     ZONE = 'zone', 'Zone / Wing'
     SPACE = 'space', 'Space / Unit / Room'
     OUTDOOR = 'outdoor', 'Outdoor / General Area'

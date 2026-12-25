@@ -6,7 +6,6 @@ import {
   Check,
   ChevronDown,
   CloudOff,
-  Compass,
   ExternalLink,
   Layers,
   MapPin,
@@ -35,6 +34,7 @@ export interface ExecutionLocationSelectProps {
   cacheUnavailable?: boolean;
   disabled?: boolean;
   canManageLocations?: boolean;
+  onReturnFromManagement?: () => void;
   placeholder?: string;
   ariaInvalid?: boolean;
   ariaDescribedBy?: string;
@@ -54,6 +54,7 @@ export function ExecutionLocationSelect({
   cacheUnavailable = false,
   disabled = false,
   canManageLocations = false,
+  onReturnFromManagement,
   placeholder,
   ariaInvalid = false,
   ariaDescribedBy,
@@ -63,6 +64,23 @@ export function ExecutionLocationSelect({
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
+
+  // Management opens separately so that the report and selected files stay mounted.
+  const visitedCatalog = useRef(false);
+  useEffect(() => {
+    const refresh = () => {
+      if (!visitedCatalog.current || document.hidden) return;
+      visitedCatalog.current = false;
+      onReturnFromManagement?.();
+    };
+    if (open) refresh();
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [open, onReturnFromManagement]);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
@@ -85,7 +103,7 @@ export function ExecutionLocationSelect({
     const q = search.trim().toLowerCase();
     if (!q) return effectiveLocations;
     return effectiveLocations.filter((loc) => {
-      const hay = `${loc.name} ${loc.code} ${loc.full_path} ${loc.full_code_path} ${loc.grid_axis} ${loc.elevation}`.toLowerCase();
+      const hay = `${loc.name} ${loc.code} ${loc.full_path} ${loc.full_code_path}`.toLowerCase();
       return hay.includes(q);
     });
   }, [effectiveLocations, search]);
@@ -385,7 +403,7 @@ export function ExecutionLocationSelect({
                 aria-activedescendant={activeOptionId}
                 aria-label={t(
                   "executionLocations.picker.searchPlaceholder",
-                  "جستجو با نام، کد، مسیر یا آکس...",
+                  "جستجو با نام، کد یا مسیر...",
                 )}
                 value={search}
                 onChange={(e) => {
@@ -395,7 +413,7 @@ export function ExecutionLocationSelect({
                 onKeyDown={handleSearchKeyDown}
                 placeholder={t(
                   "executionLocations.picker.searchPlaceholder",
-                  "جستجو با نام، کد، مسیر یا آکس...",
+                  "جستجو با نام، کد یا مسیر...",
                 )}
                 className="w-full rounded-md border border-input bg-background py-1.5 pe-2.5 ps-8 text-sm focus:border-primary focus:outline-none"
               />
@@ -463,17 +481,6 @@ export function ExecutionLocationSelect({
                             {loc.full_path}
                           </span>
                         ) : null}
-                        {loc.grid_axis ? (
-                          <span className="inline-flex items-center gap-0.5">
-                            <Compass className="size-2.5" aria-hidden="true" />
-                            {loc.grid_axis}
-                          </span>
-                        ) : null}
-                        {loc.elevation ? (
-                          <span dir="ltr" className="font-mono">
-                            {loc.elevation}
-                          </span>
-                        ) : null}
                       </div>
                     </div>
                     {isSelected ? (
@@ -531,9 +538,11 @@ export function ExecutionLocationSelect({
                     {canManageLocations ? (
                       <Link
                         to={manageUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
                         data-testid="execution-location-empty-define-link"
                         className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                        onClick={() => setOpen(false)}
+                        onClick={() => { visitedCatalog.current = true; closeAndReturnFocus(); }}
                       >
                         <ExternalLink className="size-3.5" aria-hidden="true" />
                         {t(
@@ -562,9 +571,11 @@ export function ExecutionLocationSelect({
             <div className="border-t border-border bg-muted/30 px-3 py-1.5 text-end">
               <Link
                 to={manageUrl}
+                target="_blank"
+                rel="noopener noreferrer"
                 data-testid="execution-location-footer-manage-link"
                 className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                onClick={() => setOpen(false)}
+                onClick={() => { visitedCatalog.current = true; closeAndReturnFocus(); }}
               >
                 <ExternalLink className="size-3" aria-hidden="true" />
                 {t(

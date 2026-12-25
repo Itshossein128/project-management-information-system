@@ -17,6 +17,7 @@ from rest_framework.exceptions import NotFound, PermissionDenied, ValidationErro
 from common.reporting_units import SpecialtyUnit, is_canonical_unit
 from field_reports.services.daily_report_aggregation import rebuild_daily_report_summary
 from inventory.models import DepartmentActivityRecord
+from permissions.report_approval import is_unit_report_self_approval_violation
 from sub_reports.models import (
     DisciplineSubReport,
     DisciplineSubReportActivity,
@@ -264,6 +265,11 @@ def update_unit_report(
                         instance=None,
                         matched_existing_row=matched,
                     )
+                    if matched is not None:
+                        if row_copy.get('shift_hours') is None:
+                            row_copy['shift_hours'] = matched.shift_hours
+                        if 'location_detail' not in row_copy:
+                            row_copy['location_detail'] = matched.location_detail
                     row_copy.pop('id', None)
                     prepared_rows.append(row_copy)
                 rows = prepared_rows
@@ -338,12 +344,10 @@ def approve_unit_report(report, *, user, unit=None, sod_checker=None, enforce_pe
             'فقط گزارش‌های ارائه‌شده قابل تأیید هستند', 'invalid_unit_report_transition',
         )
     # T028: Enforce Segregation of Duties (SoD) in the service path.
-    # Preparer or submitter cannot approve the same report. Superuser status is
-    # NOT a break-glass exception (Constitution I, FR-021).
-    if (
-        locked.created_by_id == getattr(user, 'id', None)
-        or locked.submitted_by_id == getattr(user, 'id', None)
-    ):
+    # Preparer or submitter cannot approve the same report, except an active
+    # project_manager on the project with effective approve_reports. Superuser
+    # status is NOT a break-glass exception (Constitution I, FR-021).
+    if is_unit_report_self_approval_violation(locked, user):
         raise UnitReportError('تفکیک وظایف: تهیه‌کننده یا ارسال‌کننده نمی‌تواند گزارش را تأیید کند', 'sod_self_approve')
     if sod_checker is not None:
         violation = sod_checker(locked, user)

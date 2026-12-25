@@ -5,10 +5,10 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  Compass,
   Edit3,
   FolderPlus,
   Layers,
+  LayoutGrid,
   MapPin,
   Plus,
   Power,
@@ -49,12 +49,24 @@ interface LocationFormState {
   code: string;
   name: string;
   location_type: ExecutionLocationType;
-  grid_axis: string;
-  elevation: string;
-  sort_order: string;
   description: string;
   is_active: boolean;
 }
+
+interface QuickSpaceRow {
+  key: string;
+  checked: boolean;
+  name: string;
+}
+
+const UNIT_SPACE_PRESETS: ReadonlyArray<{ key: string; fallback: string }> = [
+  { key: "kitchen", fallback: "آشپزخانه" },
+  { key: "terrace", fallback: "تراس" },
+  { key: "bedroom1", fallback: "خواب ۱" },
+  { key: "bedroom2", fallback: "خواب ۲" },
+  { key: "wc", fallback: "سرویس بهداشتی" },
+  { key: "bathroom", fallback: "حمام" },
+];
 
 const ROOT_PARENT_VALUE = "__root__";
 const ALL_TYPES_VALUE = "__all__";
@@ -64,9 +76,6 @@ const EMPTY_FORM: LocationFormState = {
   code: "",
   name: "",
   location_type: "parcel",
-  grid_axis: "",
-  elevation: "",
-  sort_order: "0",
   description: "",
   is_active: true,
 };
@@ -180,6 +189,12 @@ function ExecutionLocationsContent() {
   const [deleteTarget, setDeleteTarget] = useState<ExecutionLocation | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
+  // Quick-add standard spaces modal state (for unit rows)
+  const [quickAddUnit, setQuickAddUnit] = useState<ExecutionLocation | null>(null);
+  const [quickAddRows, setQuickAddRows] = useState<QuickSpaceRow[]>([]);
+  const [quickAddError, setQuickAddError] = useState<string | null>(null);
+  const [isQuickAdding, setIsQuickAdding] = useState(false);
+
   const byId = useMemo(() => {
     const map = new Map<string, ExecutionLocation>();
     for (const loc of allLocations) map.set(loc.id, loc);
@@ -207,7 +222,7 @@ function ExecutionLocationsContent() {
         if (statusFilter === "active" && !loc.is_effectively_active) continue;
         if (statusFilter === "inactive" && loc.is_effectively_active) continue;
         if (q) {
-          const hay = `${loc.name} ${loc.code} ${loc.grid_axis} ${loc.elevation} ${loc.full_path} ${loc.full_code_path}`.toLowerCase();
+          const hay = `${loc.name} ${loc.code} ${loc.full_path} ${loc.full_code_path}`.toLowerCase();
           if (!hay.includes(q)) continue;
         }
         matchedIds.add(loc.id);
@@ -275,7 +290,6 @@ function ExecutionLocationsContent() {
     setForm({
       ...EMPTY_FORM,
       location_type: "parcel",
-      sort_order: String(allLocations.filter((l) => !l.parent).length + 1),
     });
     setFormError(null);
     setModalOpen(true);
@@ -288,7 +302,6 @@ function ExecutionLocationsContent() {
       ...EMPTY_FORM,
       parent: parentLoc.id,
       location_type: suggestedType,
-      sort_order: String(parentLoc.children_count + 1),
     });
     setFormError(null);
     setModalOpen(true);
@@ -301,14 +314,76 @@ function ExecutionLocationsContent() {
       code: loc.code,
       name: loc.name,
       location_type: loc.location_type,
-      grid_axis: loc.grid_axis || "",
-      elevation: loc.elevation || "",
-      sort_order: String(loc.sort_order ?? 0),
       description: loc.description || "",
       is_active: loc.is_active,
     });
     setFormError(null);
     setModalOpen(true);
+  };
+
+  const openQuickAddSpaces = (unitLoc: ExecutionLocation) => {
+    const existing = new Set(allLocations.filter((loc) => loc.parent === unitLoc.id).map((loc) => loc.name.trim()));
+    setQuickAddUnit(unitLoc);
+    setQuickAddRows(
+      UNIT_SPACE_PRESETS.map((preset) => {
+        const name = t(`executionLocations.spacePresets.items.${preset.key}`, preset.fallback);
+        return { key: preset.key, checked: !existing.has(name), name };
+      }),
+    );
+    setQuickAddError(null);
+  };
+
+  const addCustomQuickSpaceRow = () => {
+    setQuickAddRows((prev) => [
+      ...prev,
+      {
+        key: `custom-${Date.now()}-${prev.length}`,
+        checked: true,
+        name: "",
+      },
+    ]);
+  };
+
+  const handleQuickAddSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!quickAddUnit || isQuickAdding) return;
+    setQuickAddError(null);
+    const selected = quickAddRows
+      .filter((row) => row.checked);
+    if (selected.length === 0 || selected.some((row) => !row.name.trim())) {
+      setQuickAddError(
+        t(
+          "executionLocations.spacePresets.noneSelected",
+          "حداقل یک فضا را انتخاب و عنوان آن را وارد کنید.",
+        ),
+      );
+      return;
+    }
+
+    setIsQuickAdding(true);
+    try {
+      for (const row of selected) {
+        await createMutation.mutateAsync({
+          parent: quickAddUnit.id,
+          name: row.name.trim(),
+          location_type: "space",
+          is_active: true,
+        });
+        // A retry after a partial failure must not create completed spaces again.
+        setQuickAddRows((rows) => rows.filter((item) => item.key !== row.key));
+      }
+      toast.success(
+        t("executionLocations.spacePresets.createdCount", {
+          count: selected.length,
+          defaultValue: `${selected.length} فضا با موفقیت ایجاد شد.`,
+        }),
+      );
+      setQuickAddUnit(null);
+    } catch (err) {
+      setQuickAddError(extractApiErrorMessage(err, (k, d) => t(k, d ?? "")));
+    } finally {
+      setIsQuickAdding(false);
+    }
   };
 
   const disallowedParentIds = useMemo(() => {
@@ -354,15 +429,13 @@ function ExecutionLocationsContent() {
     e.preventDefault();
     setFormError(null);
 
+    const trimmedCode = form.code.trim();
     const payload: ExecutionLocationPayload = {
       parent: form.parent || null,
-      code: form.code.trim(),
+      ...(trimmedCode ? { code: trimmedCode } : {}),
       name: form.name.trim(),
       location_type: form.location_type,
-      grid_axis: form.grid_axis.trim(),
-      elevation: form.elevation.trim(),
       description: form.description.trim(),
-      sort_order: Number(form.sort_order) || 0,
       is_active: form.is_active,
     };
 
@@ -436,7 +509,7 @@ function ExecutionLocationsContent() {
           title={t("executionLocations.title", "موقعیت اجرای فعالیت")}
           subtitle={t(
             "executionLocations.subtitle",
-            "تعریف و مدیریت ساختار شکست مکانی پروژه (LBS) شامل قطعه، فاز، بلوک، طبقه، زون، فضا و محور/تراز.",
+            "تعریف و مدیریت ساختار شکست مکانی پروژه (LBS) شامل قطعه، بلوک، طبقه، واحد، فضا و نواحی کارگاهی برای ثبت استاندارد فعالیت‌ها.",
           )}
           actions={
             <div className="flex flex-wrap items-center gap-2">
@@ -483,7 +556,7 @@ function ExecutionLocationsContent() {
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t(
               "executionLocations.searchPlaceholder",
-              "جستجو بر اساس عنوان، کد، محور/آکس یا مسیر...",
+              "جستجو بر اساس عنوان، کد یا مسیر...",
             )}
             className="ps-9"
           />
@@ -675,20 +748,6 @@ function ExecutionLocationsContent() {
                         {loc.depth > 0 ? (
                           <span className="truncate">{loc.full_path}</span>
                         ) : null}
-                        {loc.grid_axis ? (
-                          <span className="inline-flex items-center gap-1">
-                            <Compass className="size-3" aria-hidden="true" />
-                            {t("executionLocations.fields.gridAxis", "آکس")}: {loc.grid_axis}
-                          </span>
-                        ) : null}
-                        {loc.elevation ? (
-                          <span>
-                            {t("executionLocations.fields.elevation", "تراز")}:{" "}
-                            <span dir="ltr" className="inline-block font-mono">
-                              {loc.elevation}
-                            </span>
-                          </span>
-                        ) : null}
                         {loc.usage_count > 0 ? (
                           <span>
                             {t("executionLocations.badges.inUse", {
@@ -707,6 +766,27 @@ function ExecutionLocationsContent() {
 
                   {canManage ? (
                     <div className="flex shrink-0 items-center gap-1.5">
+                      {loc.location_type === "unit" && loc.depth < 5 && loc.is_effectively_active ? (
+                        <Button
+                          type="button"
+                          size="xs"
+                          variant="outline"
+                          onClick={() => openQuickAddSpaces(loc)}
+                          data-testid={`quick-add-spaces-btn-${loc.code}`}
+                          title={t(
+                            "executionLocations.spacePresets.quickAddButton",
+                            "افزودن فضاهای استاندارد",
+                          )}
+                        >
+                          <LayoutGrid className="size-3.5" aria-hidden="true" />
+                          <span className="hidden md:inline">
+                            {t(
+                              "executionLocations.spacePresets.quickAddButton",
+                              "افزودن فضاهای استاندارد",
+                            )}
+                          </span>
+                        </Button>
+                      ) : null}
                       {loc.depth < 5 && loc.is_effectively_active ? (
                         <Button
                           type="button"
@@ -815,27 +895,6 @@ function ExecutionLocationsContent() {
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field
-              name="code"
-              label={`${t("executionLocations.fields.code", "کد موقعیت")} *`}
-              htmlFor="input-locationCode"
-            >
-              {() => (
-                <Input
-                  id="input-locationCode"
-                  required
-                  maxLength={50}
-                  dir="ltr"
-                  value={form.code}
-                  onChange={(e) => setForm((f) => ({ ...f, code: e.target.value }))}
-                  placeholder={t(
-                    "executionLocations.fields.codePlaceholder",
-                    "مثلاً: P10، B32، F02",
-                  )}
-                />
-              )}
-            </Field>
-
-            <Field
               name="location_type"
               label={`${t("executionLocations.fields.locationType", "نوع موقعیت")} *`}
               htmlFor="select-locationType"
@@ -855,7 +914,67 @@ function ExecutionLocationsContent() {
                 />
               )}
             </Field>
+
+            <Field
+              name="code"
+              label={t("executionLocations.fields.code", "کد موقعیت")}
+              htmlFor="input-locationCode"
+            >
+              {() => (
+                <Input
+                  id="input-locationCode"
+                  maxLength={50}
+                  dir="ltr"
+                  value={form.code}
+                  onChange={(e) => setForm((f) => ({ ...f, code: e.target.value }))}
+                  placeholder={t(
+                    "executionLocations.fields.codePlaceholder",
+                    "اختیاری — در صورت خالی بودن خودکار تولید می‌شود",
+                  )}
+                />
+              )}
+            </Field>
           </div>
+
+          {form.location_type === "space" ? (
+            <div className="space-y-1.5 rounded-lg border border-border bg-muted/30 p-3">
+              <div className="text-xs font-medium text-foreground">
+                {t(
+                  "executionLocations.spacePresets.title",
+                  "پیش‌فرض‌های فضای واحد (قابل ویرایش)",
+                )}
+              </div>
+              <p className="text-[11px] text-muted-foreground">
+                {t(
+                  "executionLocations.spacePresets.hint",
+                  "با کلیک روی هر گزینه عنوان پر می‌شود و می‌توانید آن را تغییر دهید (مثلاً دیوار آشپزخانه).",
+                )}
+              </p>
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {UNIT_SPACE_PRESETS.map((preset) => {
+                  const label = t(
+                    `executionLocations.spacePresets.items.${preset.key}`,
+                    preset.fallback,
+                  );
+                  const isActivePreset = form.name.trim() === label;
+                  return (
+                    <button
+                      key={preset.key}
+                      type="button"
+                      onClick={() => setForm((f) => ({ ...f, name: label }))}
+                      className={`rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
+                        isActivePreset
+                          ? "border-primary bg-primary/15 text-primary"
+                          : "border-border bg-background text-foreground hover:bg-muted"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ) : null}
 
           <Field
             name="name"
@@ -872,70 +991,11 @@ function ExecutionLocationsContent() {
                 onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
                 placeholder={t(
                   "executionLocations.fields.namePlaceholder",
-                  "مثلاً: بلوک ۳۲، طبقه دوم، زون شمالی",
+                  "مثلاً: قطعه ۱۰، بلوک ۳۲، طبقه ۲، واحد ۱، دیوار آشپزخانه",
                 )}
               />
             )}
           </Field>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <Field
-              name="grid_axis"
-              label={t("executionLocations.fields.gridAxis", "محور / آکس سازه‌ای")}
-              htmlFor="input-locationGridAxis"
-            >
-              {() => (
-                <Input
-                  id="input-locationGridAxis"
-                  maxLength={80}
-                  dir="auto"
-                  value={form.grid_axis}
-                  onChange={(e) => setForm((f) => ({ ...f, grid_axis: e.target.value }))}
-                  placeholder={t(
-                    "executionLocations.fields.gridAxisPlaceholder",
-                    "مثلاً: A-C / 1-4",
-                  )}
-                />
-              )}
-            </Field>
-
-            <Field
-              name="elevation"
-              label={t("executionLocations.fields.elevation", "تراز ارتفاعی")}
-              htmlFor="input-locationElevation"
-            >
-              {() => (
-                <Input
-                  id="input-locationElevation"
-                  maxLength={40}
-                  dir="ltr"
-                  value={form.elevation}
-                  onChange={(e) => setForm((f) => ({ ...f, elevation: e.target.value }))}
-                  placeholder={t(
-                    "executionLocations.fields.elevationPlaceholder",
-                    "مثلاً: +6.40 m",
-                  )}
-                />
-              )}
-            </Field>
-
-            <Field
-              name="sort_order"
-              label={t("executionLocations.fields.sortOrder", "ترتیب نمایش")}
-              htmlFor="input-locationSortOrder"
-            >
-              {() => (
-                <Input
-                  id="input-locationSortOrder"
-                  type="number"
-                  min={0}
-                  dir="ltr"
-                  value={form.sort_order}
-                  onChange={(e) => setForm((f) => ({ ...f, sort_order: e.target.value }))}
-                />
-              )}
-            </Field>
-          </div>
 
           <Field
             name="description"
@@ -980,6 +1040,112 @@ function ExecutionLocationsContent() {
               {isSubmitting
                 ? t("common.loading", "در حال ذخیره...")
                 : t("executionLocations.actions.save", "ذخیره موقعیت")}
+            </Button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Quick-add Standard Spaces Modal */}
+      <Modal
+        idBase="executionLocationQuickSpaces"
+        open={Boolean(quickAddUnit)}
+        onOpenChange={(open) => {
+          if (!open && !isQuickAdding) {
+            setQuickAddUnit(null);
+            setQuickAddError(null);
+          }
+        }}
+        title={t("executionLocations.spacePresets.quickAddTitle", {
+          name: quickAddUnit?.name ?? "",
+          defaultValue: `افزودن سریع فضاهای واحد «${quickAddUnit?.name ?? ""}»`,
+        })}
+      >
+        <form onSubmit={handleQuickAddSubmit} className="space-y-4">
+          <p className="text-xs text-muted-foreground">
+            {t(
+              "executionLocations.spacePresets.quickAddSubtitle",
+              "فضاهای مورد نیاز را انتخاب و در صورت نیاز ویرایش کنید. هیچ فضایی بدون تایید شما ایجاد نمی‌شود.",
+            )}
+          </p>
+
+          {quickAddError ? (
+            <div
+              role="alert"
+              className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+            >
+              {quickAddError}
+            </div>
+          ) : null}
+
+          <div className="space-y-2">
+            {quickAddRows.map((row, idx) => (
+              <div key={row.key} className="flex items-center gap-2.5">
+                <input
+                  type="checkbox"
+                  aria-label={row.name || `space-${idx + 1}`}
+                  disabled={isQuickAdding}
+                  checked={row.checked}
+                  onChange={(e) =>
+                    setQuickAddRows((prev) =>
+                      prev.map((item, i) =>
+                        i === idx ? { ...item, checked: e.target.checked } : item,
+                      ),
+                    )
+                  }
+                  className="size-4 rounded border-border accent-primary"
+                />
+                <Input
+                  maxLength={160}
+                  dir="auto"
+                  value={row.name}
+                  aria-label={t("executionLocations.spacePresets.spaceName", { number: idx + 1 })}
+                  disabled={!row.checked || isQuickAdding}
+                  onChange={(e) =>
+                    setQuickAddRows((prev) =>
+                      prev.map((item, i) =>
+                        i === idx ? { ...item, name: e.target.value } : item,
+                      ),
+                    )
+                  }
+                  placeholder={t(
+                    "executionLocations.fields.namePlaceholder",
+                    "مثلاً: دیوار آشپزخانه",
+                  )}
+                />
+              </div>
+            ))}
+          </div>
+
+          <div>
+            <Button
+              type="button"
+              variant="outline"
+              size="xs"
+              onClick={addCustomQuickSpaceRow}
+              disabled={isQuickAdding}
+            >
+              <Plus className="size-3.5" aria-hidden="true" />
+              {t("executionLocations.spacePresets.addCustom", "افزودن فضای دلخواه")}
+            </Button>
+          </div>
+
+          <div className="flex items-center justify-end gap-2 border-t border-border pt-3">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setQuickAddUnit(null)}
+              disabled={isQuickAdding}
+            >
+              {t("executionLocations.actions.cancel", "انصراف")}
+            </Button>
+            <Button type="submit" size="sm" disabled={isQuickAdding}>
+              {isQuickAdding
+                ? t("common.loading", "در حال ذخیره...")
+                : t(
+                    "executionLocations.spacePresets.createSelected",
+                    "ایجاد فضاهای انتخاب‌شده",
+                  )}
             </Button>
           </div>
         </form>

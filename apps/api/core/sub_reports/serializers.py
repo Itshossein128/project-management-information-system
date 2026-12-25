@@ -191,6 +191,9 @@ class SubReportActivitySerializer(serializers.ModelSerializer):
     execution_location_elevation = serializers.CharField(source='execution_location_ref.elevation', read_only=True)
     execution_location_path = serializers.SerializerMethodField()
     execution_location_is_active = serializers.SerializerMethodField()
+    location_detail = serializers.CharField(
+        max_length=120, required=False, allow_blank=True, allow_null=True,
+    )
 
     class Meta:
         model = DisciplineSubReportActivity
@@ -204,6 +207,7 @@ class SubReportActivitySerializer(serializers.ModelSerializer):
             'zone',
             'block',
             'floor',
+            'location_detail',
             'execution_location_ref',
             'execution_location_name',
             'execution_location_code',
@@ -227,6 +231,9 @@ class SubReportActivitySerializer(serializers.ModelSerializer):
             'execution_location_elevation',
             'execution_location_is_active',
         ]
+
+    def validate_location_detail(self, value):
+        return '' if value is None else value
 
     def validate_shift(self, raw):
         if raw is None or str(raw).strip() == '':
@@ -349,6 +356,9 @@ class UnitReportActivitySectionSerializer(serializers.ModelSerializer):
     foreman_count = serializers.IntegerField(required=False, allow_null=True, min_value=0)
     worker_count = serializers.IntegerField(required=False, allow_null=True, min_value=0)
     activity_description = serializers.CharField(required=False, allow_blank=True, default='')
+    location_detail = serializers.CharField(
+        max_length=120, required=False, allow_blank=True, allow_null=True,
+    )
     notes = serializers.CharField(required=False, allow_blank=True, default='')
     achieved_milestones = serializers.ListField(required=False, allow_empty=True, default=list)
     shift_hours = serializers.DecimalField(
@@ -382,12 +392,16 @@ class UnitReportActivitySectionSerializer(serializers.ModelSerializer):
             'zone',
             'block',
             'floor',
+            'location_detail',
             'quantity',
             'unit',
             'achieved_milestones',
             'shift_hours',
             'notes',
         ]
+
+    def validate_location_detail(self, value):
+        return '' if value is None else value
 
     def validate_shift(self, raw):
         resolved = resolve_shift(raw)

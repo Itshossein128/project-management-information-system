@@ -246,6 +246,7 @@ class DisciplineSubReportActivity(SyncRevisionMixin, UUIDModel):
     parcel = models.CharField(max_length=60, null=True, blank=True)
     block = models.CharField(max_length=60, null=True, blank=True)
     floor = models.CharField(max_length=60, null=True, blank=True)
+    location_detail = models.CharField(max_length=120, blank=True, default='')
     activity_description = models.TextField()
     notes = models.TextField(blank=True, default='')
     unit = models.CharField(max_length=40, null=True, blank=True)
