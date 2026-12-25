@@ -10,6 +10,7 @@ from rest_framework import serializers
 
 from common.serializers import JalaliDateField
 from permissions.project import member_has_codename
+from permissions.report_approval import is_unit_report_self_approval_violation
 from sub_reports.models import (
     DisciplineSubReport,
     SubReportStatus,
@@ -107,13 +108,6 @@ class UnitReportCapabilitiesSerializer(serializers.Serializer):
 
 def compute_capabilities(report, user) -> dict:
     """Server-authoritative capability projection for the requester."""
-    is_preparer_or_submitter = (
-        user is not None
-        and (
-            report.created_by_id == getattr(user, 'id', None)
-            or report.submitted_by_id == getattr(user, 'id', None)
-        )
-    )
     has_view = member_has_codename(user, str(report.project_id), 'view_reports')
     has_edit = member_has_codename(user, str(report.project_id), 'edit_reports')
     has_approve = member_has_codename(user, str(report.project_id), 'approve_reports')
@@ -130,7 +124,7 @@ def compute_capabilities(report, user) -> dict:
         is_active_current
         and report.status == SubReportStatus.SUBMITTED
         and has_approve
-        and not is_preparer_or_submitter
+        and not is_unit_report_self_approval_violation(report, user)
     )
     can_reject = (
         is_active_current

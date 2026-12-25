@@ -15,6 +15,7 @@ from projects.location_services import (
     compute_node_depth,
     compute_subtree_height,
     derive_spatial_fields_from_chain,
+    generate_unique_location_code,
     get_ancestor_chain,
     location_error_detail,
     would_create_cycle,
@@ -22,7 +23,9 @@ from projects.location_services import (
 
 
 class ExecutionLocationSerializer(serializers.ModelSerializer):
-    code = serializers.CharField(max_length=50, required=True, allow_blank=True)
+    code = serializers.CharField(
+        max_length=50, required=False, allow_blank=True, allow_null=True
+    )
     name = serializers.CharField(max_length=160, required=True, allow_blank=True)
     location_type = serializers.CharField(max_length=24, required=True, allow_blank=True)
     parent = serializers.PrimaryKeyRelatedField(
@@ -84,8 +87,6 @@ class ExecutionLocationSerializer(serializers.ModelSerializer):
         if isinstance(data, dict) and not self.partial:
             req = self._request()
             missing_errors = {}
-            if 'code' not in data or data.get('code') is None:
-                missing_errors['code'] = [location_error_detail('location_code_required', req)]
             if 'name' not in data or data.get('name') is None:
                 missing_errors['name'] = [location_error_detail('location_name_required', req)]
             if 'location_type' not in data or data.get('location_type') is None:
@@ -140,13 +141,8 @@ class ExecutionLocationSerializer(serializers.ModelSerializer):
     def get_usage_count(self, obj: ExecutionLocation) -> int:
         return self._get_metadata(obj).usage_count
 
-    def validate_code(self, value: str) -> str:
-        cleaned = (value or '').strip()
-        if not cleaned:
-            raise serializers.ValidationError(
-                location_error_detail('location_code_required', self._request())
-            )
-        return cleaned
+    def validate_code(self, value: str | None) -> str:
+        return (value or '').strip()
 
     def validate_name(self, value: str) -> str:
         cleaned = (value or '').strip()
@@ -180,6 +176,18 @@ class ExecutionLocationSerializer(serializers.ModelSerializer):
         for field in ('grid_axis', 'elevation', 'description'):
             if field in attrs and attrs[field] is not None:
                 attrs[field] = attrs[field].strip()
+
+        # Auto-generate project-unique code on create when omitted/blank;
+        # preserve existing code on edits when omitted/blank.
+        if self.instance is None:
+            if not attrs.get('code') and project_id is not None:
+                attrs['code'] = generate_unique_location_code(
+                    project_id,
+                    attrs.get('location_type', ''),
+                    attrs.get('name', ''),
+                )
+        elif 'code' in attrs and not attrs.get('code'):
+            attrs['code'] = self.instance.code
 
         # FR-006 active-code uniqueness policy:
         # Code must be unique (case-insensitively) among active, non-deleted locations

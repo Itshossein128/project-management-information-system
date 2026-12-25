@@ -1005,6 +1005,7 @@ def _success_row(operation, report, row, target):
             'block': serialized.get('block'),
             'floor': serialized.get('floor'),
             'zone': serialized.get('zone'),
+            'location_detail': serialized.get('location_detail'),
         }
         extra['measurement_readiness'] = {
             'measurement_readiness_status': serialized.get('measurement_readiness_status'),

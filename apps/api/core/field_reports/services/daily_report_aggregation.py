@@ -274,6 +274,8 @@ def compute_aggregation_fingerprints(config_id, sub_reports, *, preloaded_wareho
                     a.block or '',
                     a.floor or '',
                     a.notes or '',
+                    # Preserve the fingerprint of reports created before manual locations.
+                    *((a.location_detail,) if a.location_detail else ()),
                 )
                 for a in sr.activities.filter(is_deleted=False).order_by('row_number', 'id')
             ],
@@ -865,6 +867,7 @@ def rebuild_daily_report_summary(
                     zone=row.zone,
                     block=row.block,
                     floor=row.floor,
+                    location_detail=row.location_detail or '',
                     quantity=row.quantity,
                     quantity_measured=row.quantity is not None,
                     unit=row.unit,
@@ -890,6 +893,7 @@ def rebuild_daily_report_summary(
                 act_obj.zone = row.zone
                 act_obj.block = row.block
                 act_obj.floor = row.floor
+                act_obj.location_detail = row.location_detail or ''
                 act_obj.quantity = row.quantity
                 act_obj.quantity_measured = row.quantity is not None
                 act_obj.unit = row.unit

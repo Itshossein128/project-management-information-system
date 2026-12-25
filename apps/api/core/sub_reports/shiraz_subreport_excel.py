@@ -99,7 +99,7 @@ class ShirazSubReportExcelBuilder:
         form_code = getattr(self.sub_report, 'form_code', '') or 'ثبت نشده'
         revision = getattr(self.sub_report, 'revision_number', '') or 'ثبت نشده'
 
-        col_span = 11 if self.is_civil else (10 if self.is_electrical else 11)
+        col_span = 12 if self.is_civil else (10 if self.is_electrical else 11)
         last_col = get_column_letter(col_span)
 
         # Row 1-2: Company & Header
@@ -138,17 +138,17 @@ class ShirazSubReportExcelBuilder:
         if self.is_civil:
             headers = [
                 'ردیف', 'شیفت', 'نام پیمانکار / اکیپ', 'استادکار', 'کارگر',
-                'قطعه', 'بلوک', 'طبقه', 'شرح فعالیت', 'واحد', 'مقدار',
+                'قطعه', 'بلوک', 'طبقه', 'شرح فعالیت', 'واحد', 'مقدار', 'موقعیت',
             ]
         elif self.is_electrical:
             headers = [
                 'ردیف', 'شیفت', 'نام اکیپ / پیمانکار', 'استادکار', 'کارگر',
-                'بلوک', 'طبقه', 'شرح فعالیت', 'واحد', 'مقدار'
+                'بلوک', 'طبقه', 'شرح فعالیت', 'واحد', 'مقدار',
             ]
         else:
             headers = [
                 'ردیف', 'شیفت', 'نام اکیپ / پیمانکار', 'استادکار', 'کارگر',
-                'قطعه', 'بلوک', 'طبقه', 'شرح فعالیت', 'واحد', 'مقدار'
+                'قطعه', 'بلوک', 'طبقه', 'شرح فعالیت', 'واحد', 'مقدار',
             ]
 
         col_span = len(headers)
@@ -211,6 +211,8 @@ class ShirazSubReportExcelBuilder:
                 ws.cell(row=row, column=9, value=act.activity_description).alignment = ALIGN_RIGHT
                 ws.cell(row=row, column=10, value=act.unit or '—').alignment = ALIGN_CENTER
                 ws.cell(row=row, column=11, value=qty).alignment = ALIGN_CENTER
+                location = '\n'.join(filter(None, [act.execution_location_path_snapshot, act.location_detail]))
+                ws.cell(row=row, column=12, value=location or '—').alignment = ALIGN_RIGHT
             elif self.is_electrical:
                 ws.cell(row=row, column=1, value=idx).alignment = ALIGN_CENTER
                 ws.cell(row=row, column=2, value=shift_display).alignment = ALIGN_CENTER

@@ -168,11 +168,16 @@ class TestA803AuthorizationMatrix:
         assert cross_org_obs_client.get(excel_url).status_code == 403
         assert cross_org_obs_client.get(pdf_url).status_code == 403
 
-        # 5. Separation of duties: submitter cannot approve own report; approver can approve
+        # 5. An ordinary submitter with approval permission still needs a different approver.
+        _, submitter_client = _make_actor(
+            'a803-submitter', project=project, permissions=['view_project', 'view_reports', 'edit_reports', 'approve_reports'],
+        )
         submit_url = f'/api/v1/projects/{project.pk}/daily-reports/{summary.pk}/submit/'
         approve_url = f'/api/v1/projects/{project.pk}/daily-reports/{summary.pk}/approve/'
-        assert auth_client.post(submit_url).status_code == 200
-        assert auth_client.post(approve_url).status_code in (400, 403)
+        assert submitter_client.post(submit_url).status_code == 200
+        denied = submitter_client.post(approve_url)
+        assert denied.status_code == 400
+        assert denied.data['error']['code'] == 'sod_self_approval_forbidden'
         assert project_approver_client.post(approve_url).status_code == 200
 
         # Once approved, observer & viewer still denied from correction-requests POST (edit_reports)
