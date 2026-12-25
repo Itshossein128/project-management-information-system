@@ -87,13 +87,11 @@ class ExecutionLocationViewSet(ProjectScopedViewSet):
                     continue
             filtered.append(node)
 
-        ctx = self.get_serializer_context()
-        ctx['location_meta_map'] = meta_map
-        serializer = self.get_serializer(filtered, many=True, context=ctx)
+        results = ExecutionLocationSerializer.serialize_many(filtered, meta_map)
         can_manage = active_member_has_codename(request.user, project_id, 'edit_project')
         return Response(
             {
-                'results': serializer.data,
+                'results': results,
                 'can_manage': can_manage,
             }
         )

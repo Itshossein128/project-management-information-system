@@ -375,11 +375,19 @@ class TestA801ReconciliationPermissions:
             'time_pct': '40.00', 'cost_pct': '60.00', 'is_override': False, 'origin': 'default',
         }
 
-    def test_self_approval_separation_of_duties_rejected(self, project_manager_role):
-        """Submitter cannot approve their own daily report (SoD per Constitution I & FR-006)."""
+    def test_self_approval_separation_of_duties_rejected(
+        self, project_manager_role, project_controls_role
+    ):
+        """Non-manager submitter cannot approve their own daily report (SoD per Constitution I & FR-006)."""
         call_command('seed_a8_01_reconciliation_fixture')
         project = Project.objects.get(project_code='SIM-A8-01')
-        approver = get_user_model().objects.get(username='a8_approver')
+        controller = get_user_model().objects.get(username='a8_controller')
+        member = ProjectMember.objects.get(project=project, user=controller)
+        ProjectMemberPermissionOverride.objects.update_or_create(
+            member=member,
+            permission_codename='approve_reports',
+            defaults={'is_granted': True},
+        )
 
         submitted_report = DailyReport.objects.create(
             project=project,
@@ -387,12 +395,12 @@ class TestA801ReconciliationPermissions:
             shift=ReportShift.FULL,
             status=ReportStatus.SUBMITTED,
             is_current=True,
-            created_by=approver,
-            submitted_by=approver,
+            created_by=controller,
+            submitted_by=controller,
         )
 
         client = APIClient()
-        client.force_authenticate(user=approver)
+        client.force_authenticate(user=controller)
         resp = client.post(
             f'/api/v1/projects/{project.id}/daily-reports/{submitted_report.id}/approve/',
             format='json',

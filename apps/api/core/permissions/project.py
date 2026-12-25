@@ -131,6 +131,25 @@ def _get_any_member(user, project_id):
     )
 
 
+def _has_active_member(user, project_id) -> bool:
+    if not user or not user.is_authenticated or not project_id:
+        return False
+    return ProjectMember.objects.filter(
+        project_id=project_id,
+        user_id=user.id,
+        status='active',
+    ).exists()
+
+
+def _has_any_member(user, project_id) -> bool:
+    if not user or not user.is_authenticated or not project_id:
+        return False
+    return ProjectMember.objects.filter(
+        project_id=project_id,
+        user_id=user.id,
+    ).exists()
+
+
 class IsProjectMember(BasePermission):
     message = _('You are not an active member of this project.')
 
@@ -142,13 +161,13 @@ class IsProjectMember(BasePermission):
             return False
         if request.method in SAFE_METHODS and _observation_allows(request.user, project_id, view):
             return True
-        if _get_active_member(request.user, project_id) is not None:
+        if _has_active_member(request.user, project_id):
             return True
         # Inactive/suspended members may read their own effective-permissions snapshot (empty grants).
         if request.method in SAFE_METHODS:
             target_user_id = view.kwargs.get('user_id') or view.kwargs.get('pk')
             if target_user_id and str(request.user.id) == str(target_user_id):
-                return _get_any_member(request.user, project_id) is not None
+                return _has_any_member(request.user, project_id)
         return False
 
     def has_object_permission(self, request, view, obj):
@@ -159,12 +178,12 @@ class IsProjectMember(BasePermission):
             return True
         if request.method in SAFE_METHODS and _observation_allows(request.user, str(project_id), view):
             return True
-        if _get_active_member(request.user, str(project_id)) is not None:
+        if _has_active_member(request.user, str(project_id)):
             return True
         if request.method in SAFE_METHODS:
             target_user_id = view.kwargs.get('user_id') or view.kwargs.get('pk')
             if target_user_id and str(request.user.id) == str(target_user_id):
-                return _get_any_member(request.user, str(project_id)) is not None
+                return _has_any_member(request.user, str(project_id))
             if isinstance(obj, ProjectMember) and obj.user_id == request.user.id:
                 return True
         return False

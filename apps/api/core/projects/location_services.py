@@ -366,27 +366,78 @@ def build_location_tree_metadata(
     meta_map: dict[object, LocationMetadata] = {}
     visited: set = set()
 
-    def _visit(node: ExecutionLocation, chain: list[ExecutionLocation]) -> None:
-        if node.id in visited:
+    def _append_slot(current: Optional[str], value: str) -> Optional[str]:
+        cleaned = value.strip() if value else ''
+        if not cleaned:
+            return current
+        if not current:
+            return cleaned[:SPATIAL_FIELD_MAX_LEN]
+        return f'{current} / {cleaned}'[:SPATIAL_FIELD_MAX_LEN]
+
+    def _visit(
+        node: ExecutionLocation,
+        depth: int,
+        parent_full_path: str,
+        parent_code_path: str,
+        parent_active: bool,
+        parcel: Optional[str],
+        block: Optional[str],
+        floor: Optional[str],
+        zone: Optional[str],
+    ) -> None:
+        node_id = node.id
+        if node_id in visited:
             return
-        visited.add(node.id)
-        next_chain = [*chain, node]
+        visited.add(node_id)
+
+        name = node.name
+        code = node.code
+        full_path = f'{parent_full_path} › {name}' if parent_full_path and name else (name or parent_full_path)
+        full_code_path = f'{parent_code_path} / {code}' if parent_code_path and code else (code or parent_code_path)
+        is_eff_active = parent_active and node.is_active and not node.is_deleted
+
+        ltype = node.location_type
+        if ltype in PARCEL_SLOT_TYPES:
+            parcel = _append_slot(parcel, name)
+        elif ltype in BLOCK_SLOT_TYPES:
+            block = _append_slot(block, name)
+        elif ltype in FLOOR_SLOT_TYPES:
+            floor = _append_slot(floor, name)
+        elif ltype in ZONE_SLOT_TYPES:
+            zone = _append_slot(zone, name)
+
         ordered.append(node)
-        kids = children_map.get(node.id, [])
-        meta_map[node.id] = LocationMetadata(
-            depth=len(next_chain) - 1,
-            full_path=compute_full_path(next_chain),
-            full_code_path=compute_full_code_path(next_chain),
-            is_effectively_active=compute_is_effectively_active(next_chain),
-            spatial_breakdown=derive_spatial_fields_from_chain(next_chain),
+        kids = children_map.get(node_id, [])
+        meta_map[node_id] = LocationMetadata(
+            depth=depth,
+            full_path=full_path,
+            full_code_path=full_code_path,
+            is_effectively_active=is_eff_active,
+            spatial_breakdown={
+                'parcel': parcel,
+                'block': block,
+                'floor': floor,
+                'zone': zone,
+            },
             children_count=len(kids),
-            usage_count=int(usage_counts.get(node.id, 0)),
+            usage_count=int(usage_counts.get(node_id, 0)),
         )
+        next_depth = depth + 1
         for child in kids:
-            _visit(child, next_chain)
+            _visit(
+                child,
+                next_depth,
+                full_path,
+                full_code_path,
+                is_eff_active,
+                parcel,
+                block,
+                floor,
+                zone,
+            )
 
     for root in roots:
-        _visit(root, [])
+        _visit(root, 0, '', '', True, None, None, None, None)
 
     # Safety net for any orphaned cycle nodes (should never exist)
     for node in nodes:

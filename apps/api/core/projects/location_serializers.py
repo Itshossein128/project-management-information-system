@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from collections import defaultdict
 
+from django.conf import settings
+from django.utils import timezone
 from rest_framework import serializers
 
 from projects.location_models import ExecutionLocation, ExecutionLocationType
@@ -20,6 +22,17 @@ from projects.location_services import (
     location_error_detail,
     would_create_cycle,
 )
+
+
+def _format_iso_datetime(value, current_tz=None) -> str | None:
+    if value is None:
+        return None
+    if current_tz is not None and value.tzinfo is not None and value.tzinfo is not current_tz:
+        value = value.astimezone(current_tz)
+    iso = value.isoformat()
+    if iso.endswith('+00:00'):
+        return iso[:-6] + 'Z'
+    return iso
 
 
 class ExecutionLocationSerializer(serializers.ModelSerializer):
@@ -119,6 +132,50 @@ class ExecutionLocationSerializer(serializers.ModelSerializer):
             children_count=children_count,
             usage_count=usage_count,
         )
+
+    def to_representation(self, instance: ExecutionLocation) -> dict:
+        meta = self._get_metadata(instance)
+        current_tz = timezone.get_current_timezone() if settings.USE_TZ else None
+        return self._serialize_node(instance, meta, current_tz)
+
+    @staticmethod
+    def _serialize_node(
+        instance: ExecutionLocation,
+        meta: LocationMetadata,
+        current_tz,
+    ) -> dict:
+        return {
+            'id': str(instance.id),
+            'project': instance.project_id,
+            'parent': instance.parent_id,
+            'code': instance.code,
+            'name': instance.name,
+            'location_type': instance.location_type,
+            'grid_axis': instance.grid_axis,
+            'elevation': instance.elevation,
+            'description': instance.description,
+            'sort_order': instance.sort_order,
+            'is_active': instance.is_active,
+            'is_effectively_active': meta.is_effectively_active,
+            'depth': meta.depth,
+            'full_path': meta.full_path,
+            'full_code_path': meta.full_code_path,
+            'spatial_breakdown': meta.spatial_breakdown,
+            'children_count': meta.children_count,
+            'usage_count': meta.usage_count,
+            'created_at': _format_iso_datetime(instance.created_at, current_tz),
+            'updated_at': _format_iso_datetime(instance.updated_at, current_tz),
+        }
+
+    @classmethod
+    def serialize_many(
+        cls,
+        nodes: list[ExecutionLocation],
+        meta_map: dict[object, LocationMetadata],
+    ) -> list[dict]:
+        current_tz = timezone.get_current_timezone() if settings.USE_TZ else None
+        serialize_node = cls._serialize_node
+        return [serialize_node(node, meta_map[node.id], current_tz) for node in nodes]
 
     def get_depth(self, obj: ExecutionLocation) -> int:
         return self._get_metadata(obj).depth
