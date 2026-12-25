@@ -22,7 +22,13 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from common.reporting_units import SpecialtyUnit, is_canonical_unit
-from permissions.project import ActiveMemberPermission, CanReadReportExport, HasProjectPermission, IsProjectMember
+from permissions.project import (
+    ActiveMemberPermission,
+    CanReadReportExport,
+    HasProjectPermission,
+    HasUnitReportPermission,
+    IsProjectMember,
+)
 from permissions.report_approval import is_unit_report_self_approval_violation
 from sub_reports.models import (
     DisciplineSubReportActivity,
@@ -78,12 +84,12 @@ class UnitReportViewSet(viewsets.GenericViewSet):
     """Read/open/mutate the current unit report for project/date/unit."""
     observation_scope_required = True
 
-    permission_classes = [IsAuthenticated, IsProjectMember, HasProjectPermission]
+    permission_classes = [IsAuthenticated, IsProjectMember, HasUnitReportPermission]
 
     def get_permissions(self):
         if self.action in ('excel', 'pdf'):
             return [IsAuthenticated(), CanReadReportExport()]
-        return [IsAuthenticated(), IsProjectMember(), HasProjectPermission()]
+        return [IsAuthenticated(), IsProjectMember(), HasUnitReportPermission()]
 
     @property
     def required_permission(self):
@@ -342,7 +348,7 @@ class UnitReportActivitySectionViewSet(viewsets.GenericViewSet):
     """
     observation_scope_required = True
 
-    permission_classes = [IsAuthenticated, IsProjectMember, HasProjectPermission]
+    permission_classes = [IsAuthenticated, IsProjectMember, HasUnitReportPermission]
 
     @property
     def required_permission(self):
@@ -477,7 +483,7 @@ class UnitReportLaborSectionViewSet(viewsets.GenericViewSet):
     """
     observation_scope_required = True
 
-    permission_classes = [IsAuthenticated, IsProjectMember, HasProjectPermission]
+    permission_classes = [IsAuthenticated, IsProjectMember, HasUnitReportPermission]
 
     @property
     def required_permission(self):
@@ -610,7 +616,7 @@ class UnitReportMachinerySectionViewSet(viewsets.GenericViewSet):
     """
     observation_scope_required = True
 
-    permission_classes = [IsAuthenticated, IsProjectMember, HasProjectPermission]
+    permission_classes = [IsAuthenticated, IsProjectMember, HasUnitReportPermission]
 
     @property
     def required_permission(self):
@@ -742,7 +748,7 @@ class UnitReportMaterialSectionViewSet(viewsets.GenericViewSet):
     """
     observation_scope_required = True
 
-    permission_classes = [IsAuthenticated, IsProjectMember, HasProjectPermission]
+    permission_classes = [IsAuthenticated, IsProjectMember, HasUnitReportPermission]
 
     @property
     def required_permission(self):
@@ -986,11 +992,15 @@ class UnitReportGeneralSectionViewSet(_NarrativeSectionViewSet):
 class UnitReportAttachmentSectionViewSet(UnitReportMaterialSectionViewSet):
     """JPEG/PNG activity images for the selected unit-report version."""
 
+    @property
+    def required_permission(self):
+        if self.action in ('list', 'download'):
+            return 'view_reports'
+        return 'edit_reports'
+
     def get_permissions(self):
         if self.action in ('list', 'download'):
-            permission = ActiveMemberPermission()
-            permission.codename = 'view_reports'
-            return [IsAuthenticated(), permission]
+            return [IsAuthenticated(), HasUnitReportPermission(allow_observation=False)]
         return super().get_permissions()
 
     def _report(self):

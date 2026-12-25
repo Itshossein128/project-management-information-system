@@ -30,7 +30,8 @@ import {
 import { getDepartmentTourSteps } from "@/components/department/tours";
 import { ProductTourButton } from "@/components/tour/ProductTourButton";
 import { useProductTour } from "@/components/tour/useProductTour";
-import { findDepartmentBySlug } from "@/config/business-departments.config";
+import { BUSINESS_DEPARTMENTS, findDepartmentBySlug } from "@/config/business-departments.config";
+import { usePermission } from "@/app/contexts/project-context";
 import { ArrowRight, Filter } from "lucide-react";
 import type { ColumnDef } from "@tanstack/react-table";
 import { useQueryClient } from "@tanstack/react-query";
@@ -72,6 +73,7 @@ export function DepartmentPage({ slug }: DepartmentPageProps) {
   const reportVersion = searchParams.get("reportVersion");
   const navigate = useNavigate();
   const { isAuthenticated, isLoading } = useAuth();
+  const { has, isReady: permissionsReady } = usePermission(businessId ?? "");
   const [business, setBusiness] = useState<BusinessDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [currentReport, setCurrentReport] = useState<UnitReport | null>(null);
@@ -80,6 +82,23 @@ export function DepartmentPage({ slug }: DepartmentPageProps) {
   const department = slug as DepartmentSlug;
   const showsUnit = departmentUsesUnit(department);
   const isWarehouse = isWarehouseDepartment(department);
+  const canViewDailyReports = has("view_reports");
+  const canViewCurrentUnit =
+    canViewDailyReports ||
+    has(`view_unit_${department}`) ||
+    has(`edit_unit_${department}`);
+  const canEditCurrentUnit =
+    has("edit_reports") || has(`edit_unit_${department}`);
+  const visibleUnitSlugs = useMemo(
+    () =>
+      BUSINESS_DEPARTMENTS.filter(
+        (item) =>
+          has("view_reports") ||
+          has(`view_unit_${item.slug}`) ||
+          has(`edit_unit_${item.slug}`),
+      ).map((item) => item.slug),
+    [has],
+  );
 
   const isFa = (i18n.language || "fa").startsWith("fa");
   const departmentTourSteps = useMemo(
@@ -106,7 +125,7 @@ export function DepartmentPage({ slug }: DepartmentPageProps) {
     }
   }, [urlDate]);
 
-  const canMutateRows = isUnitReportEditable(currentReport);
+  const canMutateRows = canEditCurrentUnit && isUnitReportEditable(currentReport);
   const [locationFilter, setLocationFilter] = useState("");
   const [activityFilter, setActivityFilter] = useState("");
   const [contractorFilter, setContractorFilter] = useState("");
@@ -604,12 +623,32 @@ export function DepartmentPage({ slug }: DepartmentPageProps) {
                   projectId={businessId ?? ""}
                   activeSlug={department}
                   date={dateRange.from || urlDate || undefined}
+                  showDailyReports={canViewDailyReports}
+                  visibleSlugs={visibleUnitSlugs}
                 />
               </div>
             </header>
           );
         })()}
 
+        {permissionsReady && !canViewCurrentUnit ? (
+          <div
+            role="alert"
+            data-testid="department-access-denied"
+            className="rounded-2xl border border-destructive/30 bg-destructive/5 p-6 text-sm text-destructive shadow-xs"
+          >
+            <p className="font-semibold">
+              {isFa
+                ? "شما اجازه دسترسی به گزارش این واحد تخصصی را ندارید."
+                : "You do not have permission to access this specialty unit's reports."}
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {isFa
+                ? "هر کاربر فقط می‌تواند گزارش واحد تخصصی تخصیص‌داده‌شده به خود را مشاهده یا ثبت کند."
+                : "Each member can only view or record reports for their assigned specialty unit."}
+            </p>
+          </div>
+        ) : (
         <div data-tour="department-unit-report">
           <UnitDailyReportPanel
             businessId={businessId ?? ""}
@@ -622,6 +661,7 @@ export function DepartmentPage({ slug }: DepartmentPageProps) {
             }}
           />
         </div>
+        )}
 
         {error && (
           <p

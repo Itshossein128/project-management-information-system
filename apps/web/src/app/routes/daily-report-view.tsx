@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "react-router";
 import { ArrowRight, Download, FileSpreadsheet, FileText } from "lucide-react";
+import { BUSINESS_DEPARTMENTS } from "@/config/business-departments.config";
 import { SpecialtyUnitsQuickBar } from "@/components/department/specialty-units-quick-bar";
 import { buildDailyReportViewTour } from "@/components/daily_reports/tours/daily-report-view.tour";
 import { ProductTourButton } from "@/components/tour/ProductTourButton";
@@ -335,6 +336,13 @@ export default function DailyReportViewPage() {
             projectId={projectId}
             activeSlug='daily-reports'
             date={report.report_date}
+            showDailyReports={has("view_reports")}
+            visibleSlugs={BUSINESS_DEPARTMENTS.filter(
+              (item) =>
+                has("view_reports") ||
+                has(`view_unit_${item.slug}`) ||
+                has(`edit_unit_${item.slug}`),
+            ).map((item) => item.slug)}
           />
         </div>
       </header>

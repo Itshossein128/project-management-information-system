@@ -94,7 +94,13 @@
     "site_specialist": "کارشناس کارگاه",
     "supervisor_consultant": "ناظر / مشاور",
     "hr_officer": "کارشناس منابع انسانی",
-    "hq_project_controller": "کنترل پروژه ستاد"
+    "hq_project_controller": "کنترل پروژه ستاد",
+    "buildings_reporter": "گزارش‌دهنده ابنیه",
+    "electrical_reporter": "گزارش‌دهنده تأسیسات برقی",
+    "mechanical_reporter": "گزارش‌دهنده تأسیسات مکانیکی",
+    "machinery_reporter": "گزارش‌دهنده ماشین‌آلات",
+    "warehouse_reporter": "گزارش‌دهنده انبار",
+    "security_reporter": "گزارش‌دهنده حراست و HSE"
   },
   "roleDescriptions": {
     "project_manager": "دسترسی کامل به همه ماژول‌های پروژه.",
@@ -109,7 +115,13 @@
     "project_controls": "کنترل پروژه و شاخص‌های زمان‌بندی/EVM.",
     "site_specialist": "کارشناس کارگاه.",
     "supervisor_consultant": "ناظر / مشاور (عمدتاً مشاهده).",
-    "hr_officer": "منابع انسانی و ظرفیت."
+    "hr_officer": "منابع انسانی و ظرفیت.",
+    "buildings_reporter": "ثبت و مدیریت گزارش روزانه واحد ابنیه.",
+    "electrical_reporter": "ثبت و مدیریت گزارش روزانه واحد تأسیسات برقی.",
+    "mechanical_reporter": "ثبت و مدیریت گزارش روزانه واحد تأسیسات مکانیکی.",
+    "machinery_reporter": "ثبت و مدیریت گزارش روزانه واحد ماشین‌آلات.",
+    "warehouse_reporter": "ثبت و مدیریت گزارش روزانه واحد انبار.",
+    "security_reporter": "ثبت و مدیریت گزارش روزانه واحد حراست و HSE."
   },
   "form": {
     "sticky": {
@@ -3711,9 +3723,21 @@
     "approve_costs": "تأیید هزینه‌ها",
     "view_suppliers": "مشاهده تأمین‌کنندگان",
     "edit_suppliers": "ویرایش تأمین‌کنندگان",
-    "view_reports": "مشاهده گزارش‌ها",
-    "edit_reports": "ویرایش گزارش‌ها",
+    "view_reports": "مشاهده گزارش‌ها (همه واحدها)",
+    "edit_reports": "ویرایش گزارش‌ها (همه واحدها)",
     "approve_reports": "تأیید گزارش‌ها",
+    "view_unit_buildings": "مشاهده گزارش واحد ابنیه",
+    "edit_unit_buildings": "ثبت و ویرایش گزارش واحد ابنیه",
+    "view_unit_electrical": "مشاهده گزارش واحد تأسیسات برقی",
+    "edit_unit_electrical": "ثبت و ویرایش گزارش واحد تأسیسات برقی",
+    "view_unit_mechanical": "مشاهده گزارش واحد تأسیسات مکانیکی",
+    "edit_unit_mechanical": "ثبت و ویرایش گزارش واحد تأسیسات مکانیکی",
+    "view_unit_machinery": "مشاهده گزارش واحد ماشین‌آلات",
+    "edit_unit_machinery": "ثبت و ویرایش گزارش واحد ماشین‌آلات",
+    "view_unit_warehouse": "مشاهده گزارش واحد انبار",
+    "edit_unit_warehouse": "ثبت و ویرایش گزارش واحد انبار",
+    "view_unit_security": "مشاهده گزارش واحد حراست و HSE",
+    "edit_unit_security": "ثبت و ویرایش گزارش واحد حراست و HSE",
     "view_contracts": "مشاهده قراردادها",
     "edit_contracts": "ویرایش قراردادها",
     "approve_contracts": "تأیید قراردادها و دستور تغییرها",

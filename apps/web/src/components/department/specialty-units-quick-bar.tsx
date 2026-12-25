@@ -73,12 +73,18 @@ export interface SpecialtyUnitsQuickBarProps {
   activeSlug: string;
   /** Optional ISO or Jalali date preserved as ISO when switching to specialty units. */
   date?: string;
+  /** When false, hides the consolidated Daily Reports pill (e.g. unit-only reporters). */
+  showDailyReports?: boolean;
+  /** Optional subset of canonical unit slugs the current user is permitted to access. */
+  visibleSlugs?: readonly string[];
 }
 
 export function SpecialtyUnitsQuickBar({
   projectId,
   activeSlug,
   date,
+  showDailyReports = true,
+  visibleSlugs,
 }: SpecialtyUnitsQuickBarProps) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
@@ -90,6 +96,9 @@ export function SpecialtyUnitsQuickBar({
       ? jalaliToIso(date.trim())
       : date.trim()
     : undefined;
+  const departments = visibleSlugs
+    ? BUSINESS_DEPARTMENTS.filter((item) => visibleSlugs.includes(item.slug))
+    : BUSINESS_DEPARTMENTS;
 
   useEffect(() => {
     const activeEl = navRef.current?.querySelector<HTMLElement>('[aria-current="page"]');
@@ -107,23 +116,29 @@ export function SpecialtyUnitsQuickBar({
       className="scrollbar-none flex items-center gap-1.5 overflow-x-auto rounded-xl bg-muted/50 p-1"
       data-testid="specialty-units-quick-bar"
     >
-      <button
-        type="button"
-        onClick={() => navigate(`/${PATHS.PROJECT}/${projectId}/${PATHS.PROJECT_DAILY_REPORTS}`)}
-        aria-current={isDailyReportsActive ? "page" : undefined}
-        className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-medium transition-all sm:min-h-8 sm:px-3 sm:py-1.5 ${
-          isDailyReportsActive
-            ? DEPT_VISUAL_META["daily-reports"].activePillClass
-            : "border-transparent text-muted-foreground hover:bg-card hover:text-foreground hover:shadow-2xs"
-        }`}
-      >
-        <ClipboardCheck className="size-3.5" aria-hidden="true" />
-        <span>{t("pages.dailyReports.title", isFa ? "گزارش‌های روزانه" : "Daily Reports")}</span>
-      </button>
+      {showDailyReports ? (
+        <>
+          <button
+            type="button"
+            onClick={() => navigate(`/${PATHS.PROJECT}/${projectId}/${PATHS.PROJECT_DAILY_REPORTS}`)}
+            aria-current={isDailyReportsActive ? "page" : undefined}
+            className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-medium transition-all sm:min-h-8 sm:px-3 sm:py-1.5 ${
+              isDailyReportsActive
+                ? DEPT_VISUAL_META["daily-reports"].activePillClass
+                : "border-transparent text-muted-foreground hover:bg-card hover:text-foreground hover:shadow-2xs"
+            }`}
+          >
+            <ClipboardCheck className="size-3.5" aria-hidden="true" />
+            <span>{t("pages.dailyReports.title", isFa ? "گزارش‌های روزانه" : "Daily Reports")}</span>
+          </button>
 
-      <span className="mx-0.5 h-4 w-px shrink-0 bg-border" aria-hidden="true" />
+          {departments.length > 0 ? (
+            <span className="mx-0.5 h-4 w-px shrink-0 bg-border" aria-hidden="true" />
+          ) : null}
+        </>
+      ) : null}
 
-      {BUSINESS_DEPARTMENTS.map((item) => {
+      {departments.map((item) => {
         const isActive = item.slug === activeSlug;
         const meta = DEPT_VISUAL_META[item.slug] ?? DEPT_VISUAL_META.buildings;
         const ItemIcon = meta.Icon;

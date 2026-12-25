@@ -94,7 +94,13 @@
     "site_specialist": "Site specialist",
     "supervisor_consultant": "Supervisor / consultant",
     "hr_officer": "HR officer",
-    "hq_project_controller": "HQ project controller"
+    "hq_project_controller": "HQ project controller",
+    "buildings_reporter": "Buildings unit reporter",
+    "electrical_reporter": "Electrical unit reporter",
+    "mechanical_reporter": "Mechanical unit reporter",
+    "machinery_reporter": "Machinery unit reporter",
+    "warehouse_reporter": "Warehouse unit reporter",
+    "security_reporter": "Security/HSE unit reporter"
   },
   "roleDescriptions": {
     "project_manager": "Full access to all project modules.",
@@ -109,7 +115,13 @@
     "project_controls": "Project controls and scheduling / earned value indicators.",
     "site_specialist": "Site specialist.",
     "supervisor_consultant": "Supervisor / consultant (primarily read-only).",
-    "hr_officer": "Human resources and capacity."
+    "hr_officer": "Human resources and capacity.",
+    "buildings_reporter": "Record and manage Buildings unit daily reports.",
+    "electrical_reporter": "Record and manage Electrical unit daily reports.",
+    "mechanical_reporter": "Record and manage Mechanical unit daily reports.",
+    "machinery_reporter": "Record and manage Machinery unit daily reports.",
+    "warehouse_reporter": "Record and manage Warehouse unit daily reports.",
+    "security_reporter": "Record and manage Security/HSE unit daily reports."
   },
   "form": {
     "sticky": {
@@ -3719,9 +3731,21 @@
     "approve_costs": "Approve costs",
     "view_suppliers": "View suppliers",
     "edit_suppliers": "Edit suppliers",
-    "view_reports": "View reports",
-    "edit_reports": "Edit reports",
+    "view_reports": "View reports (all units)",
+    "edit_reports": "Edit reports (all units)",
     "approve_reports": "Approve reports",
+    "view_unit_buildings": "View buildings unit reports",
+    "edit_unit_buildings": "Edit buildings unit reports",
+    "view_unit_electrical": "View electrical unit reports",
+    "edit_unit_electrical": "Edit electrical unit reports",
+    "view_unit_mechanical": "View mechanical unit reports",
+    "edit_unit_mechanical": "Edit mechanical unit reports",
+    "view_unit_machinery": "View machinery unit reports",
+    "edit_unit_machinery": "Edit machinery unit reports",
+    "view_unit_warehouse": "View warehouse unit reports",
+    "edit_unit_warehouse": "Edit warehouse unit reports",
+    "view_unit_security": "View security/HSE unit reports",
+    "edit_unit_security": "Edit security/HSE unit reports",
     "view_contracts": "View contracts",
     "edit_contracts": "Edit contracts",
     "approve_contracts": "Approve contracts and change orders",

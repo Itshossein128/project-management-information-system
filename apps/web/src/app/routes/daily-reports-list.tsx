@@ -18,6 +18,7 @@ import {
   RefreshCw,
   Trash2,
 } from "lucide-react";
+import { BUSINESS_DEPARTMENTS } from "@/config/business-departments.config";
 import { SpecialtyUnitsQuickBar } from "@/components/department/specialty-units-quick-bar";
 import { buildDailyReportsListTour } from "@/components/daily_reports/tours/daily-reports-list.tour";
 import { ProductTourButton } from "@/components/tour/ProductTourButton";
@@ -383,6 +384,13 @@ export default function DailyReportsListPage() {
             projectId={projectId}
             activeSlug='daily-reports'
             date={openDate || undefined}
+            showDailyReports={has("view_reports")}
+            visibleSlugs={BUSINESS_DEPARTMENTS.filter(
+              (item) =>
+                has("view_reports") ||
+                has(`view_unit_${item.slug}`) ||
+                has(`edit_unit_${item.slug}`),
+            ).map((item) => item.slug)}
           />
         </div>
       </header>

@@ -23,11 +23,11 @@ if not SECRET_KEY:
 
 DEBUG = _DEBUG
 
-ALLOWED_HOSTS = [
+ALLOWED_HOSTS = list(dict.fromkeys(
     h.strip()
     for h in os.environ.get('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
     if h.strip()
-]
+))
 
 INSTALLED_APPS = [
     'corsheaders',
@@ -221,14 +221,22 @@ SIMPLE_JWT = {
 
 from corsheaders.defaults import default_headers
 
-CORS_ALLOWED_ORIGINS = [
+CORS_ALLOWED_ORIGINS = list(dict.fromkeys(
     origin.strip()
     for origin in os.environ.get(
         'CORS_ALLOWED_ORIGINS',
         'http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000',
     ).split(',')
     if origin.strip()
-]
+))
+CSRF_TRUSTED_ORIGINS = list(dict.fromkeys(
+    origin.strip()
+    for origin in os.environ.get(
+        'CSRF_TRUSTED_ORIGINS',
+        ','.join(CORS_ALLOWED_ORIGINS),
+    ).split(',')
+    if origin.strip()
+))
 CORS_ALLOW_HEADERS = [
     *default_headers,
     'idempotency-key',
