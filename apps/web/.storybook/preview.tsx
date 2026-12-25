@@ -140,6 +140,30 @@ const preview: Preview = {
       },
     },
     backgrounds: { disable: true },
+    viewport: {
+      options: {
+        mobile375: {
+          name: "Mobile Primary (375×812)",
+          styles: { width: "375px", height: "812px" },
+          type: "mobile",
+        },
+        mobile390: {
+          name: "Mobile Large (390×844)",
+          styles: { width: "390px", height: "844px" },
+          type: "mobile",
+        },
+        tablet768: {
+          name: "Tablet (768×1024)",
+          styles: { width: "768px", height: "1024px" },
+          type: "tablet",
+        },
+        desktop1280: {
+          name: "Desktop (1280×800)",
+          styles: { width: "1280px", height: "800px" },
+          type: "desktop",
+        },
+      },
+    },
     docs: {
       container: VeloraDocsContainer,
       toc: true,
@@ -150,6 +174,7 @@ const preview: Preview = {
           "Foundation",
           [
             "Overview",
+            "Mobile & Responsive Patterns",
             "Colors",
             "Typography",
             "Elevation & Motion",

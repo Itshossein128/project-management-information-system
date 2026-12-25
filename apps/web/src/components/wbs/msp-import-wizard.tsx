@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { Upload, X } from "lucide-react";
+import { Check, FileSpreadsheet, Upload, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
@@ -366,19 +366,26 @@ export function MspImportWizard({
         aria-modal="true"
         aria-labelledby="text-mspImportModalTitle"
         id="modal-mspImportBody"
-        className="relative z-10 flex max-h-[95dvh] w-[calc(100vw-1.5rem)] max-w-2xl flex-col rounded-lg border border-border bg-background shadow-lg sm:max-h-[90dvh]"
+        className="relative z-10 flex max-h-[92dvh] w-[calc(100vw-1.25rem)] max-w-2xl flex-col overflow-hidden rounded-2xl border border-border bg-background shadow-xl sm:w-full sm:max-h-[90dvh]"
       >
         <div
           id="modal-mspImportHeader"
-          className="flex shrink-0 flex-row items-center justify-between gap-3 border-b border-border px-4 py-3"
+          className="flex shrink-0 flex-row items-center justify-between gap-3 border-b border-border bg-muted/20 px-4 py-3 sm:px-5"
         >
-          <h2 id="text-mspImportModalTitle" className="text-base font-semibold text-start">
-            {t("scheduleImport.title")}
-          </h2>
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-brand-500/25 bg-brand-500/10 text-brand-700 dark:text-brand-300">
+              <FileSpreadsheet className="size-4" aria-hidden="true" />
+            </span>
+            <h2 id="text-mspImportModalTitle" className="truncate text-base font-bold text-start">
+              {t("scheduleImport.title")}
+            </h2>
+          </div>
           <Button
             id="button-closeMspImportModal"
             type="button"
             variant="ghost"
+            size="icon-sm"
+            className="size-10 shrink-0 rounded-xl sm:size-8"
             aria-label={t("common.close")}
             disabled={busy}
             onClick={() => onOpenChange(false)}
@@ -386,66 +393,86 @@ export function MspImportWizard({
             <X className="size-4" aria-hidden />
           </Button>
         </div>
-        <div id="modal-mspImportContent" className="min-h-0 flex-1 overflow-y-auto p-4">
-      <div ref={headingRef} tabIndex={-1} role="heading" aria-level={2} aria-label={t(step === 1 ? "scheduleImport.stepUpload" : step === 2 ? "scheduleImport.stepPreview" : "scheduleImport.stepProgress")} className="mb-4 flex flex-wrap gap-2 text-sm outline-none">
-        {([1, 2, 3] as const).map((s) => (
-          <span
-            key={s}
-            className={`rounded px-2 py-1 ${step === s ? "bg-primary/10 font-medium" : "text-muted-foreground"}`}
-          >
-            {s === 1
-              ? t("scheduleImport.stepUpload")
-              : s === 2
-                ? t("scheduleImport.stepPreview")
-                : t("scheduleImport.stepProgress")}
-          </span>
-        ))}
+        <div id="modal-mspImportContent" className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-5">
+      <div ref={headingRef} tabIndex={-1} role="heading" aria-level={2} aria-label={t(step === 1 ? "scheduleImport.stepUpload" : step === 2 ? "scheduleImport.stepPreview" : "scheduleImport.stepProgress")} className="mb-5 flex flex-wrap items-center gap-2 text-xs outline-none sm:text-sm">
+        {([1, 2, 3] as const).map((s) => {
+          const isDone = step > s;
+          const isActive = step === s;
+          return (
+            <span
+              key={s}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-medium transition-colors ${
+                isDone
+                  ? "border-success-500/30 bg-success-500/12 text-success-700 dark:text-success-300"
+                  : isActive
+                    ? "border-primary/30 bg-primary/12 text-primary"
+                    : "border-border bg-muted/40 text-muted-foreground"
+              }`}
+            >
+              <span className="inline-flex size-4 items-center justify-center rounded-full bg-current/15 text-[10px] tabular-nums">
+                {isDone ? <Check className="size-2.5" aria-hidden="true" /> : s}
+              </span>
+              {s === 1
+                ? t("scheduleImport.stepUpload")
+                : s === 2
+                  ? t("scheduleImport.stepPreview")
+                  : t("scheduleImport.stepProgress")}
+            </span>
+          );
+        })}
       </div>
 
       {step === 1 && (
         <div className="space-y-4">
-          <div className="rounded-md border border-border bg-muted/40 p-3 text-sm text-muted-foreground">
+          <div className="rounded-xl border border-border/80 bg-muted/35 p-3 text-xs leading-relaxed text-muted-foreground sm:text-sm">
             {t("scheduleImport.acceptedFormats")}
           </div>
           {retryOf ? (
             <p className="text-sm" data-testid="msp-import-retry-hint">{t("scheduleImport.retryNeedsFile")}</p>
           ) : null}
-          <div
-            className={`flex flex-col items-center justify-center gap-3 rounded-lg border-2 border-dashed border-border p-8 transition-colors ${busy ? "opacity-50" : "hover:border-primary/40 hover:bg-muted/30"}`}
+          <label
+            className={`flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-border bg-muted/15 p-6 text-center transition-colors sm:p-8 ${busy ? "pointer-events-none opacity-50" : "hover:border-primary/50 hover:bg-primary/5"}`}
             onDragOver={(e) => {
               e.preventDefault();
               e.dataTransfer.dropEffect = "copy";
             }}
             onDrop={handleDrop}
           >
-            <Upload className="size-10 text-muted-foreground" />
-            <p className="text-center text-sm font-medium">{t("scheduleImport.dropFile")}</p>
-            <p className="max-w-sm text-center text-xs text-muted-foreground">
-              {t("scheduleImport.dropFileHint")}
-            </p>
-            <label className="flex w-full max-w-xs flex-col items-center gap-2 text-sm">
-              <span>{t("scheduleImport.chooseFile")}</span>
-              <input
-                type="file"
-                disabled={busy}
-                data-testid="msp-import-file"
-                className="block w-full text-sm"
-                onChange={(e) => {
-                  const selected = e.target.files?.[0] ?? null;
-                  onFileSelect(selected);
-                  e.target.value = "";
-                }}
-              />
-            </label>
+            <div className="flex size-12 items-center justify-center rounded-2xl border border-border bg-card text-primary shadow-2xs">
+              <Upload className="size-6" aria-hidden="true" />
+            </div>
+            <div className="space-y-1">
+              <p className="text-sm font-semibold text-foreground">{t("scheduleImport.dropFile")}</p>
+              <p className="mx-auto max-w-sm text-xs text-muted-foreground">
+                {t("scheduleImport.dropFileHint")}
+              </p>
+            </div>
+            <span className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-foreground shadow-2xs transition-colors hover:bg-muted sm:min-h-9">
+              {t("scheduleImport.chooseFile")}
+            </span>
+            <input
+              type="file"
+              disabled={busy}
+              data-testid="msp-import-file"
+              className="sr-only"
+              onChange={(e) => {
+                const selected = e.target.files?.[0] ?? null;
+                onFileSelect(selected);
+                e.target.value = "";
+              }}
+            />
             {file ? (
-              <p className="break-all text-sm" data-testid="msp-import-filename">
-                {file.name} — {(file.size / 1024).toFixed(1)} KB
+              <p className="inline-flex max-w-full items-center gap-1.5 break-all rounded-xl border border-success-500/30 bg-success-500/10 px-3 py-1.5 text-xs font-medium text-success-800 dark:text-success-200" data-testid="msp-import-filename">
+                <Check className="size-3.5 shrink-0" aria-hidden="true" />
+                <span>
+                  {file.name} — {(file.size / 1024).toFixed(1)} KB
+                </span>
               </p>
             ) : null}
-          </div>
+          </label>
           {previewMutation.isPending ? (
             <div
-              className="rounded-md border border-border bg-muted/30 p-3 text-sm text-muted-foreground"
+              className="rounded-xl border border-border bg-muted/30 p-3 text-sm text-muted-foreground"
               data-testid="msp-import-processing"
               role="status"
               aria-live="polite"
@@ -453,11 +480,11 @@ export function MspImportWizard({
               {t("scheduleImport.preparing")}
             </div>
           ) : null}
-          <div className="flex justify-end gap-2">
-            <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={busy}>
+          <div className="flex justify-end gap-2 border-t border-border/60 pt-3">
+            <Button variant="ghost" className="min-h-10 sm:min-h-9" onClick={() => onOpenChange(false)} disabled={busy}>
               {t("scheduleImport.cancel")}
             </Button>
-            <Button variant="primary" disabled={!file || busy} loading={previewMutation.isPending} onClick={requestPreview}>
+            <Button variant="primary" className="min-h-10 sm:min-h-9" disabled={!file || busy} loading={previewMutation.isPending} onClick={requestPreview}>
               {t("scheduleImport.preview")}
             </Button>
           </div>
@@ -521,29 +548,43 @@ export function MspImportWizard({
             </ul>
           ) : null}
           <div className="space-y-2">
-            <p className="text-sm font-medium" id="msp-import-mode">
+            <p className="text-sm font-semibold" id="msp-import-mode">
               {t("scheduleImport.importMode")}
             </p>
-            <label className="flex cursor-pointer items-center gap-2 text-sm">
-              <input
-                type="radio"
-                name="mspMode"
-                checked={replace}
-                disabled={busy}
-                onChange={() => setReplace(true)}
-              />
-              {t("scheduleImport.replace")}
-            </label>
-            <label className="flex cursor-pointer items-center gap-2 text-sm">
-              <input
-                type="radio"
-                name="mspMode"
-                checked={!replace}
-                disabled={busy}
-                onChange={() => setReplace(false)}
-              />
-              {t("scheduleImport.append")}
-            </label>
+            <div className="grid gap-2 sm:grid-cols-2">
+              <label
+                className={`flex cursor-pointer items-center gap-2.5 rounded-xl border p-3 text-sm transition-colors ${
+                  !replace
+                    ? "border-primary bg-primary/8 font-medium text-foreground"
+                    : "border-border bg-card text-muted-foreground hover:bg-muted/40"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="mspMode"
+                  checked={!replace}
+                  disabled={busy}
+                  onChange={() => setReplace(false)}
+                />
+                <span>{t("scheduleImport.append")}</span>
+              </label>
+              <label
+                className={`flex cursor-pointer items-center gap-2.5 rounded-xl border p-3 text-sm transition-colors ${
+                  replace
+                    ? "border-warning-500/60 bg-warning-500/10 font-medium text-foreground"
+                    : "border-border bg-card text-muted-foreground hover:bg-muted/40"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="mspMode"
+                  checked={replace}
+                  disabled={busy}
+                  onChange={() => setReplace(true)}
+                />
+                <span>{t("scheduleImport.replace")}</span>
+              </label>
+            </div>
           </div>
           {replace && preview.replacement?.blocked ? (
             <p className="text-destructive text-sm" data-testid="msp-import-refusal">

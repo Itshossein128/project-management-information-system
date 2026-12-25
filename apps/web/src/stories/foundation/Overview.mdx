@@ -54,3 +54,40 @@ This Storybook is the live **Source of Truth** for Velora's visual language, des
 - Hardcode raw Tailwind default hues (`emerald-*`, `blue-*`, `red-*`) or `#hex` values in components or charts.
 - Introduce off-palette purple/pink decorative gradients or neon glows.
 - Use emoji as UI icons (use `lucide-react` or `@/components/icons`).
+
+---
+
+## Mobile-First & Field Production Patterns
+
+Velora's site engineers, supervisors, and unit leads primarily use **Daily Reports**, **Specialty Units**, and **Site Setup** pages on **375×812 mobile devices (Persian RTL)**. Every new page or component MUST conform to these production standards (see live specimens in **Foundation / Mobile & Responsive Patterns**):
+
+### 1. Touch Targets & Anti-Zoom Inputs
+- **Minimum touch target:** Use `min-h-10` (40px) or `min-h-11` (44px) on mobile interactive triggers, action buttons, and tab pills, stepping down on desktop via `sm:min-h-8` or `sm:min-h-9` (WCAG 2.5.5).
+- **iOS Safari anti-zoom:** Apply `text-base sm:text-sm` to `<input>`, `<select>`, `<textarea>`, and combobox search fields so mobile browsers do not auto-zoom on focus.
+- **Sticky header scroll offset:** Scrollable app containers apply `scroll-pt-28` so keyboard focus and `#anchor` jumps never hide behind the sticky top navigation bar (WCAG 2.4.11).
+
+### 2. Responsive Tables → Stacked Mobile Cards (`.mobile-card-table-shell`)
+- Wide tables MUST NOT force horizontal page scroll on 375px screens.
+- Wrap tables in `.mobile-card-table-shell` + `.mobile-card-table-region` (defined in `apps/web/src/app/app.css`) and pass `--col-label-1` … `--col-label-17` CSS variables (or use `@/components/grid`'s `DataTable`, which wires labels automatically).
+- Below container width `680px` (`@container`), rows automatically stack into clean vertical cards with right-aligned Persian labels (`td::before` forced to `font-family: var(--font-sans); letter-spacing: normal;`).
+
+### 3. Editorial Accent Header + Specialty Units Quick Bar
+- Operational modules (Daily Reports and all 6 Specialty Units) use an **Editorial Accent Header Card**: a `h-1` top semantic gradient strip (`DEPT_VISUAL_META[slug].topBarClass`), semantic icon badge, compact breadcrumb, non-truncated title, responsive action buttons (`grid-cols-2 sm:flex`), and the horizontally scrollable `SpecialtyUnitsQuickBar` (which hides scrollbars with `scrollbar-none` and auto-scrolls the active pill into view).
+
+### 4. Compact KPI Grids & Collapsible Mobile Filters
+- **KPI / Summary cards:** Use `grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4` so 4 metrics fit cleanly above the fold on mobile without excessive vertical scrolling.
+- **Filter bars with 3+ controls:** Collapse behind a mobile toggle button displaying an active filter count badge (`sm:hidden`), while keeping filters always expanded on `sm:` and above.
+
+### 5. Overflow, Dropdowns & Modals
+- **Dropdown-bearing cards/forms:** Always use `overflow-x-clip` instead of `overflow-hidden` so absolute/floating popovers (`ExecutionLocationSelect`, `CreatableSelect`, date pickers) are never clipped while horizontal page overflow stays prevented.
+- **Grid cell shrink safety:** `Field` uses `grid-cols-[minmax(0,1fr)]` so narrow mobile controls never push past `100%` width.
+- **Modals & Dialogs:** `Modal` uses `w-[calc(100vw-1.25rem)] max-h-[92dvh] rounded-2xl sm:w-full` with a `size-10 sm:size-8` close button for comfortable thumb dismissal.
+
+### 6. Persian RTL Typography & Placeholder Safety
+- **Never apply `uppercase` or `tracking-wide` / `tracking-wider` to Persian text** — positive `letter-spacing` breaks cursive Arabic/Persian letter joining. Prefix with `ltr:uppercase ltr:tracking-wide` when needed for English.
+- **Never inherit `font-mono` into Persian `::before` labels** — `.mobile-card-table-shell td::before` explicitly resets `font-family: var(--font-sans); letter-spacing: normal;`.
+- **Empty RTL inputs with mixed/LTR content:** Use `dir={value ? "auto" : undefined}` (or `dir={value ? "ltr" : undefined}` for codes) instead of unconditional `dir="auto"` / `dir="ltr"` so empty Persian placeholders stay right-aligned and unclipped.
+- **Avoid unisolated English tags inside Persian strings** — prefer Persian labels (e.g. `فرم ۴` instead of `(FILE 4)`).
+
+### 7. Guided Tours on Mobile
+- `useProductTour` automatically skips `autoStart` on viewports `<= 767px` so first-time mobile field users aren't blocked by a modal overlay; the tour remains available on demand via the header help button.

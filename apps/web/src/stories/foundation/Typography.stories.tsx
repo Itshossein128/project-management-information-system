@@ -153,6 +153,48 @@ function TypographyView() {
           </div>
         </div>
       </section>
+
+      <section className="space-y-4 rounded-xl border border-border bg-card p-5" dir="rtl" lang="fa">
+        <div>
+          <h3 className="text-section-title">قوانین تایپوگرافی فارسی و RTL در موبایل</h3>
+          <p className="text-caption mt-1">
+            رعایت این قواعد مانع شکستن حروف فارسی، بریدگی placeholder و بزرگ‌نمایی ناخواسته در مرورگر موبایل می‌شود.
+          </p>
+        </div>
+
+        <div className="grid gap-3 md:grid-cols-2">
+          <div className="space-y-2 rounded-xl border border-success-500/30 bg-success-500/5 p-3.5">
+            <span className="inline-flex rounded-full bg-success-500/15 px-2 py-0.5 text-xs font-semibold text-success-700 dark:text-success-300">
+              الگوی صحیح
+            </span>
+            <p className="text-sm font-medium text-foreground">
+              برچسب فارسی در سرستون و کارت جدول:
+              <span className="ms-2 font-semibold text-primary">مقدار واقعی فعالیت</span>
+            </p>
+            <p className="text-xs text-muted-foreground">
+              از <code dir="ltr">ltr:uppercase ltr:tracking-wide</code> استفاده کنید و برای{" "}
+              <code dir="ltr">td::before</code> در سلول‌های <code dir="ltr">font-mono</code> فونت را به{" "}
+              <code dir="ltr">var(--font-sans)</code> برگردانید.
+            </p>
+          </div>
+
+          <div className="space-y-2 rounded-xl border border-danger-500/30 bg-danger-500/5 p-3.5">
+            <span className="inline-flex rounded-full bg-danger-500/15 px-2 py-0.5 text-xs font-semibold text-danger-700 dark:text-danger-300">
+              الگوی نادرست (ممنوع)
+            </span>
+            <p className="text-sm font-medium text-foreground">
+              برچسب فارسی با <code dir="ltr">tracking-wider</code> یا <code dir="ltr">font-mono</code>:
+              <span className="ms-2 font-mono tracking-wider text-danger-700 dark:text-danger-300">
+                مقدار واقعی
+              </span>
+            </p>
+            <p className="text-xs text-muted-foreground">
+              فاصله‌گذاری بین حروف در خط فارسی باعث گسستگی حروف می‌شود. همچنین در فیلدهای خالی از{" "}
+              <code dir="ltr">{'dir={value ? "auto" : undefined}'}</code> استفاده کنید.
+            </p>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

@@ -840,7 +840,7 @@ export function DepartmentPage({ slug }: DepartmentPageProps) {
             toolbarRightSlot={
               <div
                 id="container-departmentActivityActions"
-                className="flex flex-wrap items-center justify-end gap-2 [&_button]:min-h-10 sm:[&_button]:min-h-8"
+                className="flex min-w-0 max-w-full flex-wrap items-center justify-start gap-2 sm:justify-end [&_button]:h-auto [&_button]:min-h-10 [&_button]:max-w-full [&_button]:whitespace-normal [&_button]:py-2 [&_button]:text-center [&_button]:leading-snug sm:[&_button]:min-h-8 sm:[&_button]:py-1.5"
               >
                 <Button
                   id="button-exportDepartmentActivityExcel"

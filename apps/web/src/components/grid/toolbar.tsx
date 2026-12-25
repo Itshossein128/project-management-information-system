@@ -61,7 +61,7 @@ export function GridToolbar({
 
         <div
           id={`container-gridToolbarRight-${name}`}
-          className="flex flex-wrap items-center justify-end gap-2"
+          className="flex min-w-0 max-w-full flex-wrap items-center justify-start gap-2 sm:justify-end"
         >
           {onImportClick ? (
             <Button

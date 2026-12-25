@@ -64,24 +64,30 @@ export function SaveAsTemplateModal({
       className="max-w-lg"
     >
       <div className="space-y-4">
-        <div>
-          <Label htmlFor="template-name">{t("wbs.templateName")} *</Label>
+        <div className="space-y-1.5">
+          <Label htmlFor="template-name">
+            {t("wbs.templateName")} <span className="text-destructive">*</span>
+          </Label>
           <Input
             id="template-name"
             value={templateName}
             onChange={(e) => setTemplateName(e.target.value)}
+            dir={templateName ? "auto" : undefined}
             placeholder={t("wbs.templateNamePlaceholder")}
+            className="min-h-11 text-base sm:min-h-10 sm:text-sm"
           />
         </div>
-        <div>
+        <div className="space-y-1.5">
           <Label htmlFor="template-description">{t("wbs.templateDescription")}</Label>
           <Input
             id="template-description"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
+            dir={description ? "auto" : undefined}
+            className="min-h-11 text-base sm:min-h-10 sm:text-sm"
           />
         </div>
-        <div>
+        <div className="space-y-1.5">
           <Label htmlFor="template-type">{t("wbs.templateType")}</Label>
           <Select
             id="template-type"
@@ -94,12 +100,13 @@ export function SaveAsTemplateModal({
             }))}
           />
         </div>
-        <div className="flex justify-end gap-2 pt-2">
-          <Button variant="ghost" onClick={() => onOpenChange(false)}>
+        <div className="flex justify-end gap-2 border-t border-border/60 pt-3">
+          <Button variant="ghost" className="min-h-10 sm:min-h-9" onClick={() => onOpenChange(false)}>
             {t("common.cancel")}
           </Button>
           <Button
             variant="primary"
+            className="min-h-10 sm:min-h-9"
             loading={saveMutation.isPending}
             disabled={!templateName.trim()}
             onClick={() => saveMutation.mutate()}

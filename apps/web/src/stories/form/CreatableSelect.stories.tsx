@@ -43,3 +43,22 @@ export const Interactive: Story = {
     );
   },
 };
+
+export const Mobile375Container: Story = {
+  render: (args) => {
+    const [value, setValue] = useState("rebar-16");
+    return (
+      <div className="mx-auto max-w-[343px] overflow-x-clip rounded-2xl border border-border bg-card p-3.5 pb-64 shadow-xs">
+        <p className="mb-2 text-xs text-muted-foreground">
+          ارتفاع لمسی ۴۴px، فونت ضدزوم <code>text-base sm:text-sm</code> و <code>collisionPadding=12</code> برای نمایش ایمن در موبایل.
+        </p>
+        <CreatableSelect
+          {...args}
+          name="mobileMaterial"
+          value={value}
+          onChange={setValue}
+        />
+      </div>
+    );
+  },
+};
