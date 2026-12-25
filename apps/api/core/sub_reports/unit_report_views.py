@@ -23,6 +23,7 @@ from rest_framework.views import APIView
 
 from common.reporting_units import SpecialtyUnit, is_canonical_unit
 from permissions.project import ActiveMemberPermission, CanReadReportExport, HasProjectPermission, IsProjectMember
+from permissions.report_approval import is_unit_report_self_approval_violation
 from sub_reports.models import (
     DisciplineSubReportActivity,
     DisciplineSubReportConcrete,
@@ -304,7 +305,6 @@ class UnitReportViewSet(viewsets.GenericViewSet):
     def approve(self, request, *args, **kwargs):
         report = svc.approve_unit_report(
             self._report_or_404(), user=request.user, unit=self._unit(),
-            sod_checker=_sod_violation,
             enforce_permission=True,
         )
         return self._detail(report)
@@ -325,10 +325,8 @@ class UnitReportViewSet(viewsets.GenericViewSet):
 
 
 def _sod_violation(report, approver):
-    """Existing stable SoD contract: preparer/submitter may not approve."""
-    if report.created_by_id == approver.id:
-        return _('sod_self_approve')
-    if report.submitted_by_id == approver.id:
+    """Existing stable SoD contract: preparer/submitter may not approve, except project_manager."""
+    if is_unit_report_self_approval_violation(report, approver):
         return _('sod_self_approve')
     return None
 

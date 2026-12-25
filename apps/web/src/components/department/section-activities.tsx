@@ -30,6 +30,7 @@ import {
   useUpdateUnitReportActivity,
 } from "@/app/hooks/queries";
 import { isExecutionLocationAccessDeniedError } from "@/app/lib/executionLocationCatalog";
+import { ApiRequestError } from "@/app/lib/api-client";
 import { useSubmitIdempotencyKey } from "@/app/hooks/useSubmitIdempotencyKey";
 import { useMeasurementUnits } from "@/app/hooks/useMeasurementUnits";
 import { useOnlineStatus } from "@/app/hooks/useOnlineStatus";
@@ -98,13 +99,13 @@ interface ActivityFormState {
   foreman_count: string;
   worker_count: string;
   execution_location_ref: string;
+  location_detail: string;
   parcel: string;
   block: string;
   floor: string;
   zone: string;
   quantity: string;
   unit: string;
-  shift_hours: string;
   notes: string;
 }
 
@@ -117,13 +118,13 @@ const EMPTY_ACTIVITY_FORM: ActivityFormState = {
   foreman_count: "0",
   worker_count: "1",
   execution_location_ref: "",
+  location_detail: "",
   parcel: "",
   block: "",
   floor: "",
   zone: "",
   quantity: "",
   unit: "m3",
-  shift_hours: "8.00",
   notes: "",
 };
 
@@ -140,13 +141,13 @@ const FIELD_CONTROL_IDS: Record<string, string> = {
   foreman_count: "input-unitActivityForemanCount",
   worker_count: "input-unitActivityWorkerCount",
   execution_location_ref: "select-unitActivityExecutionLocation",
+  location_detail: "input-unitActivityLocationDetail",
   parcel: "input-unitActivityParcel",
   block: "input-unitActivityBlock",
   floor: "input-unitActivityFloor",
   zone: "input-unitActivityZone",
   quantity: "input-unitActivityQuantity",
   unit: "select-unitActivityUnit",
-  shift_hours: "input-unitActivityShiftHours",
   notes: "input-unitActivityNotes",
 };
 
@@ -161,7 +162,6 @@ const FIELD_LABEL_KEYS: Record<string, string> = {
   execution_location_ref: "executionLocations.picker.label",
   quantity: "businessDepartment.unitReport.sections.activities.fields.quantity",
   unit: "businessDepartment.unitReport.sections.activities.fields.unit",
-  shift_hours: "businessDepartment.unitReport.sections.activities.fields.shiftHours",
 };
 
 const FIELD_ORDER = [
@@ -173,7 +173,6 @@ const FIELD_ORDER = [
   "worker_count",
   "quantity",
   "unit",
-  "shift_hours",
 ] as const;
 
 /** True when candidate WBS code is the root or a descendant (e.g. 1.2 → 1.2.1). */
@@ -263,19 +262,6 @@ function validateActivityField(
           field: "quantity",
           code: "quantity_must_be_positive",
           message: "مقدار فعالیت اجرایی نمی‌تواند منفی باشد (صفر یا بیشتر مجاز است).",
-        };
-      }
-      return null;
-    }
-    case "shift_hours": {
-      const raw = state.shift_hours.trim();
-      if (!raw) return null;
-      const num = Number(raw);
-      if (!Number.isFinite(num) || num < 0 || num > 24) {
-        return {
-          field: "shift_hours",
-          code: "shift_hours_out_of_range",
-          message: "ساعت شیفت باید بین ۰ تا ۲۴ ساعت باشد.",
         };
       }
       return null;
@@ -557,32 +543,42 @@ export function SectionActivities({
   const [liveAnnouncement, setLiveAnnouncement] = useState("");
   const interactedFieldsRef = useRef<Set<string>>(new Set());
   const announceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const attachmentInput = useRef<HTMLInputElement>(null);
   const [attachmentFile, setAttachmentFile] = useState<File | null>(null);
   const [attachmentRowId, setAttachmentRowId] = useState("");
   const [attachmentMessage, setAttachmentMessage] = useState<string | null>(null);
+  useEffect(() => {
+    if (attachmentRowId && activitiesSectionQuery.data && !rows.some((row) => row.id === attachmentRowId)) {
+      setAttachmentRowId("");
+      setAttachmentFile(null);
+      setAttachmentMessage(null);
+      if (attachmentInput.current) attachmentInput.current.value = "";
+    }
+  }, [attachmentRowId, activitiesSectionQuery.data, rows]);
   const uploadMutation = useMutation({
     mutationFn: async () => {
-      if (!attachmentFile || !attachmentRowId) throw new Error("attachment_selection_required");
+      if (!attachmentFile) throw new Error("attachment_selection_required");
       if (!["image/jpeg", "image/png"].includes(attachmentFile.type)) {
         throw new Error("unsupported_file_format");
       }
       if (attachmentFile.size > 10 * 1024 * 1024) throw new Error("file_too_large");
       return uploadUnitReportAttachment(businessId, unit, report.id, {
         file: attachmentFile,
-        rowId: attachmentRowId,
+        rowId: attachmentRowId || report.id,
+        rowKind: attachmentRowId ? "activity" : "report",
       });
     },
     onSuccess: () => {
       setAttachmentFile(null);
-      setAttachmentRowId("");
-      setAttachmentMessage(t("businessDepartment.unitReport.sections.attachments.saved", "تصویر ثبت شد؛ دریافت فایل به فضای ذخیره‌سازی پیکربندی‌شده وابسته است."));
+      if (attachmentInput.current) attachmentInput.current.value = "";
+      setAttachmentMessage(t("businessDepartment.unitReport.sections.attachments.saved"));
     },
     onError: (err) => {
-      const code = err instanceof Error ? err.message : "upload_failed";
-      const parsed = extractSectionErrors(err);
-      setAttachmentMessage(t(`businessDepartment.unitReport.sections.attachments.errors.${code}`, {
-        defaultValue: parsed.topMessage || code,
-      }));
+      const code = err instanceof ApiRequestError
+        ? (err.status === 503 ? "attachment_storage_unavailable" : err.code)
+        : err instanceof Error ? err.message : undefined;
+      const prefix = "businessDepartment.unitReport.sections.attachments.errors";
+      setAttachmentMessage(t([`${prefix}.${code}`, `${prefix}.upload_failed`]));
     },
   });
 
@@ -795,14 +791,13 @@ export function SectionActivities({
         row.foreman_count != null ? String(row.foreman_count) : "0",
       worker_count: row.worker_count != null ? String(row.worker_count) : "0",
       execution_location_ref: row.execution_location_ref ?? "",
+      location_detail: row.location_detail ?? "",
       parcel: row.parcel ?? "",
       block: row.block ?? "",
       floor: row.floor ?? "",
       zone: row.zone ?? "",
       quantity: row.quantity != null ? String(row.quantity) : "",
       unit: row.unit ?? "",
-      shift_hours:
-        row.shift_hours != null ? String(row.shift_hours) : "8.00",
       notes: row.notes ?? "",
     });
   };
@@ -921,6 +916,7 @@ export function SectionActivities({
       ...(isBuildingsUnit
         ? {
             execution_location_ref: normalizedLocationRef,
+            location_detail: form.location_detail.trim(),
           }
         : {}),
       parcel: selectedLocationForSubmit
@@ -937,8 +933,6 @@ export function SectionActivities({
         : form.zone.trim() || null,
       quantity: form.quantity.trim() !== "" ? form.quantity.trim() : null,
       unit: form.unit.trim() || null,
-      shift_hours:
-        form.shift_hours.trim() !== "" ? form.shift_hours.trim() : null,
       notes: form.notes.trim(),
     };
 
@@ -1551,8 +1545,8 @@ export function SectionActivities({
                   </div>
                 </div>
 
-                {/* Quantities, Unit, Progress %, Shift Hours */}
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-4 lg:col-span-7">
+                {/* Quantity and measurement unit */}
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:col-span-7">
                   {/* Completed Quantity */}
                   <div id="container-unitActivityQuantity">
                     <Field
@@ -1627,39 +1621,6 @@ export function SectionActivities({
                     {renderFieldErrorChip("unit")}
                   </div>
 
-                  {/* Shift Hours */}
-                  <div id="container-unitActivityShiftHours">
-                    <Field
-                      name="unitActivityShiftHours"
-                      label={t(
-                        "businessDepartment.unitReport.sections.activities.fields.shiftHours",
-                        "ساعت شیفت",
-                      )}
-                      htmlFor="input-unitActivityShiftHours"
-                    >
-                      {() => (
-                        <Input
-                          id="input-unitActivityShiftHours"
-                          name="unitActivityShiftHours"
-                          type="number"
-                          inputMode="decimal"
-                          min={0}
-                          max={24}
-                          step="0.25"
-                          className={numericInputClass}
-                          value={form.shift_hours}
-                          onChange={(e) =>
-                            setFieldValue("shift_hours", e.target.value)
-                          }
-                          onBlur={() => handleFieldBlur("shift_hours")}
-                          aria-invalid={hasFieldError("shift_hours")}
-                          aria-describedby={fieldErrorId("shift_hours")}
-                          placeholder="8.00"
-                        />
-                      )}
-                    </Field>
-                    {renderFieldErrorChip("shift_hours")}
-                  </div>
                 </div>
               </div>
 
@@ -1729,6 +1690,24 @@ export function SectionActivities({
 
                   return (
                     <div className="space-y-4">
+                      <Field
+                        name="unitActivityLocationDetail"
+                        label={t("businessDepartment.unitReport.sections.activities.fields.locationDetail")}
+                        helpText={t("businessDepartment.unitReport.sections.activities.fields.locationHelp")}
+                        htmlFor="input-unitActivityLocationDetail"
+                      >
+                        <Input
+                          id="input-unitActivityLocationDetail"
+                          dir="auto"
+                          maxLength={120}
+                          placeholder={t("businessDepartment.unitReport.sections.activities.fields.locationExample")}
+                          value={form.location_detail}
+                          onChange={(e) => setFieldValue("location_detail", e.target.value)}
+                          aria-invalid={hasFieldError("location_detail")}
+                          aria-describedby={fieldErrorId("location_detail") ?? "text-unitActivityLocationDetailInputHelper"}
+                        />
+                      </Field>
+                      {renderFieldErrorChip("location_detail")}
                       <div id="container-unitActivityExecutionLocation">
                         <Field
                           name="unitActivityExecutionLocation"
@@ -1749,6 +1728,7 @@ export function SectionActivities({
                               fromCache={executionLocationsFromCache}
                               cacheUnavailable={executionLocationsCacheUnavailable}
                               canManageLocations={canManageExecutionLocations}
+                              onReturnFromManagement={executionLocationsQuery.refetch}
                               ariaInvalid={hasFieldError("execution_location_ref")}
                               ariaDescribedBy={fieldErrorId("execution_location_ref")}
                               selectedFallback={
@@ -1834,18 +1814,6 @@ export function SectionActivities({
                             <span className="rounded bg-background px-2 py-0.5 border border-border/60">
                               {t("businessDepartment.unitReport.sections.activities.fields.location")}:{" "}
                               <strong className="text-foreground">{selectedLoc.spatial_breakdown.zone}</strong>
-                            </span>
-                          ) : null}
-                          {selectedLoc.grid_axis ? (
-                            <span className="rounded bg-background px-2 py-0.5 border border-border/60">
-                              {t("executionLocations.fields.gridAxis", "آکس")}:{" "}
-                              <strong className="text-foreground">{selectedLoc.grid_axis}</strong>
-                            </span>
-                          ) : null}
-                          {selectedLoc.elevation ? (
-                            <span className="rounded bg-background px-2 py-0.5 border border-border/60">
-                              {t("executionLocations.fields.elevation", "تراز")}:{" "}
-                              <strong dir="ltr" className="font-mono text-foreground">{selectedLoc.elevation}</strong>
                             </span>
                           ) : null}
                         </div>
@@ -2312,7 +2280,7 @@ export function SectionActivities({
                           String(row.execution_location_ref),
                         )
                       : undefined;
-                  const locationJoined =
+                  const locationPath =
                     isBuildingsUnit && row.execution_location_ref
                       ? row.execution_location_path ||
                         cachedLocForRow?.full_path ||
@@ -2322,6 +2290,7 @@ export function SectionActivities({
                       : [row.block, row.floor, row.zone]
                           .filter(Boolean)
                           .join(" / ");
+                  const locationJoined = [locationPath, row.location_detail].filter(Boolean).join(" — ");
                   const isEditingThisRow = editingRowId === row.id;
 
                   return (
@@ -2429,7 +2398,7 @@ export function SectionActivities({
                         dir="auto"
                       >
                         <span
-                          className="block max-w-[180px] truncate"
+                          className="block min-w-32 max-w-64 whitespace-normal break-words"
                           title={locationJoined || undefined}
                         >
                           {locationJoined || "—"}
@@ -2580,36 +2549,48 @@ export function SectionActivities({
           </table>
         </div>
       </div>
-      {canEdit && rows.length > 0 ? (
+      {canEdit ? (
         <form
           className="grid gap-3 rounded-lg border border-border/60 bg-muted/15 p-3 sm:grid-cols-3"
           onSubmit={(event) => { event.preventDefault(); uploadMutation.mutate(); }}
           data-testid="unit-activity-attachment-form"
         >
-          <Field label={t("businessDepartment.unitReport.sections.attachments.activity", "فعالیت") }>
+          <Field htmlFor="unit-photo-target" label={t("businessDepartment.unitReport.sections.attachments.activity")}>
             <select
               className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+              id="unit-photo-target"
+              disabled={uploadMutation.isPending}
               value={attachmentRowId}
-              onChange={(event) => setAttachmentRowId(event.target.value)}
-              required
+              onChange={(event) => {
+                setAttachmentMessage(null);
+                setAttachmentRowId(event.target.value);
+              }}
             >
-              <option value="">{t("businessDepartment.unitReport.sections.attachments.selectActivity", "انتخاب فعالیت")}</option>
-              {rows.map((row) => <option key={row.id} value={row.id}>{row.activity_description}</option>)}
+              <option value="">{t("businessDepartment.unitReport.sections.attachments.report")}</option>
+              {rows.filter((row) => UUID_REGEX.test(row.id)).map((row) => (
+                <option key={row.id} value={row.id}>{row.row_number} — {row.activity_description || row.activity_name}</option>
+              ))}
             </select>
           </Field>
-          <Field label={t("businessDepartment.unitReport.sections.attachments.label")}>
+          <Field htmlFor="unit-photo-file" label={t("businessDepartment.unitReport.sections.attachments.label")}>
             <Input
+              id="unit-photo-file"
+              ref={attachmentInput}
+              disabled={uploadMutation.isPending}
               type="file"
               accept="image/jpeg,image/png"
-              onChange={(event) => setAttachmentFile(event.target.files?.[0] ?? null)}
+              onChange={(event) => {
+                setAttachmentMessage(null);
+                setAttachmentFile(event.target.files?.[0] ?? null);
+              }}
               required
             />
           </Field>
           <div className="flex flex-col justify-end gap-1">
-            <Button type="submit" disabled={uploadMutation.isPending}>
+            <Button type="submit" disabled={uploadMutation.isPending || !isOnline || !attachmentFile}>
               {t("businessDepartment.unitReport.sections.attachments.upload", "بارگذاری تصویر")}
             </Button>
-            <span className="text-xs text-muted-foreground">{t("businessDepartment.unitReport.sections.attachments.hint")}</span>
+            <span className="text-xs text-muted-foreground">{t(isOnline ? "businessDepartment.unitReport.sections.attachments.hint" : "businessDepartment.unitReport.sections.attachments.offline")}</span>
           </div>
           {attachmentMessage ? <p className="text-xs sm:col-span-3" role="status">{attachmentMessage}</p> : null}
         </form>

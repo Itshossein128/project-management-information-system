@@ -79,8 +79,6 @@ class ExecutionLocationViewSet(ProjectScopedViewSet):
                     [
                         node.name or '',
                         node.code or '',
-                        node.grid_axis or '',
-                        node.elevation or '',
                         meta.full_path or '',
                         meta.full_code_path or '',
                     ]

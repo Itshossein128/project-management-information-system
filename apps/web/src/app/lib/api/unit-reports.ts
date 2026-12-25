@@ -338,6 +338,7 @@ export function downloadUnitReportExcel(projectId: string, unit: CanonicalUnit, 
 // ---------------------------------------------------------------------------
 
 export interface UnitReportActivityRow {
+  location_detail?: string;
   id: string;
   row_number: number;
   shift: string;
@@ -374,6 +375,7 @@ export interface UnitReportActivityRow {
 }
 
 export interface UnitReportActivityPayload {
+  location_detail?: string;
   row_number?: number;
   shift: string;
   foreman_count?: number | null;
@@ -867,7 +869,8 @@ export function uploadUnitReportAttachment(
   projectId: string,
   unit: CanonicalUnit,
   reportId: string,
-  { file, rowId, captureDate, workFront }: {
+  { file, rowId, rowKind = "activity", captureDate, workFront }: {
+    rowKind?: "activity" | "report";
     file: File;
     rowId: string;
     captureDate?: string;
@@ -876,6 +879,7 @@ export function uploadUnitReportAttachment(
 ): Promise<UnitReportAttachment> {
   const data = new FormData();
   data.append("file", file);
+  data.append("row_kind", rowKind);
   data.append("row_id", rowId);
   data.append("declared_content_type", file.type);
   if (captureDate) data.append("capture_date", captureDate);

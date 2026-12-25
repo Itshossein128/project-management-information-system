@@ -199,7 +199,13 @@ def test_official_activity_log_excludes_noncurrent_approved_version(project, use
 
 
 @pytest.mark.django_db
-def test_submitter_cannot_approve_own_report(auth_client, project, user):
+def test_non_manager_submitter_cannot_approve_own_report(auth_client, project, user):
+    # Keep approval permission, but remove the manager role in this project.
+    member = ProjectMember.objects.get(project=project, user=user)
+    role = Role.objects.create(role_name='b02-report-approver')
+    for permission in ('view_reports', 'approve_reports'):
+        RolePermission.objects.create(role=role, permission_codename=permission)
+    member.member_roles.update(role=role)
     report = DailyReport.objects.create(
         project=project, report_date=date(2025, 1, 11), status=ReportStatus.SUBMITTED,
         submitted_by=user, submitted_at=timezone.now(), created_by=user, updated_by=user,

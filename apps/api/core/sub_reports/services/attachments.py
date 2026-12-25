@@ -69,9 +69,25 @@ def attach_report_image(
         )
     if len(content) > MAX_BYTES:
         _reject(FILE_TOO_LARGE, 'file_too_large')
-    declared = (declared_content_type or '').lower()
+    declared = (declared_content_type or '').split(';')[0].strip().lower()
     if declared not in _IMAGE_FORMATS:
         _reject(UNSUPPORTED_FILE_FORMAT, 'unsupported_file_format')
+    if isinstance(capture_date, str):
+        capture_date_text = capture_date.strip()
+        if not capture_date_text:
+            capture_date = None
+        else:
+            from common.jalali import parse_date_optional
+
+            try:
+                capture_date = parse_date_optional(capture_date_text)
+            except (ValueError, OverflowError) as exc:
+                raise SectionContractError(field_errors=[{
+                    'row': 0,
+                    'field': 'capture_date',
+                    'code': 'invalid_capture_date',
+                    'message': 'تاریخ ثبت تصویر نامعتبر است',
+                }]) from exc
 
     if row_kind == 'activity':
         from django.core.exceptions import ValidationError

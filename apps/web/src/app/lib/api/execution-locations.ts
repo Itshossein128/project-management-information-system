@@ -5,6 +5,7 @@ export type ExecutionLocationType =
   | "phase"
   | "block"
   | "floor"
+  | "unit"
   | "zone"
   | "space"
   | "outdoor";
@@ -14,6 +15,7 @@ export const EXECUTION_LOCATION_TYPES: readonly ExecutionLocationType[] = [
   "phase",
   "block",
   "floor",
+  "unit",
   "zone",
   "space",
   "outdoor",
@@ -26,7 +28,8 @@ export const SUGGESTED_CHILD_LOCATION_TYPE: Record<
   parcel: "block",
   phase: "block",
   block: "floor",
-  floor: "zone",
+  floor: "unit",
+  unit: "space",
   zone: "space",
   space: "space",
   outdoor: "zone",
@@ -69,7 +72,7 @@ export interface ExecutionLocationListResponse {
 
 export interface ExecutionLocationPayload {
   parent?: string | null;
-  code: string;
+  code?: string;
   name: string;
   location_type: ExecutionLocationType;
   grid_axis?: string;
