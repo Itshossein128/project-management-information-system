@@ -14,7 +14,7 @@ def test_nested_export_redacts_wage_without_view_wage(project, user, monkeypatch
         'summary': {'title': 'Month', 'wage': 1500000, 'daily_rate': 500},
         'rows': [
             {'name': 'Crew A', 'wage': 900, 'email': 'a@example.com'},
-            {'name': 'Crew B', 'contact_phone': '+98912'},
+            {'name': 'Crew B', 'contact_phone': '+98912', 'identity_number': '1234567891'},
         ],
     }
 
@@ -42,6 +42,7 @@ def test_nested_export_redacts_wage_without_view_wage(project, user, monkeypatch
     assert data['rows'][0]['name'] == 'Crew A'
     assert data['rows'][0]['email'] is None
     assert data['rows'][1]['contact_phone'] is None
+    assert data['rows'][1]['identity_number'] is None
 
 
 @pytest.mark.django_db

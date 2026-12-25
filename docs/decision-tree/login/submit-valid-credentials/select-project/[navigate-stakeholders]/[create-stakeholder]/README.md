@@ -3,42 +3,42 @@
 ## Context & Screen
 
 - **Route**: `/projects/:projectId/stakeholders`
-- **Component**: `ProjectStakeholdersPage`
-- **Initial State**: Continue from Stakeholders. This node describes the state reached by the action below.
+- **Component**: `ProjectStakeholdersPage` → `StakeholdersContent`
+- **Initial State**: The Add stakeholder form is visible.
 
 ## Action Taken
 
-- **Trigger**: Enter stakeholder form and click Add.
-- **Inputs**: Stakeholder name/type/contact and displayed values.
+- **Trigger**: Enter a name and choose Add.
+- **Inputs**: Name, organization, entity type, identity number, role, status, influence, interest, email, phone and relationship owner. Both entity type and ID can be left blank.
 
 ## Authorization & Permissions
 
-- **Required Permissions**: edit_project
-- **Required Roles / Groups**: Project roles and member overrides determine codenames; see the permission catalog.
-- **Protection notation**: Special permission/role gate; directory uses brackets.
+- **Required Permissions**: Active project membership and `edit_project`. Opening the page also requires `view_project`.
+- **Required Roles / Groups**: No fixed group. Effective project permissions come from roles and member overrides.
 
 ## Desired Result
 
-- **API Call**: POST createStakeholder.
-- **State Change**: Stakeholder table refreshes.
-- **Navigation**: `/projects/:projectId/stakeholders`
-- **UI Feedback**: Accepted requests update the described state. Rejected requests follow the component’s error handler; explicit error feedback exists only where the component renders it.
+- **API Call**: POST `/api/v1/projects/:projectId/stakeholders/`.
+- **State Change**: On 201, reset the form and create a separate record. Refresh the stakeholder list, contractor choices and influence/interest matrix.
+- **Navigation**: Stay on `/projects/:projectId/stakeholders`.
+- **UI Feedback**: A success message appears. A permitted editor may also see a dismissible notice listing deleted matches.
 
 ## Outcomes & Guards
 
-Use only the controls available for the current record status. Required form fields and server validation can prevent the success outcome.
-
-A pending request uses the component’s busy/disabled state where implemented. Validation, permission or network failure follows its error handler; do not infer rollback or idempotency for a sequence of requests. Correct the input or access issue before retrying. Cancel/close on an unsent form makes no API write; closing after submission does not undo a request.
+A non-empty identity number requires an entity type. A person needs a valid 10-digit national ID and an organization needs a valid 11-digit ID. A 400 keeps the form available for correction. Persian and Arabic digits, spaces and hyphens are normalized for comparison. A deleted match never blocks creation or triggers an automatic restore. The history notice contains no phone, email or identity number.
 
 ## Subsequent Decisions
 
-Continue / return links (the same state is documented once):
-
-- [Stakeholders](../README.md)
-- [Retry this action after correcting the failure](README.md)
+- [Review a possible duplicate](../duplicate-warning/README.md)
+- [Resolve a blocked identity](../duplicate-identity/README.md)
+- [Restore a record listed in the deleted-history notice](../%5Brestore-deleted-stakeholder%5D/README.md)
+- [Correct and resubmit](README.md)
+- [Return to the stakeholder list](../README.md)
 
 ## Source Evidence
 
 - [apps/web/src/app/routes/project-stakeholders.tsx](../../../../../../../apps/web/src/app/routes/project-stakeholders.tsx)
-- [apps/api/core/projects/stakeholder_views.py](../../../../../../../apps/api/core/projects/stakeholder_views.py)
 - [apps/web/src/app/lib/api/central-data.ts](../../../../../../../apps/web/src/app/lib/api/central-data.ts)
+- [apps/api/core/projects/stakeholder_views.py](../../../../../../../apps/api/core/projects/stakeholder_views.py)
+- [apps/api/core/projects/services/stakeholder_identity.py](../../../../../../../apps/api/core/projects/services/stakeholder_identity.py)
+- [apps/api/core/common/viewsets.py](../../../../../../../apps/api/core/common/viewsets.py)

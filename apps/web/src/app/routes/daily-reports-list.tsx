@@ -79,15 +79,15 @@ function StatCard({
   iconBg: string;
 }) {
   return (
-    <div className='flex items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm'>
-      <div>
-        <p className='text-xs font-medium text-muted-foreground'>{label}</p>
-        <p className={`mt-1.5 text-2xl font-bold tracking-tight ${tone}`}>
+    <div className='flex items-center justify-between gap-2.5 rounded-2xl border border-border bg-card p-3 shadow-sm sm:gap-3 sm:p-4'>
+      <div className='min-w-0'>
+        <p className='truncate text-xs font-medium text-muted-foreground'>{label}</p>
+        <p className={`mt-1 text-xl font-bold tracking-tight sm:mt-1.5 sm:text-2xl ${tone}`}>
           {value.toLocaleString("fa-IR")}
         </p>
       </div>
-      <span className={`flex size-10 shrink-0 items-center justify-center rounded-xl border ${iconBg}`} aria-hidden="true">
-        <Icon className='size-5' />
+      <span className={`flex size-9 shrink-0 items-center justify-center rounded-xl border sm:size-10 ${iconBg}`} aria-hidden="true">
+        <Icon className='size-4 sm:size-5' />
       </span>
     </div>
   );
@@ -205,6 +205,15 @@ export default function DailyReportsListPage() {
   const [syncing, setSyncing] = useState(false);
   const [downloadingRange, setDownloadingRange] = useState(false);
   const [dateErrors, setDateErrors] = useState({ date_from: false, date_to: false });
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const activeFilterCount = [
+    filters.date_from,
+    filters.date_to,
+    filters.status,
+    filters.discipline,
+    filters.contractor,
+    filters.block,
+  ].filter(Boolean).length;
 
   const commitDate = (field: "date_from" | "date_to", date: string | null) => {
     setDateErrors((previous) => ({ ...previous, [field]: date === null }));
@@ -421,7 +430,7 @@ export default function DailyReportsListPage() {
         </div>
       ) : null}
 
-      <div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-4' data-tour='dr-list-stats'>
+      <div className='grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4' data-tour='dr-list-stats'>
         <StatCard
           label='کل گزارش‌ها'
           value={stats.total}
@@ -453,17 +462,35 @@ export default function DailyReportsListPage() {
       </div>
 
       {/* Unified Filter & Open-By-Date Card */}
-      <div className='space-y-4 rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5' data-tour='dr-list-filters'>
-        <div className='flex flex-wrap items-center justify-between gap-3 border-b border-border/70 pb-3'>
-          <div className='flex items-center gap-2 text-sm font-semibold'>
-            <Filter className='size-4 text-muted-foreground' aria-hidden='true' />
-            <span>فیلترها و باز کردن سریع گزارش روز</span>
+      <div className='space-y-3.5 rounded-2xl border border-border bg-card p-3.5 shadow-sm sm:space-y-4 sm:p-5' data-tour='dr-list-filters'>
+        <div className='flex flex-col gap-3 border-b border-border/70 pb-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between'>
+          <div className='flex items-center justify-between gap-2'>
+            <div className='flex items-center gap-2 text-sm font-semibold'>
+              <Filter className='size-4 text-muted-foreground' aria-hidden='true' />
+              <span>فیلترها و باز کردن سریع گزارش روز</span>
+            </div>
+            <Button
+              type='button'
+              variant='secondary'
+              size='sm'
+              aria-expanded={mobileFiltersOpen}
+              onClick={() => setMobileFiltersOpen((v) => !v)}
+              className='min-h-9 gap-1.5 rounded-xl border border-border px-3 text-xs md:hidden'
+            >
+              <Filter className='size-3.5' aria-hidden='true' />
+              <span>{mobileFiltersOpen ? "بستن فیلترها" : "فیلترها"}</span>
+              {activeFilterCount > 0 ? (
+                <span className='rounded-full bg-primary/15 px-1.5 py-0.5 text-[11px] font-semibold text-primary tabular-nums'>
+                  {activeFilterCount.toLocaleString("fa-IR")}
+                </span>
+              ) : null}
+            </Button>
           </div>
-          <div className='flex flex-wrap items-center gap-2' data-tour='dr-list-open-date'>
-            <div className='w-48'>
+          <div className='flex items-center gap-2' data-tour='dr-list-open-date'>
+            <div className='min-w-0 flex-1 sm:w-48 sm:flex-none'>
               <JalaliDatePicker
                 name='open_date'
-                className='h-9 rounded-lg bg-background text-sm'
+                className='h-10 rounded-lg bg-background text-base sm:h-9 sm:text-sm'
                 placeholder={t("dailyReports.summary.openByDate", "نمایش گزارش روز")}
                 value={openDate}
                 onChange={(iso) => setOpenDate(iso || "")}
@@ -472,7 +499,7 @@ export default function DailyReportsListPage() {
             <Button
               variant='primary'
               size='sm'
-              className='h-9 gap-1.5'
+              className='h-10 shrink-0 gap-1.5 px-4 sm:h-9 sm:px-3'
               data-testid='daily-report-open-by-date'
               disabled={!openDate || openingDate}
               onClick={async () => {
@@ -499,7 +526,7 @@ export default function DailyReportsListPage() {
           </div>
         </div>
 
-        <div className='grid gap-3 sm:grid-cols-2 lg:grid-cols-6'>
+        <div className={`${mobileFiltersOpen ? "grid" : "hidden md:grid"} gap-3 sm:grid-cols-2 lg:grid-cols-6`}>
           <ReportDateFilter
             name='date_from'
             label={t("dailyReports.referenceHeader.dateFrom")}
@@ -576,8 +603,24 @@ export default function DailyReportsListPage() {
           )}
         />
       ) : (
-        <div className='overflow-x-auto rounded-2xl border border-border/80 bg-card shadow-sm' data-tour='dr-list-table'>
-          <table className='w-full min-w-[760px] text-sm'>
+        <div className='mobile-card-table-shell' data-tour='dr-list-table'>
+        <div className='mobile-card-table-region rounded-2xl border border-border/80 bg-card shadow-sm'>
+          <table
+            style={
+              {
+                "--col-label-1": '"تاریخ"',
+                "--col-label-2": '"روز"',
+                "--col-label-3": '"وضعیت کارگاه"',
+                "--col-label-4": '"جوی"',
+                "--col-label-5": '"فعالیت"',
+                "--col-label-6": '"نفرات"',
+                "--col-label-7": '"تهیه‌کننده"',
+                "--col-label-8": '"وضعیت"',
+                "--col-label-9": '"عملیات"',
+              } as React.CSSProperties
+            }
+            className='w-full min-w-[760px] text-sm'
+          >
             <thead>
               <tr className='bg-muted/50 text-muted-foreground'>
                 <th className='px-3 py-2 text-right font-medium'>تاریخ</th>
@@ -604,7 +647,12 @@ export default function DailyReportsListPage() {
                     data-testid={`daily-report-row-${r.report_id}`}
                   >
                     <td className='px-3.5 py-2.5 font-semibold tabular-nums text-foreground'>
-                      {formatDisplayDate(r.report_date)}
+                      <Link
+                        to={`${base}/${r.report_id}/view`}
+                        className='hover:text-primary hover:underline'
+                      >
+                        {formatDisplayDate(r.report_date)}
+                      </Link>
                     </td>
                     <td className='px-3.5 py-2.5 text-muted-foreground'>{r.day_of_week}</td>
                     <td className='px-3.5 py-2.5'>
@@ -636,14 +684,15 @@ export default function DailyReportsListPage() {
                       />
                     </td>
                     <td className='px-3.5 py-2.5'>
-                      <div className='flex items-center justify-center gap-1'>
+                      <div className='flex items-center justify-center gap-1.5'>
                         <Link
                           to={`${base}/${r.report_id}/view`}
                           title='مشاهده'
                           aria-label='مشاهده'
-                          className='rounded p-1 text-muted-foreground hover:bg-muted'
+                          className='inline-flex min-h-10 min-w-10 items-center justify-center gap-1 rounded-lg border border-border/70 bg-background px-2.5 text-xs font-medium text-foreground hover:bg-muted md:min-h-8 md:min-w-8 md:border-0 md:bg-transparent md:px-1.5 md:text-muted-foreground'
                         >
                           <Eye className='size-4' />
+                          <span className='md:hidden'>مشاهده</span>
                         </Link>
                         {canEdit && canEditRow ? (
                           <Link
@@ -651,16 +700,17 @@ export default function DailyReportsListPage() {
                             title='ویرایش'
                             aria-label='ویرایش'
                             data-testid={`daily-report-edit-${r.report_id}`}
-                            className='rounded p-1 text-info-600 hover:bg-muted'
+                            className='inline-flex min-h-10 min-w-10 items-center justify-center gap-1 rounded-lg border border-info-500/30 bg-info-500/10 px-2.5 text-xs font-medium text-info-700 hover:bg-info-500/20 dark:text-info-300 md:min-h-8 md:min-w-8 md:border-0 md:bg-transparent md:px-1.5 md:text-info-600'
                           >
                             <Pencil className='size-4' />
+                            <span className='md:hidden'>ویرایش</span>
                           </Link>
                         ) : null}
                         <Link
                           to={`${base}/${r.report_id}/view`}
                           title='خروجی PDF'
                           aria-label='خروجی PDF'
-                          className='rounded p-1 text-muted-foreground hover:bg-muted'
+                          className='inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg border border-border/70 bg-background p-2 text-muted-foreground hover:bg-muted md:min-h-8 md:min-w-8 md:border-0 md:bg-transparent md:p-1.5'
                         >
                           <FileText className='size-4' />
                         </Link>
@@ -673,7 +723,7 @@ export default function DailyReportsListPage() {
                               if (confirm("این گزارش حذف شود؟"))
                                 removeMutation.mutate(r.report_id);
                             }}
-                            className='rounded p-1 text-danger-600 hover:bg-muted'
+                            className='inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg border border-danger-500/30 bg-danger-500/10 p-2 text-danger-600 hover:bg-danger-500/20 md:min-h-8 md:min-w-8 md:border-0 md:bg-transparent md:p-1.5'
                           >
                             <Trash2 className='size-4' />
                           </button>
@@ -685,6 +735,7 @@ export default function DailyReportsListPage() {
               })}
             </tbody>
           </table>
+        </div>
         </div>
       )}
 

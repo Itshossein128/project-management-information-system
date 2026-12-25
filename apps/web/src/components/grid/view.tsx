@@ -253,10 +253,27 @@ export function DataTable<TData>({
       ) : null}
       <div
         id={`container-dataTableScroll-${name}`}
-        className="overflow-x-auto overscroll-x-contain"
+        className="mobile-card-table-shell"
       >
+        {table.getRowModel().rows.length === 0 ? (
+          <div
+            id={`row-empty-${name}`}
+            className="px-4 py-10 text-center text-sm text-muted-foreground"
+          >
+            <span id={`text-emptyState-${name}`}>{emptyMessage}</span>
+          </div>
+        ) : (
+        <div className="mobile-card-table-region overscroll-x-contain">
         <table
           id={`grid-${name}`}
+          style={
+            Object.fromEntries(
+              table.getVisibleLeafColumns().map((col, idx) => [
+                `--col-label-${idx + 1}`,
+                `"${typeof col.columnDef.header === "string" ? col.columnDef.header.replace(/"/g, '\\"') : ""}"`,
+              ]),
+            ) as React.CSSProperties
+          }
           className="w-full min-w-[540px] border-collapse text-sm"
         >
           <thead>
@@ -279,7 +296,7 @@ export function DataTable<TData>({
                             ? "none"
                             : undefined
                     }
-                    className="whitespace-nowrap px-3 py-2 text-start text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:px-4 sm:py-3"
+                    className="whitespace-nowrap px-3 py-2 text-start text-xs font-semibold text-muted-foreground sm:px-4 sm:py-3"
                   >
                     {header.isPlaceholder ? null : header.column.getCanSort() ? (
                       <button
@@ -317,40 +334,30 @@ export function DataTable<TData>({
             ))}
           </thead>
           <tbody>
-            {table.getRowModel().rows.length === 0 ? (
-              <tr id={`row-empty-${name}`}>
-                <td
-                  id={`text-emptyState-${name}`}
-                  colSpan={withSelectionColumns.length}
-                  className="px-4 py-10 text-center text-muted-foreground"
-                >
-                  {emptyMessage}
-                </td>
+            {table.getRowModel().rows.map((row, index) => (
+              <tr
+                key={row.id}
+                id={`row-data-${name}-${index}`}
+                className="border-border/60 border-b transition-colors duration-150 last:border-b-0 hover:bg-brand-50/60 dark:hover:bg-brand-950/30"
+              >
+                {row.getVisibleCells().map((cell) => (
+                  <td
+                    key={cell.id}
+                    id={`cell-${name}-${cell.column.id}-${index}`}
+                    className="px-3 py-2 align-middle text-foreground sm:px-4 sm:py-3"
+                  >
+                    {flexRender(
+                      cell.column.columnDef.cell,
+                      cell.getContext(),
+                    )}
+                  </td>
+                ))}
               </tr>
-            ) : (
-              table.getRowModel().rows.map((row, index) => (
-                <tr
-                  key={row.id}
-                  id={`row-data-${name}-${index}`}
-                  className="border-border/60 border-b transition-colors duration-150 last:border-b-0 hover:bg-brand-50/60 dark:hover:bg-brand-950/30"
-                >
-                  {row.getVisibleCells().map((cell) => (
-                    <td
-                      key={cell.id}
-                      id={`cell-${name}-${cell.column.id}-${index}`}
-                      className="px-3 py-2 align-middle text-foreground sm:px-4 sm:py-3"
-                    >
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext(),
-                      )}
-                    </td>
-                  ))}
-                </tr>
-              ))
-            )}
+            ))}
           </tbody>
         </table>
+        </div>
+        )}
       </div>
       {showPaginationFooter ? (
         <GridPagination

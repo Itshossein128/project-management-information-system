@@ -118,12 +118,12 @@ export function ApprovalStatusBar({
 
   return (
     <div className="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm" data-testid="approval-status-bar">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 bg-muted/20 px-5 py-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <ol className="flex flex-wrap items-center gap-2 text-xs font-medium">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 bg-muted/20 px-3.5 py-3 sm:px-5">
+        <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-3">
+          <ol className="scrollbar-none flex max-w-full items-center gap-1.5 overflow-x-auto text-xs font-medium sm:flex-wrap sm:gap-2">
             {workflowSteps.map((step, idx) => (
-              <li key={step.key} className="flex items-center gap-2">
-                {idx > 0 ? <span className="h-px w-4 bg-border" aria-hidden="true" /> : null}
+              <li key={step.key} className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+                {idx > 0 ? <span className="hidden h-px w-4 bg-border sm:block" aria-hidden="true" /> : null}
                 <span
                   className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 ${
                     step.isRejected
@@ -164,7 +164,7 @@ export function ApprovalStatusBar({
             </span>
           ) : null}
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 [&_button]:min-h-10 sm:[&_button]:min-h-8">
           {canEdit && !locked && report.is_current !== false && (status === "draft" || status === "rejected") ? (
             <Button
               type="button"
@@ -419,7 +419,7 @@ export function ApprovalStatusBar({
                     key={v.report_id}
                     className="flex flex-wrap items-center justify-between gap-2 rounded border border-border/60 bg-card p-2"
                   >
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2 [&_button]:min-h-10 sm:[&_button]:min-h-8">
                       <span className="font-medium">
                         {t("dailyReports.version", { number: v.version_number })}
                       </span>

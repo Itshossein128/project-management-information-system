@@ -243,7 +243,18 @@ export function createCommitmentFromRequisition(
   );
 }
 
+export type StakeholderEntityType = "" | "person" | "organization";
+
+export interface DeletedStakeholderHistoryNotice {
+  has_deleted_history: true;
+  count: number;
+  records: Array<{ id: string; name: string; role: string; deleted_at: string | null }>;
+}
+
 export interface StakeholderRow {
+  entity_type: StakeholderEntityType;
+  identity_number: string | null;
+  deleted_history_notice?: DeletedStakeholderHistoryNotice | null;
   id: string;
   name: string;
   organization_name: string;
@@ -300,9 +311,19 @@ export function fetchStakeholderMatrix(projectId: string) {
   );
 }
 
+export function deleteStakeholder(projectId: string, id: string) {
+  return apiJson<void>(`${projectBase(projectId)}/stakeholders/${id}/`, { method: "DELETE" });
+}
+
+export function restoreStakeholder(projectId: string, id: string) {
+  return apiJson<StakeholderRow>(`${projectBase(projectId)}/stakeholders/${id}/restore/`, { method: "POST" });
+}
+
+type StakeholderWrite = Record<string, unknown> & { confirm_duplicate?: boolean };
+
 export function createStakeholder(
   projectId: string,
-  body: Record<string, unknown>,
+  body: StakeholderWrite,
 ) {
   return apiJson<StakeholderRow>(`${projectBase(projectId)}/stakeholders/`, {
     method: "POST",
@@ -313,7 +334,7 @@ export function createStakeholder(
 export function updateStakeholder(
   projectId: string,
   stakeholderId: string,
-  body: Record<string, unknown>,
+  body: StakeholderWrite,
 ) {
   return apiJson<StakeholderRow>(
     `${projectBase(projectId)}/stakeholders/${stakeholderId}/`,

@@ -747,15 +747,29 @@ export function SectionMaterials({
           {t("businessDepartment.unitReport.sections.materials.empty")}
         </p>
       ) : (
+        <div className="mobile-card-table-shell">
         <div
           tabIndex={0}
           role="region"
           aria-labelledby="text-unitMaterialsTitle"
-          className="overflow-x-auto rounded-md border border-border"
+          className="mobile-card-table-region rounded-md border border-border"
         >
           <table
             id="table-unitReportMaterials"
             data-testid="unit-materials-table"
+            style={
+              {
+                "--col-label-1": `"${t("businessDepartment.unitReport.sections.materials.fields.transactionType")}"`,
+                "--col-label-2": `"${t("businessDepartment.unitReport.sections.materials.fields.materialDescription")}"`,
+                "--col-label-3": `"${t("businessDepartment.unitReport.sections.materials.fields.quantity")}"`,
+                "--col-label-4": `"${t("businessDepartment.unitReport.sections.materials.fields.unit")}"`,
+                "--col-label-5": `"${t("businessDepartment.unitReport.sections.materials.fields.supplier")}"`,
+                "--col-label-6": `"${t("businessDepartment.unitReport.sections.materials.fields.warehouseDocumentReference")}"`,
+                "--col-label-7": `"${t("businessDepartment.unitReport.sections.materials.fields.consumptionLocation")}"`,
+                "--col-label-8": `"${t("businessDepartment.unitReport.sections.materials.fields.receiptEvidence")}"`,
+                "--col-label-9": `"${t("common.actions")}"`,
+              } as React.CSSProperties
+            }
             className="w-full min-w-[840px] border-separate border-spacing-0 text-start text-xs"
           >
             <caption className="sr-only">
@@ -933,10 +947,11 @@ export function SectionMaterials({
                             type="button"
                             size="sm"
                             variant="ghost"
+                            className="size-10 p-0 sm:size-8"
                             aria-label={t("common.edit")}
                             onClick={() => handleStartEdit(row)}
                           >
-                            <Pencil className="h-3.5 w-3.5" />
+                            <Pencil className="size-4 sm:size-3.5" />
                           </Button>
                           <Button
                             id={`button-deleteUnitMaterialRow-${rowKey}`}
@@ -944,11 +959,12 @@ export function SectionMaterials({
                             type="button"
                             size="sm"
                             variant="ghost"
+                            className="size-10 p-0 sm:size-8"
                             aria-label={t("common.delete")}
                             disabled={deleteMutation.isPending}
                             onClick={() => void handleDeleteRow(rowKey)}
                           >
-                            <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                            <Trash2 className="size-4 text-destructive sm:size-3.5" />
                           </Button>
                         </div>
                       </td>
@@ -976,6 +992,7 @@ export function SectionMaterials({
               </tr>
             </tfoot>
           </table>
+        </div>
         </div>
       )}
     </div>

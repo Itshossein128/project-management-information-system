@@ -56,7 +56,7 @@ export function Field({
   };
 
   return (
-    <div id={resolvedIds.containerId} className={cn("grid min-w-0 gap-1.5", className)}>
+    <div id={resolvedIds.containerId} className={cn("grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1.5", className)}>
       {label != null && (
         <div className="flex items-center justify-between gap-2">
           <label

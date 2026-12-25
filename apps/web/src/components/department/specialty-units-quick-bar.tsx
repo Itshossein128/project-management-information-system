@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import {
@@ -81,6 +82,7 @@ export function SpecialtyUnitsQuickBar({
 }: SpecialtyUnitsQuickBarProps) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const navRef = useRef<HTMLElement>(null);
   const isFa = (i18n.language || "fa").startsWith("fa");
   const isDailyReportsActive = activeSlug === "daily-reports";
   const normalizedDate = date
@@ -89,21 +91,27 @@ export function SpecialtyUnitsQuickBar({
       : date.trim()
     : undefined;
 
+  useEffect(() => {
+    const activeEl = navRef.current?.querySelector<HTMLElement>('[aria-current="page"]');
+    activeEl?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+  }, [activeSlug]);
+
   return (
     <nav
+      ref={navRef}
       aria-label={
         isFa
           ? "جابجایی سریع بین گزارش روزانه و واحدهای تخصصی"
           : "Quick switch between daily reports and specialty units"
       }
-      className="flex items-center gap-1.5 overflow-x-auto rounded-xl bg-muted/50 p-1"
+      className="scrollbar-none flex items-center gap-1.5 overflow-x-auto rounded-xl bg-muted/50 p-1"
       data-testid="specialty-units-quick-bar"
     >
       <button
         type="button"
         onClick={() => navigate(`/${PATHS.PROJECT}/${projectId}/${PATHS.PROJECT_DAILY_REPORTS}`)}
         aria-current={isDailyReportsActive ? "page" : undefined}
-        className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-all ${
+        className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-medium transition-all sm:min-h-8 sm:px-3 sm:py-1.5 ${
           isDailyReportsActive
             ? DEPT_VISUAL_META["daily-reports"].activePillClass
             : "border-transparent text-muted-foreground hover:bg-card hover:text-foreground hover:shadow-2xs"
@@ -128,7 +136,7 @@ export function SpecialtyUnitsQuickBar({
             type="button"
             onClick={() => navigate(targetUrl)}
             aria-current={isActive ? "page" : undefined}
-            className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-all ${
+            className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-medium transition-all sm:min-h-8 sm:px-3 sm:py-1.5 ${
               isActive
                 ? meta.activePillClass
                 : "border-transparent text-muted-foreground hover:bg-card hover:text-foreground hover:shadow-2xs"

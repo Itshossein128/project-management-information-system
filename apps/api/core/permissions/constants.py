@@ -35,6 +35,7 @@ PERMISSIONS: dict[str, str] = {
     'view_correspondence': 'View correspondence',
     'edit_correspondence': 'Edit correspondence',
     'view_sensitive_contacts': 'View stakeholder sensitive contact fields',
+    'view_deleted_stakeholders': 'View deleted stakeholder history',
     'view_person_contacts': 'View person and employee contact fields',
     'view_dashboard': 'View dashboard',
     'view_hr': 'View HR & capacity',

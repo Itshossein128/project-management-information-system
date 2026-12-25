@@ -57,8 +57,34 @@ export function ActivityProgressTable({
   }
 
   return (
-    <div className="overflow-x-auto rounded-lg border border-border">
-      <table className="w-full min-w-[1100px] text-sm">
+    <div className="mobile-card-table-shell">
+    <div className="mobile-card-table-region rounded-lg border border-border">
+      <table
+        style={
+          Object.fromEntries(
+            [
+              "کد",
+              "نام فعالیت",
+              "WBS",
+              "وزن",
+              "دوره‌ای٪",
+              "تجمعی٪",
+              "برنامه٪",
+              "تأییدشده٪",
+              "حجم دوره",
+              "انحراف",
+              "روش",
+              "مقدار کل",
+              "مقدار انجام شده",
+              "واحد",
+              "وضعیت",
+              "آخرین به‌روزرسانی",
+              ...(canApprove ? ["عملیات"] : []),
+            ].map((h, idx) => [`--col-label-${idx + 1}`, `"${h}"`]),
+          ) as React.CSSProperties
+        }
+        className="w-full min-w-[1100px] text-sm"
+      >
         <thead className="bg-muted/50">
           <tr>
             {[
@@ -159,6 +185,7 @@ export function ActivityProgressTable({
                     <Button
                       size="xs"
                       variant="secondary"
+                      className="min-h-10 px-3 sm:min-h-7 sm:px-2"
                       disabled={!row.last_update_date || (row.cumulative_progress_pct ?? row.actual_progress_pct) <= 0}
                       onClick={() => {
                         setSelected(row);
@@ -174,6 +201,7 @@ export function ActivityProgressTable({
           })}
         </tbody>
       </table>
+      </div>
       <Dialog open={Boolean(selected)} onOpenChange={(open) => !open && setSelected(null)}>
         <DialogContent>
           <DialogHeader>

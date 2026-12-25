@@ -58,7 +58,7 @@ export function Modal({
         id={`modal-${idBase}Body`}
         showCloseButton={false}
         className={cn(
-          "flex max-h-[95dvh] w-full max-w-3xl flex-col p-0 sm:max-h-[90dvh]",
+          "flex max-h-[92dvh] w-[calc(100vw-1.25rem)] max-w-3xl flex-col rounded-2xl p-0 sm:max-h-[90dvh] sm:w-full",
           className
         )}
         aria-describedby={undefined}
@@ -84,6 +84,7 @@ export function Modal({
             type="button"
             variant="ghost"
             size="icon-sm"
+            className="size-10 shrink-0 sm:size-8"
             aria-label={t("common.close")}
             onClick={() => onOpenChange(false)}
           >

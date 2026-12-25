@@ -408,9 +408,27 @@ export function ActivitiesGrid({ projectId }: ActivitiesGridProps) {
           }
         />
       ) : (
-        <div className="rounded-lg border border-border">
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[960px] text-sm">
+        <div className="mobile-card-table-shell rounded-lg border border-border sm:overflow-hidden">
+          <div className="mobile-card-table-region">
+            <table
+              style={
+                {
+                  "--col-label-1": `"${t("activities.colCode")}"`,
+                  "--col-label-2": `"${t("activities.colName")}"`,
+                  "--col-label-3": `"WBS"`,
+                  "--col-label-4": `"${t("common.unit")}"`,
+                  "--col-label-5": `"${t("activities.colTotalQty")}"`,
+                  "--col-label-6": `"${t("activities.colWeight")}"`,
+                  "--col-label-7": `"${t("schedule.colPlannedStart")}"`,
+                  "--col-label-8": `"${t("schedule.colPlannedFinish")}"`,
+                  "--col-label-9": `"${t("activities.colDuration")}"`,
+                  "--col-label-10": `"${t("common.owner")}"`,
+                  "--col-label-11": `"${t("common.status")}"`,
+                  "--col-label-12": `"${t("common.actions")}"`,
+                } as React.CSSProperties
+              }
+              className="w-full min-w-[960px] text-sm"
+            >
               <thead className="bg-muted/50 text-muted-foreground">
                 <tr>
                   <th className="px-3 py-2 text-start font-medium">{t("activities.colCode")}</th>

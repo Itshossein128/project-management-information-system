@@ -34,14 +34,14 @@ function Section({
 }) {
   return (
     <section
-      className='mb-5 overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm'
+      className='mb-4 overflow-x-clip rounded-2xl border border-border/80 bg-card shadow-sm sm:mb-5'
       data-testid={testId}
       id={testId}
     >
-      <div className='border-b border-border/60 bg-muted/25 px-5 py-3'>
+      <div className='rounded-t-2xl border-b border-border/60 bg-muted/25 px-3.5 py-2.5 sm:px-5 sm:py-3'>
         <h2 className='text-sm font-bold tracking-tight text-foreground sm:text-base'>{title}</h2>
       </div>
-      <div className='p-5'>{children}</div>
+      <div className='p-3.5 sm:p-5'>{children}</div>
     </section>
   );
 }
@@ -154,8 +154,16 @@ function SimpleTable({
     return <p className='text-sm text-muted-foreground'>{emptyLabel}</p>;
   }
   return (
-    <div className='overflow-x-auto rounded-xl border border-border/60'>
-      <table className='w-full min-w-[480px] text-sm'>
+    <div className='mobile-card-table-shell'>
+    <div className='mobile-card-table-region rounded-xl border border-border/60'>
+      <table
+        style={
+          Object.fromEntries(
+            headers.map((h, idx) => [`--col-label-${idx + 1}`, `"${h.replace(/"/g, '\\"')}"`]),
+          ) as React.CSSProperties
+        }
+        className='w-full min-w-[480px] text-sm'
+      >
         <thead>
           <tr className='border-b border-border/70 bg-muted/35 text-xs text-muted-foreground'>
             {headers.map((h) => (
@@ -177,6 +185,7 @@ function SimpleTable({
           ))}
         </tbody>
       </table>
+    </div>
     </div>
   );
 }

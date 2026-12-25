@@ -238,6 +238,7 @@ class HasProjectPermission(BasePermission):
             not in (
                 'view_wage',
                 'view_sensitive_contacts',
+                'view_deleted_stakeholders',
                 'view_person_contacts',
             )
         ):

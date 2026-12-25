@@ -25,6 +25,9 @@ CONTACT_KEYS = frozenset(
         'phone',
         'telephone',
         'contact_email',
+        'identity_number',
+        'national_id',
+        'normalized_identity_number',
         'contact_mobile',
         'contact_phone',
     }

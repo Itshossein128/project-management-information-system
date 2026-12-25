@@ -600,7 +600,20 @@ class StakeholderStatus(models.TextChoices):
     INACTIVE = 'inactive', 'Inactive'
 
 
+class StakeholderEntityType(models.TextChoices):
+    PERSON = 'person', 'Person'
+    ORGANIZATION = 'organization', 'Organization'
+
+
 class Stakeholder(AuditSoftDeleteModel):
+    entity_type = models.CharField(max_length=20, choices=StakeholderEntityType.choices, blank=True, default='')
+    identity_number = models.CharField(max_length=20, blank=True, default='')
+    normalized_name = models.CharField(max_length=220, blank=True, default='', editable=False)
+    normalized_role = models.CharField(max_length=120, blank=True, default='', editable=False)
+    normalized_phone = models.CharField(max_length=40, blank=True, default='', editable=False)
+    normalized_email = models.CharField(max_length=254, blank=True, default='', editable=False)
+    normalized_identity_number = models.CharField(max_length=20, blank=True, default='', editable=False)
+
     project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name='stakeholders')
     name = models.CharField(max_length=200)
     organization_name = models.CharField(max_length=200, blank=True, default='')
@@ -625,6 +638,20 @@ class Stakeholder(AuditSoftDeleteModel):
 
     class Meta:
         db_table = 'stakeholders'
+        constraints = [
+            models.UniqueConstraint(
+                fields=['project', 'entity_type', 'normalized_identity_number', 'normalized_role'],
+                condition=models.Q(is_deleted=False, status=StakeholderStatus.ACTIVE)
+                & ~models.Q(entity_type='') & ~models.Q(normalized_identity_number=''),
+                name='uniq_active_stakeholder_project_type_identity_role',
+            ),
+        ]
+        indexes = [
+            models.Index(fields=['project', 'is_deleted', 'normalized_role', 'normalized_name'],
+                         name='idx_stakeholder_proj_role_name'),
+            models.Index(fields=['project', 'is_deleted', 'entity_type', 'normalized_identity_number', 'normalized_role'],
+                         name='idx_stakeholder_proj_del_ident'),
+        ]
         ordering = ['name']
 
     def clean(self):
@@ -634,6 +661,33 @@ class Stakeholder(AuditSoftDeleteModel):
             value = getattr(self, field)
             if value is not None and not (1 <= int(value) <= 5):
                 raise ValidationError({field: 'Must be between 1 and 5'})
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        from projects.services.stakeholder_identity import identity_error
+
+        super().clean()
+        error = identity_error(self.entity_type, self.identity_number)
+        if error:
+            raise ValidationError({'identity_number': ValidationError(error, code=error)})
+
+    def normalize_fields(self, fields=None):
+        from projects.services.stakeholder_identity import NORMALIZERS
+
+        for source, normalize in NORMALIZERS.items():
+            if fields is None or source in fields:
+                target = f'normalized_{source}'
+                value = normalize(getattr(self, source))
+                setattr(self, target, value[:self._meta.get_field(target).max_length])
+                if fields is not None:
+                    fields.add(target)
+
+    def save(self, *args, **kwargs):
+        fields = kwargs.get('update_fields')
+        if fields is not None:
+            kwargs['update_fields'] = fields = set(fields)
+        self.normalize_fields(fields)
+        return super().save(*args, **kwargs)
 
     def __str__(self):
         return self.name

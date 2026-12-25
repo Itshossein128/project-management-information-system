@@ -679,10 +679,24 @@ export function SectionLabor({
           {t("businessDepartment.unitReport.sections.labor.empty")}
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-border">
+        <div className="mobile-card-table-shell">
+        <div className="mobile-card-table-region rounded-lg border border-border">
           <table
             id="table-unitReportLabor"
             data-testid="unit-labor-table"
+            style={
+              {
+                "--col-label-1": `"#"`,
+                "--col-label-2": `"${t("businessDepartment.unitReport.sections.labor.columns.category")}"`,
+                "--col-label-3": `"${t("businessDepartment.unitReport.sections.labor.columns.jobTitle")}"`,
+                "--col-label-4": `"${t("businessDepartment.unitReport.sections.labor.columns.presentCount")}"`,
+                "--col-label-5": `"${t("businessDepartment.unitReport.sections.labor.columns.leaveCount")}"`,
+                "--col-label-6": `"${t("businessDepartment.unitReport.sections.labor.columns.overtimeHours")}"`,
+                "--col-label-7": `"${t("businessDepartment.unitReport.sections.labor.columns.contractor")}"`,
+                "--col-label-8": `"${t("common.status", "وضعیت")}"`,
+                "--col-label-9": `"${t("common.actions")}"`,
+              } as React.CSSProperties
+            }
             className="w-full text-xs"
           >
             <thead className="bg-muted/60 text-muted-foreground">
@@ -799,27 +813,27 @@ export function SectionLabor({
                             type="button"
                             variant="ghost"
                             size="icon"
-                            className="size-7"
+                            className="size-10 sm:size-7"
                             onClick={() => handleStartEdit(row)}
                             aria-label={t(
                               "businessDepartment.unitReport.actionEdit",
                             )}
                           >
-                            <Pencil className="size-3.5" />
+                            <Pencil className="size-4 sm:size-3.5" />
                           </Button>
                           <Button
                             id={`button-deleteUnitLabor-${rowKey}`}
                             type="button"
                             variant="ghost"
                             size="icon"
-                            className="size-7 text-destructive"
+                            className="size-10 text-destructive sm:size-7"
                             disabled={deleteMutation.isPending}
                             onClick={() => void handleDeleteRow(rowKey)}
                             aria-label={t(
                               "businessDepartment.unitReport.actionDelete",
                             )}
                           >
-                            <Trash2 className="size-3.5" />
+                            <Trash2 className="size-4 sm:size-3.5" />
                           </Button>
                         </div>
                       </td>
@@ -900,6 +914,7 @@ export function SectionLabor({
               </tr>
             </tfoot>
           </table>
+        </div>
         </div>
       )}
     </section>

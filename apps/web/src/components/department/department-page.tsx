@@ -31,7 +31,7 @@ import { getDepartmentTourSteps } from "@/components/department/tours";
 import { ProductTourButton } from "@/components/tour/ProductTourButton";
 import { useProductTour } from "@/components/tour/useProductTour";
 import { findDepartmentBySlug } from "@/config/business-departments.config";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Filter } from "lucide-react";
 import type { ColumnDef } from "@tanstack/react-table";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -114,6 +114,18 @@ export function DepartmentPage({ slug }: DepartmentPageProps) {
   const [materialTypeFilter, setMaterialTypeFilter] = useState("");
   const [consumptionLocationFilter, setConsumptionLocationFilter] = useState("");
   const [supplierFilter, setSupplierFilter] = useState("");
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+
+  const activeLogFilterCount = [
+    dateRange.from || dateRange.to,
+    !isWarehouse && locationFilter.trim(),
+    !isWarehouse && activityFilter.trim(),
+    !isWarehouse && contractorFilter.trim(),
+    showsUnit && unitFilter.trim(),
+    isWarehouse && materialTypeFilter.trim(),
+    isWarehouse && consumptionLocationFilter.trim(),
+    isWarehouse && supplierFilter.trim(),
+  ].filter(Boolean).length;
 
   const ordering = grid.query.sorting[0]
     ? `${grid.query.sorting[0].desc ? "-" : ""}${grid.query.sorting[0].id}`
@@ -684,10 +696,31 @@ export function DepartmentPage({ slug }: DepartmentPageProps) {
             isLoading={activityQuery.isFetching}
             searchPlaceholder={t("businessDepartment.activityLog.searchPlaceholder")}
             toolbarLeftSlot={
-              <div
-                id="container-departmentActivityFilters"
-                className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] items-start gap-3 [&_input]:h-10 [&_input]:rounded-lg"
-              >
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between sm:hidden">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="min-h-10 gap-2 text-xs"
+                    aria-expanded={mobileFiltersOpen}
+                    onClick={() => setMobileFiltersOpen((v) => !v)}
+                  >
+                    <Filter className="size-3.5" aria-hidden="true" />
+                    <span>{isFa ? "فیلترهای پیشرفته" : "Filters"}</span>
+                    {activeLogFilterCount > 0 ? (
+                      <span className="rounded-full bg-primary/15 px-1.5 py-0.5 text-[11px] font-semibold text-primary tabular-nums">
+                        {activeLogFilterCount.toLocaleString(isFa ? "fa-IR" : "en-US")}
+                      </span>
+                    ) : null}
+                  </Button>
+                </div>
+                <div
+                  id="container-departmentActivityFilters"
+                  className={`${
+                    mobileFiltersOpen ? "grid" : "hidden sm:grid"
+                  } min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] items-start gap-3 [&_input]:h-10 [&_input]:rounded-lg`}
+                >
                 <div
                   id="container-departmentActivityDateRange"
                   className="min-w-0"
@@ -801,12 +834,13 @@ export function DepartmentPage({ slug }: DepartmentPageProps) {
                     placeholder={t("businessDepartment.activityLog.filters.unit")}
                   />
                 ) : null}
+                </div>
               </div>
             }
             toolbarRightSlot={
               <div
                 id="container-departmentActivityActions"
-                className="flex flex-wrap items-center justify-end gap-2"
+                className="flex flex-wrap items-center justify-end gap-2 [&_button]:min-h-10 sm:[&_button]:min-h-8"
               >
                 <Button
                   id="button-exportDepartmentActivityExcel"

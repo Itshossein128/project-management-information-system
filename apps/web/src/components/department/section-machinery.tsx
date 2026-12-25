@@ -923,10 +923,28 @@ export function SectionMachinery({
           {t("businessDepartment.unitReport.sections.machinery.empty")}
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-md border border-border">
+        <div className="mobile-card-table-shell">
+        <div className="mobile-card-table-region rounded-md border border-border">
           <table
             id="table-unitReportMachinery"
             data-testid="unit-machinery-table"
+            style={
+              {
+                "--col-label-1": `"#"`,
+                "--col-label-2": `"${t("businessDepartment.unitReport.sections.machinery.fields.equipmentType")}"`,
+                "--col-label-3": `"${t("businessDepartment.unitReport.sections.machinery.fields.equipmentRef")}"`,
+                "--col-label-4": `"${t("businessDepartment.unitReport.sections.machinery.fields.statusTotal")}"`,
+                "--col-label-5": `"${t("businessDepartment.unitReport.sections.machinery.fields.statusActive")}"`,
+                "--col-label-6": `"${t("businessDepartment.unitReport.sections.machinery.fields.statusReady")}"`,
+                "--col-label-7": `"${t("businessDepartment.unitReport.sections.machinery.fields.statusInactive")}"`,
+                "--col-label-8": `"${t("businessDepartment.unitReport.sections.machinery.fields.statusUnderRepair")}"`,
+                "--col-label-9": `"${t("businessDepartment.unitReport.sections.machinery.fields.operatingHours")}"`,
+                "--col-label-10": `"${t("businessDepartment.unitReport.sections.machinery.fields.stoppageHours")}"`,
+                "--col-label-11": `"${t("businessDepartment.unitReport.sections.machinery.fields.repairHours")}"`,
+                "--col-label-12": `"${t("businessDepartment.unitReport.sections.machinery.fields.stoppageReason")}"`,
+                "--col-label-13": `"${t("common.actions")}"`,
+              } as React.CSSProperties
+            }
             className="w-full min-w-[960px] text-start text-xs"
           >
             <caption className="sr-only">
@@ -1082,10 +1100,11 @@ export function SectionMachinery({
                             type="button"
                             size="sm"
                             variant="ghost"
+                            className="size-10 p-0 sm:size-8"
                             aria-label={t("common.edit")}
                             onClick={() => handleStartEdit(row)}
                           >
-                            <Pencil className="h-3.5 w-3.5" />
+                            <Pencil className="size-4 sm:size-3.5" />
                           </Button>
                           <Button
                             id={`button-deleteUnitMachineryRow-${row.id}`}
@@ -1093,11 +1112,12 @@ export function SectionMachinery({
                             type="button"
                             size="sm"
                             variant="ghost"
+                            className="size-10 p-0 sm:size-8"
                             aria-label={t("common.delete")}
                             disabled={deleteMutation.isPending}
                             onClick={() => void handleDeleteRow(row.id)}
                           >
-                            <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                            <Trash2 className="size-4 text-destructive sm:size-3.5" />
                           </Button>
                         </div>
                       </td>
@@ -1156,6 +1176,7 @@ export function SectionMachinery({
               </tr>
             </tfoot>
           </table>
+        </div>
         </div>
       )}
     </div>

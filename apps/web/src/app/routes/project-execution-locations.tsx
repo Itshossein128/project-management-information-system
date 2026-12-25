@@ -491,7 +491,7 @@ function ExecutionLocationsContent() {
   const isSubmitting = createMutation.isPending || updateMutation.isPending;
 
   return (
-    <div className="space-y-5">
+    <div className="w-full min-w-0 space-y-4 px-4 py-5 sm:space-y-5 sm:px-6">
       <Breadcrumb
         items={[
           { label: t("nav.projects", "پروژه‌ها"), href: `/${PATHS.PROJECT}` },
@@ -543,8 +543,8 @@ function ExecutionLocationsContent() {
       ) : null}
 
       {/* Toolbar: Search, Type Filter, Status Filter, Expand/Collapse */}
-      <div data-tour="execution-locations-toolbar" className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-3.5 shadow-xs">
-        <div className="relative min-w-[220px] flex-1">
+      <div data-tour="execution-locations-toolbar" className="grid grid-cols-2 items-center gap-2.5 rounded-xl border border-border bg-card p-3 shadow-xs sm:flex sm:flex-wrap sm:gap-3 sm:p-3.5">
+        <div className="relative col-span-2 min-w-0 sm:min-w-[220px] sm:flex-1">
           <Search
             className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
             aria-hidden="true"
@@ -562,7 +562,7 @@ function ExecutionLocationsContent() {
           />
         </div>
 
-        <div className="w-44">
+        <div className="min-w-0 sm:w-44">
           <Select
             id="select-executionLocationTypeFilter"
             name="executionLocationTypeFilter"
@@ -582,7 +582,7 @@ function ExecutionLocationsContent() {
           />
         </div>
 
-        <div className="w-36">
+        <div className="min-w-0 sm:w-36">
           <Select
             id="select-executionLocationStatusFilter"
             name="executionLocationStatusFilter"
@@ -598,11 +598,12 @@ function ExecutionLocationsContent() {
           />
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="col-span-2 flex items-center gap-2 sm:col-span-1 sm:gap-1.5">
           <Button
             type="button"
             variant="outline"
             size="sm"
+            className="min-h-10 flex-1 sm:min-h-8 sm:flex-none"
             onClick={expandAll}
             disabled={collapsedIds.size === 0}
           >
@@ -612,6 +613,7 @@ function ExecutionLocationsContent() {
             type="button"
             variant="outline"
             size="sm"
+            className="min-h-10 flex-1 sm:min-h-8 sm:flex-none"
             onClick={collapseAll}
             disabled={collapsibleParentIds.length === 0}
           >
@@ -688,13 +690,13 @@ function ExecutionLocationsContent() {
                 <div
                   key={loc.id}
                   data-testid={`execution-location-row-${loc.code}`}
-                  className={`flex flex-wrap items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-muted/35 ${
+                  className={`flex flex-col gap-2.5 px-3 py-3 transition-colors hover:bg-muted/35 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3 sm:px-4 ${
                     !loc.is_effectively_active ? "bg-muted/20 opacity-80" : ""
                   }`}
                 >
                   <div
-                    className="flex min-w-0 flex-1 items-start gap-2.5"
-                    style={{ paddingInlineStart: `${loc.depth * 24}px` }}
+                    className="flex min-w-0 flex-1 items-start gap-2 sm:gap-2.5"
+                    style={{ paddingInlineStart: `min(${loc.depth * 14}px, 56px)` }}
                   >
                     <button
                       type="button"
@@ -712,7 +714,7 @@ function ExecutionLocationsContent() {
                               defaultValue: `بستن زیرمجموعه‌های ${loc.name}`,
                             })
                       }
-                      className={`mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-md border border-transparent text-muted-foreground ${
+                      className={`mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md border border-transparent text-muted-foreground sm:size-6 ${
                         hasVisibleChildren
                           ? "hover:border-border hover:bg-muted hover:text-foreground"
                           : "cursor-default opacity-30"
@@ -765,7 +767,7 @@ function ExecutionLocationsContent() {
                   </div>
 
                   {canManage ? (
-                    <div className="flex shrink-0 items-center gap-1.5">
+                    <div className="flex flex-wrap items-center justify-end gap-1.5 border-t border-border/50 pt-2 sm:shrink-0 sm:border-t-0 sm:pt-0 [&_button]:min-h-9 [&_button]:min-w-9 sm:[&_button]:min-h-7 sm:[&_button]:min-w-7">
                       {loc.location_type === "unit" && loc.depth < 5 && loc.is_effectively_active ? (
                         <Button
                           type="button"
@@ -924,7 +926,7 @@ function ExecutionLocationsContent() {
                 <Input
                   id="input-locationCode"
                   maxLength={50}
-                  dir="ltr"
+                  dir={form.code ? "ltr" : undefined}
                   value={form.code}
                   onChange={(e) => setForm((f) => ({ ...f, code: e.target.value }))}
                   placeholder={t(
@@ -986,7 +988,7 @@ function ExecutionLocationsContent() {
                 id="input-locationName"
                 required
                 maxLength={160}
-                dir="auto"
+                dir={form.name ? "auto" : undefined}
                 value={form.name}
                 onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
                 placeholder={t(

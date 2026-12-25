@@ -277,7 +277,7 @@ export default function DailyReportViewPage() {
                     </>
                   ) : null}
                 </div>
-                <h1 className='mt-0.5 truncate text-lg font-bold tracking-tight text-foreground sm:text-xl'>
+                <h1 className='mt-0.5 text-base font-bold leading-snug tracking-tight text-foreground sm:text-xl'>
                   {t("dailyReports.referenceHeader.title", {
                     date: formatDisplayDate(header?.report_date ?? report.report_date),
                     day: header?.day_of_week ?? report.day_of_week,
@@ -291,7 +291,7 @@ export default function DailyReportViewPage() {
                 <Link
                   to={`${base}/${report.pending_correction_report_id}/view`}
                   data-testid="daily-report-open-pending-correction"
-                  className='inline-flex h-9 items-center rounded-xl border border-border px-3.5 text-xs font-medium hover:bg-muted/40'
+                  className='inline-flex min-h-10 items-center rounded-xl border border-border px-3.5 text-xs font-medium hover:bg-muted/40 sm:h-9 sm:min-h-9'
                 >
                   {t("dailyReports.openPendingCorrection")}
                 </Link>
@@ -300,29 +300,29 @@ export default function DailyReportViewPage() {
               (report.status === "draft" || report.status === "rejected") ? (
                 <Link
                   to={`${base}/${reportId}/edit`}
-                  className='inline-flex h-9 items-center rounded-xl border border-border px-3.5 text-xs font-medium hover:bg-muted/40'
+                  className='inline-flex min-h-10 items-center rounded-xl border border-border px-3.5 text-xs font-medium hover:bg-muted/40 sm:h-9 sm:min-h-9'
                 >
                   {t("common.edit")}
                 </Link>
               ) : null}
-              <div className='flex flex-wrap items-center gap-2' data-tour='dr-view-exports'>
+              <div className='grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center' data-tour='dr-view-exports'>
                 <button
                   type='button'
                   onClick={exportExcel}
                   disabled={downloadingExcel}
-                  className='inline-flex h-9 items-center gap-1.5 rounded-xl border border-border/80 bg-background px-3.5 text-xs font-medium text-foreground shadow-2xs transition-colors hover:bg-muted disabled:opacity-50'
+                  className='inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-border/80 bg-background px-3 text-xs font-medium text-foreground shadow-2xs transition-colors hover:bg-muted disabled:opacity-50 sm:h-9 sm:min-h-9 sm:px-3.5'
                 >
-                  <FileSpreadsheet className='size-4 text-emerald-600 dark:text-emerald-400' aria-hidden='true' />
-                  {t("dailyReports.referenceHeader.dailyExcel")}
+                  <FileSpreadsheet className='size-4 shrink-0 text-emerald-600 dark:text-emerald-400' aria-hidden='true' />
+                  <span className='truncate'>{t("dailyReports.referenceHeader.dailyExcel")}</span>
                 </button>
                 <button
                   type='button'
                   onClick={exportPdf}
                   disabled={downloading}
-                  className='inline-flex h-9 items-center gap-1.5 rounded-xl border border-border/80 bg-background px-3.5 text-xs font-medium text-foreground shadow-2xs transition-colors hover:bg-muted disabled:opacity-50'
+                  className='inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-border/80 bg-background px-3 text-xs font-medium text-foreground shadow-2xs transition-colors hover:bg-muted disabled:opacity-50 sm:h-9 sm:min-h-9 sm:px-3.5'
                 >
-                  <Download className='size-4 text-rose-600 dark:text-rose-400' aria-hidden='true' />
-                  {t("dailyReports.referenceHeader.dailyPdf")}
+                  <Download className='size-4 shrink-0 text-rose-600 dark:text-rose-400' aria-hidden='true' />
+                  <span className='truncate'>{t("dailyReports.referenceHeader.dailyPdf")}</span>
                 </button>
               </div>
               <div data-tour='dr-view-tour-trigger'>

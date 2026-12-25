@@ -191,6 +191,11 @@ urlpatterns = [
     ),
 
     # Stakeholders (FR-DATA)
+    path(
+        '<uuid:project_pk>/stakeholders/<uuid:pk>/restore/',
+        StakeholderViewSet.as_view({'post': 'restore'}),
+        name='project-stakeholder-restore',
+    ),
     path('<uuid:project_pk>/stakeholders/', stakeholder_list, name='project-stakeholder-list'),
     path(
         '<uuid:project_pk>/stakeholders/<uuid:pk>/',

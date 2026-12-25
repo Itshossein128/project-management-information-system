@@ -32,3 +32,10 @@ def test_person_contacts_independent_of_stakeholder_permission():
     )
     assert out['email'] is None
     assert out['mobile'] is None
+
+
+def test_stakeholder_identity_redaction():
+    source = {'identity_number': '1234567891', 'national_id': '1234567891'}
+    hidden = redact_sensitive_payload(source, set(), redact_stakeholder_contacts=True)
+    assert hidden['identity_number'] is None and hidden['national_id'] is None
+    assert redact_sensitive_payload(source, {'view_sensitive_contacts'}, redact_stakeholder_contacts=True) == source

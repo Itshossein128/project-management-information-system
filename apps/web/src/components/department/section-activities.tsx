@@ -545,8 +545,18 @@ export function SectionActivities({
   const announceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const attachmentInput = useRef<HTMLInputElement>(null);
   const [attachmentFile, setAttachmentFile] = useState<File | null>(null);
+  const [attachmentPreviewUrl, setAttachmentPreviewUrl] = useState<string | null>(null);
   const [attachmentRowId, setAttachmentRowId] = useState("");
   const [attachmentMessage, setAttachmentMessage] = useState<string | null>(null);
+  useEffect(() => {
+    if (!attachmentFile) {
+      setAttachmentPreviewUrl(null);
+      return;
+    }
+    const url = URL.createObjectURL(attachmentFile);
+    setAttachmentPreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [attachmentFile]);
   useEffect(() => {
     if (attachmentRowId && activitiesSectionQuery.data && !rows.some((row) => row.id === attachmentRowId)) {
       setAttachmentRowId("");
@@ -1050,7 +1060,7 @@ export function SectionActivities({
     "bg-card border-input text-foreground placeholder:text-muted-foreground/70 hover:border-neutral-400 focus-visible:border-primary focus-visible:ring-primary/20 dark:bg-card dark:hover:border-neutral-600 aria-invalid:border-destructive aria-invalid:bg-danger-50/70 dark:aria-invalid:bg-destructive/15";
   const numericInputClass = `${inputClass} font-mono`;
   const fieldsetClass =
-    "min-w-0 space-y-3.5 rounded-xl border border-border/80 bg-neutral-100/75 p-4 dark:bg-muted/25";
+    "min-w-0 space-y-3 rounded-xl border border-border/80 bg-neutral-100/75 p-3 sm:space-y-3.5 sm:p-4 dark:bg-muted/25";
   const legendClass =
     "inline-flex items-center gap-1.5 rounded-md border border-border/70 bg-card px-2.5 py-0.5 text-xs font-semibold text-foreground/85 shadow-2xs";
 
@@ -1284,10 +1294,10 @@ export function SectionActivities({
           aria-labelledby="text-unitActivityFormHeading"
           noValidate
           onSubmit={(e) => void handleSubmit(e)}
-          className="overflow-hidden rounded-xl border border-neutral-300/80 bg-card shadow-xs dark:border-border"
+          className="overflow-x-clip rounded-xl border border-neutral-300/80 bg-card shadow-xs dark:border-border"
         >
           {/* Form header strip */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-neutral-100/80 px-4 py-3 sm:px-5 dark:bg-muted/35">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-t-xl border-b border-border bg-neutral-100/80 px-3 py-3 sm:px-5 dark:bg-muted/35">
             <div className="flex items-center gap-2">
               <h4
                 id="text-unitActivityFormHeading"
@@ -1326,7 +1336,7 @@ export function SectionActivities({
             </p>
           </div>
 
-          <div className="space-y-5 p-4 sm:p-5">
+          <div className="space-y-4 p-2.5 sm:space-y-5 sm:p-5">
             {/* Group 1: Activity & Execution */}
             <fieldset className={fieldsetClass}>
               <legend className={legendClass}>
@@ -1698,7 +1708,7 @@ export function SectionActivities({
                       >
                         <Input
                           id="input-unitActivityLocationDetail"
-                          dir="auto"
+                          dir={form.location_detail ? "auto" : undefined}
                           maxLength={120}
                           placeholder={t("businessDepartment.unitReport.sections.activities.fields.locationExample")}
                           value={form.location_detail}
@@ -1708,7 +1718,7 @@ export function SectionActivities({
                         />
                       </Field>
                       {renderFieldErrorChip("location_detail")}
-                      <div id="container-unitActivityExecutionLocation">
+                      <div id="container-unitActivityExecutionLocation" className="min-w-0">
                         <Field
                           name="unitActivityExecutionLocation"
                           label={t(
@@ -2011,13 +2021,14 @@ export function SectionActivities({
           </div>
 
           {/* Form Footer */}
-          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border bg-neutral-100/80 px-4 py-3 sm:px-5 dark:bg-muted/35">
+          <div className="flex flex-wrap items-center justify-end gap-2 rounded-b-xl border-t border-border bg-neutral-100/80 px-3 py-3 sm:px-5 dark:bg-muted/35">
             {editingRowId ? (
               <Button
                 id="button-cancelEditUnitActivityRow"
                 type="button"
                 size="sm"
                 variant="outline"
+                className="min-h-11 sm:min-h-9"
                 onClick={resetForm}
               >
                 <X className="size-4" aria-hidden />
@@ -2029,6 +2040,7 @@ export function SectionActivities({
                 type="button"
                 size="sm"
                 variant="ghost"
+                className="min-h-11 sm:min-h-9"
                 onClick={resetForm}
                 disabled={isSaving}
               >
@@ -2045,6 +2057,7 @@ export function SectionActivities({
               data-tour="unit-activities-submit"
               type="submit"
               size="sm"
+              className="min-h-11 flex-1 sm:min-h-9 sm:flex-none"
               disabled={isSaving}
             >
               <Plus className="size-4" aria-hidden />
@@ -2511,30 +2524,30 @@ export function SectionActivities({
                               : "bg-card group-even:bg-neutral-50 group-hover:bg-brand-50/60 dark:group-even:bg-muted/30"
                           }`}
                         >
-                          <div className="inline-flex items-center gap-1">
+                          <div className="inline-flex items-center gap-1.5">
                             <Button
                               id={`button-editUnitActivity-${row.id}`}
                               type="button"
                               size="sm"
                               variant={isEditingThisRow ? "secondary" : "ghost"}
-                              className="size-8 p-0"
+                              className="size-10 p-0 sm:size-8"
                               onClick={() => startEditRow(row)}
                               aria-label={t("common.edit")}
                             >
-                              <Pencil className="size-3.5" aria-hidden />
+                              <Pencil className="size-4 sm:size-3.5" aria-hidden />
                             </Button>
                             <Button
                               id={`button-deleteUnitActivity-${row.id}`}
                               type="button"
                               size="sm"
                               variant="ghost"
-                              className="size-8 p-0 hover:bg-danger-50 hover:text-danger-700 dark:hover:bg-danger-950/40"
+                              className="size-10 p-0 hover:bg-danger-50 hover:text-danger-700 dark:hover:bg-danger-950/40 sm:size-8"
                               disabled={deleteMutation.isPending}
                               onClick={() => void handleDeleteRow(row.id)}
                               aria-label={t("common.delete")}
                             >
                               <Trash2
-                                className="size-3.5 text-destructive"
+                                className="size-4 text-destructive sm:size-3.5"
                                 aria-hidden
                               />
                             </Button>
@@ -2551,13 +2564,13 @@ export function SectionActivities({
       </div>
       {canEdit ? (
         <form
-          className="grid gap-3 rounded-lg border border-border/60 bg-muted/15 p-3 sm:grid-cols-3"
+          className="grid gap-3 rounded-xl border border-border/70 bg-muted/15 p-3.5 sm:grid-cols-3 sm:p-4"
           onSubmit={(event) => { event.preventDefault(); uploadMutation.mutate(); }}
           data-testid="unit-activity-attachment-form"
         >
           <Field htmlFor="unit-photo-target" label={t("businessDepartment.unitReport.sections.attachments.activity")}>
             <select
-              className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+              className="min-h-11 w-full rounded-lg border border-input bg-background px-3 text-base sm:h-9 sm:min-h-9 sm:text-sm"
               id="unit-photo-target"
               disabled={uploadMutation.isPending}
               value={attachmentRowId}
@@ -2573,22 +2586,46 @@ export function SectionActivities({
             </select>
           </Field>
           <Field htmlFor="unit-photo-file" label={t("businessDepartment.unitReport.sections.attachments.label")}>
-            <Input
-              id="unit-photo-file"
-              ref={attachmentInput}
-              disabled={uploadMutation.isPending}
-              type="file"
-              accept="image/jpeg,image/png"
-              onChange={(event) => {
-                setAttachmentMessage(null);
-                setAttachmentFile(event.target.files?.[0] ?? null);
-              }}
-              required
-            />
+            <div className="space-y-2">
+              <Input
+                id="unit-photo-file"
+                ref={attachmentInput}
+                disabled={uploadMutation.isPending}
+                type="file"
+                accept="image/jpeg,image/png"
+                className="min-h-11 file:me-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1.5 file:text-xs file:font-medium sm:min-h-9"
+                onChange={(event) => {
+                  setAttachmentMessage(null);
+                  setAttachmentFile(event.target.files?.[0] ?? null);
+                }}
+                required
+              />
+              {attachmentPreviewUrl && attachmentFile ? (
+                <div className="flex items-center gap-2.5 rounded-lg border border-border/70 bg-card p-2">
+                  <img
+                    src={attachmentPreviewUrl}
+                    alt={attachmentFile.name}
+                    className="size-12 shrink-0 rounded-md object-cover"
+                  />
+                  <div className="min-w-0 flex-1 text-xs">
+                    <p className="truncate font-medium text-foreground">{attachmentFile.name}</p>
+                    <p className="text-muted-foreground tabular-nums">
+                      {(attachmentFile.size / 1024).toFixed(0)} KB
+                    </p>
+                  </div>
+                </div>
+              ) : null}
+            </div>
           </Field>
-          <div className="flex flex-col justify-end gap-1">
-            <Button type="submit" disabled={uploadMutation.isPending || !isOnline || !attachmentFile}>
-              {t("businessDepartment.unitReport.sections.attachments.upload", "بارگذاری تصویر")}
+          <div className="flex flex-col justify-end gap-1.5">
+            <Button
+              type="submit"
+              className="min-h-11 w-full sm:min-h-9 sm:w-auto"
+              disabled={uploadMutation.isPending || !isOnline || !attachmentFile}
+            >
+              {uploadMutation.isPending
+                ? t("common.loading")
+                : t("businessDepartment.unitReport.sections.attachments.upload", "بارگذاری تصویر")}
             </Button>
             <span className="text-xs text-muted-foreground">{t(isOnline ? "businessDepartment.unitReport.sections.attachments.hint" : "businessDepartment.unitReport.sections.attachments.offline")}</span>
           </div>

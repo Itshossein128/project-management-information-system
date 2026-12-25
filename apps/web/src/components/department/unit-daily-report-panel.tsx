@@ -461,10 +461,10 @@ export function UnitDailyReportPanel({
     <section
       id="container-unitDailyReportPanel"
       aria-labelledby="text-unitDailyReportTitle"
-      className="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm"
+      className="overflow-x-clip rounded-2xl border border-border/80 bg-card shadow-sm"
     >
       {/* Band 1: Unified Editorial Command Bar (Title + Status + Joined Date Stepper) */}
-      <div className="flex flex-col gap-3 border-b border-border/70 bg-gradient-to-b from-muted/35 to-card px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-3 rounded-t-2xl border-b border-border/70 bg-gradient-to-b from-muted/35 to-card px-3.5 py-3.5 sm:px-5 sm:py-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap items-center gap-2.5">
           <h2 id="text-unitDailyReportTitle" className="text-base font-bold tracking-tight text-foreground sm:text-lg">
             {t("businessDepartment.unitReport.title")}
@@ -508,14 +508,14 @@ export function UnitDailyReportPanel({
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="rounded-none border-e border-border/70 text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                className="size-10 rounded-none border-e border-border/70 text-muted-foreground hover:bg-muted/60 hover:text-foreground sm:size-9"
                 title={isFa ? "روز قبل" : "Previous day"}
                 aria-label={isFa ? "روز قبل" : "Previous day"}
                 onClick={() => handleShiftDate(-1)}
               >
                 <ChevronRight className="size-4 rtl:rotate-0 ltr:rotate-180" aria-hidden="true" />
               </Button>
-              <div className="w-36 sm:w-40 [&>div]:gap-0 [&_input]:h-9 [&_input]:border-0 [&_input]:bg-transparent [&_input]:text-center [&_input]:text-sm [&_input]:font-medium [&_input]:shadow-none [&_input]:focus-visible:ring-0">
+              <div className="w-36 sm:w-40 [&>div]:gap-0 [&_input]:h-10 [&_input]:border-0 [&_input]:bg-transparent [&_input]:text-center [&_input]:text-base [&_input]:font-medium [&_input]:shadow-none [&_input]:focus-visible:ring-0 sm:[&_input]:h-9 sm:[&_input]:text-sm">
                 <JalaliDatePicker
                   id="input-unitReportDate"
                   name="unitReportDate"
@@ -527,7 +527,7 @@ export function UnitDailyReportPanel({
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="rounded-none border-s border-border/70 text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                className="size-10 rounded-none border-s border-border/70 text-muted-foreground hover:bg-muted/60 hover:text-foreground sm:size-9"
                 title={isFa ? "روز بعد" : "Next day"}
                 aria-label={isFa ? "روز بعد" : "Next day"}
                 onClick={() => handleShiftDate(1)}
@@ -540,7 +540,7 @@ export function UnitDailyReportPanel({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="h-9 gap-1.5 rounded-xl px-3 text-xs font-medium text-safety-700 border-safety-500/30 bg-safety-500/8 hover:bg-safety-500/15 dark:text-safety-300"
+                className="h-10 gap-1.5 rounded-xl px-3.5 text-xs font-medium text-safety-700 border-safety-500/30 bg-safety-500/8 hover:bg-safety-500/15 dark:text-safety-300 sm:h-9 sm:px-3"
                 onClick={() => handleDateChange(todayIso)}
               >
                 <Calendar className="size-3.5" aria-hidden="true" />
@@ -856,7 +856,7 @@ export function UnitDailyReportPanel({
 
           {/* Band 3: Right-Accented General Notes Band */}
           {report.capabilities.can_edit ? (
-            <div className="space-y-2 border-b border-border/60 bg-background/50 px-5 py-3.5">
+            <div className="space-y-2 border-b border-border/60 bg-background/50 px-3 py-3 sm:px-5 sm:py-3.5">
               <TextArea
                 id="input-unitReportGeneralNotes"
                 data-testid="unit-report-general-notes"
@@ -873,6 +873,7 @@ export function UnitDailyReportPanel({
                   data-testid="unit-report-save-btn"
                   disabled={savingHeaderNotes}
                   size="sm"
+                  className="min-h-10 px-4 sm:min-h-8 sm:px-3"
                   type="button"
                   onClick={() => void handleSaveHeaderNotes()}
                 >
@@ -920,7 +921,7 @@ export function UnitDailyReportPanel({
           <div
             id="container-unitReportActions"
             data-tour="unit-actions-bar"
-            className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 bg-card px-3.5 py-2.5 sm:px-5"
+            className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 bg-card px-3 py-2.5 sm:px-5 [&_button]:min-h-10 sm:[&_button]:min-h-8"
           >
             <div className="flex flex-wrap items-center gap-2">
               {report.capabilities.can_submit ? (
@@ -1188,7 +1189,7 @@ export function UnitDailyReportPanel({
                 </TabsList>
               </div>
               {/* Band 6: Airy De-Boxed Section Body */}
-              <div className="p-3.5 sm:p-5">
+              <div className="p-2.5 sm:p-5">
               {unitSupportsActivitiesSection(unit) ? (
                 <TabsContent value="activities" data-testid="unit-section-activities" className="mt-3">
                   <SectionActivities

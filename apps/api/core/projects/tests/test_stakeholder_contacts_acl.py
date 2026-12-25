@@ -3,7 +3,7 @@
 import pytest
 from rest_framework.test import APIClient
 
-from master_data.models import MemberStatus, ProjectMemberRole, Role, RolePermission
+from master_data.models import MemberStatus, ProjectMemberRole, RolePermission
 
 
 @pytest.mark.django_db
@@ -40,6 +40,7 @@ def test_stakeholder_contacts_redacted_for_viewer(
         f'/api/v1/projects/{project.id}/stakeholders/',
         {
             'name': 'Secret Contact',
+            'entity_type': 'person', 'identity_number': '1234567891',
             'email': 'secret@example.com',
             'phone': '+10000000002',
         },
@@ -55,6 +56,7 @@ def test_stakeholder_contacts_redacted_for_viewer(
     assert data.get('email') in (None, '')
     assert data.get('phone') in (None, '')
     assert data.get('contacts_redacted') is True
+    assert data['identity_number'] is None
 
 
 @pytest.mark.django_db
@@ -136,13 +138,16 @@ def test_edit_project_does_not_reveal_stakeholder_contacts(
     assert data.get('email') in (None, '')
     assert data.get('phone') in (None, '')
     assert data.get('contacts_redacted') is True
+    assert data['identity_number'] is None
 
 
 @pytest.mark.django_db
 def test_stakeholder_contacts_visible_with_sensitive_permission(
     api_client, project, user, other_user
 ):
-    role = Role.objects.get(role_name='document_controller')
+    from conftest import _ensure_role_permissions
+
+    role = _ensure_role_permissions('document_controller')
     from master_data.models import ProjectMember
 
     m, _ = ProjectMember.objects.get_or_create(

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { ChevronDown, Loader2 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
@@ -22,6 +22,7 @@ export function ProjectNavigation() {
   const { pathname } = useLocation();
   const { projectId, items, capabilities } = useProjectNavigation();
   const [openSection, setOpenSection] = useState<string | null>(null);
+  const navListRef = useRef<HTMLUListElement>(null);
   const { data: project } = useQuery({
     queryKey: ["project", projectId],
     queryFn: () => fetchProject(projectId!),
@@ -29,17 +30,21 @@ export function ProjectNavigation() {
     staleTime: 30_000,
   });
 
-  useEffect(() => { setOpenSection(null); }, [pathname]);
+  useEffect(() => {
+    setOpenSection(null);
+    const active = navListRef.current?.querySelector<HTMLElement>('[aria-current="location"]');
+    active?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+  }, [pathname]);
   if (!projectId) return null;
 
   return (
-    <nav id="nav-projectNavigation" aria-label={t("nav.projectNavigation")} className="sticky top-0 z-10 border-b border-border bg-card/95 px-4 py-2 backdrop-blur-sm sm:px-6">
-      <div className="mb-1 flex min-w-0 items-center gap-2 text-xs">
+    <nav id="nav-projectNavigation" aria-label={t("nav.projectNavigation")} className="sticky top-0 z-10 border-b border-border bg-card/95 px-3 py-1.5 backdrop-blur-sm sm:px-6 sm:py-2">
+      <div className="mb-1 flex min-w-0 items-center gap-1.5 text-[11px] sm:gap-2 sm:text-xs">
         <span className="shrink-0 font-semibold text-muted-foreground">{t("nav.section.project")}</span>
         <span aria-hidden="true" className="text-muted-foreground">/</span>
         <span className="truncate font-medium" title={project?.project_name}>{project?.project_name ?? t("nav.projectWorkspace")}</span>
       </div>
-      <ul className="flex items-center gap-1 overflow-x-auto pb-0.5">
+      <ul ref={navListRef} className="scrollbar-none flex items-center gap-1 overflow-x-auto pb-0.5">
         {items.map((item) => {
           const label = item.labelI18nKey ? t(item.labelI18nKey, { defaultValue: item.label }) : item.label;
           const Icon = ICONS[item.icon];

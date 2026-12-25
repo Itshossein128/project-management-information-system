@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "verified_on": "2026-10-28",
-  "verification": "Current checkout source inspection for Shiraz FILE 1/4/5/6 exports, PDF signatures/watermark, URL filters, and decision-tree nodes; no browser/backend runtime validation.",
+  "verified_on": "2026-12-24",
+  "verification": "A.3.02 stakeholder subtree checked against the route, UI and API. Other branches retain their earlier coverage. Repository-wide route and inventory discrepancies remain.",
   "routes": [
     {
       "key": "INDEX",
@@ -2910,6 +2910,41 @@
       "path": "login/submit-valid-credentials/select-project/[navigate-stakeholders]/[create-stakeholder]",
       "protected": true,
       "kind": "mutation"
+    },
+    {
+      "path": "login/submit-valid-credentials/select-project/[navigate-stakeholders]/[edit-stakeholder]",
+      "protected": true,
+      "kind": "mutation"
+    },
+    {
+      "path": "login/submit-valid-credentials/select-project/[navigate-stakeholders]/[delete-stakeholder]",
+      "protected": true,
+      "kind": "mutation"
+    },
+    {
+      "path": "login/submit-valid-credentials/select-project/[navigate-stakeholders]/[restore-deleted-stakeholder]",
+      "protected": true,
+      "kind": "mutation"
+    },
+    {
+      "path": "login/submit-valid-credentials/select-project/[navigate-stakeholders]/duplicate-warning",
+      "protected": false,
+      "kind": "state"
+    },
+    {
+      "path": "login/submit-valid-credentials/select-project/[navigate-stakeholders]/duplicate-warning/[confirm-duplicate]",
+      "protected": true,
+      "kind": "mutation"
+    },
+    {
+      "path": "login/submit-valid-credentials/select-project/[navigate-stakeholders]/duplicate-warning/cancel-duplicate",
+      "protected": false,
+      "kind": "local"
+    },
+    {
+      "path": "login/submit-valid-credentials/select-project/[navigate-stakeholders]/duplicate-identity",
+      "protected": false,
+      "kind": "state"
     },
     {
       "path": "login/submit-valid-credentials/select-project/[navigate-standard-reports]",

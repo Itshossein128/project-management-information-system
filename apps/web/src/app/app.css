@@ -819,6 +819,10 @@ button {
   font-family: var(--driver-popover-font-family, var(--font-sans));
 }
 
+.driver-popover {
+  max-width: min(22rem, calc(100vw - 1.5rem)) !important;
+}
+
 [dir="rtl"] .driver-popover-close-btn {
   right: auto;
   left: 0;
@@ -1003,8 +1007,10 @@ button {
 
   .unit-activities-table-region tbody tr[data-testid="unit-activity-row"] td::before {
     flex-shrink: 0;
+    font-family: var(--font-sans);
     font-size: 0.75rem;
     font-weight: 500;
+    letter-spacing: normal;
     color: var(--muted-foreground);
     text-align: start;
   }
@@ -1022,4 +1028,138 @@ button {
   .unit-activities-table-region tbody tr[data-testid="unit-activity-row"] td:nth-child(12)::before { content: var(--col-label-12); }
   .unit-activities-table-region tbody tr[data-testid="unit-activity-row"] td:nth-child(13)::before { content: var(--col-label-13); }
   .unit-activities-table-region tbody tr[data-testid="unit-activity-row"] td:nth-child(14)::before { content: var(--col-label-14); }
+}
+
+/* -------------------------------------------------
+   Reusable container-query stacked card data tables
+   (daily reports, unit sections, summary tables)
+-------------------------------------------------- */
+.mobile-card-table-shell {
+  container-type: inline-size;
+  max-inline-size: 100%;
+}
+
+.mobile-card-table-region {
+  overflow-x: auto;
+  max-inline-size: 100%;
+}
+
+@container (width < 680px) {
+  .mobile-card-table-region {
+    overflow: visible;
+    border-width: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  .mobile-card-table-region table {
+    display: block;
+    min-inline-size: 0 !important;
+    inline-size: 100%;
+  }
+
+  .mobile-card-table-region thead {
+    display: none;
+  }
+
+  .mobile-card-table-region tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .mobile-card-table-region tbody tr {
+    display: block;
+    overflow: visible;
+    border: 1px solid var(--border);
+    border-radius: 0.875rem;
+    background: var(--card);
+    box-shadow: var(--shadow-2xs, 0 1px 2px rgb(0 0 0 / 0.04));
+  }
+
+  .mobile-card-table-region tbody tr td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    inline-size: 100%;
+    padding: 0.5rem 0.875rem;
+    border-block-end: 1px solid color-mix(in oklch, var(--border) 65%, transparent);
+    text-align: end;
+    white-space: normal;
+  }
+
+  .mobile-card-table-region tbody tr td:first-child {
+    border-top-left-radius: 0.875rem;
+    border-top-right-radius: 0.875rem;
+    background: color-mix(in oklch, var(--muted) 45%, transparent);
+    font-weight: 600;
+  }
+
+  .mobile-card-table-region tbody tr td:last-child {
+    border-block-end: 0;
+  }
+
+  .mobile-card-table-region tbody tr td > * {
+    min-inline-size: 0;
+    overflow-wrap: break-word;
+  }
+
+  .mobile-card-table-region tbody tr td::before {
+    flex-shrink: 0;
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: normal;
+    color: var(--muted-foreground);
+    text-align: start;
+  }
+
+  .mobile-card-table-region tbody tr td:nth-child(1)::before { content: var(--col-label-1); }
+  .mobile-card-table-region tbody tr td:nth-child(2)::before { content: var(--col-label-2); }
+  .mobile-card-table-region tbody tr td:nth-child(3)::before { content: var(--col-label-3); }
+  .mobile-card-table-region tbody tr td:nth-child(4)::before { content: var(--col-label-4); }
+  .mobile-card-table-region tbody tr td:nth-child(5)::before { content: var(--col-label-5); }
+  .mobile-card-table-region tbody tr td:nth-child(6)::before { content: var(--col-label-6); }
+  .mobile-card-table-region tbody tr td:nth-child(7)::before { content: var(--col-label-7); }
+  .mobile-card-table-region tbody tr td:nth-child(8)::before { content: var(--col-label-8); }
+  .mobile-card-table-region tbody tr td:nth-child(9)::before { content: var(--col-label-9); }
+  .mobile-card-table-region tbody tr td:nth-child(10)::before { content: var(--col-label-10); }
+  .mobile-card-table-region tbody tr td:nth-child(11)::before { content: var(--col-label-11); }
+  .mobile-card-table-region tbody tr td:nth-child(12)::before { content: var(--col-label-12); }
+  .mobile-card-table-region tbody tr td:nth-child(13)::before { content: var(--col-label-13); }
+  .mobile-card-table-region tbody tr td:nth-child(14)::before { content: var(--col-label-14); }
+  .mobile-card-table-region tbody tr td:nth-child(15)::before { content: var(--col-label-15); }
+  .mobile-card-table-region tbody tr td:nth-child(16)::before { content: var(--col-label-16); }
+  .mobile-card-table-region tbody tr td:nth-child(17)::before { content: var(--col-label-17); }
+
+  .mobile-card-table-region tfoot {
+    display: block;
+    margin-block-start: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 0.875rem;
+    background: color-mix(in oklch, var(--muted) 40%, transparent);
+    overflow: hidden;
+  }
+
+  .mobile-card-table-region tfoot tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.375rem 0.75rem;
+    padding: 0.5rem 0.875rem;
+    border-block-end: 1px solid color-mix(in oklch, var(--border) 60%, transparent);
+  }
+
+  .mobile-card-table-region tfoot tr:last-child {
+    border-block-end: 0;
+  }
+
+  .mobile-card-table-region tfoot td {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0;
+  }
 }

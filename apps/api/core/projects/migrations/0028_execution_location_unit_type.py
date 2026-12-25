@@ -6,7 +6,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('projects', '0026_remove_executionlocation_uniq_exec_location_project_code_and_more'),
+        ('projects', '0027_stakeholder_identity_dedup'),
     ]
 
     operations = [

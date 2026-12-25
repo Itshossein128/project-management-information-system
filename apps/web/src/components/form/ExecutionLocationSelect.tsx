@@ -138,7 +138,7 @@ export function ExecutionLocationSelect({
 
   useEffect(() => {
     if (!open) return;
-    const handleOutside = (event: MouseEvent) => {
+    const handleOutside = (event: PointerEvent) => {
       if (
         containerRef.current &&
         !containerRef.current.contains(event.target as Node)
@@ -147,8 +147,8 @@ export function ExecutionLocationSelect({
         setSearch("");
       }
     };
-    document.addEventListener("mousedown", handleOutside);
-    return () => document.removeEventListener("mousedown", handleOutside);
+    document.addEventListener("pointerdown", handleOutside);
+    return () => document.removeEventListener("pointerdown", handleOutside);
   }, [open]);
 
   const closeAndReturnFocus = () => {
@@ -202,7 +202,7 @@ export function ExecutionLocationSelect({
 
   const handlePopoverBlur = (e: React.FocusEvent<HTMLDivElement>) => {
     const nextTarget = e.relatedTarget as Node | null;
-    if (popoverRef.current?.contains(nextTarget)) {
+    if (!nextTarget || popoverRef.current?.contains(nextTarget)) {
       return;
     }
     if (mouseDownOnTriggerRef.current) {
@@ -273,9 +273,9 @@ export function ExecutionLocationSelect({
       : undefined;
 
   return (
-    <div ref={containerRef} className={`relative ${className}`}>
+    <div ref={containerRef} className={`relative min-w-0 w-full ${className}`}>
       <div
-        className={`flex min-h-10 w-full items-center rounded-lg border bg-background transition-colors focus-within:ring-2 ${
+        className={`flex min-h-11 w-full min-w-0 items-center rounded-lg border bg-background transition-colors focus-within:ring-2 sm:min-h-10 ${
           ariaInvalid || loadError
             ? "border-destructive focus-within:ring-destructive"
             : "border-input hover:border-foreground/30 focus-within:ring-ring"
@@ -299,7 +299,7 @@ export function ExecutionLocationSelect({
             if (!disabled) setOpen((prev) => !prev);
           }}
           onKeyDown={handleTriggerKeyDown}
-          className="flex min-h-10 min-w-0 flex-1 items-center justify-between gap-2 rounded-lg px-3 py-2 text-start text-sm focus-visible:outline-none disabled:cursor-not-allowed"
+          className="flex min-h-11 min-w-0 flex-1 items-center justify-between gap-2 rounded-lg px-3 py-2 text-start text-sm focus-visible:outline-none disabled:cursor-not-allowed sm:min-h-10"
         >
           <span className="flex min-w-0 flex-1 items-center gap-2 truncate">
             <MapPin
@@ -337,9 +337,9 @@ export function ExecutionLocationSelect({
             type="button"
             onClick={handleClear}
             aria-label={t("executionLocations.picker.clear", "پاک کردن موقعیت")}
-            className="me-1.5 flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="me-1 flex size-9 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:me-1.5 sm:size-7"
           >
-            <X className="size-3.5" aria-hidden="true" />
+            <X className="size-4 sm:size-3.5" aria-hidden="true" />
           </button>
         ) : null}
       </div>
@@ -415,7 +415,7 @@ export function ExecutionLocationSelect({
                   "executionLocations.picker.searchPlaceholder",
                   "جستجو با نام، کد یا مسیر...",
                 )}
-                className="w-full rounded-md border border-input bg-background py-1.5 pe-2.5 ps-8 text-sm focus:border-primary focus:outline-none"
+                className="w-full rounded-md border border-input bg-background py-2 pe-2.5 ps-8 text-base focus:border-primary focus:outline-none sm:py-1.5 sm:text-sm"
               />
             </div>
           </div>
@@ -427,7 +427,7 @@ export function ExecutionLocationSelect({
               role="listbox"
               tabIndex={-1}
               aria-label={t("executionLocations.picker.label", "موقعیت اجرای فعالیت")}
-              className="max-h-72 overflow-y-auto p-1"
+              className="max-h-[min(18rem,45dvh)] overflow-y-auto overscroll-contain p-1"
             >
               {filteredLocations.map((loc, idx) => {
                 const isSelected = loc.id === value;

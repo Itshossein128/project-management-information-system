@@ -1,6 +1,7 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
+import { Calendar, ChevronDown } from "lucide-react";
 import { ProjectProvider, useProject } from "@/app/contexts/project-context";
 import { PATHS } from "@/app/routeVars";
 import { ActivitiesGrid } from "@/components/activities/activities-grid";
@@ -17,6 +18,7 @@ function ActivitiesPageContent() {
   const { t } = useTranslation();
 
   const { projectId, project, isLoading, isError, error, refetch } = useProject();
+  const [calendarOpenMobile, setCalendarOpenMobile] = useState(false);
   const tourSteps = useMemo(() => buildProjectActivitiesTour(t), [t]);
   const { startTour } = useProductTour({
     tourId: "project-activities",
@@ -50,8 +52,25 @@ function ActivitiesPageContent() {
       <div className="mb-4">
         <WbsEmptyBanner projectId={projectId} />
       </div>
-      <div className="mb-6" data-tour="project-activities-calendar">
-        <WorkingCalendarPanel projectId={projectId} />
+      <div className="mb-5" data-tour="project-activities-calendar">
+        <button
+          type="button"
+          onClick={() => setCalendarOpenMobile((v) => !v)}
+          aria-expanded={calendarOpenMobile}
+          className="mb-2 flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border border-border bg-card px-3.5 py-2.5 text-sm font-medium text-foreground shadow-2xs sm:hidden"
+        >
+          <span className="inline-flex items-center gap-2">
+            <Calendar className="size-4 text-muted-foreground" aria-hidden="true" />
+            <span>{t("schedule.workingCalendar", "مدیریت تقویم کاری")}</span>
+          </span>
+          <ChevronDown
+            className={`size-4 text-muted-foreground transition-transform ${calendarOpenMobile ? "rotate-180" : ""}`}
+            aria-hidden="true"
+          />
+        </button>
+        <div className={calendarOpenMobile ? "block" : "hidden sm:block"}>
+          <WorkingCalendarPanel projectId={projectId} />
+        </div>
       </div>
       <div data-tour="project-activities-grid">
         <ActivitiesGrid projectId={projectId} />

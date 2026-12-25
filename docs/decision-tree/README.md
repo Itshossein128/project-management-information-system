@@ -1,6 +1,6 @@
 # Application Decision Tree & State Machine
 
-Source baseline: **2026-10-18**, current working checkout, including uncommitted application changes. **556 decision directories** map **all 82 registered URL patterns** in `routes.ts` and `business-setup.routes.ts`. Each directory has a README describing trigger, inputs, authorization, API/state result, guards, source evidence and continuations.
+On 2026-12-24 the [stakeholder branch](login/submit-valid-credentials/select-project/%5Bnavigate-stakeholders%5D/README.md) was reviewed against the current UI and API. The inventory lists **531 decisions** and **81 routes**. These counts describe the inventory only.
 
 Start at [Login](login/README.md), then [authenticated project list](login/submit-valid-credentials/README.md) or [project overview](login/submit-valid-credentials/select-project/README.md).
 
@@ -15,7 +15,7 @@ Start at [Login](login/README.md), then [authenticated project list](login/submi
 
 ## Coverage and verification boundary
 
-Registered-route coverage is complete for this source snapshot. Main navigation, wizard steps, CRUD/workflow actions, exports, offline recovery and permission failures are documented. This is **source verification**, not a completed browser walkthrough or a claim that every backend endpoint is exposed in the UI. Field-by-field validation permutations, device-specific gestures and every generic grid utility are not individually enumerated. Runtime behavior, external recovery delivery, file storage, task workers and legacy response compatibility still require their own checks.
+The repository-wide validator currently stops at the literal delivery-plan route. Other branches also have outstanding inventory and link discrepancies. Main navigation, wizard steps, CRUD/workflow actions, exports, offline recovery and permission failures are documented. This is **source verification**, not a completed browser walkthrough or a claim that every backend endpoint is exposed in the UI. Field-by-field validation permutations, device-specific gestures and every generic grid utility are not individually enumerated. Runtime behavior, external recovery delivery, file storage, task workers and legacy response compatibility still require their own checks.
 
 [Machine-readable inventory](inventory.json) records routes and canonical nodes. Run the read-only validator from the repository root:
 
@@ -212,7 +212,14 @@ docs/decision-tree/
     │   │   ├── [navigate-project-members]/
     │   │   │   └── … 4 documented decisions (open README.md)
     │   │   ├── [navigate-stakeholders]/
-    │   │   │   └── … 1 documented decisions (open README.md)
+    │   │   │   ├── [create-stakeholder]/
+    │   │   │   ├── [edit-stakeholder]/
+    │   │   │   ├── [delete-stakeholder]/
+    │   │   │   ├── [restore-deleted-stakeholder]/
+    │   │   │   ├── duplicate-warning/
+    │   │   │   │   ├── [confirm-duplicate]/
+    │   │   │   │   └── cancel-duplicate/
+    │   │   │   └── duplicate-identity/
     │   │   ├── [navigate-sub-reports]/
     │   │   │   └── … 3 documented decisions (open README.md)
     │   │   ├── [navigate-concrete-operations]/

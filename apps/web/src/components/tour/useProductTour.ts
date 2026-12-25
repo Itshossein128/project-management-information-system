@@ -70,7 +70,7 @@ export function useProductTour({ tourId, steps, autoStart = true }: UseProductTo
       overlayColor: "rgba(0, 0, 0, 0.6)",
       nextBtnText: t("tour.next", { defaultValue: rtl ? "بعدی ←" : "Next →" }),
       prevBtnText: t("tour.prev", { defaultValue: rtl ? "→ قبلی" : "← Prev" }),
-      doneBtnText: t("tour.done", { defaultValue: "متوجه شدم / Done" }),
+      doneBtnText: t("tour.done", { defaultValue: rtl ? "متوجه شدم" : "Done" }),
       steps: formattedSteps,
       onHighlightStarted: (_element, _step, { state }) => {
         const index = state.activeIndex ?? 0;
@@ -89,6 +89,13 @@ export function useProductTour({ tourId, steps, autoStart = true }: UseProductTo
 
   useEffect(() => {
     if (!autoStart) return;
+    if (
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(max-width: 767px)").matches
+    ) {
+      return;
+    }
 
     try {
       const hasSeen = localStorage.getItem(`tour_seen_${tourId}`);

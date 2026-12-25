@@ -3,43 +3,45 @@
 ## Context & Screen
 
 - **Route**: `/projects/:projectId/stakeholders`
-- **Component**: `ProjectStakeholdersPage`
-- **Initial State**: Continue from Select a project. This node describes the state reached by the action below.
+- **Component**: `ProjectStakeholdersPage` → `StakeholdersContent`
+- **Initial State**: A project is selected.
 
 ## Action Taken
 
-- **Trigger**: Choose the corresponding navigation link, card, row action, or open the registered URL.
-- **Inputs**: :projectId / :businessId and detail IDs are the selected records; query parameters are optional filters.
+- **Trigger**: Open Stakeholders from the project or follow the page URL.
+- **Inputs**: Selected project ID.
 
 ## Authorization & Permissions
 
-- **Required Permissions**: view_project
-- **Required Roles / Groups**: Project roles and member overrides determine codenames; see the permission catalog.
-- **Protection notation**: Special permission/role gate; directory uses brackets.
+- **Required Permissions**: `view_project` for the page. Organizational observation can allow read access only.
+- **Required Roles / Groups**: No fixed group. Effective project permissions come from roles and member overrides.
 
 ## Desired Result
 
-- **API Call**: GET through fetchStakeholders.
-- **State Change**: Route loads; queries show loading, data or an empty/error state.
-- **Navigation**: `/projects/:projectId/stakeholders`
-- **UI Feedback**: Permission-gated components may show AccessDenied; APIs may return 403 even when navigation is visible.
+- **API Call**: GET `/api/v1/projects/:projectId/stakeholders/`, its `matrix/` endpoint and the project’s `communication-plans/` endpoint.
+- **State Change**: Load the current project’s non-deleted rows, matrix and communication plans.
+- **Navigation**: Stay on `/projects/:projectId/stakeholders`.
+- **UI Feedback**: The list shows each stakeholder or an empty state. Without `view_sensitive_contacts`, the identity number, phone and email are hidden.
 
 ## Outcomes & Guards
 
-ProjectProvider fetches the project. The registered route remains distinct from sidebar visibility; disabled capabilities hide matching menu entries without removing route registration.
+Only editors see the write controls. The history notice is available only after a matching create response and requires `view_deleted_stakeholders`. Observation alone grants neither sensitive contacts nor deleted history.
 
 ## Subsequent Decisions
 
-- [Create stakeholder](%5Bcreate-stakeholder%5D/README.md)
-
-Continue / return links (the same state is documented once):
-
-- [Select a project](../README.md)
-
-Global header/navigation decisions also remain available: [authenticated app shell](../../README.md).
+- [Create a stakeholder](%5Bcreate-stakeholder%5D/README.md)
+- [Edit a row or change its role or status](%5Bedit-stakeholder%5D/README.md)
+- [Delete a stakeholder](%5Bdelete-stakeholder%5D/README.md)
+- [Restore a record listed in the deleted-history notice](%5Brestore-deleted-stakeholder%5D/README.md)
+- [Review a possible duplicate](duplicate-warning/README.md)
+- [Resolve a blocked identity](duplicate-identity/README.md)
+- [Select a different project](../README.md)
+- [Return to the authenticated app](../../README.md)
 
 ## Source Evidence
 
 - [apps/web/src/app/routes/project-stakeholders.tsx](../../../../../../apps/web/src/app/routes/project-stakeholders.tsx)
-- [apps/api/core/projects/stakeholder_views.py](../../../../../../apps/api/core/projects/stakeholder_views.py)
 - [apps/web/src/app/lib/api/central-data.ts](../../../../../../apps/web/src/app/lib/api/central-data.ts)
+- [apps/api/core/projects/stakeholder_views.py](../../../../../../apps/api/core/projects/stakeholder_views.py)
+- [apps/api/core/projects/services/stakeholder_identity.py](../../../../../../apps/api/core/projects/services/stakeholder_identity.py)
+- [apps/api/core/common/viewsets.py](../../../../../../apps/api/core/common/viewsets.py)

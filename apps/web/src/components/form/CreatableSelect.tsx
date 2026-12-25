@@ -212,7 +212,7 @@ export function CreatableSelect({
                 disabled={disabled}
                 dir={dir}
                 className={cn(
-                  "border-input bg-card hover:border-neutral-400 dark:bg-card dark:hover:border-neutral-600 flex h-9 w-full min-w-0 items-center justify-between gap-2 rounded-md border px-3 py-2 text-sm shadow-xs transition-[color,box-shadow,border-color] outline-none focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50",
+                  "border-input bg-card hover:border-neutral-400 dark:bg-card dark:hover:border-neutral-600 flex min-h-11 w-full min-w-0 items-center justify-between gap-2 rounded-md border px-3 py-2 text-base shadow-xs transition-[color,box-shadow,border-color] outline-none focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50 sm:h-9 sm:min-h-9 sm:text-sm",
                   "aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:bg-danger-50/70 dark:aria-invalid:bg-destructive/15",
                   !value && "text-muted-foreground/75",
                   className,
@@ -228,8 +228,9 @@ export function CreatableSelect({
           <PopoverContent
             id={`popover-${name}`}
             align="start"
+            collisionPadding={12}
             dir={dir}
-            className="w-(--radix-popover-trigger-width) p-0"
+            className="flex max-h-[min(60dvh,var(--radix-popover-content-available-height))] w-(--radix-popover-trigger-width) min-w-[min(17rem,calc(100vw-1.5rem))] flex-col overflow-hidden p-0"
             onOpenAutoFocus={(e) => {
               e.preventDefault();
               searchRef.current?.focus();
@@ -295,7 +296,7 @@ export function CreatableSelect({
                         id={`option-${name}-${opt.value}`}
                         disabled={disabled || opt.disabled}
                         className={cn(
-                          "hover:bg-accent hover:text-accent-foreground flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none disabled:pointer-events-none disabled:opacity-50",
+                          "hover:bg-accent hover:text-accent-foreground flex min-h-10 w-full items-center gap-2 rounded-sm px-2.5 py-2 text-sm outline-none disabled:pointer-events-none disabled:opacity-50 sm:min-h-8 sm:px-2 sm:py-1.5",
                           selected && "bg-accent/60",
                         )}
                         onClick={() => selectOption(opt.value)}

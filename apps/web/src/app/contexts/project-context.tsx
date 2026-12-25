@@ -50,6 +50,7 @@ export function useProject() {
 const OBSERVATION_SENSITIVE = new Set([
   "view_wage",
   "view_sensitive_contacts",
+  "view_deleted_stakeholders",
   "view_person_contacts",
   "edit_wage",
 ]);

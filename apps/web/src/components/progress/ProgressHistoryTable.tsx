@@ -21,12 +21,21 @@ export function ProgressHistoryTable({
     );
   }
 
+  const headers = ["تاریخ", "پیشرفت برنامه", "پیشرفت واقعی", "انحراف", "تأییدکننده", "گزارش"];
   return (
-    <div className="overflow-x-auto rounded-lg border border-border">
-      <table className="w-full min-w-[720px] text-sm">
+    <div className="mobile-card-table-shell">
+    <div className="mobile-card-table-region rounded-lg border border-border">
+      <table
+        style={
+          Object.fromEntries(
+            headers.map((h, idx) => [`--col-label-${idx + 1}`, `"${h}"`]),
+          ) as React.CSSProperties
+        }
+        className="w-full min-w-[720px] text-sm"
+      >
         <thead className="bg-muted/50">
           <tr>
-            {["تاریخ", "پیشرفت برنامه", "پیشرفت واقعی", "انحراف", "تأییدکننده", "گزارش"].map((h) => (
+            {headers.map((h) => (
               <th key={h} className="px-3 py-2 text-start font-medium">
                 {h}
               </th>
@@ -52,7 +61,7 @@ export function ProgressHistoryTable({
               <td className="px-3 py-2">
                 <Link
                   to={`/${PATHS.PROJECT}/${projectId}/${PATHS.PROJECT_DAILY_REPORTS}/${row.report_id}/view`}
-                  className="text-primary hover:underline"
+                  className="inline-flex min-h-10 items-center text-primary hover:underline sm:min-h-0"
                 >
                   مشاهده
                 </Link>
@@ -61,6 +70,7 @@ export function ProgressHistoryTable({
           ))}
         </tbody>
       </table>
+    </div>
     </div>
   );
 }

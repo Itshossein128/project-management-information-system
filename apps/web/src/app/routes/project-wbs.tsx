@@ -82,7 +82,7 @@ function ProjectWBSContent() {
           data-testid="wbs-schedule-summary"
           data-tour="project-wbs-summary"
           aria-label={t("schedule.wbsSummaryTitle")}
-          className="mb-6 grid gap-3 sm:grid-cols-3"
+          className="mb-5 grid grid-cols-2 gap-2.5 sm:mb-6 sm:grid-cols-3 sm:gap-3"
         >
           {[
             {
@@ -93,11 +93,12 @@ function ProjectWBSContent() {
               tone: scheduleStatus.critical_path?.valid
                 ? "text-emerald-700 dark:text-emerald-400"
                 : "text-amber-700 dark:text-amber-400",
+              spanMobile: true,
             },
-            { label: t("schedule.colMilestone"), value: String(scheduleStatus.milestones?.length ?? 0) },
-            { label: t("schedule.colDelay"), value: String(scheduleStatus.delays?.length ?? 0) },
+            { label: t("schedule.colMilestone"), value: String(scheduleStatus.milestones?.length ?? 0), spanMobile: false },
+            { label: t("schedule.colDelay"), value: String(scheduleStatus.delays?.length ?? 0), spanMobile: false },
           ].map((s) => (
-            <div key={s.label} className="rounded-xl border border-border bg-card p-4 shadow-sm">
+            <div key={s.label} className={`rounded-xl border border-border bg-card p-3 shadow-sm sm:p-4 ${s.spanMobile ? "col-span-2 sm:col-span-1" : ""}`}>
               <p className="text-xs text-muted-foreground">{s.label}</p>
               <p className={`mt-1 text-lg font-semibold tabular-nums ${s.tone ?? ""}`}>{s.value}</p>
             </div>

@@ -340,6 +340,7 @@ export default function SettingsOrgRefsPage() {
                   <Button
                     variant="secondary"
                     size="sm"
+                    className="min-h-10 shrink-0 sm:min-h-8"
                     disabled={setMeasureAvailability.isPending}
                     onClick={() => setMeasureAvailability.mutate({
                       id: unit.id,

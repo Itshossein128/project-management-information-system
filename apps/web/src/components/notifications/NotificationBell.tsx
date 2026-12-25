@@ -46,7 +46,7 @@ export function NotificationBell() {
               {unread > 0 ? (
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute -top-1.5 -end-1.5 inline-flex h-[18px] min-w-[18px] select-none items-center justify-center rounded-full bg-danger-500 px-1 text-[10px] font-bold leading-none tabular-nums text-white shadow-xs ring-2 ring-background"
+                  className="pointer-events-none absolute -top-1 -end-1 inline-flex h-[18px] min-w-[18px] select-none items-center justify-center rounded-full bg-danger-500 px-1 text-[10px] font-bold leading-none tabular-nums text-white shadow-xs ring-2 ring-background"
                 >
                   {badgeText}
                 </span>
