@@ -239,3 +239,114 @@ def test_offline_sync_v2_enforces_unit_scoped_edit_permission(project, settings)
     if resp.status_code == status.HTTP_200_OK:
         assert resp.data['synced_ids'] == []
         assert resp.data['results'][0]['outcome'] != 'success'
+
+
+@pytest.mark.django_db
+def test_execution_unit_reporters_get_edit_capabilities_and_full_buildings_parity(project):
+    from projects.models import Activity, ExecutionLocation, ExecutionLocationType, WBS
+
+    root_wbs = WBS.add_root(project=project, wbs_code='1', wbs_name='فاز ۱')
+    admin_user, _ = _make_unit_member(
+        project, 'u-parity-bld', '+989171019001', 'buildings_reporter'
+    )
+    elec_user, _ = _make_unit_member(
+        project, 'u-parity-elec', '+989171019002', 'electrical_reporter'
+    )
+    mech_user, _ = _make_unit_member(
+        project, 'u-parity-mech', '+989171019003', 'mechanical_reporter'
+    )
+    act = Activity.objects.create(
+        project=project,
+        wbs=root_wbs,
+        activity_code='ACT-PAR-1',
+        activity_name='اجرای لوله و کابل',
+        status='in_progress',
+        created_by=admin_user,
+    )
+    loc = ExecutionLocation.objects.create(
+        project=project,
+        code='BLK-1',
+        name='بلوک ۱',
+        location_type=ExecutionLocationType.BLOCK,
+        created_by=admin_user,
+    )
+    report_date = date(2026, 6, 15).isoformat()
+
+    for unit_slug, user_obj in (
+        ('buildings', admin_user),
+        ('electrical', elec_user),
+        ('mechanical', mech_user),
+    ):
+        client = _client(user_obj)
+        opened = client.post(
+            f'/api/v1/projects/{project.id}/units/{unit_slug}/daily-reports/open/',
+            {'report_date': report_date},
+            format='json',
+        )
+        assert opened.status_code in (status.HTTP_200_OK, status.HTTP_201_CREATED), opened.data
+        assert opened.data['capabilities']['can_edit'] is True
+        assert opened.data['capabilities']['can_submit'] is True
+        assert opened.data['capabilities']['can_delete'] is True
+        assert opened.data['capabilities']['can_view_history'] is True
+        assert opened.data['capabilities']['can_approve'] is False
+        report_id = opened.data['id']
+
+        # Create activity row with execution_location_ref + location_detail (and no approved measurement)
+        created_act = client.post(
+            f'/api/v1/projects/{project.id}/units/{unit_slug}/daily-reports/{report_id}/activities/',
+            {
+                'shift': 'shift_1',
+                'activity_ref': str(act.id),
+                'activity_description': f'فعالیت {unit_slug}',
+                'execution_location_ref': str(loc.id),
+                'location_detail': 'طبقه ۲ واحد ۳',
+                'quantity': '5',
+                'unit': 'm',
+            },
+            format='json',
+        )
+        assert created_act.status_code == status.HTTP_201_CREATED, created_act.data
+        assert created_act.data[0]['execution_location_ref'] == str(loc.id)
+        assert created_act.data[0]['location_detail'] == 'طبقه ۲ واحد ۳'
+        assert created_act.data[0]['measurement_readiness_status'] == 'pending_measurement_approval'
+
+        # Update header notes
+        patched = client.patch(
+            f'/api/v1/projects/{project.id}/units/{unit_slug}/daily-reports/{report_id}/',
+            {'notes': f'یادداشت {unit_slug}'},
+            format='json',
+        )
+        assert patched.status_code == status.HTTP_200_OK, patched.data
+        assert patched.data['notes'] == f'یادداشت {unit_slug}'
+
+        # Submit report
+        submitted = client.post(
+            f'/api/v1/projects/{project.id}/units/{unit_slug}/daily-reports/{report_id}/submit/',
+            {},
+            format='json',
+        )
+        assert submitted.status_code == status.HTTP_200_OK, submitted.data
+        assert submitted.data['status'] == 'submitted'
+
+
+@pytest.mark.django_db
+def test_unit_reporter_is_blocked_from_planning_commercial_and_settings_but_reads_form_lookups(project):
+    elec_user, _ = _make_unit_member(
+        project, 'u-lp-elec', '+989171019099', 'electrical_reporter'
+    )
+    client = _client(elec_user)
+
+    # Planning & Commercial APIs must return 403 Forbidden
+    assert client.get(f'/api/v1/projects/{project.id}/wbs/').status_code == status.HTTP_403_FORBIDDEN
+    assert client.get(f'/api/v1/projects/{project.id}/gantt/').status_code == status.HTTP_403_FORBIDDEN
+    assert client.get(f'/api/v1/projects/{project.id}/schedule-status/').status_code == status.HTTP_403_FORBIDDEN
+    assert client.get(f'/api/v1/projects/{project.id}/decisions/').status_code == status.HTTP_403_FORBIDDEN
+    assert client.get(f'/api/v1/projects/{project.id}/contracts/').status_code == status.HTTP_403_FORBIDDEN
+    assert client.get(f'/api/v1/projects/{project.id}/requisitions/').status_code == status.HTTP_403_FORBIDDEN
+    assert client.patch(f'/api/v1/projects/{project.id}/', {'project_name': 'Hacked'}, format='json').status_code == status.HTTP_403_FORBIDDEN
+
+    # Read-only form dropdown lookups needed for daily unit report entry still return 200
+    assert client.get(f'/api/v1/projects/{project.id}/wbs/flat/').status_code == status.HTTP_200_OK
+    assert client.get(f'/api/v1/projects/{project.id}/activities/').status_code == status.HTTP_200_OK
+    assert client.get(f'/api/v1/projects/{project.id}/execution-locations/?active_only=true').status_code == status.HTTP_200_OK
+    assert client.get(f'/api/v1/projects/{project.id}/reporting-configuration/?date=2026-06-15').status_code == status.HTTP_200_OK

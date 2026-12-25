@@ -4272,7 +4272,7 @@
       "location_name_required": "Location name is required.",
       "location_type_required": "Location type is required.",
       "location_parent_inactive": "Selected parent location is inactive and cannot be assigned to new or moved locations.",
-      "location_not_supported_for_unit": "Structured activity execution locations are only supported on Buildings unit reports."
+      "location_not_supported_for_unit": "Structured activity execution locations are only supported on Buildings, Electrical, and Mechanical unit reports."
     }
   }
 }

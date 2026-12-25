@@ -22,7 +22,7 @@ from workflow.services.overdue_notify import notify_overdue_instances
 
 
 class WorkflowReadMixin:
-    """GET allowed with view_documents or view_project."""
+    """GET allowed with view_documents or edit_project."""
 
     view_permission = 'view_documents'
     edit_permission = 'edit_project'
@@ -36,7 +36,7 @@ class WorkflowReadMixin:
             project_id = str(self.kwargs.get('project_pk', ''))
             if member_has_codename(self.request.user, project_id, 'view_documents'):
                 return 'view_documents'
-            return 'view_project'
+            return 'edit_project'
         return self.edit_permission
 
 
@@ -254,7 +254,7 @@ class WorkflowInstanceLogView(APIView):
         project_id = str(self.kwargs.get('project_pk', ''))
         if member_has_codename(self.request.user, project_id, 'view_documents'):
             return 'view_documents'
-        return 'view_project'
+        return 'edit_project'
 
     @extend_schema(summary='Workflow instance action log', tags=['Workflow'])
     def get(self, request, project_pk=None, pk=None):

@@ -72,8 +72,8 @@ LOCATION_ERROR_MESSAGES: dict[str, dict[str, str]] = {
         'en': 'Selected location is inactive and cannot be used for new activities.',
     },
     'location_not_supported_for_unit': {
-        'fa': 'انتخاب موقعیت اجرای فعالیت ساختاریافته فقط در گزارش واحد ابنیه پشتیبانی می‌شود.',
-        'en': 'Structured activity execution locations are only supported on Buildings unit reports.',
+        'fa': 'انتخاب موقعیت اجرای فعالیت ساختاریافته فقط در گزارش واحدهای ابنیه، تأسیسات برقی و تأسیسات مکانیکی پشتیبانی می‌شود.',
+        'en': 'Structured activity execution locations are only supported on Buildings, Electrical, and Mechanical unit reports.',
     },
 }
 

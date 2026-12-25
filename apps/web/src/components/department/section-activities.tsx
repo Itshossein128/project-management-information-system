@@ -47,6 +47,7 @@ import {
 } from "@/app/lib/api/central-data";
 import {
   extractSectionErrors,
+  isExecutionReportUnit,
   type CanonicalUnit,
   type SectionFieldError,
   type UnitReport,
@@ -55,10 +56,7 @@ import {
   uploadUnitReportAttachment,
 } from "@/app/lib/api/unit-reports";
 import { fetchWBSFlat, type WBSFlatNode } from "@/app/lib/api/wbs";
-import {
-  CONSTRUCTION_UNIT_OPTIONS,
-  ELECTRICAL_MEASUREMENT_UNITS,
-} from "@/app/lib/construction-units";
+import { CONSTRUCTION_UNIT_OPTIONS } from "@/app/lib/construction-units";
 import {
   measurementUnitLabel,
   measurementUnitToken,
@@ -306,17 +304,17 @@ export function SectionActivities({
     Boolean(report.id),
   );
   const rows = activitiesSectionQuery.data ?? [];
-  const isBuildingsUnit = unit === "buildings";
+  const isExecutionUnit = isExecutionReportUnit(unit);
   const isOnline = useOnlineStatus();
-  const measurementUnitsQuery = useMeasurementUnits(isBuildingsUnit && canEdit);
+  const measurementUnitsQuery = useMeasurementUnits(isExecutionUnit && canEdit);
   const measurementUnits = measurementUnitsQuery.data;
   const activeMeasurementUnits = selectableMeasurementUnits(measurementUnits ?? []);
-  const defaultActivityUnit = isBuildingsUnit && measurementUnits &&
+  const defaultActivityUnit = isExecutionUnit && measurementUnits &&
       !activeMeasurementUnits.some((option) => measurementUnitToken(measurementUnitValue(option)) === "m3")
     ? ""
     : EMPTY_ACTIVITY_FORM.unit;
   const executionLocationsQuery = useActiveExecutionLocationsQuery(businessId, {
-    enabled: isBuildingsUnit,
+    enabled: isExecutionUnit,
   });
   const executionLocationsLoadError = executionLocationsQuery.isError
     ? isExecutionLocationAccessDeniedError(executionLocationsQuery.error)
@@ -398,11 +396,11 @@ export function SectionActivities({
   }, [locationFilterId, locationFilterOptions]);
 
   const displayedRows = useMemo(() => {
-    if (!isBuildingsUnit || !locationFilterId) return rows;
+    if (!isExecutionUnit || !locationFilterId) return rows;
     return rows.filter(
       (r) => String(r.execution_location_ref ?? "") === locationFilterId,
     );
-  }, [isBuildingsUnit, locationFilterId, rows]);
+  }, [isExecutionUnit, locationFilterId, rows]);
 
   const normalizedReportDate = report.report_date?.includes("/")
     ? jalaliToIso(report.report_date)
@@ -854,18 +852,18 @@ export function SectionActivities({
     setFieldErrors({});
     setBannerError(null);
 
-    const normalizedLocationRef = isBuildingsUnit
+    const normalizedLocationRef = isExecutionUnit
       ? form.execution_location_ref.trim() || null
       : null;
     const selectedLocationForSubmit =
-      isBuildingsUnit && normalizedLocationRef
+      isExecutionUnit && normalizedLocationRef
         ? (activeExecutionLocationById.get(normalizedLocationRef) ?? null)
         : null;
     const editingRowForSubmit = editingRowId
       ? (rows.find((r) => r.id === editingRowId) ?? null)
       : null;
 
-    const locationMeta: ActivityLocationOverlayMeta | undefined = isBuildingsUnit
+    const locationMeta: ActivityLocationOverlayMeta | undefined = isExecutionUnit
       ? normalizedLocationRef
         ? selectedLocationForSubmit
           ? {
@@ -923,7 +921,7 @@ export function SectionActivities({
       contractor_ref: form.contractor_ref.trim() || null,
       foreman_count: parseOptionalInt(form.foreman_count),
       worker_count: parseOptionalInt(form.worker_count),
-      ...(isBuildingsUnit
+      ...(isExecutionUnit
         ? {
             execution_location_ref: normalizedLocationRef,
             location_detail: form.location_detail.trim(),
@@ -1190,7 +1188,7 @@ export function SectionActivities({
               {t("tour.unitReportActivities.prerequisiteCalloutTitle")}:{" "}
             </span>
             <span className="opacity-90">
-              {t(isBuildingsUnit
+              {t(isExecutionUnit
                 ? "tour.unitReportActivities.prerequisiteCalloutBody"
                 : "tour.unitReportActivities.prerequisiteStrictBody")}
             </span>
@@ -1388,7 +1386,7 @@ export function SectionActivities({
                     onChange={handleSelectActivity}
                     onBlur={() => handleFieldBlur("activity_ref")}
                     options={activityOptionsUnderWbs}
-                    onCreateOption={handleCreateActivityUnderWbs}
+                    onCreateOption={has("edit_activities") ? handleCreateActivityUnderWbs : undefined}
                     placeholder={t(
                       "businessDepartment.unitReport.sections.activities.fields.activityDescriptionPlaceholder",
                     )}
@@ -1445,7 +1443,7 @@ export function SectionActivities({
                     onChange={(next) => setFieldValue("contractor_ref", next)}
                     onBlur={() => handleFieldBlur("contractor_ref")}
                     options={contractorOptions}
-                    onCreateOption={handleCreateContractorOption}
+                    onCreateOption={has("edit_project") ? handleCreateContractorOption : undefined}
                     placeholder={t(
                       "businessDepartment.unitReport.sections.activities.fields.contractorPlaceholder",
                     )}
@@ -1600,7 +1598,7 @@ export function SectionActivities({
                       value={form.unit}
                       onChange={(next) => setFieldValue("unit", next)}
                       onBlur={() => handleFieldBlur("unit")}
-                      options={isBuildingsUnit && (measurementUnits || isOnline)
+                      options={isExecutionUnit && (measurementUnits || isOnline)
                         ? activeMeasurementUnits.map((option) => {
                             const value = measurementUnitValue(option);
                             return {
@@ -1611,7 +1609,7 @@ export function SectionActivities({
                             };
                           })
                         : CONSTRUCTION_UNIT_OPTIONS}
-                      allowCustom={!isBuildingsUnit || !isOnline}
+                      allowCustom={!isExecutionUnit || !isOnline}
                       placeholder={t(
                         "businessDepartment.activityLog.fields.unitPlaceholder",
                       )}
@@ -1622,7 +1620,7 @@ export function SectionActivities({
                       invalid={hasFieldError("unit")}
                       ariaDescribedBy={fieldErrorId("unit")}
                     />
-                    {isBuildingsUnit && isOnline ? <MeasurementUnitsLink /> : null}
+                    {isExecutionUnit && isOnline ? <MeasurementUnitsLink /> : null}
                     {measurementUnitsQuery.isError && isOnline ? (
                       <p role="alert" className="text-sm text-destructive">
                         {t("centralData.measurementUnitsUnavailable")}
@@ -1633,33 +1631,10 @@ export function SectionActivities({
 
                 </div>
               </div>
-
-              {unit === "electrical" ? (
-                <div className="flex flex-wrap items-center gap-1.5 border-t border-border/50 pt-2.5">
-                  <span className="text-xs text-muted-foreground">
-                    {t(
-                      "businessDepartment.unitReport.sections.activities.electricalUnits",
-                      "واحدهای برق:",
-                    )}
-                  </span>
-                  {ELECTRICAL_MEASUREMENT_UNITS.map((u) => (
-                    <Button
-                      key={u}
-                      type="button"
-                      size="xs"
-                      variant={form.unit === u ? "default" : "outline"}
-                      onClick={() => setFieldValue("unit", u)}
-                      className="h-auto px-2.5 py-0.5 text-xs font-medium"
-                    >
-                      {u}
-                    </Button>
-                  ))}
-                </div>
-              ) : null}
             </fieldset>
 
             {/* Group 3 & 4: Location and Notes */}
-            {isBuildingsUnit ? (
+            {isExecutionUnit ? (
               <fieldset className={fieldsetClass}>
                 <legend className={legendClass}>
                   <MapPin className="size-3.5 text-primary" aria-hidden="true" />
@@ -2081,7 +2056,7 @@ export function SectionActivities({
       )}
 
       {/* Activity rows table */}
-      {isBuildingsUnit && locationFilterOptions.length > 0 ? (
+      {isExecutionUnit && locationFilterOptions.length > 0 ? (
         <div className="flex flex-wrap items-center justify-end gap-2">
           <div className="w-full sm:w-72">
             <Select
@@ -2288,13 +2263,13 @@ export function SectionActivities({
                     row.contractor_ref ||
                     "—";
                   const cachedLocForRow =
-                    isBuildingsUnit && row.execution_location_ref
+                    isExecutionUnit && row.execution_location_ref
                       ? activeExecutionLocationById.get(
                           String(row.execution_location_ref),
                         )
                       : undefined;
                   const locationPath =
-                    isBuildingsUnit && row.execution_location_ref
+                    isExecutionUnit && row.execution_location_ref
                       ? row.execution_location_path ||
                         cachedLocForRow?.full_path ||
                         [row.block, row.floor, row.zone]
