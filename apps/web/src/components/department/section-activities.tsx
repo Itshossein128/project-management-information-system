@@ -5,8 +5,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertCircle,
   ClipboardList,
+  Compass,
   FileText,
-  HelpCircle,
   MapPin,
   Pencil,
   Plus,
@@ -1181,17 +1181,25 @@ export function SectionActivities({
       {canEdit ? (
         <aside
           data-tour="unit-activities-prerequisite"
-          className="flex flex-col gap-3 rounded-xl border border-warning-300/60 bg-warning-50/70 p-3.5 text-xs leading-relaxed text-warning-950 dark:border-warning-500/35 dark:bg-warning-950/25 dark:text-warning-100 sm:flex-row sm:items-center sm:justify-between"
+          className="relative flex flex-col gap-3 overflow-hidden rounded-xl border border-warning-300/65 border-s-4 border-s-warning-500 bg-gradient-to-l from-warning-50/85 via-warning-50/45 to-card p-3.5 text-xs leading-relaxed text-warning-950 shadow-2xs dark:border-warning-500/35 dark:border-s-warning-400 dark:from-warning-950/35 dark:via-warning-950/20 dark:to-card dark:text-warning-100 sm:flex-row sm:items-center sm:justify-between"
         >
-          <div className="min-w-0 flex-1 space-y-0.5 sm:space-y-0">
-            <span className="font-semibold">
-              {t("tour.unitReportActivities.prerequisiteCalloutTitle")}:{" "}
+          <div className="flex min-w-0 flex-1 items-start gap-2.5">
+            <span
+              aria-hidden="true"
+              className="mt-0.5 inline-flex size-7 shrink-0 items-center justify-center rounded-lg border border-warning-400/40 bg-warning-500/15 text-warning-700 dark:border-warning-400/30 dark:bg-warning-500/20 dark:text-warning-300"
+            >
+              <Compass className="size-4" />
             </span>
-            <span className="opacity-90">
-              {t(isExecutionUnit
-                ? "tour.unitReportActivities.prerequisiteCalloutBody"
-                : "tour.unitReportActivities.prerequisiteStrictBody")}
-            </span>
+            <div className="min-w-0 flex-1 space-y-0.5 sm:space-y-0">
+              <span className="font-semibold">
+                {t("tour.unitReportActivities.prerequisiteCalloutTitle")}:{" "}
+              </span>
+              <span className="opacity-90">
+                {t(isExecutionUnit
+                  ? "tour.unitReportActivities.prerequisiteCalloutBody"
+                  : "tour.unitReportActivities.prerequisiteStrictBody")}
+              </span>
+            </div>
           </div>
           {canConfigureMeasurement ? <Link
             to={measurementGuideHref(form.activity_ref)}
@@ -1199,9 +1207,9 @@ export function SectionActivities({
             target="_blank"
             rel="noopener"
             data-tour="unit-activities-measurement-cta"
-            className="inline-flex min-h-10 w-full shrink-0 items-center justify-center gap-1.5 rounded-lg border border-warning-400/60 bg-card/85 px-3 py-2 text-xs font-semibold text-warning-900 shadow-2xs transition-colors hover:bg-card dark:bg-warning-950/60 dark:text-warning-50 dark:hover:bg-warning-950/80 sm:min-h-9 sm:w-auto sm:py-1.5"
+            className="group inline-flex min-h-10 w-full shrink-0 items-center justify-center gap-1.5 rounded-lg border border-warning-400/65 bg-card/95 px-3 py-2 text-xs font-semibold text-warning-900 shadow-2xs transition-[background-color,border-color,box-shadow,transform] duration-200 hover:border-warning-500 hover:bg-card hover:shadow-sm active:scale-[0.98] dark:bg-warning-950/65 dark:text-warning-50 dark:hover:bg-warning-950/90 sm:min-h-9 sm:w-auto sm:py-1.5"
           >
-            <HelpCircle className="size-3.5 shrink-0" aria-hidden="true" />
+            <Compass className="size-3.5 shrink-0 text-warning-600 transition-transform duration-300 group-hover:rotate-45 dark:text-warning-300" aria-hidden="true" />
             {t("tour.unitReportActivities.openMeasurementGuide")}
           </Link> : null}
         </aside>
@@ -1237,7 +1245,7 @@ export function SectionActivities({
                     onClick={() => startMeasurementErrorTour()}
                     className="h-auto gap-1 border-danger-200 bg-card px-2.5 py-1 text-xs font-medium text-danger-700 shadow-2xs hover:bg-danger-100/60 hover:text-danger-800 dark:border-danger-500/35 dark:text-danger-200 dark:hover:bg-danger-900/50"
                   >
-                    <HelpCircle className="size-3.5" aria-hidden="true" />
+                    <Compass className="size-3.5" aria-hidden="true" />
                     {t("tour.unitReportMeasurementError.showGuide")}
                   </Button>
                   {canConfigureMeasurement ? <Link

@@ -1,0 +1,744 @@
+/**
+ * Velora — Interactive Product Tour & Guide Surface Styling (driver.js)
+ *
+ * Aligns driver.js popovers, spotlight stage, arrows, progress rail,
+ * clickable step indicators, and keyboard hints with Velora's civil /
+ * construction project-control palette (steel-slate + safety-orange + success).
+ */
+
+:root {
+  --tour-surface: color-mix(in oklch, var(--card) 97%, var(--palette-brand-50));
+  --tour-surface-header: color-mix(in oklch, var(--palette-brand-50) 68%, var(--card));
+  --tour-surface-footer: color-mix(in oklch, var(--muted) 55%, var(--card));
+  --tour-border: color-mix(in oklch, var(--palette-brand-400) 26%, var(--border));
+  --tour-divider: color-mix(in oklch, var(--border) 78%, transparent);
+  --tour-text: var(--palette-neutral-900);
+  --tour-text-muted: var(--palette-neutral-600);
+  --tour-shadow:
+    0 24px 48px -12px oklch(0.16 0.03 250 / 0.28),
+    0 12px 24px -8px oklch(0.16 0.03 250 / 0.16),
+    0 0 0 1px oklch(0.37 0.04 250 / 0.08),
+    inset 0 1px 0 oklch(1 0 0 / 0.8);
+  --tour-eyebrow-bg: color-mix(in oklch, var(--palette-accent-500) 11%, var(--card));
+  --tour-eyebrow-border: color-mix(in oklch, var(--palette-accent-500) 28%, transparent);
+  --tour-eyebrow-text: var(--palette-accent-700);
+  --tour-icon-bg: linear-gradient(
+    145deg,
+    color-mix(in oklch, var(--palette-accent-500) 18%, var(--card)),
+    color-mix(in oklch, var(--palette-accent-500) 8%, var(--card))
+  );
+  --tour-icon-color: var(--palette-accent-600);
+  --tour-progress-track: color-mix(in oklch, var(--palette-brand-200) 55%, transparent);
+  --tour-progress-fill: linear-gradient(
+    90deg,
+    var(--palette-brand-600) 0%,
+    var(--palette-accent-500) 100%
+  );
+  --tour-dot-idle: color-mix(in oklch, var(--palette-neutral-400) 55%, transparent);
+  --tour-dot-done: var(--palette-brand-500);
+  --tour-dot-active: var(--palette-accent-500);
+  --tour-kbd-bg: var(--card);
+  --tour-kbd-border: color-mix(in oklch, var(--border) 90%, var(--palette-brand-300));
+  --tour-btn-prev-bg: var(--card);
+  --tour-btn-prev-hover: var(--palette-neutral-100);
+  --tour-btn-prev-text: var(--palette-neutral-700);
+  --tour-btn-next-bg: var(--palette-brand-700);
+  --tour-btn-next-hover: var(--palette-brand-800);
+  --tour-btn-next-text: var(--palette-neutral-0);
+  --tour-btn-done-bg: var(--palette-success-700);
+  --tour-btn-done-hover: var(--palette-success-800);
+  --tour-btn-done-text: var(--palette-neutral-0);
+  --tour-stage-ring: oklch(0.65 0.19 45 / 0.85);
+  --tour-stage-halo: oklch(0.65 0.19 45 / 0.24);
+}
+
+.dark {
+  --tour-surface: oklch(0.2 0.02 250);
+  --tour-surface-header: oklch(0.235 0.025 250);
+  --tour-surface-footer: oklch(0.175 0.018 250);
+  --tour-border: oklch(1 0 0 / 0.14);
+  --tour-divider: oklch(1 0 0 / 0.1);
+  --tour-text: var(--palette-neutral-50);
+  --tour-text-muted: var(--palette-neutral-300);
+  --tour-shadow:
+    0 28px 56px -12px oklch(0 0 0 / 0.65),
+    0 12px 24px -8px oklch(0 0 0 / 0.45),
+    0 0 0 1px oklch(1 0 0 / 0.07),
+    inset 0 1px 0 oklch(1 0 0 / 0.1);
+  --tour-eyebrow-bg: oklch(0.65 0.19 45 / 0.16);
+  --tour-eyebrow-border: oklch(0.7 0.17 45 / 0.34);
+  --tour-eyebrow-text: var(--palette-accent-300);
+  --tour-icon-bg: linear-gradient(
+    145deg,
+    oklch(0.65 0.19 45 / 0.24),
+    oklch(0.65 0.19 45 / 0.1)
+  );
+  --tour-icon-color: var(--palette-accent-400);
+  --tour-progress-track: oklch(1 0 0 / 0.1);
+  --tour-progress-fill: linear-gradient(
+    90deg,
+    var(--palette-brand-300) 0%,
+    var(--palette-accent-400) 100%
+  );
+  --tour-dot-idle: oklch(1 0 0 / 0.2);
+  --tour-dot-done: var(--palette-brand-300);
+  --tour-dot-active: var(--palette-accent-400);
+  --tour-kbd-bg: oklch(0.25 0.022 250);
+  --tour-kbd-border: oklch(1 0 0 / 0.16);
+  --tour-btn-prev-bg: oklch(0.25 0.022 250);
+  --tour-btn-prev-hover: oklch(0.3 0.024 250);
+  --tour-btn-prev-text: var(--palette-neutral-100);
+  --tour-btn-next-bg: var(--palette-brand-300);
+  --tour-btn-next-hover: var(--palette-brand-200);
+  --tour-btn-next-text: var(--palette-neutral-950);
+  --tour-btn-done-bg: var(--palette-success-400);
+  --tour-btn-done-hover: var(--palette-success-300);
+  --tour-btn-done-text: var(--palette-neutral-950);
+  --tour-stage-ring: oklch(0.72 0.17 45 / 0.9);
+  --tour-stage-halo: oklch(0.72 0.17 45 / 0.26);
+}
+
+/* -------------------------------------------------
+   ANIMATIONS (compositor-only, reduced-motion safe)
+-------------------------------------------------- */
+@keyframes velora-tour-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes velora-tour-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes velora-tour-content-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes velora-tour-spotlight-in {
+  0% {
+    box-shadow:
+      0 0 0 2px var(--tour-stage-ring),
+      0 0 0 12px transparent;
+  }
+  55% {
+    box-shadow:
+      0 0 0 2px var(--tour-stage-ring),
+      0 0 0 8px var(--tour-stage-halo);
+  }
+  100% {
+    box-shadow:
+      0 0 0 2px var(--tour-stage-ring),
+      0 0 0 5px var(--tour-stage-halo);
+  }
+}
+
+/* -------------------------------------------------
+   OVERLAY & SPOTLIGHT TARGET
+   Note: Never apply backdrop-filter to .driver-overlay because it is a
+   fullscreen SVG; blurring it would blur the highlighted element inside
+   the transparent cutout.
+-------------------------------------------------- */
+.driver-active-element {
+  border-radius: 10px;
+  box-shadow:
+    0 0 0 2px var(--tour-stage-ring),
+    0 0 0 5px var(--tour-stage-halo);
+  transition: box-shadow 220ms ease-out;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .driver-active-element {
+    animation: velora-tour-spotlight-in 420ms ease-out both;
+  }
+}
+
+/* -------------------------------------------------
+   POPOVER SHELL
+-------------------------------------------------- */
+.driver-popover,
+.driver-popover-title,
+.driver-popover-description,
+.driver-popover-footer-btn,
+.driver-popover-progress-text,
+.driver-popover-close-btn {
+  font-family: var(--driver-popover-font-family, var(--font-sans));
+}
+
+.driver-popover.velora-tour-popover {
+  display: flex;
+  flex-direction: column;
+  width: min(24.5rem, calc(100vw - 1.5rem));
+  min-width: min(19rem, calc(100vw - 1.5rem));
+  max-width: min(24.5rem, calc(100vw - 1.5rem)) !important;
+  padding: 0;
+  border: 1px solid var(--tour-border);
+  border-radius: 1.125rem;
+  background: var(--tour-surface);
+  color: var(--tour-text);
+  box-shadow: var(--tour-shadow);
+  backdrop-filter: blur(16px) saturate(1.18);
+  -webkit-backdrop-filter: blur(16px) saturate(1.18);
+  animation: velora-tour-fade 160ms ease-out both;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .driver-popover.velora-tour-popover {
+    animation:
+      velora-tour-pop 280ms ease-out both;
+    animation-timing-function: linear(0, 0.42 15%, 1.04 42%, 0.99 68%, 1);
+  }
+}
+
+/* RTL gradient direction so the accent tip leads from right to left */
+[dir="rtl"] .driver-popover.velora-tour-popover {
+  --tour-progress-fill: linear-gradient(
+    270deg,
+    var(--palette-brand-600) 0%,
+    var(--palette-accent-500) 100%
+  );
+}
+
+.dark [dir="rtl"] .driver-popover.velora-tour-popover,
+[dir="rtl"].dark .driver-popover.velora-tour-popover {
+  --tour-progress-fill: linear-gradient(
+    270deg,
+    var(--palette-brand-300) 0%,
+    var(--palette-accent-400) 100%
+  );
+}
+
+/* Final-step celebratory accent tint */
+.driver-popover.velora-tour-popover[data-step-position="final"] {
+  --tour-eyebrow-bg: color-mix(in oklch, var(--palette-success-500) 13%, var(--card));
+  --tour-eyebrow-border: color-mix(in oklch, var(--palette-success-500) 32%, transparent);
+  --tour-eyebrow-text: var(--palette-success-700);
+  --tour-icon-bg: linear-gradient(
+    145deg,
+    color-mix(in oklch, var(--palette-success-500) 20%, var(--card)),
+    color-mix(in oklch, var(--palette-success-500) 8%, var(--card))
+  );
+  --tour-icon-color: var(--palette-success-600);
+  --tour-dot-active: var(--palette-success-600);
+  --tour-progress-fill: linear-gradient(
+    90deg,
+    var(--palette-brand-600) 0%,
+    var(--palette-success-500) 100%
+  );
+}
+
+[dir="rtl"] .driver-popover.velora-tour-popover[data-step-position="final"] {
+  --tour-progress-fill: linear-gradient(
+    270deg,
+    var(--palette-brand-600) 0%,
+    var(--palette-success-500) 100%
+  );
+}
+
+.dark .driver-popover.velora-tour-popover[data-step-position="final"] {
+  --tour-eyebrow-bg: oklch(0.62 0.14 160 / 0.18);
+  --tour-eyebrow-border: oklch(0.7 0.13 160 / 0.36);
+  --tour-eyebrow-text: var(--palette-success-300);
+  --tour-icon-bg: linear-gradient(
+    145deg,
+    oklch(0.62 0.14 160 / 0.25),
+    oklch(0.62 0.14 160 / 0.12)
+  );
+  --tour-icon-color: var(--palette-success-300);
+  --tour-dot-active: var(--palette-success-400);
+  --tour-progress-fill: linear-gradient(
+    90deg,
+    var(--palette-brand-300) 0%,
+    var(--palette-success-400) 100%
+  );
+}
+
+.dark [dir="rtl"] .driver-popover.velora-tour-popover[data-step-position="final"],
+[dir="rtl"].dark .driver-popover.velora-tour-popover[data-step-position="final"] {
+  --tour-progress-fill: linear-gradient(
+    270deg,
+    var(--palette-brand-300) 0%,
+    var(--palette-success-400) 100%
+  );
+}
+
+/* -------------------------------------------------
+   TOP PROGRESS RAIL (flush along top edge)
+-------------------------------------------------- */
+.velora-tour-progress-track {
+  position: relative;
+  height: 4px;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 1.0625rem 1.0625rem 0 0;
+  background: var(--tour-progress-track);
+}
+
+.velora-tour-progress-fill {
+  height: 100%;
+  width: var(--tour-progress, 0%);
+  border-radius: 9999px;
+  background: var(--tour-progress-fill);
+  transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* -------------------------------------------------
+   EYEBROW HEADER BAND
+-------------------------------------------------- */
+.velora-tour-eyebrow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.875rem 1.125rem 0.625rem;
+  padding-inline-end: 3rem;
+  background:
+    radial-gradient(
+      14rem 6rem at 12% 0%,
+      color-mix(in oklch, var(--tour-icon-color) 11%, transparent),
+      transparent 75%
+    ),
+    var(--tour-surface-header);
+  border-bottom: 1px solid color-mix(in oklch, var(--tour-divider) 65%, transparent);
+}
+
+[dir="rtl"] .velora-tour-eyebrow {
+  background:
+    radial-gradient(
+      14rem 6rem at 88% 0%,
+      color-mix(in oklch, var(--tour-icon-color) 11%, transparent),
+      transparent 75%
+    ),
+    var(--tour-surface-header);
+}
+
+.velora-tour-icon-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.875rem;
+  height: 1.875rem;
+  flex-shrink: 0;
+  border-radius: 0.625rem;
+  border: 1px solid var(--tour-eyebrow-border);
+  background: var(--tour-icon-bg);
+  color: var(--tour-icon-color);
+  box-shadow: 0 2px 6px -2px color-mix(in oklch, var(--tour-icon-color) 30%, transparent);
+}
+
+.velora-tour-icon-badge svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.velora-tour-eyebrow-meta {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.velora-tour-badge-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  border: 1px solid var(--tour-eyebrow-border);
+  background: var(--tour-eyebrow-bg);
+  padding: 0.15rem 0.575rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--tour-eyebrow-text);
+}
+
+.velora-tour-step-chip {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--tour-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* -------------------------------------------------
+   CLOSE BUTTON (logical RTL/LTR placement)
+-------------------------------------------------- */
+.driver-popover.velora-tour-popover .driver-popover-close-btn:not([style*="display: none"]) {
+  display: inline-flex !important;
+}
+
+.driver-popover.velora-tour-popover .driver-popover-close-btn {
+  position: absolute;
+  top: 0.875rem;
+  inset-inline-end: 0.8rem;
+  right: auto;
+  align-items: center;
+  justify-content: center;
+  width: 1.875rem;
+  height: 1.875rem;
+  border-radius: 0.55rem;
+  color: var(--tour-text-muted);
+  background: transparent;
+  transition:
+    background-color 150ms ease-out,
+    color 150ms ease-out,
+    transform 120ms ease-out;
+}
+
+[dir="ltr"] .driver-popover.velora-tour-popover .driver-popover-close-btn {
+  right: 0.8rem;
+  left: auto;
+}
+
+[dir="rtl"] .driver-popover.velora-tour-popover .driver-popover-close-btn {
+  left: 0.8rem;
+  right: auto;
+}
+
+.driver-popover.velora-tour-popover .driver-popover-close-btn:hover {
+  background: color-mix(in oklch, var(--muted) 85%, transparent);
+  color: var(--tour-text);
+}
+
+.driver-popover.velora-tour-popover .driver-popover-close-btn:active {
+  transform: scale(0.93);
+}
+
+.driver-popover.velora-tour-popover .driver-popover-close-btn:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  color: var(--tour-text);
+}
+
+.driver-popover.velora-tour-popover .driver-popover-close-btn svg {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+/* -------------------------------------------------
+   TITLE & DESCRIPTION BODY
+-------------------------------------------------- */
+.driver-popover.velora-tour-popover .driver-popover-title {
+  margin: 0;
+  padding: 0.95rem 1.15rem 0;
+  font-size: 0.975rem;
+  font-weight: 700;
+  line-height: 1.48;
+  letter-spacing: var(--tracking-tight);
+  color: var(--tour-text);
+}
+
+.driver-popover.velora-tour-popover .driver-popover-title[style*="block"] + .driver-popover-description {
+  margin-top: 0.45rem;
+}
+
+.driver-popover.velora-tour-popover .driver-popover-description {
+  margin: 0;
+  padding: 0 1.15rem 1rem;
+  font-size: 0.835rem;
+  font-weight: 400;
+  line-height: 1.75;
+  color: var(--tour-text-muted);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .driver-popover.velora-tour-popover .driver-popover-title,
+  .driver-popover.velora-tour-popover .driver-popover-description {
+    animation: velora-tour-content-in 210ms ease-out both;
+  }
+
+  .driver-popover.velora-tour-popover .driver-popover-description {
+    animation-delay: 35ms;
+  }
+}
+
+/* -------------------------------------------------
+   FOOTER, INTERACTIVE DOTS & ACTION BUTTONS
+-------------------------------------------------- */
+.driver-popover.velora-tour-popover .driver-popover-footer {
+  margin-top: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1.15rem;
+  border-top: 1px solid var(--tour-divider);
+  background: var(--tour-surface-footer);
+  text-align: start;
+}
+
+.driver-popover.velora-tour-popover .driver-popover-footer:last-child {
+  border-radius: 0 0 1.0625rem 1.0625rem;
+}
+
+.velora-tour-progress-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.velora-tour-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.velora-tour-dot {
+  all: unset;
+  box-sizing: border-box;
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 9999px;
+  background: var(--tour-dot-idle);
+  cursor: pointer;
+  transition:
+    width 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease-out,
+    transform 140ms ease-out;
+}
+
+.velora-tour-dot:hover {
+  background: var(--tour-dot-done);
+  transform: scale(1.18);
+}
+
+.velora-tour-dot:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.velora-tour-dot[data-state="done"] {
+  background: var(--tour-dot-done);
+}
+
+.velora-tour-dot[data-state="active"] {
+  width: 1.25rem;
+  background: var(--tour-dot-active);
+}
+
+.driver-popover.velora-tour-popover .driver-popover-progress-text {
+  display: inline-flex;
+  align-items: center;
+  direction: ltr;
+  unicode-bidi: isolate;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in oklch, var(--tour-divider) 90%, transparent);
+  background: var(--tour-kbd-bg);
+  padding: 0.14rem 0.48rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+  color: var(--tour-text-muted);
+}
+
+.driver-popover.velora-tour-popover .driver-popover-navigation-btns {
+  display: inline-flex;
+  flex-grow: 0;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.45rem;
+  margin-inline-start: auto;
+}
+
+.driver-popover.velora-tour-popover .driver-popover-navigation-btns button + button {
+  margin-left: 0;
+}
+
+.driver-popover.velora-tour-popover .driver-popover-footer-btn:not([style*="display: none"]) {
+  display: inline-flex !important;
+}
+
+.driver-popover.velora-tour-popover .driver-popover-footer-btn {
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 2rem;
+  padding: 0.375rem 0.8rem;
+  border-radius: 0.625rem;
+  font-size: 0.785rem;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-shadow: none;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease-out,
+    border-color 150ms ease-out,
+    color 150ms ease-out,
+    box-shadow 150ms ease-out,
+    transform 120ms ease-out;
+}
+
+.driver-popover.velora-tour-popover .driver-popover-footer-btn:active {
+  transform: scale(0.97);
+}
+
+.driver-popover.velora-tour-popover .driver-popover-footer-btn:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.driver-popover.velora-tour-popover .driver-popover-prev-btn {
+  border: 1px solid var(--tour-border);
+  background: var(--tour-btn-prev-bg);
+  color: var(--tour-btn-prev-text);
+}
+
+.driver-popover.velora-tour-popover .driver-popover-prev-btn:hover {
+  background: var(--tour-btn-prev-hover);
+  border-color: color-mix(in oklch, var(--palette-brand-400) 45%, var(--tour-border));
+}
+
+.driver-popover.velora-tour-popover .driver-popover-next-btn {
+  border: 1px solid transparent;
+  background: var(--tour-btn-next-bg);
+  color: var(--tour-btn-next-text);
+  box-shadow:
+    0 4px 12px -3px color-mix(in oklch, var(--tour-btn-next-bg) 52%, transparent),
+    inset 0 1px 0 oklch(1 0 0 / 0.18);
+}
+
+.driver-popover.velora-tour-popover .driver-popover-next-btn:hover {
+  background: var(--tour-btn-next-hover);
+  box-shadow:
+    0 6px 16px -3px color-mix(in oklch, var(--tour-btn-next-bg) 60%, transparent),
+    inset 0 1px 0 oklch(1 0 0 / 0.22);
+  transform: translateY(-1px);
+}
+
+.driver-popover.velora-tour-popover .driver-popover-next-btn:active {
+  transform: translateY(0) scale(0.97);
+}
+
+.driver-popover.velora-tour-popover .driver-popover-next-btn.driver-popover-done-btn {
+  background: var(--tour-btn-done-bg);
+  color: var(--tour-btn-done-text);
+  box-shadow:
+    0 5px 14px -3px color-mix(in oklch, var(--tour-btn-done-bg) 54%, transparent),
+    inset 0 1px 0 oklch(1 0 0 / 0.2);
+}
+
+.driver-popover.velora-tour-popover .driver-popover-next-btn.driver-popover-done-btn:hover {
+  background: var(--tour-btn-done-hover);
+  box-shadow:
+    0 7px 18px -3px color-mix(in oklch, var(--tour-btn-done-bg) 62%, transparent),
+    inset 0 1px 0 oklch(1 0 0 / 0.24);
+}
+
+.driver-popover.velora-tour-popover .driver-popover-btn-disabled {
+  opacity: 0.38;
+  pointer-events: none;
+}
+
+.velora-tour-done-check {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex-shrink: 0;
+}
+
+/* -------------------------------------------------
+   KEYBOARD SHORTCUT MICRO-BAR (desktop)
+-------------------------------------------------- */
+.velora-tour-kbd-bar {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.45rem 1.15rem 0.55rem;
+  border-top: 1px solid color-mix(in oklch, var(--tour-divider) 65%, transparent);
+  border-radius: 0 0 1.0625rem 1.0625rem;
+  background: color-mix(in oklch, var(--tour-surface-footer) 80%, var(--tour-surface));
+  font-size: 0.6875rem;
+  color: var(--tour-text-muted);
+}
+
+@media (min-width: 640px) {
+  .velora-tour-kbd-bar {
+    display: flex;
+  }
+}
+
+.velora-tour-kbd-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.velora-tour-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  height: 1.18rem;
+  padding: 0 0.3rem;
+  border-radius: 0.3rem;
+  border: 1px solid var(--tour-kbd-border);
+  background: var(--tour-kbd-bg);
+  font-family: var(--font-latin);
+  font-size: 0.625rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--tour-text);
+  box-shadow: 0 1px 0 color-mix(in oklch, var(--tour-border) 90%, transparent);
+}
+
+/* -------------------------------------------------
+   DIRECTIONAL ARROW (synced to light & dark surface)
+-------------------------------------------------- */
+.driver-popover.velora-tour-popover .driver-popover-arrow {
+  border-width: 7px;
+  filter: drop-shadow(0 2px 3px oklch(0.14 0.03 250 / 0.14));
+}
+
+.driver-popover.velora-tour-popover .driver-popover-arrow-side-left {
+  border-color: transparent transparent transparent var(--tour-surface);
+}
+
+.driver-popover.velora-tour-popover .driver-popover-arrow-side-right {
+  border-color: transparent var(--tour-surface) transparent transparent;
+}
+
+.driver-popover.velora-tour-popover .driver-popover-arrow-side-top {
+  border-color: var(--tour-surface-footer) transparent transparent transparent;
+}
+
+.driver-popover.velora-tour-popover .driver-popover-arrow-side-bottom {
+  border-color: transparent transparent var(--tour-surface-header) transparent;
+}
+
+/* -------------------------------------------------
+   HIGH CONTRAST / FORCED COLORS
+-------------------------------------------------- */
+@media (forced-colors: active) {
+  .driver-popover.velora-tour-popover {
+    border: 2px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+    box-shadow: none;
+  }
+
+  .driver-active-element {
+    outline: 3px solid Highlight;
+    box-shadow: none;
+  }
+}

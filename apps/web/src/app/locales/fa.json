@@ -2773,7 +2773,12 @@
     "prev": "→ قبلی",
     "done": "متوجه شدم",
     "buttonLabel": "راهنما",
-    "buttonTitle": "شروع تور راهنمای محصول",
+    "buttonTitle": "شروع تور راهنمای تعاملی صفحه",
+    "badgeLabel": "راهنمای تعاملی",
+    "finalStepBadge": "گام پایانی",
+    "closeLabel": "بستن راهنما",
+    "kbdNavigate": "جابجایی",
+    "kbdClose": "بستن",
     "procurementNew": {
       "title": "راهنمای ثبت درخواست کالا",
       "step1Title": "حوزه درخواست (سکوپ)",

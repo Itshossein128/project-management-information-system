@@ -2781,7 +2781,12 @@
     "prev": "← Prev",
     "done": "Got it",
     "buttonLabel": "Tour",
-    "buttonTitle": "Start Product Tour",
+    "buttonTitle": "Start Interactive Page Guide",
+    "badgeLabel": "Interactive Guide",
+    "finalStepBadge": "Final Step",
+    "closeLabel": "Close tour",
+    "kbdNavigate": "Navigate",
+    "kbdClose": "Close",
     "procurementNew": {
       "title": "New Requisition Tour",
       "step1Title": "Requisition Scope",
