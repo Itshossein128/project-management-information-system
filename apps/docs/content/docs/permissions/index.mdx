@@ -1,0 +1,183 @@
+---
+title: معماری کامل مجوزها و کنترل دسترسی (RBAC & OBS)
+description: مرجع جامع دو لایه دسترسی در Velora (گروه‌های سازمانی و مجوزهای پروژه‌محور)، فرمول محاسبه مجوز مؤثر، مشاهده سازمانی (OBS)، تفکیک وظایف (SoD)، سانسور داده‌های حساس و قواعد دسترسی واحدهای تخصصی.
+---
+
+<Callout type="info" title="مرجع منطبق با سورس کد فعلی">
+  تمام قواعد، کدنام‌ها (`codename`)، نقش‌ها، صفحات و Endpointهای این مجموعه مستقیماً از کد بک‌اند (`apps/api/core/`) و فرانت‌اند (`apps/web/src/`) استخراج شده‌اند. در حال حاضر سیستم دارای **۵۸ مجوز سطح پروژه**، **۲۰ نقش پیش‌فرض سیستمی** و **۷ گروه سطح سازمان** است.
+</Callout>
+
+## نقشه بخش‌های مستندات مجوزها
+
+<Cards>
+  <Card
+    title="۱. کاتالوگ کامل مجوزها و گروه‌ها"
+    description="جدول کامل تمام ۵۸ کد مجوز پروژه‌ای، ۷ گروه سازمانی Django، کلاس‌های DRF و برچسب‌های فارسی/انگلیسی."
+    href="/permissions/catalog"
+  />
+  <Card
+    title="۲. نقش‌های پیش‌فرض و ماتریس دسترسی"
+    description="جزئیات هر ۲۰ نقش سیستمی (شامل ۶ نقش تک‌واحدی)، استثناهای مدیر پروژه، نقش‌های محلی و تاریخچه تغییرات دسترسی."
+    href="/permissions/roles-matrix"
+  />
+  <Card
+    title="۳. مجوز صفحات و رابط کاربری (Frontend)"
+    description="جدول صفحه به صفحه کل مسیرهای عمومی، سازمانی، HR، تنظیمات و پروژه همراه با مجوز منو، گارد URL و دکمه‌های عملیاتی."
+    href="/permissions/pages-permissions"
+  />
+  <Card
+    title="۴. مجوز عملیات و APIها (Backend)"
+    description="ماتریس کامل تمام ۲۷ اپ Django شامل مسیر API، متد HTTP، کلاس مجوز، کد مجوز دقیق و قواعد ویژه."
+    href="/permissions/api-operations"
+  />
+</Cards>
+
+---
+
+## ۱. معماری دو لایه کنترل دسترسی
+
+کنترل دسترسی در Velora بر پایه **دو لایه کاملاً تفکیک‌شده** کار می‌کند:
+
+```text
+لایه ۱: سطح سازمان (Organization / Account Layer)
+├── پرچم سوپرادمین (user.is_superuser)
+├── گروه‌های Django (ROLES): admin, manager, engineer, accountant, hr, visitor, business-setup
+└── کاربرد: مدیریت حساب‌های کاربری، ایجاد پروژه، تنظیمات سازمان، نقش‌های سیستمی، مراجع پایه و مشاهده سازمانی (OBS)
+
+لایه ۲: سطح پروژه (Project-Scoped RBAC Layer)
+├── عضویت فعال در پروژه (ProjectMember با status = "active")
+├── وراثت از نقش‌های منتسب به عضو (ProjectMemberRole → RolePermission)
+│   ├── نقش‌های سیستمی (۲۰ نقش پیش‌فرض، project_id = NULL)
+│   └── نقش‌های محلی پروژه (Local Roles، اختصاصی همان پروژه)
+├── وراثت از سمت‌های شغلی عضو (ProjectPosition → PositionDefaultPermission)
+└── استثناهای فردی عضو (ProjectMemberPermissionOverride: grant / deny)
+```
+
+<Callout type="warn" title="تفکیک سخت‌گیرانه میان لایه سازمان و نوشتن در پروژه">
+  داشتن پرچم `is_staff` به تنهایی **هیچ مجوزی** برای مدیریت حساب‌های سازمانی یا نوشتن در پروژه نمی‌دهد. حتی `is_superuser` یا عضویت در گروه `admin` به تنهایی مجوز **عملیات نوشتاری حساس پروژه** (مانند مدیریت اعضا، ویرایش نقش‌های محلی، تأیید مراحل تدارکات یا دور زدن تفکیک وظایف) را اعطا نمی‌کند؛ کاربر برای عملیات نوشتاری پروژه باید **عضو فعال (`active`) همان پروژه** با مجوز مؤثر متناظر باشد.
+</Callout>
+
+---
+
+## ۲. فرمول محاسبه مجوز مؤثر عضو (`member_has_permission`)
+
+منبع کد: `apps/api/core/permissions/services.py`
+
+برای هر عضو پروژه (`ProjectMember`) و هر کد مجوز (`codename`) از مجموعه ۵۸ مجوز معتبر، سیستم مجوز مؤثر را دقیقاً با ترتیب اولویت زیر محاسبه می‌کند:
+
+1. **اعتبارسنجی کد مجوز:** اگر `codename` در لیست ۵۸ مجوز رسمی (`ALL_PERMISSION_CODENAMES`) نباشد ← `False`.
+2. **بررسی وضعیت عضویت (`MemberStatus`):** اگر `member.status != "active"` باشد (مثلاً `invited`، `inactive` یا `suspended`) ← **تمام ۵۸ مجوز بلافاصله `False`** می‌شوند (حتی اگر Override مثبت وجود داشته باشد).
+3. **بررسی استثنای فردی (`ProjectMemberPermissionOverride`):**
+   - اگر رکورد Override با `is_granted = True` (`origin = "grant"`) وجود داشته باشد ← `True` (حتی اگر نقش‌های عضو آن را نداشته باشند).
+   - اگر رکورد Override با `is_granted = False` (`origin = "deny"`) وجود داشته باشد ← `False` (**رد صریح بر همه نقش‌ها و سمت‌ها غلبه دارد**).
+4. **وراثت ترکیبی (`origin = "inherit"`):**
+   - اجتماع مجوزهای تمام نقش‌های عضو (`RolePermission`) **اتحاد با** مجوزهای پیش‌فرض تمام سمت‌های شغلی عضو (`ProjectPosition.default_permissions`).
+   - اگر `codename` در این اجتماع وجود داشته باشد ← `True`، در غیر این صورت `False`.
+
+```text
+effective(member, codename) =
+  if codename not in ALL_PERMISSION_CODENAMES:   False
+  elif member.status != "active":                False
+  elif override exists for codename:             override.is_granted  (grant → True | deny → False)
+  else:                                          codename in (RolePermissions ∪ PositionDefaultPermissions)
+```
+
+---
+
+## ۳. مشاهده سازمانی محدود به واحد مالک (OBS / Scoped Observation)
+
+منبع کد: `apps/api/core/permissions/project.py`
+
+کاربران دارای نقش سازمانی مشاهده‌گر (`is_superuser=True` یا عضو گروه Django با نام `admin`) در حالت‌های **فقط‌خواندنی (`GET`, `HEAD`, `OPTIONS`)** می‌توانند از مسیر «مشاهده سازمانی» بدون عضویت مستقیم در پروژه، داده‌های غیرحساس را ببینند؛ اما این دسترسی دارای **۴ محدودیت امنیتی صلب** است:
+
+1. **فقط برای عملیات خواندنی (`SAFE_METHODS`):** در درخواست‌های `POST`، `PUT`، `PATCH` و `DELETE` هرگز فعال نمی‌شود (`HasProjectPermission` برای متدهای غیرامن همیشه عضویت فعال + کد مجوز می‌خواهد).
+2. **الزام انطباق واحد سازمانی (`observation_scope_required = True`):** در ماژول‌های دارای حساسیت سازمانی (گزارش‌های روزانه و واحدها، تجهیزات، گزارش‌های کارگاه، انبار، مصالح، موقعیت‌های اجرایی و پیمانکاران فرعی)، کاربر مشاهده‌گر تنها در صورتی اجازه مشاهده دارد که `user.org_unit_id` با `project.owning_unit_id` برابر بوده و آن واحد سازمانی `active` باشد (`has_scoped_observation`).
+3. **استثنای ۴ مجوز حساس (هرگز از طریق OBS اعطا نمی‌شوند):** حتی سوپرادمین و ادمین سازمانی بدون عضویت فعال و مجوز صریح، هرگز از طریق مشاهده سازمانی به این ۴ کد مجوز دسترسی نمی‌گیرند:
+   - `view_wage` (نرخ دستمزد و نیروی کار)
+   - `view_sensitive_contacts` (اطلاعات تماس حساس ذی‌نفعان)
+   - `view_deleted_stakeholders` (تاریخچه ذی‌نفعان حذف‌شده)
+   - `view_person_contacts` (اطلاعات تماس شخص و کارکنان)
+4. **عدم شمول در دانلود فایل و خروجی‌ها:** در `CanAccessStoredFile` (دانلود فایل از S3/MinIO) و خروجی پیمانکاران (`export_subcontractors`)، مشاهده سازمانی کافی نیست و عضویت فعال به همراه مجوز صریح لازم است.
+
+---
+
+## ۴. سانسور خودکار فیلدهای حساس (Payload Redaction)
+
+منبع کد: `apps/api/core/permissions/redaction.py`
+
+در پاسخ APIهایی مانند داشبورد پروژه، Drilldown شاخص‌ها، گزارش‌های استاندارد، پروفایل اشخاص و ذی‌نفعان، تابع `redact_sensitive_payload` به‌صورت بازگشتی (در تمام دیکشنری‌ها و لیست‌های تودرتو) کلیدهای حساس را برای کاربرانی که مجوز متناظر ندارند به `null` تبدیل کرده و نشانگر `{key}_redacted: true` اضافه می‌کند:
+
+| دسته فیلد حساس | مجوز لازم برای مشاهده | کلیدهایی که بدون مجوز حذف (`null`) می‌شوند |
+| :--- | :--- | :--- |
+| **دستمزد و نرخ‌ها** | `view_wage` | `wage`, `wages`, `rate`, `rates`, `hourly_rate`, `daily_rate`, `labor_rate`, `unit_rate`, `pay_rate` |
+| **تماس حساس ذی‌نفعان** | `view_sensitive_contacts` | `email`, `mobile`, `phone`, `telephone`, `contact_email`, `identity_number`, `national_id`, `normalized_identity_number`, `contact_mobile`, `contact_phone` |
+| **تماس اشخاص و کارکنان** | `view_person_contacts` | تمام کلیدهای بالا شامل `email`, `mobile`, `phone`, `telephone` و شناسه‌های هویتی |
+
+همچنین در تاریخچه تغییرات دسترسی (`RoleAccessChange`) هر کلیدی که شامل `password`، `token`، `secret`، `otp` یا `authorization` باشد پیش از ذخیره با `***REDACTED***` جایگزین می‌شود.
+
+---
+
+## ۵. قوانین تفکیک وظایف (Segregation of Duties / SoD)
+
+منبع کد: `apps/api/core/permissions/sod.py` و `apps/api/core/permissions/report_approval.py`
+
+Velora در عملیات تأیید نهایی، اصل **«ثبت‌کننده نمی‌تواند به تنهایی تأییدکننده نهایی باشد»** را اعمال می‌کند:
+
+### الف) قانون عمومی SoD (`assert_not_self_final_approve`)
+- **شرط اصلی:** `created_by_id != actor.id`. اگر کاربر بخواهد رکوردی را که خودش ثبت کرده به تأیید نهایی برساند، خطای `400` با کد `sod_self_approve` برمی‌گردد و یک رویداد `sod_refusal` در تاریخچه دسترسی (`RoleAccessChange`) ثبت می‌شود.
+- **رکورد بدون ثبت‌کننده (`created_by_id is None`):** مسیر عادی تأیید مسدود می‌شود (`sod_missing_creator`) تا داده قدیمی نتواند SoD را دور بزند. برای اصلاح آن، سرویس `repair_missing_creator` (با شرط اینکه اصلاح‌کننده نتواند خودش را به عنوان ثبت‌کننده ثبت کند) و ثبت ممیزی `sod_creator_repaired` وجود دارد.
+- **مسیر اضطراری ممیزی‌شده (Break-Glass):** تنها `is_superuser` با ارائه یک دلیل غیرخالی (`break_glass_reason` — و برای ثبت‌کننده نامعلوم مقدار `unknown_creator` یا `ثبت‌کننده نامعلوم`) می‌تواند استثنای SoD را اعمال کند؛ مشروط بر اینکه رکورد ممیزی `action = "sod_break_glass"` در همان تراکنش ذخیره شود. **اگر ذخیره لاگ ممیزی شکست بخورد، خطای `503 AuditUnavailable` کل تراکنش را Rollback می‌کند.**
+
+### ب) قانون SoD در گزارش روزانه واحدهای تخصصی (`is_unit_report_self_approval_violation`)
+- در تأیید گزارش روزانه واحدهای تخصصی (`UnitReport`)، کاربری که آخرین ارسال‌کننده/ثبت‌کننده گزارش بوده نمی‌تواند آن را تأیید کند.
+- **استثنای صریح مدیر پروژه:** اگر تأییدکننده عضو فعال پروژه با نقش `project_manager` باشد و مجوز `approve_reports` را نیز داشته باشد، مجاز به تأیید گزارش ارسالی است (`is_project_manager_report_approver`). توجه: پرچم `is_superuser` بدون نقش فعال `project_manager` این استثنا را فعال نمی‌کند.
+
+### ج) تفکیک در سایر گردش‌کارها
+- **چرخه عمر پروژه و درخواست تغییر:** ثبت پروژه/CR با `edit_project` و تأیید آن با `approve_project` جدا شده است.
+- **روش اندازه‌گیری پیشرفت فعالیت:** ویرایش فعالیت‌ها با `edit_activities` است اما تأیید رسمی روش اندازه‌گیری (`Measurement Method`) صرفاً با مجوز اختصاصی دفتر فنی (`approve_measurement`) انجام می‌شود.
+- **چرخه ۸ مرحله‌ای تدارکات (`ProcurementStepPermission`):** هر گام نقش اختصاصی خود را می‌طلبد و هیچ جهش مرحله‌ای یا دور زدن با گروه `admin` / `is_superuser` مجاز نیست.
+
+---
+
+## ۶. مدل مجوزهای تک‌واحدی (Unit-Scoped Permissions)
+
+منبع کد: `apps/api/core/permissions/project.py` (`HasUnitReportPermission`)
+
+برای جلوگیری از دسترسی کارشناس یک واحد به گزارش‌های واحدهای دیگر (مثلاً کارشناس برق به گزارش ابنیه یا انبار)، برای هر یک از **۶ واحد تخصصی** جفت مجوز اختصاصی تعریف شده است:
+
+| کلید واحد (`unit_type`) | نام فارسی واحد | مجوز مشاهده واحد | مجوز ثبت و ویرایش واحد |
+| :--- | :--- | :--- | :--- |
+| `buildings` | ابنیه | `view_unit_buildings` | `edit_unit_buildings` |
+| `electrical` | تأسیسات برقی | `view_unit_electrical` | `edit_unit_electrical` |
+| `mechanical` | تأسیسات مکانیکی | `view_unit_mechanical` | `edit_unit_mechanical` |
+| `machinery` | ماشین‌آلات | `view_unit_machinery` | `edit_unit_machinery` |
+| `warehouse` | انبار | `view_unit_warehouse` | `edit_unit_warehouse` |
+| `security` | حراست و HSE | `view_unit_security` | `edit_unit_security` |
+
+**نحوه ارزیابی دسترسی توسط `HasUnitReportPermission`:**
+- **مشاهده گزارش یک واحد (`mode = "view"`):** کاربر باید **حداقل یکی** از این سه مجوز را در عضویت فعال داشته باشد: `view_reports` (سراسری همه واحدها)، یا `view_unit_{unit}`، یا `edit_unit_{unit}` (داشتن مجوز ویرایش یک واحد به‌طور خودکار مجوز مشاهده همان واحد را هم می‌دهد).
+- **ثبت / ویرایش / ارسال گزارش یک واحد (`mode = "edit"`):** کاربر باید `edit_reports` (سراسری) **یا** `edit_unit_{unit}` داشته باشد.
+- **تأیید / رد گزارش (`approve` / `reject`):** همیشه نیازمند `approve_reports` است (مجوز `edit_unit_*` اجازه تأیید نهایی نمی‌دهد).
+- **دسترسی فقط‌خواندنی به لیست‌های مرجع فرم‌ها (Dropdown Reference Exceptions):** دارندگان هر یک از مجوزهای تک‌واحدی بدون داشتن `view_wbs` یا `view_activities` اجازه مشاهده صفحات برنامه‌ریزی (WBS، گانت، برنامه زمان‌بندی) را ندارند (HTTP `403`)، اما برای پر کردن منوهای کشویی فرم گزارش روزانه خودشان به‌طور استثنایی فقط به ۳ مسیر خواندنی زیر دسترسی می‌گیرند:
+  - `GET /api/v1/projects/{project_pk}/wbs/flat/`
+  - `GET /api/v1/projects/{project_pk}/activities/` (فقط action `list`، نه `retrieve` یا `gantt`)
+  - `GET /api/v1/projects/{project_pk}/reporting-configuration/` (پیکربندی عناوین شغلی و فرم واحدها)
+- **جداسازی کامل در Backend و Frontend:**
+  - در فرانت‌اند، `ProjectRouteGuard` (`isDirectProjectRouteAllowed`) از باز کردن مستقیم URLهای غیرمجاز جلوگیری می‌کند و پیام عدم دسترسی نشان می‌دهد.
+  - در بک‌اند، `DepartmentActivityRecordViewSet`، `UnitReportViewSet` و زیربخش‌های گزارش واحد، `unit_type` را در `get_queryset`، `perform_create` و `perform_update` بررسی کرده و درخواست برای واحد غیرمجاز را با `403 Forbidden` مسدود می‌کنند.
+
+---
+
+## ۷. استاندارد ثبت تاریخچه تغییرات دسترسی (Access History)
+
+منبع کد: `apps/api/core/permissions/role_services.py`
+
+تمام عملیات حساس کنترل دسترسی در جدول `RoleAccessChange` با دسته‌بندی منشأ (`origin`) ثبت می‌شوند و در صورت شکست در ذخیره ممیزی، کل عملیات با خطای `503 AuditUnavailable` متوقف می‌شود:
+
+| دسته (`origin`) | رویدادهای ثبت‌شده (`action`) |
+| :--- | :--- |
+| `role` | `role_created`, `role_renamed`, `role_deleted`, `role_permissions_changed`, `roles_replaced` |
+| `exception` | `override_set`, `override_cleared` |
+| `membership` | `member_status_changed`, `invitation_created`, `invitation_cancelled`, `positions_replaced` |
+| `account` | `account_status_changed` |
+| `event` | `sod_refusal`, `sod_break_glass`, `sod_creator_repaired` و سایر رویدادهای امنیتی |

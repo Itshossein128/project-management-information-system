@@ -1,0 +1,104 @@
+---
+title: ۲۰ نقش پیش‌فرض، نقش‌های محلی و ماتریس دسترسی
+description: نگاشت کامل تمام ۲۰ نقش سیستمی پروژه به ۵۸ مجوز، استثناهای پیش‌فرض مدیر پروژه، نقش‌های گردش‌کار تدارکات، قوانین نقش‌های محلی، استثناهای فردی (Override) و ممیزی دسترسی.
+---
+
+<Callout type="info" title="منابع کد این صفحه">
+  - تعریف ۲۰ نقش پیش‌فرض و مجوزهایشان: `apps/api/core/permissions/constants.py` (`DEFAULT_ROLE_PERMISSIONS`, `_DEFAULT_PM_EXCLUDED`)
+  - قوانین مدیریت نقش‌های سیستمی و محلی: `apps/api/core/permissions/role_services.py`، `apps/api/core/projects/role_views.py`، `apps/api/core/projects/local_role_views.py`
+  - گردش‌کار ۸ مرحله‌ای تدارکات: `apps/api/core/procurement/services/approval_engine.py`
+</Callout>
+
+---
+
+## ۱. جدول جامع تمام ۲۰ نقش پیش‌فرض سیستمی پروژه
+
+تمامی این ۲۰ نقش در دیتابیس با `project_id = NULL` به عنوان **نقش‌های سیستمی (`is_system_role`)** شناخته می‌شوند؛ بنابراین در سطح پروژه قابل حذف یا تغییرنام نیستند و برای تغییر دسترسی یک عضو خاص در پروژه می‌توان از **نقش محلی (`LocalRole`)** یا **استثنای فردی (`Override`)** استفاده کرد.
+
+### الف) نقش‌های مدیریتی، فنی، مالی و عمومی (۱۴ نقش)
+
+| کد نقش (`role_name`) | عنوان فارسی | تعداد مجوز | شرح نقش | فهرست کامل مجوزهای پیش‌فرض (`codenames`) |
+| :--- | :--- | :---: | :--- | :--- |
+| `project_manager` | مدیر پروژه | **۵۵** از ۵۸ | دسترسی کامل به همه ماژول‌های پروژه به جز ۳ مجوز حساس مستثنی‌شده (`_DEFAULT_PM_EXCLUDED`). | **تمام ۵۸ مجوز** به جز `view_person_contacts`، `view_subcontractor_evaluations` و `export_subcontractors`. |
+| `finance_manager` | مدیر مالی | **۲۰** | مدیریت مالی، قراردادها، صورت‌وضعیت‌ها، نقدینگی و نرخ دستمزد. | `view_project`, `view_costs`, `edit_costs`, `approve_costs`, `view_suppliers`, `edit_suppliers`, `view_contracts`, `edit_contracts`, `approve_contracts`, `view_ipcs`, `edit_ipcs`, `approve_ipcs`, `view_cashflow`, `edit_cashflow`, `view_dashboard`, `view_procurement`, `approve_procurement`, `view_hr`, `view_wage`, `edit_wage` |
+| `planning_engineer` | مهندس برنامه‌ریزی | **۱۴** | برنامه‌ریزی، WBS، زمان‌بندی، حذف فعالیت و پشتیبان تصمیم. | `view_project`, `view_wbs`, `edit_wbs`, `view_activities`, `edit_activities`, `delete_activities`, `view_reports`, `view_dashboard`, `view_costs`, `view_cashflow`, `view_contracts`, `view_hr`, `view_decision_support`, `edit_decision_support` |
+| `project_controls` | کنترل پروژه | **۱۲** | کنترل پروژه و شاخص‌های زمان‌بندی/EVM و مالی. | `view_project`, `view_wbs`, `edit_wbs`, `view_activities`, `edit_activities`, `delete_activities`, `view_reports`, `view_dashboard`, `view_costs`, `view_cashflow`, `view_contracts`, `view_hr` |
+| `executive_approver` | تصویب‌کننده ارشد | **۱۰** | تصویب‌کننده ارشد / کمیته راهبری (تأیید پروژه، هزینه، قرارداد و IPC). | `view_project`, `view_dashboard`, `view_costs`, `view_cashflow`, `view_contracts`, `approve_contracts`, `view_reports`, `approve_project`, `approve_costs`, `approve_ipcs` |
+| `procurement_officer` | کارشناس تدارکات | **۸** | مدیریت فرآیند تدارکات، تأمین‌کنندگان و بارگذاری اسناد خرید. | `view_project`, `view_costs`, `view_suppliers`, `edit_suppliers`, `view_documents`, `upload_documents`, `view_procurement`, `edit_procurement` |
+| `site_specialist` | کارشناس کارگاه | **۸** | ثبت گزارش‌های کارگاهی همراه با دید داشبورد، تدارکات و منابع انسانی. | `view_project`, `view_wbs`, `view_activities`, `view_reports`, `edit_reports`, `view_dashboard`, `view_procurement`, `view_hr` |
+| `supervisor_consultant` | ناظر / مشاور | **۸** | دسترسی نظارتی عمدتاً فقط‌خواندنی در حوزه‌های فنی، مالی و اسناد. | `view_project`, `view_wbs`, `view_activities`, `view_dashboard`, `view_reports`, `view_costs`, `view_contracts`, `view_documents` |
+| `technical_office` | دفتر فنی | **۷** | تعیین و **تأیید روش اندازه‌گیری فعالیت‌ها** و مشارکت در تأیید فنی تدارکات. | `view_project`, `view_wbs`, `view_activities`, `edit_activities`, `approve_measurement`, `view_reports`, `view_dashboard` |
+| `hr_officer` | کارشناس منابع انسانی | **۷** | مدیریت ظرفیت، استثناهای منابع انسانی و نرخ‌های دستمزد. | `view_project`, `view_hr`, `edit_hr`, `approve_hr`, `view_dashboard`, `view_wage`, `edit_wage` |
+| `site_supervisor` | ناظر کارگاه | **۶** | گزارش‌گیری کارگاهی سراسری (همه واحدها) و مشاهده تدارکات. | `view_project`, `view_wbs`, `view_activities`, `view_reports`, `edit_reports`, `view_procurement` |
+| `document_controller` | کنترل‌کننده اسناد | **۶** | مدیریت مخزن اسناد، مکاتبات و اطلاعات تماس ذی‌نفعان. | `view_project`, `view_documents`, `upload_documents`, `view_correspondence`, `edit_correspondence`, `view_sensitive_contacts` |
+| `viewer` | مشاهده‌کننده | **۶** | دسترسی فقط‌خواندنی به هسته اطلاعات پروژه، WBS، فعالیت و داشبورد. | `view_project`, `view_wbs`, `view_activities`, `view_dashboard`, `view_hr`, `view_decision_support` |
+| `field_supervisor` | سرپرست میدان | **۵** | تیم میدان برای ثبت گزارش روزانه سراسری در موبایل/تبلت. | `view_project`, `view_wbs`, `view_activities`, `view_reports`, `edit_reports` |
+
+### ب) نقش‌های گزارش‌دهنده تک‌واحدی با اصل کمترین دسترسی (۶ نقش `*_reporter`)
+
+این ۶ نقش دقیقاً مطابق اصل **Least Privilege** طراحی شده‌اند (مهاجرت `master_data/0023_unit_reporter_least_privilege.py`) تا کارشناس هر واحد فقط به واحد تخصصی خود دسترسی داشته باشد و **بخش‌های برنامه‌ریزی، مالی، بازرگانی، تنظیمات و سایر واحدها برای او قفل (`403`) باشند**.
+
+| کد نقش (`role_name`) | عنوان فارسی | تعداد مجوز | مجوزهای دقیق پیش‌فرض | واحد مجاز |
+| :--- | :--- | :---: | :--- | :--- |
+| `buildings_reporter` | گزارش‌دهنده ابنیه | **۳** | `view_project`, `view_unit_buildings`, `edit_unit_buildings` | فقط واحد **ابنیه** (`/buildings`) |
+| `electrical_reporter` | گزارش‌دهنده تأسیسات برقی | **۳** | `view_project`, `view_unit_electrical`, `edit_unit_electrical` | فقط واحد **تأسیسات برقی** (`/electrical`) |
+| `mechanical_reporter` | گزارش‌دهنده تأسیسات مکانیکی | **۳** | `view_project`, `view_unit_mechanical`, `edit_unit_mechanical` | فقط واحد **تأسیسات مکانیکی** (`/mechanical`) |
+| `machinery_reporter` | گزارش‌دهنده ماشین‌آلات | **۳** | `view_project`, `view_unit_machinery`, `edit_unit_machinery` | فقط واحد **ماشین‌آلات** (`/machinery`) |
+| `warehouse_reporter` | گزارش‌دهنده انبار | **۳** | `view_project`, `view_unit_warehouse`, `edit_unit_warehouse` | فقط واحد **انبار** (`/warehouse`) |
+| `security_reporter` | گزارش‌دهنده حراست و HSE | **۳** | `view_project`, `view_unit_security`, `edit_unit_security` | فقط واحد **حراست و HSE** (`/security`) |
+
+<Callout type="info" title="چرا نقش‌های تک‌واحدی view_wbs و view_activities ندارند؟">
+  این نقش‌ها عمداً فاقد `view_wbs` و `view_activities` هستند تا کاربر نتواند صفحات WBS، گانت و برنامه زمان‌بندی را باز کند. با این حال بک‌اند برای پر شدن منوهای کشویی فرم گزارش واحد، دسترسی فقط‌خواندنی محدودی به ۳ مسیر مرجع (`wbs/flat/`، `GET /activities/` و `GET /reporting-configuration/`) به آن‌ها می‌دهد.
+</Callout>
+
+---
+
+## ۲. چرا ۳ مجوز به‌طور پیش‌فرض از `project_manager` حذف شده‌اند؟
+
+ثابت `_DEFAULT_PM_EXCLUDED` در `permissions/constants.py` به‌طور عمدی این ۳ مجوز را حتی به مدیر پروژه پیش‌فرض نمی‌دهد:
+1. **`view_person_contacts`**: محافظت از اطلاعات تماس شخصی کارکنان (ایمیل و شماره شخصی) — فقط با اعطای صریح (Override یا نقش سفارشی) فعال می‌شود.
+2. **`view_subcontractor_evaluations`**: محافظت از امتیازات محرمانه ارزیابی پیمانکاران فرعی.
+3. **`export_subcontractors`**: جلوگیری از خروجی‌گرفتن انبوه اطلاعات پیمانکاران فرعی بدون مجوز صریح.
+
+---
+
+## ۳. نقش‌های اختصاصی گام‌های گردش‌کار تدارکات (`STEP_REQUIRED_ROLES`)
+
+ماژول `procurement` در کنار مجوزهای `view_procurement` و `edit_procurement`، در موتور تأیید ۸ مرحله‌ای درخواست خرید (`ProcurementStepPermission`) **نام نقش فعال عضو در پروژه** (یا نام گروه Django غیر از `admin`) را برای هر گام بررسی می‌کند:
+
+| گام گردش‌کار (`RequisitionStatus`) | نام نقش مورد نیاز (`required_role`) | توضیح |
+| :--- | :--- | :--- |
+| ۱. `DRAFT` (درخواست بلوکی) | `block_engineer` | مهندس بلوک — ثبت و ارسال درخواست خرید بلوکی |
+| ۱. `DRAFT` (درخواست کارگاهی) | `workshop_supervisor` | سرپرست کارگاه — ثبت و ارسال درخواست کارگاهی (گام ۳ را رد می‌کند) |
+| ۲. `TECHNICAL_REVIEW` | `technical_office` | دفتر فنی — بررسی فنی اقلام |
+| ۳. `WORKSHOP_APPROVAL` | `workshop_supervisor` | سرپرست کارگاه — تأیید کارگاه (فقط درخواست‌های بلوکی) |
+| ۴. `CONTROL_CHECK` | `project_controller` | کنترل پروژه — کنترل بودجه/مقدار |
+| ۵. `PM_APPROVAL` | `project_manager` | مدیر پروژه — تأیید مدیر پروژه |
+| ۶. `PROCUREMENT_QUEUE` | `procurement_officer` | کارشناس تدارکات — صف تدارکات و ارسال به کنترل ستاد |
+| ۷. `HQ_CONTROL_APPROVAL` | `hq_project_controller` | کنترل پروژه ستاد — بازبینی ستادی |
+| ۸. `FINAL_APPROVAL` | `ceo_or_pm_budget` (`ceo` یا `pm_budget`) | مدیرعامل یا مجوز بودجه PM — تصویب نهایی |
+
+<Callout type="warn" title="عدم وجود Bypass برای ادمین در مراحل تدارکات">
+  در `has_procurement_step_role`، گروه `admin` صراحتاً فیلتر شده و `is_superuser` نیز bypass ندارد. کاربر باید واقعاً عضو فعال پروژه با نقش همان مرحله (یا گروه اختصاصی همان مرحله) باشد.
+</Callout>
+
+---
+
+## ۴. قوانین نقش‌های سیستمی، نقش‌های محلی و Overrideها
+
+### نقش‌های سازمانی / سیستمی (`/api/v1/roles/`)
+- **مشاهده لیست و جزئیات (`GET`):** برای هر کاربر احراز هویت‌شده.
+- **ایجاد، ویرایش، تغییر مجوز و حذف (`POST` / `PATCH` / `PUT` / `DELETE`):** فقط `IsOrganizationalAccountAdmin` (`is_superuser` یا گروه `admin` یا `hr`).
+- **محافظت نقش‌های سیستمی:** هر نقشی که `project_id = NULL` و نام آن در ۲۰ نقش `DEFAULT_ROLE_PERMISSIONS` باشد، **غیرقابل حذف** (`PermissionError('system')` → `403`) است.
+- **محافظت نقش‌های در حال استفاده:** نقش سفارشی که حداقل به یک عضو پروژه منتسب است (`assignment_count > 0`) تا پیش از جدا شدن از اعضا قابل حذف نیست (`RoleInUse` → `409`). از مسیر `GET .../impact/` می‌توان تعداد پروژه‌ها و اعضای متأثر را پیش از حذف دید.
+
+### نقش‌های محلی پروژه (`/api/v1/projects/{project_pk}/roles/`)
+- **مشاهده لیست و اثر (`GET`):** هر عضو پروژه (`IsProjectMember`).
+- **ایجاد، ویرایش، تنظیم مجوز و حذف:** فقط عضو **فعال** پروژه با مجوز `manage_members` (`ActiveMemberPermission` — بدون bypass سوپرادمین).
+- **محدودیت نام:** نام نقش محلی نمی‌تواند با نام هیچ‌یک از ۲۰ نقش سیستمی تکراری باشد (`400`).
+
+### استثناهای فردی عضو (`/api/v1/projects/{project_pk}/members/{user_id}/permissions/`)
+- **مشاهده ماتریس مجوز مؤثر عضو (`GET`):** هر عضو پروژه (`IsProjectMember`). خروجی شامل `codename`، `label`، `granted` (`true`/`false`) و `origin` (`inherit` / `grant` / `deny`) برای هر ۵۸ مجوز است.
+- **تنظیم Override (`POST` با `is_granted: true|false`):** فقط عضو فعال با `manage_members` (`ActiveMemberPermission`).
+- **حذف Override و بازگشت به وراثت (`DELETE`):** فقط عضو فعال با `manage_members` (`ActiveMemberPermission`).
+- تمام تغییرات نقش، مجوز نقش و Override بلافاصله در `RoleAccessChange` ثبت می‌شوند و در صفحات **تاریخچه دسترسی پروژه** (`/projects/:projectId/settings/access-history`) و **تاریخچه دسترسی سازمان** (`/settings/access-history`) قابل ممیزی هستند.

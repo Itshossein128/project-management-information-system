@@ -181,15 +181,19 @@ function decorateTourPopover(
 
   const navHint = document.createElement("span");
   navHint.className = "velora-tour-kbd-item";
-  const kbdPrev = document.createElement("kbd");
-  kbdPrev.className = "velora-tour-kbd";
-  kbdPrev.textContent = "←";
-  const kbdNext = document.createElement("kbd");
-  kbdNext.className = "velora-tour-kbd";
-  kbdNext.textContent = "→";
+  const kbdKeys = document.createElement("span");
+  kbdKeys.className = "velora-tour-kbd-keys";
+  kbdKeys.setAttribute("dir", "ltr");
+  const kbdLeft = document.createElement("kbd");
+  kbdLeft.className = "velora-tour-kbd";
+  kbdLeft.textContent = "←";
+  const kbdRight = document.createElement("kbd");
+  kbdRight.className = "velora-tour-kbd";
+  kbdRight.textContent = "→";
+  kbdKeys.append(kbdLeft, kbdRight);
   const navText = document.createElement("span");
   navText.textContent = labels.kbdNavigate;
-  navHint.append(kbdPrev, kbdNext, navText);
+  navHint.append(kbdKeys, navText);
 
   const escHint = document.createElement("span");
   escHint.className = "velora-tour-kbd-item";

@@ -684,6 +684,14 @@
   gap: 0.3rem;
 }
 
+.velora-tour-kbd-keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
 .velora-tour-kbd {
   display: inline-flex;
   align-items: center;

@@ -11,6 +11,8 @@
     "---۳. وضعیت کد و تحلیل شکاف---",
     "codebase-status",
     "---۴. ساختار دیتابیس---",
-    "database-schema"
+    "database-schema",
+    "---۵. مجوزها و کنترل دسترسی (RBAC)---",
+    "permissions"
   ]
 }
