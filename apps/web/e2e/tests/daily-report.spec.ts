@@ -6,6 +6,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { E2E_USERS, loginAs } from "../helpers/auth";
 import {
+  approveActivityMeasurementViaApi,
   createActivityViaApi,
   createDailyReportViaApi,
   createLegacyReportFixture,
@@ -134,6 +135,7 @@ test.describe("Daily reports — auto summary", () => {
       wbsId,
       totalQuantity: 50,
     });
+    await approveActivityMeasurementViaApi(page, base, activityId);
     const headers = await authHeaders(page);
     const reportDate = "1404/05/01";
 
@@ -279,6 +281,7 @@ test.describe("Daily reports — auto summary", () => {
     expect(v2Response.status(), await v2Response.text()).toBe(201);
     const v2ReportId = (await v2Response.json()).result_report_id;
     await expect(page).toHaveURL(`${base}/daily-reports/${v2ReportId}/view`);
+    await expect(page.getByTestId("report-correction-cancel-btn")).toBeVisible({ timeout: 15_000 });
 
     // T036: Assert lineage metadata while v2 is still an unapproved draft
     await page.getByTestId("report-versions-btn").click();
@@ -366,6 +369,7 @@ test.describe("Daily reports — auto summary", () => {
       wbsId,
       totalQuantity: 20,
     });
+    await approveActivityMeasurementViaApi(page, base, activityId);
     const headers = await authHeaders(page);
     const reportId = await createLegacyReportFixture(page, projectId);
 
@@ -656,6 +660,7 @@ test.describe("Daily reports — auto summary", () => {
       wbsId,
       totalQuantity: 10,
     });
+    await approveActivityMeasurementViaApi(page, base, activityId);
     const headers = await authHeaders(page);
 
     // Seed one null-quantity and one zero-quantity general activity via two

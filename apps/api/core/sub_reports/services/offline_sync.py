@@ -266,7 +266,14 @@ def apply_idempotent_operation(*, project, actor, operation, mutate, request=Non
     """Run a scoped operation once, retaining aliases on its canonical receipt."""
     project = Project.objects.select_for_update().get(pk=project.pk)
     list(ProjectMember.objects.select_for_update().filter(project=project, user=actor))
-    if not member_has_codename(actor, project.id, 'edit_reports'):
+    from permissions.project import active_member_has_unit_permission
+
+    scope = operation.get('scope') if isinstance(operation, dict) else None
+    op_unit = scope.get('unit') if isinstance(scope, dict) else None
+    if op_unit:
+        if not active_member_has_unit_permission(actor, project.id, op_unit, mode='edit'):
+            raise PermissionDenied('Current project edit permission is required')
+    elif not member_has_codename(actor, project.id, 'edit_reports'):
         raise PermissionDenied('Current project edit permission is required')
 
     def reused():
@@ -452,7 +459,9 @@ def _receipt_result(operation_id, project, actor):
 
 def dispatch_operations(*, project, actor, body, request=None):
     """Run each operation in its own transaction and return the v2 envelope."""
-    if not member_has_codename(actor, project.id, 'edit_reports'):
+    from permissions.project import active_member_has_any_unit_permission, active_member_has_unit_permission
+
+    if not active_member_has_any_unit_permission(actor, project.id, mode='edit'):
         record_access_change(
             actor=actor,
             project=project,
@@ -540,7 +549,12 @@ def dispatch_operations(*, project, actor, body, request=None):
             continue
         public_result = _public_operation_result(result)
         public_result.pop('transfer_context', None)
-        if not can_view_report and result.get('error', {}).get('code') == 'conflict_report_approved':
+        op_scope = operation.get('scope') if isinstance(operation, dict) else None
+        op_unit = op_scope.get('unit') if isinstance(op_scope, dict) else None
+        can_view_op = can_view_report or (
+            bool(op_unit) and active_member_has_unit_permission(actor, project.id, op_unit, mode='view')
+        )
+        if not can_view_op and result.get('error', {}).get('code') == 'conflict_report_approved':
             target = public_result.get('target')
             if target:
                 public_result['target'] = {key: value for key, value in target.items() if key != 'values'}
@@ -735,7 +749,9 @@ def _approved_conflict_target(operation, report, actor):
         'report_id': str(report.pk), 'report_version': report.version_number,
         'report_status': report.status, 'kind': kind,
     }
-    if not member_has_codename(actor, report.project_id, 'view_reports'):
+    from permissions.project import active_member_has_unit_permission
+
+    if not active_member_has_unit_permission(actor, report.project_id, report.unit, mode='view'):
         return snapshot
 
     if kind == 'header':

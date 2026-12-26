@@ -118,13 +118,7 @@ function statusToLabelKey(status: UnitReportStatus | string): string {
   }
 }
 
-const SUB_DISCIPLINE_OPTIONS: Record<string, { value: string; labelKey: string }[]> = {
-  mechanical: [
-    { value: "MECHANICAL", labelKey: "businessDepartment.unitReport.subDisciplines.mechanical" },
-    { value: "PLUMBING", labelKey: "businessDepartment.unitReport.subDisciplines.plumbing" },
-    { value: "HVAC", labelKey: "businessDepartment.unitReport.subDisciplines.hvac" },
-  ],
-};
+const SUB_DISCIPLINE_OPTIONS: Record<string, { value: string; labelKey: string }[]> = {};
 
 export function UnitDailyReportPanel({
   businessId,

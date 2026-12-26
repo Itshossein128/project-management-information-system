@@ -1,0 +1,136 @@
+---
+title: ماتریس مجوز تمام صفحات و دکمه‌های رابط کاربری (Frontend)
+description: جدول کامل مجوزهای مورد نیاز برای مشاهده منو، ورود مستقیم از طریق URL (ProjectRouteGuard) و اجرای دکمه‌ها و عملیات داخلی در تمام صفحات اپلیکیشن وب Velora.
+---
+
+<Callout type="info" title="لایه دوگانه محافظت در فرانت‌اند">
+  در فرانت‌اند (`apps/web/src/`) کنترل دسترسی در سه سطح اعمال می‌شود:
+  1. **فیلتر منوی کناری:** `mainSidebarNavigation` (بر پایه گروه‌های سازمانی `ROLES`) و `filterProjectNavByPermissions` (بر پایه `READ_PERMISSIONS`).
+  2. **گارد ورود مستقیم به URL (`ProjectRouteGuard` در `app-shell.tsx`):** با تابع `isDirectProjectRouteAllowed` جلوی باز کردن مستقیم آدرس‌های غیرمجاز پروژه را می‌گیرد و صفحه «عدم دسترسی» نمایش می‌دهد.
+  3. **کنترل دکمه‌ها و پنل‌های داخلی صفحه:** از طریق هوک `useActiveProjectPermission(projectId)` و تابع `has("codename")` یا `hasRole(ROLES.*)`.
+</Callout>
+
+---
+
+## ۱. صفحات عمومی و احراز هویت (بدون نیاز به ورود)
+
+| مسیر URL | صفحه / کامپوننت | شرط دسترسی | نکات امنیتی |
+| :--- | :--- | :--- | :--- |
+| `/` | `routes/index.tsx` | عمومی (`AllowAny`) | ریدایرکت به `/login` یا صفحه اصلی بر اساس وضعیت نشست و راه‌اندازی. |
+| `/setup` | `routes/setup.tsx` | عمومی (فقط در دیتابیس خالی + توکن راه‌اندازی) | ساخت اولین مدیرکل سازمان (`superuser` + گروه `admin`). به محض وجود اولین کاربر، دائماً بسته (`403`) می‌شود. |
+| `/login` | `routes/login.tsx` | عمومی (`AllowAny`) | ورود با شماره تلفن و رمز عبور (محدودیت نرخ Rate-limit روی Redis). |
+| `/register` | `routes/register.tsx` | عمومی (در حالت پیش‌فرض غیرفعال) | ثبت‌نام عمومی در مدل سازمانی مسدود (`registration_disabled` / `403`) است مگر به‌صراحت فعال شود. |
+| `/forgot-password` و `/reset-password` | `routes/forgot-password.tsx` و `reset-password.tsx` | عمومی (`AllowAny`) | بازیابی و بازنشانی رمز عبور. |
+
+---
+
+## ۲. صفحات سطح سازمان، پرتفولیو، HR و تنظیمات سازمانی
+
+| مسیر URL | صفحه | گروه سازمانی برای نمایش در منو / ورود | عملیات داخلی و مجوز هر دکمه |
+| :--- | :--- | :--- | :--- |
+| `/home` | خانه | کاربر احراز هویت‌شده (`_protected`) | هدایت به فضای کاری کاربر. |
+| `/projects` | لیست پروژه‌ها | کاربر احراز هویت‌شده | فهرست پروژه‌هایی که کاربر عضو فعال آن‌هاست (یا برای `admin`/`superuser` کل پروژه‌ها). دکمه **«ایجاد پروژه جدید»** فقط برای `admin`، `manager`، `business-setup` یا `is_superuser`. |
+| `/projects/new` | ویزارد ایجاد پروژه | `admin` یا `manager` یا `business-setup` یا `is_superuser` | هم‌راستا با کلاس `CanCreateProject` در بک‌اند. |
+| `/portfolio/dashboard` | داشبورد اجرایی پرتفولیو | کاربر احراز هویت‌شده | داده‌ها در بک‌اند بر اساس پروژه‌های مجاز کاربر فیلتر می‌شوند. |
+| `/portfolio/liquidity` | نقدینگی پرتفولیو | کاربر احراز هویت‌شده | چرخه‌های پرتفولیو و شبیه‌سازی نقدینگی برای پروژه‌های مجاز کاربر. |
+| `/hr` | هاب منابع انسانی | `admin` یا `hr` (`_protected-human-resource.tsx`) | کارت‌های مدیریت کاربران و سمت‌ها بر اساس نقش `admin`/`hr`/`business-setup`. |
+| `/hr/users` | مدیریت کاربران سازمان | `admin` یا `hr` یا `is_superuser` | ایجاد حساب کاربری جدید، فعال/غیرفعال کردن حساب (`AccountStatus`) و مشاهده انتساب‌های کاربران. |
+| `/hr/job-positions` | سمت‌های شغلی سازمانی | `admin` یا `hr` | مدیریت کاتالوگ سمت‌های شغلی پایه. |
+| `/projects/setup` | مدیریت داده‌ها و جداول پویا | `business-setup` | مدیریت جداول، فیلدها و روابط پویا (`hasRole(ROLES.BUSINESS_SETUP)`). |
+| `/projects/:businessId/setup` | تنظیمات اسکیمای جداول پروژه | `business-setup` | پیکربندی اسکیمای جداول پویا برای پروژه. |
+| `/settings/org-refs` | مراجع پایه سازمانی | `admin` یا `hr` یا `business-setup` (یا `is_superuser`) | مدیریت واحدهای سازمانی (`OrganizationUnit`)، انواع قرارداد و واحدهای اندازه‌گیری (`Unit`). |
+| `/settings/templates` | قالب‌های پروژه | `admin` یا `hr` یا `business-setup` | مشاهده/ایجاد/ویرایش/حذف قالب‌های پروژه و کاتالوگ عناوین نیروی کار. |
+| `/settings/roles` | مدیریت نقش‌های سیستمی | `admin` یا `hr` | ایجاد/ویرایش/حذف نقش‌های سفارشی سازمانی و تنظیم مجوزهای آن‌ها (نقش‌های سیستمی قفل هستند). |
+| `/settings/access-history` | تاریخچه دسترسی سازمان | `admin` (یا `is_superuser`) | ممیزی سراسری تغییرات نقش‌ها، Overrideها، وضعیت حساب‌ها و رویدادهای SoD. |
+
+---
+
+## ۳. صفحات سطح پروژه (`/projects/:projectId/...`)
+
+قاعده `READ_PERMISSIONS`: اگر در ستون **مجوز نمایش منو و گارد URL** چند مجوز با «یا» آمده باشد، داشتن **حداقل یکی** از آن‌ها برای ورود به صفحه کافی است (`permissions.some(has)`).
+
+### الف) نمای کلی، داشبورد و گزارش‌های استاندارد
+
+| مسیر نسبی زیر `/projects/:projectId/` | صفحه | مجوز منو و `ProjectRouteGuard` | دکمه‌ها و عملیات داخلی (`has(...)`) |
+| :--- | :--- | :--- | :--- |
+| `/overview` | نمای کلی پروژه | `view_project` | ویجت‌های خلاصه فقط در صورت داشتن مجوز متناظر (`view_dashboard`, `view_costs`, `view_cashflow`, `view_reports`) نمایش داده می‌شوند؛ میانبرها با `isProjectPathAllowed` فیلتر می‌شوند؛ ویرایش/چرخه عمر با `edit_project`، `approve_project` و `manage_members`. |
+| `/dashboard` | داشبورد تحلیلی پروژه | `view_dashboard` | نمایش KPIها، نمودارها و Drilldown (فیلدهای دستمزد بدون `view_wage` سانسور می‌شوند). |
+| `/standard-reports` | گزارش‌های استاندارد | `view_dashboard` **یا** `view_reports` | اجرا و خروجی‌گرفتن گزارش‌های کاتالوگ (برخی گزارش‌ها مجوز تخصصی‌تر دارند و داده‌های حساس بدون مجوز سانسور می‌شوند). |
+
+### ب) برنامه‌ریزی و کنترل پروژه
+
+| مسیر نسبی زیر `/projects/:projectId/` | صفحه | مجوز منو و `ProjectRouteGuard` | دکمه‌ها و عملیات داخلی (`has(...)`) |
+| :--- | :--- | :--- | :--- |
+| `/wbs` | ساختار شکست کار (WBS) | `view_wbs` | ایجاد، ویرایش، جابه‌جایی، حذف گره WBS و ایمپورت MSP/P6: **`edit_wbs`**. |
+| `/activities` | لیست فعالیت‌ها | `view_activities` | افزودن/ویرایش فعالیت: **`edit_activities`**؛ حذف فعالیت: **`delete_activities`**؛ تأیید روش اندازه‌گیری: **`approve_measurement`**. |
+| `/schedule/gantt` | نمودار گانت | `view_activities` | ویرایش برنامه، بیس‌لاین، تقویم کاری (`WorkingCalendarPanel`) و CR زمان‌بندی: **`edit_activities`**. |
+| `/schedule/status` | وضعیت زمان‌بندی | `view_activities` | ویرایش وضعیت/تنظیمات زمان‌بندی: **`edit_activities`**. |
+| `/progress` | پیشرفت پروژه | `view_dashboard` | ثبت پیشرفت دستی و ویرایش پیش‌نویس روش اندازه‌گیری: **`edit_activities`**؛ تأیید روش اندازه‌گیری (`MeasurementEditor`): **`approve_measurement`**؛ تأیید گزارش پیشرفت و بازنویسی ارقام (`ActivityProgressTable`): **`approve_reports`**. |
+| `/activity-log` | گزارش فعالیت‌ها | `view_reports` | فیلتر و خروجی اکسل گزارش فعالیت‌ها با `view_reports`. |
+| `/decision-support` | پشتیبان تصمیم | `view_decision_support` | ایجاد/ویرایش پرونده تصمیم و اجرای تحلیل جدید: **`edit_decision_support`**. |
+
+### ج) عملیات کارگاه، گزارش‌های روزانه و HSE / ریسک
+
+| مسیر نسبی زیر `/projects/:projectId/` | صفحه | مجوز منو و `ProjectRouteGuard` | دکمه‌ها و عملیات داخلی (`has(...)`) |
+| :--- | :--- | :--- | :--- |
+| `/daily-reports` (و `/new`، `/:reportId/edit`، `/:reportId/view`) | گزارش‌های روزانه جامع | `view_reports` | ایجاد/ویرایش/ارسال گزارش روزانه و لغو اصلاحیه: **`edit_reports`**؛ تأیید/رد گزارش (`ApprovalStatusBar`): **`approve_reports`**. |
+| `/execution-locations` | موقعیت‌های اجرایی (LBS) | `edit_project` **یا** `view_reports` | ایجاد، ویرایش و حذف موقعیت‌های اجرایی: **`edit_project`**. |
+| `/sync-conflicts` | تعارض‌های همگام‌سازی آفلاین | `edit_reports` **یا** یکی از ۶ مجوز `edit_unit_*` | مشاهده و حل تعارض‌های ثبت آفلاین برای واحدهای مجاز کاربر. |
+| `/concrete-operations` | عملیات بتن‌ریزی | `view_reports` | ثبت و ویرایش عملیات بتن‌ریزی: **`edit_reports`**. |
+| `/weather` | ثبت وضعیت جوی | `view_reports` | ثبت و ویرایش لاگ هواشناسی: **`edit_reports`**. |
+| `/barriers` | موانع اجرایی | `view_reports` | ثبت و ویرایش موانع: **`edit_reports`**. |
+| `/risk-register` | ثبت ریسک‌ها | `view_reports` | ایجاد/ویرایش ریسک‌ها و اقدامات کاهشی: **`edit_reports`**. |
+| `/quality-hse` | کیفیت و ایمنی (HSE) | `view_reports` | ثبت بازرسی، عدم انطباق، اقدام اصلاحی، رویداد HSE، مجوز کار و آموزش: **`edit_reports`**. |
+| `/alerts` | هشدارها و اعلان‌ها | `view_reports` **یا** `view_dashboard` **یا** `edit_project` | ایجاد/ویرایش قواعد هشدار و تأیید خوانده‌شدن (`Acknowledge`): **`edit_project`**. |
+
+### د) ۶ واحد تخصصی (جداسازی کامل تک‌واحدی)
+
+| مسیر نسبی زیر `/projects/:projectId/` | واحد تخصصی | مجوز منو و `ProjectRouteGuard` | ثبت / ویرایش گزارش واحد | تأیید گزارش واحد |
+| :--- | :--- | :--- | :--- | :--- |
+| `/buildings` | واحد ابنیه | `view_reports` **یا** `view_unit_buildings` **یا** `edit_unit_buildings` | `edit_reports` **یا** `edit_unit_buildings` | `approve_reports` (با رعایت SoD) |
+| `/electrical` | واحد تأسیسات برقی | `view_reports` **یا** `view_unit_electrical` **یا** `edit_unit_electrical` | `edit_reports` **یا** `edit_unit_electrical` | `approve_reports` (با رعایت SoD) |
+| `/mechanical` | واحد تأسیسات مکانیکی | `view_reports` **یا** `view_unit_mechanical` **یا** `edit_unit_mechanical` | `edit_reports` **یا** `edit_unit_mechanical` | `approve_reports` (با رعایت SoD) |
+| `/machinery` | واحد ماشین‌آلات | `view_reports` **یا** `view_unit_machinery` **یا** `edit_unit_machinery` | `edit_reports` **یا** `edit_unit_machinery` | `approve_reports` (با رعایت SoD) |
+| `/warehouse` | واحد انبار | `view_reports` **یا** `view_unit_warehouse` **یا** `edit_unit_warehouse` | `edit_reports` **یا** `edit_unit_warehouse` | `approve_reports` (با رعایت SoD) |
+| `/security` | واحد حراست و HSE | `view_reports` **یا** `view_unit_security` **یا** `edit_unit_security` | `edit_reports` **یا** `edit_unit_security` | `approve_reports` (با رعایت SoD) |
+
+*(نکته: در بخش فعالیت‌های هر واحد (`section-activities.tsx`)، ثبت فعالیت جدید خارج از فهرست پایه نیازمند `edit_activities` یا `edit_project` و تأیید روش اندازه‌گیری نیازمند `approve_measurement` است.)*
+
+### هـ) بازرگانی، مالی، قراردادها و تدارکات
+
+| مسیر نسبی زیر `/projects/:projectId/` | صفحه | مجوز منو و `ProjectRouteGuard` | دکمه‌ها و عملیات داخلی (`has(...)`) |
+| :--- | :--- | :--- | :--- |
+| `/costs` | کنترل هزینه و بودجه | `view_costs` | ویرایش CBS، نسخه بودجه، ردیف بودجه، تعهد و هزینه واقعی: **`edit_costs`**؛ تأیید/قفل نسخه بودجه، CR بودجه، تعهد و هزینه واقعی: **`approve_costs`**. |
+| `/cash-flow` | جریان نقدی | `view_cashflow` | ثبت/ویرایش جریان نقدی، پیش‌بینی نقدینگی و امتیاز اولویت: **`edit_cashflow`**. |
+| `/economic` | تحلیل اقتصادی | `view_dashboard` | ویرایش نگاشت تورم و اجرای شبیه‌سازی اقتصادی: **`edit_cashflow`**. |
+| `/contracts` (و `/contracts/new`، `/contracts/:contractId`) | قراردادها | `view_contracts` | ایجاد/ویرایش قرارداد، اقلام فهرست‌بها و دستور تغییر: **`edit_contracts`**؛ تأیید دستور تغییر: **`approve_contracts`**؛ مشاهده/ایجاد IPC از داخل قرارداد: **`view_ipcs`** / **`edit_ipcs`**. |
+| `/ipcs/:ipcId` | جزئیات صورت‌وضعیت (IPC) | *(تحت دسترسی `view_ipcs`)* | ویرایش اقلام، کسورات و ارسال صورت‌وضعیت: **`edit_ipcs`**؛ تأیید، پرداخت و رد صورت‌وضعیت (`IPCWorkflowBar`): **`approve_ipcs`**. |
+| `/subcontractors` (و `/:subId`) | پیمانکاران فرعی | `view_contracts` | ایجاد/ویرایش پیمانکار، امتیاز و اخطار: **`edit_contracts`**؛ نمایش اطلاعات تماس: **`view_sensitive_contacts`**؛ نمایش مبالغ مالی: **`view_costs`**؛ نمایش امتیازات ارزیابی: **`view_subcontractor_evaluations`**؛ دکمه خروجی اکسل: **`view_contracts` + `export_subcontractors`**. |
+| `/procurement` و ۹ زیرصفحه آن (`/new`, `/req/:reqId`, `/officer`, `/inventory`, `/reports`, `/blocks`, `/transfers`, `/quotes`, `/orders`) | ماژول تأمین و خرید | `view_procurement` | ایجاد بلوک: **`edit_reports`**؛ عملیات درخواست، استعلام، PO، تحویل/GRN و انتقال: **`edit_procurement`**؛ ساخت تعهد هزینه از MR یا PO: **`edit_costs`**؛ دکمه‌های تأیید/رد/بازگشت در گردش‌کار ۸ مرحله‌ای: **نقش دقیق گام جاری (`ProcurementStepPermission`)**. |
+| `/material-balance` | تراز مصالح | `view_reports` | ثبت تراکنش و ویرایش مصالح: **`edit_reports`**. |
+| `/documents` | اسناد و مکاتبات | `view_documents` | بارگذاری سند و نسخه جدید: **`upload_documents`**؛ مشاهده مکاتبات: **`view_correspondence`**؛ ثبت/ویرایش/پاسخ مکاتبات: **`edit_correspondence`**. |
+| `/decisions-workflow` | گردش‌کار تصمیمات | `view_documents` **یا** `edit_project` | مدیریت/فعال‌سازی تعریف گردش‌کار و اجرای اکشن‌های گردش‌کار: **`edit_project`**. |
+
+### و) منابع، نیروی انسانی و ماشین‌آلات
+
+| مسیر نسبی زیر `/projects/:projectId/` | صفحه | مجوز منو و `ProjectRouteGuard` | دکمه‌ها و عملیات داخلی (`has(...)`) |
+| :--- | :--- | :--- | :--- |
+| `/equipment-utilization` | کارکرد ماشین‌آلات | `view_reports` | ثبت/ویرایش تجهیزات و کارکرد: **`edit_reports`**؛ نمایش ستون‌های هزینه و نرخ دستمزد: **`view_wage`**. |
+| `/equipment-log` | گزارش مستقل تجهیزات | `view_reports` | ثبت و ویرایش گزارش تجهیزات: **`edit_reports`**. |
+| `/labor-productivity` | بهره‌وری نیروی کار | `view_reports` | فقط خواندنی بر اساس گزارش‌های ثبت‌شده. |
+| `/personnel-summary` | خلاصه پرسنل | `view_reports` | فقط خواندنی بر اساس گزارش‌های ثبت‌شده. |
+| `/manpower` | گزارش مستقل نیروی انسانی | `view_reports` | ثبت و ویرایش آمار نیروی انسانی: **`edit_reports`**. |
+| `/labor-camp` | کمپ کارگری | `view_reports` | ثبت و ویرایش گزارش کمپ: **`edit_reports`**. |
+| `/resource-allocations` | تخصیص منابع و ظرفیت (HR) | `view_hr` | ویرایش پرونده و ثبت استثنای ظرفیت: **`edit_hr`**؛ تأیید/رد استثنای ظرفیت (`CapacityExceptionPanel`): **`approve_hr`**؛ مشاهده نرخ دستمزد: **`view_wage`**؛ ویرایش نرخ دستمزد: **`edit_wage`**. |
+| `/leave-requests` | درخواست‌های مرخصی | `view_reports` | ثبت درخواست: **`edit_reports`**؛ تأیید/رد مرخصی: **`approve_reports`**. |
+| `/overtime-requests` | درخواست‌های اضافه‌کاری | `view_reports` | ثبت درخواست: **`edit_reports`**؛ تأیید/رد اضافه‌کاری: **`approve_reports`**. |
+
+### ز) تنظیمات پروژه، اعضا، ذی‌نفعان و جداول پویا
+
+| مسیر نسبی زیر `/projects/:projectId/` | صفحه | مجوز منو و `ProjectRouteGuard` | دکمه‌ها و عملیات داخلی (`has(...)`) |
+| :--- | :--- | :--- | :--- |
+| `/settings` | تنظیمات پروژه | `edit_project` **یا** `approve_project` | ویرایش مشخصات، منشور، قابلیت‌ها، قفل دوره مالی، تعلیق/تکمیل/آرشیو و ارسال CR: **`edit_project`**؛ تأیید پروژه و تأیید CR: **`approve_project`**؛ بازگردانی پروژه آرشیوشده (`restore`) و لغو تکمیل (`undo_completion`): **`admin` یا `is_superuser`**؛ لینک مدیریت اعضا: **`manage_members`**. |
+| `/settings/members` | اعضای پروژه و نقش‌های محلی | `manage_members` **یا** `edit_project` | افزودن/ویرایش عضو، مدیریت نقش‌های محلی و تنظیم Overrideهای فردی: **`manage_members`** (فقط عضو فعال). دکمه ساخت حساب جدید در کشوی افزودن عضو (`AddMemberDrawer`): **`admin` یا `hr` یا `is_superuser`**. |
+| `/settings/access-history` | تاریخچه تغییرات دسترسی پروژه | `manage_members` **یا** `edit_project` | در بک‌اند برای مشاهده کامل لاگ دسترسی پروژه نیازمند `manage_members` (عضو فعال) یا `admin`/`is_superuser` است. |
+| `/stakeholders` | ذی‌نفعان و برنامه ارتباطات | `edit_project` **یا** `manage_members` **یا** `view_contracts` | ایجاد/ویرایش/حذف ذی‌نفع و برنامه ارتباطات: **`edit_project`**؛ مشاهده فیلدهای تماس حساس: **`view_sensitive_contacts`**؛ مشاهده ذی‌نفعان حذف‌شده و بازیابی آن‌ها: **`view_deleted_stakeholders`**. |
+| `/projects/:businessId/tables/:tableSlug` | ردیف‌های جدول پویا | `edit_project` (در مسیر ریشه پروژه) | خواندن/خروجی ردیف‌ها: **`view_reports`**؛ ایجاد/ویرایش/حذف/ایمپورت ردیف‌ها: **`edit_reports`**. |

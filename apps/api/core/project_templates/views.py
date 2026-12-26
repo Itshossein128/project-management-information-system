@@ -325,9 +325,12 @@ class ProjectReportingConfigurationViewSet(viewsets.ViewSet):
             raise PermissionDenied(f'Permission {codename} required.')
 
     def list(self, request, project_id=None, project_pk=None):
+        from permissions.project import active_member_has_any_unit_permission
+
         resolved_project_id = project_id or project_pk or self.kwargs.get('project_pk') or self.kwargs.get('project_id')
         project = self._get_project(request, resolved_project_id)
-        self._check_permission(request, project, 'view_reports')
+        if not active_member_has_any_unit_permission(request.user, project.id, mode='view'):
+            self._check_permission(request, project, 'view_reports')
 
         date_str = request.query_params.get('date')
         if date_str:

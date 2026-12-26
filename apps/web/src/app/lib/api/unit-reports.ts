@@ -14,21 +14,25 @@ export type CanonicalUnit =
   | "warehouse"
   | "security";
 
-export const ACTIVITY_ENABLED_UNITS: readonly CanonicalUnit[] = [
+export const EXECUTION_REPORT_UNITS: readonly CanonicalUnit[] = [
   "buildings",
   "electrical",
   "mechanical",
 ] as const;
+
+export function isExecutionReportUnit(unit: CanonicalUnit | string): boolean {
+  return (EXECUTION_REPORT_UNITS as readonly string[]).includes(unit);
+}
+
+export const ACTIVITY_ENABLED_UNITS: readonly CanonicalUnit[] =
+  EXECUTION_REPORT_UNITS;
 
 export function unitSupportsActivitiesSection(unit: CanonicalUnit | string): boolean {
   return (ACTIVITY_ENABLED_UNITS as readonly string[]).includes(unit);
 }
 
-export const LABOR_ENABLED_UNITS: readonly CanonicalUnit[] = [
-  "buildings",
-  "electrical",
-  "mechanical",
-] as const;
+export const LABOR_ENABLED_UNITS: readonly CanonicalUnit[] =
+  EXECUTION_REPORT_UNITS;
 
 export function unitSupportsLaborSection(unit: CanonicalUnit | string): boolean {
   return (LABOR_ENABLED_UNITS as readonly string[]).includes(unit);
@@ -44,11 +48,10 @@ export function unitSupportsMachinerySection(unit: CanonicalUnit | string): bool
 
 export const MATERIALS_ENABLED_UNITS: readonly CanonicalUnit[] = [
   "warehouse",
-  "mechanical",
 ] as const;
 
 export function unitSupportsConcreteSection(unit: CanonicalUnit | string): boolean {
-  return unit === "buildings" || unit === "mechanical";
+  return isExecutionReportUnit(unit);
 }
 
 export function unitSupportsGeneralSection(_unit: CanonicalUnit | string): boolean {
@@ -56,11 +59,11 @@ export function unitSupportsGeneralSection(_unit: CanonicalUnit | string): boole
 }
 
 export function unitSupportsIssuesSection(unit: CanonicalUnit | string): boolean {
-  return ["buildings", "electrical", "mechanical", "security"].includes(unit);
+  return isExecutionReportUnit(unit) || unit === "security";
 }
 
 export function unitSupportsVisitsSection(unit: CanonicalUnit | string): boolean {
-  return unit === "buildings" || unit === "security";
+  return isExecutionReportUnit(unit) || unit === "security";
 }
 
 export function unitSupportsHseSection(unit: CanonicalUnit | string): boolean {

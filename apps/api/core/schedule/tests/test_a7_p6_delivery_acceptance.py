@@ -87,6 +87,7 @@ def p6_personas(django_user_model, project_manager_role, viewer_role):
     """Provision the 5 acceptance role personas without hardcoded shared secrets."""
     hr_group, _ = Group.objects.get_or_create(name="hr")
     admin_group, _ = Group.objects.get_or_create(name="admin")
+    manager_group, _ = Group.objects.get_or_create(name="manager")
 
     steward = django_user_model.objects.create_user(
         username="a7p6-steward",
@@ -100,6 +101,7 @@ def p6_personas(django_user_model, project_manager_role, viewer_role):
         mobile="+989120056002",
         password="test-only-not-exported",
     )
+    creator_planner.groups.add(manager_group)
 
     independent_approver = django_user_model.objects.create_user(
         username="a7p6-approver",

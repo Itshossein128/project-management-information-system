@@ -73,6 +73,8 @@ class TestProjectList:
 @pytest.mark.django_db
 class TestProjectCreate:
     def test_create_project(self, auth_client, user):
+        manager_group, _ = Group.objects.get_or_create(name='manager')
+        user.groups.add(manager_group)
         response = auth_client.post(
             '/api/v1/projects/',
             {
@@ -89,6 +91,33 @@ class TestProjectCreate:
             user=user,
             status=MemberStatus.ACTIVE,
         ).exists()
+
+    def test_visitor_and_ungrouped_user_cannot_create_project(self, auth_client, user):
+        bare = auth_client.post(
+            '/api/v1/projects/',
+            {
+                'project_code': 'DENY-001',
+                'project_name': 'Denied Project',
+                'employer': 'Employer',
+                'start_date': '2024-06-01',
+            },
+            format='json',
+        )
+        assert bare.status_code == status.HTTP_403_FORBIDDEN
+
+        visitor_group, _ = Group.objects.get_or_create(name='visitor')
+        user.groups.add(visitor_group)
+        visitor_resp = auth_client.post(
+            '/api/v1/projects/',
+            {
+                'project_code': 'DENY-002',
+                'project_name': 'Denied Visitor Project',
+                'employer': 'Employer',
+                'start_date': '2024-06-01',
+            },
+            format='json',
+        )
+        assert visitor_resp.status_code == status.HTTP_403_FORBIDDEN
 
 
 @pytest.mark.django_db

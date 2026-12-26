@@ -87,6 +87,34 @@ def _transition(project: Project, *, allowed_from: set[str], to: str, code='inva
         )
 
 
+def has_independent_approver(project: Project, exclude_user=None) -> bool:
+    """True when another active project member can authenticate and approve this project."""
+    from authentication.services import account_can_authenticate
+    from master_data.models import MemberStatus, ProjectMember
+
+    qs = (
+        ProjectMember.objects.filter(
+            project_id=project.pk,
+            status=MemberStatus.ACTIVE,
+            user_id__isnull=False,
+        )
+        .select_related('user', 'position')
+        .prefetch_related(
+            'member_roles__role__role_permissions',
+            'positions__default_permissions',
+            'position__default_permissions',
+            'permission_overrides',
+        )
+    )
+    exclude_id = getattr(exclude_user, 'pk', exclude_user)
+    if exclude_id is not None:
+        qs = qs.exclude(user_id=exclude_id)
+    for member in qs:
+        if account_can_authenticate(member.user) and member.has_permission('approve_project'):
+            return True
+    return False
+
+
 @transaction.atomic
 def submit_for_approval(project: Project, user) -> Project:
     project = lock_project(project)
@@ -94,6 +122,25 @@ def submit_for_approval(project: Project, user) -> Project:
     _transition(project, allowed_from={ProjectStatus.DRAFT}, to=ProjectStatus.PENDING_APPROVAL)
     project.status = ProjectStatus.PENDING_APPROVAL
     project.approval_submitted_by = user
+    save_project(project, ['status', 'approval_submitted_by'])
+    return project
+
+
+@transaction.atomic
+def withdraw(project: Project, user) -> Project:
+    project = lock_project(project)
+    assert_not_archived_mutable(project, user)
+    _transition(project, allowed_from={ProjectStatus.PENDING_APPROVAL}, to=ProjectStatus.DRAFT)
+    if not project.approval_submitted_by_id or project.approval_submitted_by_id != user.pk:
+        raise CodedValidationError(
+            {
+                'code': 'only_submitter_can_withdraw',
+                'detail': _('Only the person who submitted this project can withdraw it.'),
+            },
+            code='only_submitter_can_withdraw',
+        )
+    project.status = ProjectStatus.DRAFT
+    project.approval_submitted_by = None
     save_project(project, ['status', 'approval_submitted_by'])
     return project
 

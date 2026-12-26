@@ -456,26 +456,57 @@ class TestBuildingsActivityExecutionLocation:
         assert data['execution_location_is_active'] is False
         assert data['execution_location_path'] == 'قطعه ۱۰ › بلوک ۳۲ › طبقه دوم › زون شمالی'
 
-    def test_non_buildings_units_reject_structured_location_and_preserve_freetext(
-        self, auth_client, electrical_report, active_activity, contractor, location_tree
+    def test_execution_units_support_structured_location_and_non_execution_units_reject(
+        self, auth_client, project, user, electrical_report, active_activity, contractor, location_tree
     ):
-        # Electrical unit rejects structured execution_location_ref
-        r_rejected = auth_client.post(
-            _activities_url(electrical_report.project_id, 'electrical', electrical_report.id),
-            {
-                'shift': 'shift_1',
-                'activity_ref': str(active_activity.id),
-                'contractor_ref': str(contractor.id),
-                'execution_location_ref': str(location_tree['zone'].id),
-            },
-            format='json',
-            HTTP_ACCEPT_LANGUAGE='en',
+        mechanical_report = DisciplineSubReport.objects.create(
+            project=project,
+            report_date=date(2025, 4, 15),
+            unit=SpecialtyUnit.MECHANICAL,
+            discipline='mechanical',
+            status=SubReportStatus.DRAFT,
+            lineage_id=uuid.uuid4(),
+            version_number=1,
+            is_current=True,
+            created_by=user,
         )
-        assert r_rejected.status_code == 422
-        assert r_rejected.data['error']['code'] == 'location_not_supported_for_unit'
-        assert 'buildings' in r_rejected.data['error']['message'].lower()
+        machinery_report = DisciplineSubReport.objects.create(
+            project=project,
+            report_date=date(2025, 4, 15),
+            unit=SpecialtyUnit.MACHINERY,
+            discipline='mechanical',
+            status=SubReportStatus.DRAFT,
+            lineage_id=uuid.uuid4(),
+            version_number=1,
+            is_current=True,
+            created_by=user,
+        )
 
-        # Electrical unit continues to accept free-text block/floor/zone normally
+        # Electrical and Mechanical units match Buildings: accept execution_location_ref + location_detail
+        for unit_slug, report in (
+            ('electrical', electrical_report),
+            ('mechanical', mechanical_report),
+        ):
+            r_structured = auth_client.post(
+                _activities_url(report.project_id, unit_slug, report.id),
+                {
+                    'shift': 'shift_1',
+                    'activity_ref': str(active_activity.id),
+                    'contractor_ref': str(contractor.id),
+                    'execution_location_ref': str(location_tree['zone'].id),
+                    'location_detail': 'رایزر شرقی',
+                },
+                format='json',
+            )
+            assert r_structured.status_code == 201, r_structured.data
+            assert r_structured.data[0]['execution_location_ref'] == str(location_tree['zone'].id)
+            assert r_structured.data[0]['parcel'] == 'قطعه ۱۰'
+            assert r_structured.data[0]['block'] == 'بلوک ۳۲'
+            assert r_structured.data[0]['floor'] == 'طبقه دوم'
+            assert r_structured.data[0]['zone'] == 'زون شمالی'
+            assert r_structured.data[0]['location_detail'] == 'رایزر شرقی'
+
+        # Electrical unit still accepts legacy free-text block/floor/zone when execution_location_ref is omitted
         r_free = auth_client.post(
             _activities_url(electrical_report.project_id, 'electrical', electrical_report.id),
             {
@@ -493,6 +524,22 @@ class TestBuildingsActivityExecutionLocation:
         assert r_free.data[0]['block'] == 'بلوک برق ۱'
         assert r_free.data[0]['floor'] == 'طبقه ۳'
         assert r_free.data[0]['zone'] == 'رایزر شرقی'
+
+        # Non-execution units (e.g. machinery) still reject structured execution_location_ref
+        r_rejected = auth_client.post(
+            _activities_url(machinery_report.project_id, 'machinery', machinery_report.id),
+            {
+                'shift': 'shift_1',
+                'activity_ref': str(active_activity.id),
+                'contractor_ref': str(contractor.id),
+                'execution_location_ref': str(location_tree['zone'].id),
+            },
+            format='json',
+            HTTP_ACCEPT_LANGUAGE='en',
+        )
+        assert r_rejected.status_code == 422
+        assert r_rejected.data['error']['code'] == 'location_not_supported_for_unit'
+        assert 'buildings' in r_rejected.data['error']['message'].lower()
 
     def test_ancestor_rename_syncs_draft_but_preserves_approved_history_and_export_values(
         self, auth_client, project, user, active_activity, contractor, location_tree

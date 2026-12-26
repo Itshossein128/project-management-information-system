@@ -3,7 +3,7 @@ from django.utils.translation import gettext_lazy as _
 from django.db.models import Q
 from rest_framework import serializers
 
-from common.reporting_units import SpecialtyUnit
+from common.reporting_units import EXECUTION_REPORT_UNITS, SpecialtyUnit
 from common.serializers import JalaliDateField
 from field_reports.models import Equipment
 from projects.location_services import (
@@ -81,7 +81,7 @@ def validate_and_apply_execution_location(
     existing_loc = getattr(target_existing, 'execution_location_ref', None) if target_existing is not None else None
     report_unit = getattr(report, 'unit', None)
 
-    if incoming_loc is not None and report is not None and report_unit != SpecialtyUnit.BUILDINGS:
+    if incoming_loc is not None and report is not None and report_unit not in EXECUTION_REPORT_UNITS:
         raise serializers.ValidationError({
             'execution_location_ref': location_error_detail(
                 'location_not_supported_for_unit', request
@@ -427,8 +427,8 @@ class UnitReportActivitySectionSerializer(serializers.ModelSerializer):
             if act is not None and getattr(act, 'activity_name', None):
                 attrs['activity_description'] = act.activity_name
 
-        # CR-040-01 (Workflow A2): Scoped strictly to Civil / Buildings unit
-        # reports (`unit == 'buildings'`). Buildings rows may be saved once in
+        # CR-040-01 (Workflow A2): Applies to execution unit reports
+        # (`buildings`, `electrical`, `mechanical`). Rows may be saved once in
         # draft/rejected and formally submitted even without an approved
         # measurement method; final approval is gated atomically on both the
         # unit report and the consolidated DailyReport. Other specialty units
@@ -481,14 +481,12 @@ class UnitReportActivitySectionSerializer(serializers.ModelSerializer):
 
 
 def _validate_non_buildings_measurement_sync(*, report, activity, quantity, unit, instance=None) -> None:
-    """Enforce pre-CR-040-01 synchronous measurement checks for all non-buildings units.
+    """Enforce pre-CR-040-01 synchronous measurement checks for non-execution units.
 
-    Workflow A2 (pending capture before measurement approval) is scoped strictly to
-    ``SpecialtyUnit.BUILDINGS`` (گزارش ابنیه).
+    Workflow A2 (pending capture before measurement approval) applies to
+    ``EXECUTION_REPORT_UNITS`` (``buildings``, ``electrical``, ``mechanical``).
     """
-    from common.reporting_units import SpecialtyUnit
-
-    if report is not None and getattr(report, 'unit', None) == SpecialtyUnit.BUILDINGS:
+    if report is not None and getattr(report, 'unit', None) in EXECUTION_REPORT_UNITS:
         return
 
     from schedule.models import MeasurementMethod

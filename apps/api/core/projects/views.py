@@ -14,7 +14,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from drf_spectacular.utils import extend_schema, extend_schema_view
 
-from authentication.permissions import IsBusinessSetup
+from authentication.permissions import CanCreateProject, IsBusinessSetup
 from events.publisher import EventPublisher
 from master_data.models import MemberStatus, ProjectMember
 from permissions.project import HasProjectPermission, IsProjectMember
@@ -100,7 +100,7 @@ class ProjectViewSet(viewsets.ModelViewSet):
         if self.action in ('restore_history','status_undo_history'):
             return [IsAuthenticated(), HasProjectPermission()]
         if self.action == 'create':
-            return [IsAuthenticated()]
+            return [IsAuthenticated(), CanCreateProject()]
         if self.action in ('list', 'retrieve'):
             return [IsAuthenticated(), IsProjectMember()]
         if self.action in ('update', 'partial_update', 'destroy'):
@@ -108,7 +108,7 @@ class ProjectViewSet(viewsets.ModelViewSet):
         if self.action in ('templates', 'from_template'):
             return [IsBusinessSetup()]
         if self.action in (
-            'submit', 'reject', 'suspend', 'resume', 'complete', 'archive',
+            'submit', 'withdraw', 'reject', 'suspend', 'resume', 'complete', 'archive',
         ):
             return [IsAuthenticated(), HasProjectPermission()]
         if self.action == 'approve':
@@ -130,7 +130,7 @@ class ProjectViewSet(viewsets.ModelViewSet):
             return 'edit_project'
         if self.action in (
             'update', 'destroy',
-            'submit', 'reject', 'suspend', 'resume', 'complete', 'archive',
+            'submit', 'withdraw', 'reject', 'suspend', 'resume', 'complete', 'archive',
         ):
             return 'edit_project'
         return ''
@@ -231,6 +231,11 @@ class ProjectViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=['post'], url_path='submit')
     def submit(self, request, project_pk=None):
         return self._lifecycle(request, lifecycle_service.submit_for_approval)
+
+    @extend_schema(summary='Withdraw submitted project back to draft', tags=['Projects'])
+    @action(detail=True, methods=['post'], url_path='withdraw')
+    def withdraw(self, request, project_pk=None):
+        return self._lifecycle(request, lifecycle_service.withdraw)
 
     @extend_schema(summary='Approve project to active', tags=['Projects'])
     @action(detail=True, methods=['post'], url_path='approve')

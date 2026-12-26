@@ -358,6 +358,36 @@ export async function createLegacyReportFixture(page: Page, projectId: string): 
   }).trim();
 }
 
+/** Configure and approve an activity's measurement method so linked daily reports can be approved. */
+export async function approveActivityMeasurementViaApi(
+  page: Page,
+  projectBasePath: string,
+  activityId: string,
+): Promise<void> {
+  const projectId = projectBasePath.split("/").pop();
+  if (!projectId) throw new Error("invalid projectBasePath");
+  const headers = await authHeaders(page);
+  const measurementUrl = `${API_BASE}/v1/projects/${projectId}/activities/${activityId}/measurement/`;
+  const patchRes = await page.request.patch(measurementUrl, {
+    headers,
+    data: { method: "evidence_based", evidence_rules: "E2E fixture measurement" },
+  });
+  if (!patchRes.ok()) {
+    throw new Error(
+      `approveActivityMeasurementViaApi patch failed: ${patchRes.status()} ${await patchRes.text()}`,
+    );
+  }
+  const approveRes = await page.request.post(`${measurementUrl}approve/`, {
+    headers,
+    data: {},
+  });
+  if (!approveRes.ok()) {
+    throw new Error(
+      `approveActivityMeasurementViaApi approve failed: ${approveRes.status()} ${await approveRes.text()}`,
+    );
+  }
+}
+
 /**
  * Ensure project daily summary for a date (auto-aggregation) and seed via specialty sub-report.
  * Returns the project daily report id. Blank POST /daily-reports/ is retired.
@@ -378,6 +408,10 @@ export async function createDailyReportViaApi(
   if (!projectId) throw new Error("invalid projectBasePath");
   const headers = await authHeaders(page);
   const reportDate = opts.reportDate ?? "1404/04/26";
+
+  if (opts.activityId) {
+    await approveActivityMeasurementViaApi(page, projectBasePath, opts.activityId);
+  }
 
   const unit = opts.discipline === "electrical" ? "electrical" : opts.discipline === "mechanical" ? "mechanical" : "buildings";
   const openRes = await page.request.post(`${API_BASE}/v1/projects/${projectId}/units/${unit}/daily-reports/open/`, {

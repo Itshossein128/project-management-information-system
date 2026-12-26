@@ -8,49 +8,62 @@ export interface DrawerProps {
   isOpen: boolean;
   onClose: () => void;
   title: string;
+  description?: string;
   children: React.ReactNode;
   footer?: React.ReactNode;
+  className?: string;
 }
 
 export function Drawer({
   isOpen,
   onClose,
   title,
+  description,
   children,
   footer,
+  className,
 }: DrawerProps) {
   const { t } = useTranslation();
 
   return (
     <DialogPrimitive.Root open={isOpen} onOpenChange={(o) => !o && onClose()}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/40 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
+        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[1px] data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
         <DialogPrimitive.Content
-          aria-describedby={undefined}
+          {...(description ? {} : { "aria-describedby": undefined })}
           className={cn(
-            "fixed inset-y-0 end-0 z-50 flex h-full w-full max-w-md flex-col border-border bg-background shadow-xl",
+            "fixed inset-y-0 end-0 z-50 flex h-full w-full max-w-md flex-col border-border bg-background shadow-2xl",
             "data-[state=closed]:animate-out data-[state=closed]:slide-out-to-end",
             "data-[state=open]:animate-in data-[state=open]:slide-in-from-end duration-300",
-            "border-s outline-none"
+            "border-s outline-none",
+            className,
           )}
         >
-          <div className="flex items-center justify-between border-b border-border px-4 py-3">
-            <DialogPrimitive.Title className="text-base font-semibold" asChild>
-              <h2 id="drawer-title">{title}</h2>
-            </DialogPrimitive.Title>
+          <div className="flex shrink-0 items-start justify-between gap-3 border-b border-border/80 bg-card/60 px-5 py-4">
+            <div className="min-w-0 space-y-0.5">
+              <DialogPrimitive.Title className="text-base font-semibold tracking-tight text-foreground" asChild>
+                <h2 id="drawer-title">{title}</h2>
+              </DialogPrimitive.Title>
+              {description ? (
+                <DialogPrimitive.Description className="text-xs leading-relaxed text-muted-foreground">
+                  {description}
+                </DialogPrimitive.Description>
+              ) : null}
+            </div>
             <DialogPrimitive.Close asChild>
               <Button
                 variant="ghost"
                 size="icon-sm"
+                className="shrink-0"
                 aria-label={t("common.close")}
               >
                 <X className="size-4" aria-hidden />
               </Button>
             </DialogPrimitive.Close>
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto p-4">{children}</div>
+          <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">{children}</div>
           {footer ? (
-            <div className="border-t border-border p-4">{footer}</div>
+            <div className="shrink-0 border-t border-border/80 bg-card/60 px-5 py-3.5">{footer}</div>
           ) : null}
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>

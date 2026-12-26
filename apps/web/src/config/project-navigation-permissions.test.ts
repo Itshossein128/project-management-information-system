@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { filterProjectNavByPermissions } from "./project-navigation-permissions.ts";
+import {
+  filterProjectNavByPermissions,
+  isDirectProjectRouteAllowed,
+  isProjectPathAllowed,
+} from "./project-navigation-permissions.ts";
 
 const project = "projects/11111111-1111-4111-8111-111111111111";
 const items = [{ label: "Commercial", icon: "business" as const, path: `${project}/contracts`, children: [
@@ -29,4 +33,35 @@ test("alternative read permissions and slash-prefixed paths retain authorized to
   assert.equal(filterProjectNavByPermissions(reports, code => code === "view_reports").length, 1);
   assert.equal(filterProjectNavByPermissions(reports, code => code === "view_dashboard").length, 1);
   assert.equal(filterProjectNavByPermissions(reports, () => false).length, 0);
+});
+
+test("unit reporters have zero access to settings, commercial, or planning destinations", () => {
+  const unitReporterPerms = new Set(["view_project", "view_unit_electrical", "edit_unit_electrical"]);
+  const has = (code: string) => unitReporterPerms.has(code);
+
+  const forbiddenPaths = [
+    `/${project}`,
+    `/${project}/settings`,
+    `/${project}/settings/members`,
+    `/${project}/settings/access-history`,
+    `/${project}/stakeholders`,
+    `/${project}/decisions-workflow`,
+    `/${project}/contracts`,
+    `/${project}/procurement`,
+    `/${project}/costs`,
+    `/${project}/wbs`,
+    `/${project}/activities`,
+    `/${project}/schedule/gantt`,
+    `/${project}/schedule/status`,
+    `/${project}/buildings`,
+    `/${project}/mechanical`,
+  ];
+  for (const path of forbiddenPaths) {
+    assert.equal(isProjectPathAllowed(path, has), false, `expected ${path} to be forbidden`);
+    assert.equal(isDirectProjectRouteAllowed(path, has), false, `expected direct ${path} to be blocked`);
+  }
+
+  assert.equal(isProjectPathAllowed(`/${project}/overview`, has), true);
+  assert.equal(isProjectPathAllowed(`/${project}/electrical`, has), true);
+  assert.equal(isDirectProjectRouteAllowed(`/${project}/electrical`, has), true);
 });

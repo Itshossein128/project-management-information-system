@@ -10,10 +10,12 @@ import { Sidebar } from "@/components/navigation/sidebar";
 import { ProjectNavigation } from "@/components/navigation/project-navigation";
 import { OfflineIndicator } from "@/components/ui/OfflineIndicator";
 import { useAutoSync } from "@/app/hooks/useAutoSync";
+import { usePermission } from "@/app/contexts/project-context";
+import { isDirectProjectRouteAllowed } from "@/config/project-navigation-permissions";
 import { useEffect, useLayoutEffect, useSyncExternalStore } from "react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { useTranslation } from "react-i18next";
-import { Outlet, useLocation } from "react-router";
+import { Link, Outlet, useLocation } from "react-router";
 
 const desktopQuery = "(min-width: 1024px)";
 function subscribeDesktop(callback: () => void) {
@@ -23,6 +25,48 @@ function subscribeDesktop(callback: () => void) {
 }
 const desktopSnapshot = () => window.matchMedia(desktopQuery).matches;
 const serverDesktopSnapshot = () => false;
+
+const PROJECT_WITH_ID = /^\/projects\/([0-9a-f-]{36})(?:\/|$)/i;
+
+function ProjectRouteGuard({ children }: { children: React.ReactNode }) {
+  const { i18n } = useTranslation();
+  const { pathname } = useLocation();
+  const projectId = pathname.match(PROJECT_WITH_ID)?.[1] ?? "";
+  const { has, isReady } = usePermission(projectId);
+
+  if (projectId && isReady && !isDirectProjectRouteAllowed(pathname, has)) {
+    const isFa = (i18n.language || "fa").startsWith("fa");
+    return (
+      <div className="mx-auto max-w-xl p-6" data-testid="project-route-access-denied">
+        <div
+          role="alert"
+          className="rounded-2xl border border-destructive/30 bg-destructive/5 p-6 text-sm text-destructive shadow-xs space-y-3"
+        >
+          <p className="font-semibold">
+            {isFa
+              ? "شما اجازه دسترسی به این بخش از پروژه را ندارید."
+              : "You do not have permission to access this project section."}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            {isFa
+              ? "دسترسی شما فقط برای بخش‌های مجاز نقش شما فعال است."
+              : "Access is restricted to the sections permitted for your project role."}
+          </p>
+          <div>
+            <Link
+              to={`/projects/${projectId}/overview`}
+              className="inline-flex items-center rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted"
+            >
+              {isFa ? "بازگشت به نمای کلی پروژه" : "Back to project overview"}
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return <>{children}</>;
+}
 
 export function AppShell() {
   const { t } = useTranslation();
@@ -93,7 +137,9 @@ export function AppShell() {
               routeDelivery.incomplete && DELIVERY_INCOMPLETE_PAGE_CLASS,
             )}
           >
-            <Outlet />
+            <ProjectRouteGuard>
+              <Outlet />
+            </ProjectRouteGuard>
           </div>
         </main>
       </div>
