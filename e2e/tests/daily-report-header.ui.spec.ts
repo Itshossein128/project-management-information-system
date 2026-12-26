@@ -194,5 +194,5 @@ test("the IndexedDB upgrade removes only obsolete contractor entries", async ({ 
         };
       };
     });
-  })).toEqual({ version: 5, obsoleteEntry: false, notes: "Keep me", status: "pending" });
+  })).toEqual({ version: 6, obsoleteEntry: false, notes: "Keep me", status: "pending" });
 });
