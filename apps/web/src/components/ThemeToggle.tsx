@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from "react";
 import { Button } from "@/components/form";
 import { useThemeStore } from "@/app/store/themeStore";
 import { Moon, Sun } from "lucide-react";
@@ -7,7 +8,12 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 
 export function ThemeToggle() {
   const { t } = useTranslation();
-  const theme = useThemeStore((s) => s.theme);
+  // Match server markup on hydration, then read the saved preference.
+  const theme = useSyncExternalStore(
+    useThemeStore.subscribe,
+    () => useThemeStore.getState().theme,
+    () => "light",
+  );
   const toggleTheme = useThemeStore((s) => s.toggleTheme);
   const isDark = theme === "dark";
 

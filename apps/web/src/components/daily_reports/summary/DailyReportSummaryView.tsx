@@ -34,7 +34,7 @@ function Section({
 }) {
   return (
     <section
-      className='mb-4 overflow-x-clip rounded-2xl border border-border/80 bg-card shadow-sm sm:mb-5'
+      className='mb-4 overflow-x-clip velora-surface sm:mb-5'
       data-testid={testId}
       id={testId}
     >

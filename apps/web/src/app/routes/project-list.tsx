@@ -354,42 +354,35 @@ export default function ProjectListPage() {
         aria-label={t("project.list.overview")}
         aria-busy={portfolioPending}
       >
-        <dl className="grid grid-cols-1 gap-3 md:grid-cols-3">
+        <dl className="velora-surface grid grid-cols-1 divide-y md:grid-cols-3 md:divide-x md:divide-y-0">
           {([
             {
               key: "project_count",
               label: "project.list.portfolioProjects",
               icon: FolderKanban,
-              accent: "bg-brand-600 dark:bg-brand-400",
-              badge: "bg-brand-100/80 text-brand-700 dark:bg-brand-900/50 dark:text-brand-200",
+              badge: "text-brand-700 dark:text-brand-200",
             },
             {
               key: "total_budget",
               label: "centralData.budget",
               icon: Wallet,
-              accent: "bg-success-600 dark:bg-success-400",
-              badge: "bg-success-100/80 text-success-700 dark:bg-success-950/60 dark:text-success-300",
+              badge: "text-success-700 dark:text-success-300",
             },
             {
               key: "total_actual",
               label: "glossary.actualCost",
               icon: ReceiptText,
-              accent: "bg-safety-500 dark:bg-safety-400",
-              badge: "bg-safety-100/80 text-safety-700 dark:bg-safety-950/60 dark:text-safety-300",
+              badge: "text-safety-700 dark:text-safety-300",
             },
-          ] as const).map(({ key, label, icon: Icon, accent, badge }) => (
-            <div key={key} className="velora-kpi-card flex min-w-0 flex-col justify-between gap-3">
-              <span
-                aria-hidden="true"
-                className={`absolute inset-x-0 top-0 h-[3px] ${accent}`}
-              />
-              <dt className="flex items-center gap-2.5 text-sm font-medium text-muted-foreground">
-                <span className={`grid size-9 shrink-0 place-items-center rounded-xl ${badge}`}>
+          ] as const).map(({ key, label, icon: Icon, badge }) => (
+            <div key={key} className="flex min-w-0 items-center justify-between gap-2 p-4 md:flex-col md:items-start md:gap-3 sm:p-5">
+              <dt className="flex shrink-0 items-center gap-2.5 text-sm font-medium text-muted-foreground">
+                <span className={`shrink-0 ${badge}`}>
                   <Icon className="size-[18px]" aria-hidden="true" />
                 </span>
                 <span className="truncate">{t(label)}</span>
               </dt>
-              <dd className="min-w-0 space-y-1 text-xl font-bold tracking-tight text-foreground tabular-nums xl:text-2xl">
+              <dd className="min-w-0 max-w-full space-y-1 text-lg font-bold tracking-tight text-foreground tabular-nums sm:text-xl xl:text-2xl">
                 {portfolioPending ? (
                   <Skeleton className="h-7 w-28 max-w-full motion-reduce:animate-none" />
                 ) : portfolioError ? (
@@ -624,7 +617,7 @@ export default function ProjectListPage() {
                 />
               </div>
               <div className="grid gap-3 sm:grid-cols-2 lg:hidden">
-                {isLoading && [0, 1, 2].map(key => <Skeleton key={key} className="h-56 rounded-2xl motion-reduce:animate-none" />)}
+                {isLoading && [0, 1, 2].map(key => <Skeleton key={key} className="h-56 rounded-xl motion-reduce:animate-none" />)}
                 {displayProjects.map((project) => (
                   <article key={project.project_id} className="velora-surface flex min-w-0 flex-col gap-3 p-4 transition-[border-color,box-shadow] has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:ring-2 has-[[data-state=checked]]:ring-primary/15">
                     <header className="flex items-start gap-3">

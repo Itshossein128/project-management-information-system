@@ -36,7 +36,7 @@ import { formatWithCommas, toRawNumericString } from "@/app/lib/utils";
 import { JalaliDatePicker } from "@/components/form/JalaliDatePicker";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { LayoutTemplate, Check, Building2, CalendarDays, Users } from "lucide-react";
+import { LayoutTemplate, Check } from "lucide-react";
 import { ProductTourButton } from "@/components/tour/ProductTourButton";
 import { useProductTour } from "@/components/tour/useProductTour";
 import { buildProjectCreateWizardTour } from "@/components/tour/completed-tours";
@@ -277,51 +277,59 @@ export default function ProjectCreateWizardPage() {
   }
 
   return (
-    <main className="page-main page-shell mx-auto px-4 py-8 sm:px-6 [&_input]:h-11 [&_input]:rounded-lg [&_input]:border-border [&_input]:bg-background [&_select]:min-h-11 [&_select]:rounded-lg [&_select]:focus-visible:outline-none [&_select]:focus-visible:ring-2 [&_select]:focus-visible:ring-ring">
+    <main className="page-main max-w-6xl [&_input]:h-11">
       <Breadcrumb
         items={[
           { label: t("project.title"), href: `/${PATHS.PROJECT}` },
           { label: t("projectWizard.breadcrumb") },
         ]}
       />
-      <div className="mb-7 flex flex-wrap items-end justify-between gap-3" data-tour="project-wizard-header">
-        <div>
-          <PageHeader title={t("projectWizard.title")} />
-          <p className="mt-1 text-sm leading-6 text-muted-foreground">{t("projectWizard.subtitle")}</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <ProductTourButton onClick={startTour} />
-          <span className="rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">{t("projectWizard.stepProgress", { step, total: 3 })}</span>
-        </div>
+      <div data-tour="project-wizard-header">
+        <PageHeader
+          title={t("projectWizard.title")}
+          subtitle={t("projectWizard.subtitle")}
+          actions={<ProductTourButton onClick={startTour} />}
+        />
       </div>
 
-      <nav aria-label={t("projectWizard.title")} data-tour="project-wizard-stepper" className="mb-6 grid grid-cols-3 gap-2 sm:gap-3">
-        {steps.map((label, i) => {
-          const Icon = [Building2, CalendarDays, Users][i];
-          const active = step === i + 1;
-          const complete = step > i + 1;
-          return (
-            <div key={label} aria-current={active ? "step" : undefined} className={`flex min-h-16 items-center gap-2 rounded-xl border px-3 py-3 sm:gap-3 sm:px-4 ${active ? "border-primary bg-primary text-primary-foreground shadow-sm" : "border-border bg-card text-muted-foreground"}`}>
-              <span className={`flex size-9 shrink-0 items-center justify-center rounded-lg ${active ? "bg-primary-foreground/15" : "bg-muted"}`}>
-                {complete ? <Check className="size-4" /> : <Icon className="size-4" />}
-              </span>
-              <span className="min-w-0"><span className="hidden text-xs opacity-75 sm:block">{t("projectWizard.stepNumber", { number: i + 1 })}</span><span className="block text-xs font-semibold sm:text-sm">{label}</span></span>
-            </div>
-          );
-        })}
+      <nav aria-label={t("projectWizard.title")} data-tour="project-wizard-stepper" className="mb-5">
+        <span className="sr-only">{t("projectWizard.stepProgress", { step, total: steps.length })}</span>
+        <ol className="grid grid-cols-3 gap-1 sm:gap-2">
+          {steps.map((label, index) => {
+            const active = step === index + 1;
+            const complete = step > index + 1;
+            return (
+              <li
+                key={label}
+                aria-current={active ? "step" : undefined}
+                className={`flex min-w-0 items-center gap-1.5 border-b-2 py-3 text-xs sm:gap-2 sm:text-sm ${
+                  active ? "border-safety-500 font-semibold" : complete ? "border-success-600" : "border-border text-muted-foreground"
+                }`}
+              >
+                <span className="sr-only">{t("projectWizard.stepNumber", { number: index + 1 })}</span>
+                {complete ? (
+                  <Check className="size-4 shrink-0 text-success-700 dark:text-success-400" aria-hidden />
+                ) : (
+                  <span aria-hidden className="font-mono text-xs tabular-nums">{String(index + 1).padStart(2, "0")}</span>
+                )}
+                {label}
+              </li>
+            );
+          })}
+        </ol>
       </nav>
 
       <div data-tour="project-wizard-form">
       {step === 1 && (
         <div className="space-y-5">
-          <section className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-7">
-            <div className="mb-6 border-b border-border pb-4">
+          <section className="velora-surface p-4 sm:p-6">
+            <div className="mb-5 border-b pb-4">
               <h2 className="text-lg font-semibold">{t("projectWizard.basicSectionTitle")}</h2>
               <p className="mt-1 text-sm text-muted-foreground">{t("projectWizard.basicSectionHint")}</p>
             </div>
             <div className="grid gap-5 sm:grid-cols-2">
           <div className="sm:col-span-2">
-            <Label className="mb-2.5 leading-5" htmlFor="wizard-project-name">{t("projectWizard.projectName")} *</Label>
+            <Label className="mb-1.5 leading-5" htmlFor="wizard-project-name">{t("projectWizard.projectName")} *</Label>
             <Input
               id="wizard-project-name"
               value={form.project_name}
@@ -336,7 +344,7 @@ export default function ProjectCreateWizardPage() {
             />
           </div>
           <div>
-            <Label className="mb-2.5 leading-5" htmlFor="wizard-project-code">{t("projectWizard.projectCode")} *</Label>
+            <Label className="mb-1.5 leading-5" htmlFor="wizard-project-code">{t("projectWizard.projectCode")} *</Label>
             <Input
               id="wizard-project-code"
               value={form.project_code}
@@ -344,7 +352,7 @@ export default function ProjectCreateWizardPage() {
             />
           </div>
           <div>
-            <Label className="mb-2.5 leading-5" htmlFor="wizard-employer">{t("projectWizard.employer")} *</Label>
+            <Label className="mb-1.5 leading-5" htmlFor="wizard-employer">{t("projectWizard.employer")} *</Label>
             <Input
               id="wizard-employer"
               value={form.employer}
@@ -401,25 +409,25 @@ export default function ProjectCreateWizardPage() {
             ) : null}
           </details>
 
-          <section className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-7">
-            <div className="mb-6 border-b border-border pb-4"><h2 className="text-lg font-semibold">{t("projectWizard.detailsSectionTitle")}</h2><p className="mt-1 text-sm text-muted-foreground">{t("projectWizard.detailsSectionHint")}</p></div>
+          <section className="velora-surface p-4 sm:p-6">
+            <div className="mb-5 border-b pb-4"><h2 className="text-lg font-semibold">{t("projectWizard.detailsSectionTitle")}</h2><p className="mt-1 text-sm text-muted-foreground">{t("projectWizard.detailsSectionHint")}</p></div>
             <div className="grid gap-5 sm:grid-cols-2">
           <div>
-            <Label className="mb-2.5 leading-5" htmlFor="wizard-purpose">{t("project.purpose", "هدف پروژه")}</Label>
+            <Label className="mb-1.5 leading-5" htmlFor="wizard-purpose">{t("project.purpose", "هدف پروژه")}</Label>
             <Input id="wizard-purpose"
               value={form.purpose ?? ""}
               onChange={(e) => setForm((f) => ({ ...f, purpose: e.target.value }))}
             />
           </div>
           <div>
-            <Label className="mb-2.5 leading-5" htmlFor="wizard-scope">{t("project.scope", "شرح محدوده")}</Label>
+            <Label className="mb-1.5 leading-5" htmlFor="wizard-scope">{t("project.scope", "شرح محدوده")}</Label>
             <Input id="wizard-scope"
               value={form.scope_description ?? ""}
               onChange={(e) => setForm((f) => ({ ...f, scope_description: e.target.value }))}
             />
           </div>
           <div>
-            <Label className="mb-2.5 leading-5" htmlFor="wizard-deliverables">{t("project.deliverables", "خروجی‌های اصلی")}</Label>
+            <Label className="mb-1.5 leading-5" htmlFor="wizard-deliverables">{t("project.deliverables", "خروجی‌های اصلی")}</Label>
             <Input id="wizard-deliverables"
               value={form.main_deliverables ?? ""}
               onChange={(e) => setForm((f) => ({ ...f, main_deliverables: e.target.value }))}
@@ -432,14 +440,14 @@ export default function ProjectCreateWizardPage() {
             </p>
           </div>
           <div>
-            <Label className="mb-2.5 leading-5" htmlFor="wizard-consultant">{t("projectWizard.consultant")}</Label>
+            <Label className="mb-1.5 leading-5" htmlFor="wizard-consultant">{t("projectWizard.consultant")}</Label>
             <Input id="wizard-consultant"
               value={form.consultant}
               onChange={(e) => setForm((f) => ({ ...f, consultant: e.target.value }))}
             />
           </div>
           <div>
-            <Label className="mb-2.5 leading-5" htmlFor="wizard-contract-number">{t("project.contractNumber", "شماره قرارداد")}</Label>
+            <Label className="mb-1.5 leading-5" htmlFor="wizard-contract-number">{t("project.contractNumber", "شماره قرارداد")}</Label>
             <Input
               id="wizard-contract-number"
               data-testid="wizard-contract-number"
@@ -448,35 +456,35 @@ export default function ProjectCreateWizardPage() {
             />
           </div>
           <div>
-            <Label className="mb-2.5 leading-5" htmlFor="wizard-contract-type">{t("projectWizard.contractType")}</Label>
+            <Label className="mb-1.5 leading-5" htmlFor="wizard-contract-type">{t("projectWizard.contractType")}</Label>
             <Select dir={i18n.dir()} value={form.contract_type || "__none__"} onValueChange={(value) => setForm((f) => ({ ...f, contract_type: value === "__none__" ? "" : value }))}>
-              <SelectTrigger id="wizard-contract-type" data-testid="wizard-contract-type" className="h-11 w-full rounded-lg border-border bg-background data-[size=default]:h-11"><SelectValue /></SelectTrigger>
+              <SelectTrigger id="wizard-contract-type" data-testid="wizard-contract-type" className="w-full data-[size=default]:h-11"><SelectValue /></SelectTrigger>
               <SelectContent position="popper"><SelectItem value="__none__">{t("projectWizard.notSelected")}</SelectItem>{contractTypes.map((ct) => <SelectItem key={ct.id} value={ct.code}>{ct.code} — {i18n.language === "en" ? ct.name_en || ct.name_fa : ct.name_fa || ct.name_en}</SelectItem>)}</SelectContent>
             </Select>
           </div>
           <div>
-            <Label className="mb-2.5 leading-5" htmlFor="wizard-currency">{t("projectSettings.currency")}</Label>
+            <Label className="mb-1.5 leading-5" htmlFor="wizard-currency">{t("projectSettings.currency")}</Label>
             <Select dir={i18n.dir()} value={form.currency ?? "IRR"} onValueChange={(value) => setForm((f) => ({ ...f, currency: value as ProjectCurrency }))}>
-              <SelectTrigger id="wizard-currency" data-testid="wizard-currency" className="h-11 w-full rounded-lg border-border bg-background data-[size=default]:h-11"><SelectValue /></SelectTrigger>
+              <SelectTrigger id="wizard-currency" data-testid="wizard-currency" className="w-full data-[size=default]:h-11"><SelectValue /></SelectTrigger>
               <SelectContent position="popper"><SelectItem value="IRR">{t("projectSettings.currencyIrr")}</SelectItem><SelectItem value="IRT">{t("projectSettings.currencyIrt")}</SelectItem></SelectContent>
             </Select>
           </div>
           <div>
-            <Label className="mb-2.5 leading-5" htmlFor="wizard-owning-unit">{t("centralData.owningUnit", "واحد سازمانی مالک")}</Label>
+            <Label className="mb-1.5 leading-5" htmlFor="wizard-owning-unit">{t("centralData.owningUnit", "واحد سازمانی مالک")}</Label>
             <Select dir={i18n.dir()} value={form.owning_unit || "__none__"} onValueChange={(value) => setForm((f) => ({ ...f, owning_unit: value === "__none__" ? null : value }))}>
-              <SelectTrigger id="wizard-owning-unit" data-testid="wizard-owning-unit" className="h-11 w-full rounded-lg border-border bg-background data-[size=default]:h-11"><SelectValue /></SelectTrigger>
+              <SelectTrigger id="wizard-owning-unit" data-testid="wizard-owning-unit" className="w-full data-[size=default]:h-11"><SelectValue /></SelectTrigger>
               <SelectContent position="popper"><SelectItem value="__none__">{t("projectWizard.notSelected")}</SelectItem>{orgUnits.map((u) => <SelectItem key={u.id} value={u.id}>{u.code} — {u.name}</SelectItem>)}</SelectContent>
             </Select>
           </div>
           <div>
-            <Label className="mb-2.5 leading-5" htmlFor="wizard-measurement-unit">{t("centralData.measurementUnit")}</Label>
+            <Label className="mb-1.5 leading-5" htmlFor="wizard-measurement-unit">{t("centralData.measurementUnit")}</Label>
             <Select dir={i18n.dir()} value={form.measurement_unit || "__none__"} onValueChange={(value) => setForm((f) => ({ ...f, measurement_unit: value === "__none__" ? null : value }))}>
-              <SelectTrigger id="wizard-measurement-unit" data-testid="wizard-measurement-unit" className="h-11 w-full rounded-lg border-border bg-background data-[size=default]:h-11"><SelectValue /></SelectTrigger>
+              <SelectTrigger id="wizard-measurement-unit" data-testid="wizard-measurement-unit" className="w-full data-[size=default]:h-11"><SelectValue /></SelectTrigger>
               <SelectContent position="popper"><SelectItem value="__none__">{t("projectWizard.notSelected")}</SelectItem>{measurementUnits.map((u) => <SelectItem key={u.id} value={u.id}>{u.unit_name} ({u.unit_symbol})</SelectItem>)}</SelectContent>
             </Select>
           </div>
           <div className="space-y-2" data-testid="wizard-project-manager">
-            <Label className="mb-2.5 leading-5" htmlFor="wizard-pm-search">{t("project.projectManager", "مدیر پروژه")}</Label>
+            <Label className="mb-1.5 leading-5" htmlFor="wizard-pm-search">{t("project.projectManager", "مدیر پروژه")}</Label>
             <div className="flex gap-2">
               <Input
                 id="wizard-pm-search"
@@ -518,7 +526,7 @@ export default function ProjectCreateWizardPage() {
             ) : null}
           </div>
           <div>
-            <Label className="mb-2.5 leading-5" htmlFor="wizard-location">{t("projectWizard.location")}</Label>
+            <Label className="mb-1.5 leading-5" htmlFor="wizard-location">{t("projectWizard.location")}</Label>
             <Input id="wizard-location"
               value={form.location}
               onChange={(e) => setForm((f) => ({ ...f, location: e.target.value }))}
@@ -542,7 +550,7 @@ export default function ProjectCreateWizardPage() {
       )}
 
       {step === 2 && (
-        <div className="space-y-5 rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-7">
+        <div className="space-y-5 velora-surface p-4 sm:p-6">
           <div className="border-b border-border pb-4"><h2 className="text-lg font-semibold">{t("projectWizard.datesSectionTitle")}</h2><p className="mt-1 text-sm text-muted-foreground">{t("projectWizard.datesSectionHint")}</p></div>
           <JalaliDatePicker
             name="start_date"
@@ -559,7 +567,7 @@ export default function ProjectCreateWizardPage() {
             onChange={(v) => setForm((f) => ({ ...f, planned_finish_date: v }))}
           />
           <div>
-            <Label className="mb-2.5 leading-5" htmlFor="wizard-amount">{t("projectWizard.contractAmount")}</Label>
+            <Label className="mb-1.5 leading-5" htmlFor="wizard-amount">{t("projectWizard.contractAmount")}</Label>
             <Input id="wizard-amount"
               type="text"
               inputMode="decimal"
@@ -585,7 +593,7 @@ export default function ProjectCreateWizardPage() {
       )}
 
       {step === 3 && (
-        <div className="space-y-5 rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-7">
+        <div className="space-y-5 velora-surface p-4 sm:p-6">
           <div className="border-b border-border pb-4"><h2 className="text-lg font-semibold">{t("projectWizard.stepTeam")}</h2><p className="mt-1 text-sm text-muted-foreground">{t("projectWizard.teamSectionHint")}</p></div>
           <div className="rounded-lg border border-border p-3 text-sm">
             <p className="font-medium">{t("projectWizard.youAsPm")}</p>
@@ -594,12 +602,12 @@ export default function ProjectCreateWizardPage() {
 
           <div className="space-y-2">
             <p className="font-medium">{t("projectWizard.addMember")}</p>
-            <Label className="mb-2.5 leading-5" htmlFor="wizard-member-role">{t("projectWizard.memberRole")}</Label>
+            <Label className="mb-1.5 leading-5" htmlFor="wizard-member-role">{t("projectWizard.memberRole")}</Label>
             <Select dir={i18n.dir()} value={selectedRoleId} onValueChange={setSelectedRoleId}>
-              <SelectTrigger id="wizard-member-role" className="h-11 w-full rounded-lg border-border bg-background data-[size=default]:h-11"><SelectValue placeholder={t("projectWizard.selectMemberRole")} /></SelectTrigger>
+              <SelectTrigger id="wizard-member-role" className="w-full data-[size=default]:h-11"><SelectValue placeholder={t("projectWizard.selectMemberRole")} /></SelectTrigger>
               <SelectContent position="popper">{roles.map((r: Role) => <SelectItem key={r.id} value={r.id}>{formatRoleLabel(r.role_name, t)}</SelectItem>)}</SelectContent>
             </Select>
-            <Label className="mb-2.5 leading-5" htmlFor="wizard-member-search">{t("projectWizard.memberSearchLabel")}</Label>
+            <Label className="mb-1.5 leading-5" htmlFor="wizard-member-search">{t("projectWizard.memberSearchLabel")}</Label>
             <div className="flex gap-2">
               <Input
                 id="wizard-member-search"
@@ -633,7 +641,7 @@ export default function ProjectCreateWizardPage() {
             {searched && searchResults.length === 0 && (
               <div className="space-y-2 rounded-md border border-dashed border-border p-3">
                 <p className="text-sm text-muted-foreground">{t("projectWizard.userNotFound")}</p>
-                <Label className="mb-2.5 leading-5" htmlFor="wizard-invite-email">{t("projectWizard.inviteEmailLabel")}</Label>
+                <Label className="mb-1.5 leading-5" htmlFor="wizard-invite-email">{t("projectWizard.inviteEmailLabel")}</Label>
                 <Input
                   id="wizard-invite-email"
                   type="email"

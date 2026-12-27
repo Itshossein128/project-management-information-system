@@ -4,22 +4,22 @@ import { useTranslation } from "react-i18next";
 import { cn } from "src/app/lib/utils";
 
 const badgeVariants = cva(
-  "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset transition-colors",
+  "inline-flex max-w-full items-center gap-1.5 rounded-sm px-2 py-0.5 text-xs font-medium leading-5 [overflow-wrap:anywhere]",
   {
     variants: {
       variant: {
-        success: "bg-success-100 text-success-800 ring-success-500/20 dark:bg-success-900/40 dark:text-success-300 dark:ring-success-500/30",
-        warning: "bg-warning-100 text-warning-800 ring-warning-500/25 dark:bg-warning-900/40 dark:text-warning-300 dark:ring-warning-500/30",
-        danger: "bg-danger-100 text-danger-800 ring-danger-500/20 dark:bg-danger-900/40 dark:text-danger-300 dark:ring-danger-500/30",
-        info: "bg-info-100 text-info-800 ring-info-500/20 dark:bg-info-900/40 dark:text-info-300 dark:ring-info-500/30",
-        neutral: "bg-muted text-muted-foreground ring-border/80",
+        success: "bg-success-100 text-success-800 dark:bg-success-900/40 dark:text-success-300",
+        warning: "bg-warning-100 text-warning-800 dark:bg-warning-900/40 dark:text-warning-300",
+        danger: "bg-danger-100 text-danger-800 dark:bg-danger-900/40 dark:text-danger-300",
+        info: "bg-info-100 text-info-800 dark:bg-info-900/40 dark:text-info-300",
+        neutral: "bg-muted text-muted-foreground",
       },
     },
     defaultVariants: { variant: "neutral" },
   },
 );
 
-const dotVariants = cva("size-1.5 rounded-full", {
+const dotVariants = cva("size-1.5 shrink-0 rounded-full", {
   variants: {
     variant: {
       success: "bg-success-500",

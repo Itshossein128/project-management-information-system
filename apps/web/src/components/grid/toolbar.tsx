@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type * as React from "react";
 
 import { Button, Input } from "@/components/form";
@@ -27,17 +28,18 @@ export function GridToolbar({
   name,
   searchValue,
   onSearchChange,
-  searchPlaceholder = "Search…",
+  searchPlaceholder,
   className,
   leftSlot,
   onNewClick,
-  newLabel = "New",
+  newLabel,
   onImportClick,
-  importLabel = "Import Excel",
+  importLabel,
   onExportClick,
-  exportLabel = "Export Excel",
+  exportLabel,
   rightSlot,
 }: GridToolbarProps) {
+  const { t } = useTranslation();
   return (
     <div
       id={`container-gridToolbar-${name}`}
@@ -51,17 +53,17 @@ export function GridToolbar({
           <Input
             id={`input-gridSearch-${name}`}
             name={`gridSearch-${name}`}
-            aria-label={searchPlaceholder}
+            aria-label={searchPlaceholder ?? t("common.search")}
             className="w-full sm:max-w-xs"
             value={searchValue}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder={searchPlaceholder}
+            placeholder={searchPlaceholder ?? t("common.search")}
           />
         </div>
 
         <div
           id={`container-gridToolbarRight-${name}`}
-          className="flex min-w-0 max-w-full flex-wrap items-center justify-start gap-2 sm:justify-end"
+          className="flex min-w-0 max-w-full flex-wrap items-center justify-start gap-2 empty:hidden sm:justify-end"
         >
           {onImportClick ? (
             <Button
@@ -71,7 +73,7 @@ export function GridToolbar({
               size="sm"
               onClick={onImportClick}
             >
-              {importLabel}
+              {importLabel ?? t("grid.importExcel")}
             </Button>
           ) : null}
           {onExportClick ? (
@@ -82,7 +84,7 @@ export function GridToolbar({
               size="sm"
               onClick={onExportClick}
             >
-              {exportLabel}
+              {exportLabel ?? t("grid.exportExcel")}
             </Button>
           ) : null}
           {onNewClick ? (
@@ -92,7 +94,7 @@ export function GridToolbar({
               size="sm"
               onClick={onNewClick}
             >
-              {newLabel}
+              {newLabel ?? t("grid.new")}
             </Button>
           ) : null}
           {rightSlot}

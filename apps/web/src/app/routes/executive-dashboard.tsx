@@ -149,12 +149,9 @@ export default function ExecutiveDashboardPage() {
             variant="outline"
             className="min-h-10"
             onClick={() => void refetch()}
-            disabled={isFetching}
+            loading={isFetching}
           >
-            <RefreshCw
-              className={`size-4 ${isFetching ? "motion-safe:animate-spin" : ""}`}
-              aria-hidden="true"
-            />
+            {!isFetching && <RefreshCw className="size-4" aria-hidden="true" />}
             {t("dashboard.portfolio.refresh")}
           </Button>
         }
@@ -167,8 +164,8 @@ export default function ExecutiveDashboardPage() {
       ) : (
         <div className="space-y-6" data-testid="executive-portfolio-dashboard">
           <section aria-label={t("dashboard.portfolio.overview")}>
-            <dl className="grid gap-3 sm:grid-cols-3">
-              <div className="rounded-xl border border-border/80 bg-card p-4 shadow-sm">
+            <dl className="metric-strip grid-cols-1 sm:grid-cols-3">
+              <div className="bg-card p-4">
                 <dt className="flex items-center gap-2 text-sm text-muted-foreground">
                   <FolderKanban
                     className="size-4 text-primary"
@@ -186,7 +183,7 @@ export default function ExecutiveDashboardPage() {
                   {t("dashboard.portfolio.projectsHint")}
                 </dd>
               </div>
-              <div className="rounded-xl border border-border/80 bg-card p-4 shadow-sm">
+              <div className="bg-card p-4">
                 <dt className="flex items-center gap-2 text-sm text-muted-foreground">
                   <CircleHelp
                     className="size-4 text-primary"
@@ -204,7 +201,7 @@ export default function ExecutiveDashboardPage() {
                   {t("dashboard.portfolio.incompleteHint")}
                 </dd>
               </div>
-              <div className="rounded-xl border border-border/80 bg-card p-4 shadow-sm">
+              <div className="bg-card p-4">
                 <dt className="flex items-center gap-2 text-sm text-muted-foreground">
                   <CalendarDays
                     className="size-4 text-primary"
@@ -226,7 +223,7 @@ export default function ExecutiveDashboardPage() {
             <>
               <section
                 aria-label={t("dashboard.portfolio.searchLabel")}
-                className="rounded-xl border border-border/80 bg-card p-4 shadow-sm"
+                className="velora-surface p-4"
               >
                 <label
                   htmlFor="portfolio-search"

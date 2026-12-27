@@ -32,7 +32,7 @@ function matchesPath(pathname: string, path: string): boolean {
 }
 
 const itemClass = "flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2.5 text-start text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring motion-reduce:transition-none";
-const activeClass = "bg-sidebar-primary text-sidebar-primary-foreground hover:bg-sidebar-primary hover:text-sidebar-primary-foreground";
+const activeClass = "relative bg-sidebar-accent font-semibold text-sidebar-accent-foreground before:absolute before:start-0 before:h-5 before:w-[3px] before:rounded-sm before:bg-safety-500";
 
 export const SidebarItem = ({
   name, label, icon, path, activePathPrefix, activePathExclude, activeExact, children,

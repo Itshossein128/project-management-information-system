@@ -72,7 +72,7 @@ Velora's site engineers, supervisors, and unit leads primarily use **Daily Repor
 - Below container width `680px` (`@container`), rows automatically stack into clean vertical cards with right-aligned Persian labels (`td::before` forced to `font-family: var(--font-sans); letter-spacing: normal;`).
 
 ### 3. Editorial Accent Header + Specialty Units Quick Bar
-- Operational modules (Daily Reports and all 6 Specialty Units) use an **Editorial Accent Header Card**: a `h-1` top semantic gradient strip (`DEPT_VISUAL_META[slug].topBarClass`), semantic icon badge, compact breadcrumb, non-truncated title, responsive action buttons (`grid-cols-2 sm:flex`), and the horizontally scrollable `SpecialtyUnitsQuickBar` (which hides scrollbars with `scrollbar-none` and auto-scrolls the active pill into view).
+- Daily Reports and specialty units share a leading rule, a unit icon, a wrapping page title and a scrollable navigation bar. An underline marks the current unit and the bar scrolls it into view.
 
 ### 4. Compact KPI Grids & Collapsible Mobile Filters
 - **KPI / Summary cards:** Use `grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4` so 4 metrics fit cleanly above the fold on mobile without excessive vertical scrolling.

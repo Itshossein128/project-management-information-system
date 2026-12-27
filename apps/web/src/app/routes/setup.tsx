@@ -1,6 +1,7 @@
+import { ConstructionLoading } from "@/components/ui/loading";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AlertCircle, Loader2, ShieldCheck } from "lucide-react";
+import { AlertCircle, ShieldCheck } from "lucide-react";
 import { Link, useNavigate } from "react-router";
 import {
   Button,
@@ -252,15 +253,7 @@ export default function InitialSetupPage() {
   }
 
   if (statusLoading || isAuthenticated) {
-    return (
-      <div className="flex min-h-svh items-center justify-center p-4">
-        <Loader2
-          className="h-8 w-8 animate-spin text-muted-foreground"
-          aria-hidden="true"
-        />
-        <span className="sr-only">{t("setup.loading")}</span>
-      </div>
-    );
+    return <ConstructionLoading fullScreen label={t("setup.loading")} />;
   }
 
   const busy = submitting || isLoading;
@@ -458,9 +451,8 @@ export default function InitialSetupPage() {
             type="submit"
             data-testid="setup-submit-btn"
             className="w-full"
-            disabled={busy}
+            loading={busy}
           >
-            {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
             {busy ? t("setup.submitting") : t("setup.submit")}
           </Button>
           <p className="auth-switch-prompt">

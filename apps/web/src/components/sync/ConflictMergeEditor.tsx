@@ -1,6 +1,6 @@
+import { LoadingMark } from "@/components/ui/loading";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Loader2 } from "lucide-react";
 
 function asRecord(value: unknown): Record<string, unknown> {
   if (value && typeof value === "object" && !Array.isArray(value)) {
@@ -202,7 +202,7 @@ export function ConflictMergeEditor({
           onClick={() => onSave(merged)}
           className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
         >
-          {busy && <Loader2 className="size-4 animate-spin" />}
+          {busy && <LoadingMark />}
           ذخیره نسخه ادغام شده
         </button>
       </div>

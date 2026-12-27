@@ -83,7 +83,7 @@ export function AppShellHeader({ className }: AppShellHeaderProps) {
   return (
     <header
       className={cn(
-        "app-chrome shrink-0 border-b px-3 py-2 sm:px-5 sm:py-3",
+        "app-chrome shrink-0 border-b px-3 py-2 sm:px-5 sm:py-3 lg:py-4",
         className,
       )}
     >
@@ -116,10 +116,11 @@ export function AppShellHeader({ className }: AppShellHeaderProps) {
           >
             <BrandMark size="sm" showWordmark={false} className="lg:hidden" />
             <span
-              className="min-w-0 truncate text-base font-bold tracking-tight text-foreground sm:text-xl sm:font-semibold"
+              className="min-w-0 truncate text-base font-bold tracking-tight text-foreground sm:text-xl sm:font-semibold lg:text-sm"
               id="text-appHeaderTitle"
             >
-              {t("home.headerTitle")}
+              <span className="lg:hidden">{t("home.headerTitle")}</span>
+              <span className="hidden lg:inline">{t("nav.section.workspace")}</span>
             </span>
           </Link>
         </div>
@@ -170,7 +171,7 @@ export function AppShellHeader({ className }: AppShellHeaderProps) {
                 >
                   <span
                     aria-hidden="true"
-                    className="flex size-7 items-center justify-center rounded-md bg-gradient-to-br from-brand-600/15 to-safety-500/15 text-xs font-bold text-brand-700 ring-1 ring-brand-500/25 dark:from-brand-400/20 dark:to-safety-400/15 dark:text-brand-200"
+                    className="flex size-7 items-center justify-center rounded-md bg-secondary text-xs font-bold text-secondary-foreground"
                   >
                     {avatarInitials ?? <UserRound className="size-4" />}
                   </span>
@@ -190,13 +191,13 @@ export function AppShellHeader({ className }: AppShellHeaderProps) {
                 sideOffset={8}
                 collisionPadding={12}
                 onOpenAutoFocus={(event) => event.preventDefault()}
-                className="w-72 max-w-[calc(100dvw-1.5rem)] overflow-hidden rounded-2xl border-border/80 p-0 shadow-lg"
+                className="w-72 max-w-[calc(100dvw-1.5rem)] overflow-hidden rounded-xl border-border/80 p-0 shadow-lg"
               >
                 <div className="border-b border-border/70 bg-muted/35 px-4 py-3.5">
                   <div className="flex items-center gap-3">
                     <span
                       aria-hidden="true"
-                      className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-600 to-safety-700 text-sm font-bold text-white shadow-xs"
+                      className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-sm font-bold text-primary-foreground"
                     >
                       {avatarInitials ?? <UserRound className="size-5" />}
                     </span>

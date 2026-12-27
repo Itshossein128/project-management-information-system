@@ -21,17 +21,17 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center gap-3 rounded-lg border border-dashed border-border px-6 py-16 text-center",
+        "flex min-w-0 flex-col items-center gap-1.5 px-4 py-9 text-center [overflow-wrap:anywhere] sm:py-12",
         className,
       )}
       role="status"
     >
       {icon ? (
-        <div className="text-muted-foreground/50 [&_svg]:size-12">{icon}</div>
+        <div aria-hidden="true" className="mb-2 text-muted-foreground [&_svg]:size-7 [&_svg]:stroke-[1.5]">{icon}</div>
       ) : null}
-      <p className="text-base font-medium text-foreground">{title}</p>
+      <p className="text-sm font-semibold text-foreground">{title}</p>
       {description ? (
-        <p className="max-w-sm text-sm text-muted-foreground">{description}</p>
+        <p className="max-w-md text-sm leading-relaxed text-muted-foreground">{description}</p>
       ) : null}
       {action ? <div className="mt-2">{action}</div> : null}
     </div>

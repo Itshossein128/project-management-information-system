@@ -82,13 +82,17 @@ steel structure, site safety, and operational status — not generic SaaS purple
 ### Brand Mark & Surfaces
 
 - **Canonical Brand Mark (`BrandMark`):** Steel-slate badge (`bg-brand-700`, dark `bg-brand-600`) with `ring-1 ring-inset ring-white/15`, bold white `"V"` lettermark, and a `3px` bottom `bg-safety-500` site-signal strip. Used identically in Auth header, Sidebar, and Mobile Header (`apps/web/src/components/BrandMark.tsx`). Never use diagonal `brand → safety` background gradients on the mark.
-- **Unified Card Geometry:** Primary containers across Auth and Workspace use `rounded-2xl border border-border/85 bg-card` (`.velora-surface`, `.velora-kpi-card`, `.auth-card`) with `var(--shadow-card)` / `var(--shadow-lg)` and subtle top semantic accent bars (`3px–4px`).
-- **KPI Semantic Mapping:**
-  - Scope / Count → `brand` (`bg-brand-600` top bar, `bg-brand-100/80 text-brand-700` icon badge)
-  - Budget / Inflow → `success` (`bg-success-600` top bar, `bg-success-100/80 text-success-700` icon badge)
-  - Actual Cost / Site Signal → `safety` (`bg-safety-500` top bar, `bg-safety-100/80 text-safety-700` icon badge)
-- **Quick-Action Links:** Use `.velora-chip-link` elevated pills (`rounded-xl border border-border/85 bg-card`) instead of bare inline text links on dashboard/directory views.
-- **Single `<h1>` Rule:** The global app shell header renders the brand name as a `<span>`, reserving `<h1>` strictly for the active route's page title.
+- Use `rounded-xl border border-border bg-card` and `var(--shadow-card)` on shared surfaces. Reserve solid orange rules for active navigation and report headings.
+- Use the brand color for counts, success for budget and safety for actual cost. In the portfolio strip, apply these colors to the icons.
+- Use `.velora-chip-link` for quick actions.
+- The active route owns the page's single `<h1>`. The shell uses a span for the workspace label on desktop and the brand name on mobile.
+
+### Loading
+
+- `ConstructionLoading` displays an axonometric frame and a moving crane. Use `fullScreen` for session and setup checks and the smaller default inside report content. The localized status is announced once. Keep the drawing decorative.
+- Use the `loading` prop on shared buttons. For native controls and compact status rows use `LoadingMark` with a text label. Keep layout-specific skeletons for known data shapes.
+- The request controls visibility. Never wait for the end of the animation. Both marks stay still when the user requests reduced motion.
+- Preview all three sizes under `UI/Loading` in Storybook.
 
 ### Page Specifications
 

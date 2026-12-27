@@ -7,6 +7,7 @@
 @import "../design/tokens/typography.css";
 @import "../design/tokens/date-picker.css";
 @import "../design/tokens/tour.css";
+@import "../design/tokens/construction.css";
 
 /* Persian (fa) — Vazirmatn; Latin (en) — Inter */
 @import "@fontsource/vazirmatn/400.css";
@@ -254,7 +255,7 @@
    LIGHT MODE — semantic tokens from palette
 -------------------------------------------------- */
 :root {
-  --radius: 0.75rem;
+  --radius: 0.5rem;
 
   --background: var(--palette-neutral-50);
   --foreground: var(--palette-neutral-900);
@@ -315,9 +316,9 @@
   --sidebar-border: var(--palette-neutral-200);
   --sidebar-ring: var(--palette-brand-400);
 
-  --delivery-incomplete-opacity: 0.58;
-  --delivery-incomplete-hover-opacity: 0.8;
-  --delivery-incomplete-page-opacity: 0.72;
+  --delivery-incomplete-opacity: 0.86;
+  --delivery-incomplete-hover-opacity: 1;
+  --delivery-incomplete-page-opacity: 0.94;
   --delivery-incomplete-surface: color-mix(in oklch, var(--muted) 55%, transparent);
   --delivery-incomplete-border: color-mix(in oklch, var(--muted-foreground) 32%, transparent);
 }
@@ -364,7 +365,7 @@
 
   --border: oklch(1 0 0 / 0.12);
   /* WCAG 1.4.11 >= 3:1 non-text contrast against --card (neutral-900) */
-  --input: oklch(1 0 0 / 0.24);
+  --input: var(--palette-neutral-500);
   --ring: var(--palette-brand-300);
 
   --overlay: oklch(0.05 0 0 / 0.7);
@@ -385,9 +386,9 @@
   --sidebar-border: oklch(1 0 0 / 0.1);
   --sidebar-ring: var(--palette-brand-400);
 
-  --delivery-incomplete-opacity: 0.54;
-  --delivery-incomplete-hover-opacity: 0.78;
-  --delivery-incomplete-page-opacity: 0.7;
+  --delivery-incomplete-opacity: 0.86;
+  --delivery-incomplete-hover-opacity: 1;
+  --delivery-incomplete-page-opacity: 0.94;
   --delivery-incomplete-surface: color-mix(in oklch, var(--muted) 45%, transparent);
   --delivery-incomplete-border: color-mix(in oklch, var(--muted-foreground) 36%, transparent);
 }
@@ -425,7 +426,8 @@
   }
 
   body {
-    @apply bg-background text-foreground font-sans antialiased;
+    @apply bg-background text-foreground antialiased;
+    font-family: inherit;
     font-feature-settings: "kern" 1, "liga" 1;
   }
 
@@ -477,15 +479,14 @@
 -------------------------------------------------- */
 @layer components {
   .app-chrome {
-    @apply border-border/70 bg-background/80 backdrop-blur-xl supports-[backdrop-filter]:bg-background/65;
-    box-shadow: var(--shadow-xs);
+    @apply border-border bg-card;
   }
 
   .text-page-title {
     font-size: var(--text-page-title);
     font-weight: 600;
     letter-spacing: var(--tracking-tight);
-    line-height: var(--leading-tight);
+    line-height: 1.45;
     @apply text-foreground;
   }
 
@@ -499,7 +500,7 @@
     font-size: var(--text-section-title);
     font-weight: 600;
     letter-spacing: var(--tracking-tight);
-    line-height: var(--leading-tight);
+    line-height: 1.45;
     @apply text-foreground;
   }
 
@@ -525,20 +526,18 @@
   }
 
   .card-interactive {
-    @apply transition-[transform,box-shadow,border-color];
+    @apply transition-[box-shadow,border-color];
     transition-duration: var(--duration-normal);
     transition-timing-function: var(--ease-emphasized);
   }
 
   .card-interactive:hover {
     @apply border-brand-300/70;
-    box-shadow: var(--shadow-lg);
-    transform: translateY(-3px);
+    box-shadow: var(--shadow-sm);
   }
 
   .card-interactive:active {
-    transform: translateY(-1px);
-    box-shadow: var(--shadow-md);
+    box-shadow: none;
   }
 
   /* Brand gradient text for headings / marks */
@@ -556,7 +555,7 @@
 
 
   .surface-panel {
-    @apply overflow-hidden rounded-xl border border-border/80 bg-card;
+    @apply overflow-hidden rounded-xl border border-border bg-card;
     box-shadow: var(--shadow-card);
   }
 
@@ -571,20 +570,19 @@
      Spec: design-system/pages/auth.md
   -------------------------------------------------- */
   .auth-shell {
-    @apply relative isolate flex min-h-svh flex-col items-center bg-background px-4 pb-8;
+    @apply flex min-h-svh flex-col items-center bg-background px-4 pb-8 sm:px-8;
   }
 
   .auth-card {
-    @apply relative my-auto w-full max-w-[27.5rem] overflow-hidden rounded-2xl border border-border/90 bg-card text-card-foreground;
-    box-shadow: var(--shadow-lg);
-    animation: fade-in-up var(--duration-slow) var(--ease-emphasized) both;
+    @apply relative w-full max-w-[27.5rem] border border-border bg-card text-card-foreground;
+    box-shadow: var(--shadow-card);
   }
 
   .auth-title {
     font-size: var(--text-auth-title);
     font-weight: 700;
     letter-spacing: var(--tracking-tight);
-    line-height: var(--leading-tight);
+    line-height: 1.45;
     @apply text-foreground;
   }
 
@@ -614,23 +612,31 @@
      Spec: design-system/pages/projects.md
   -------------------------------------------------- */
   .velora-surface {
-    @apply rounded-2xl border border-border/85 bg-card text-card-foreground;
+    @apply rounded-xl border border-border bg-card text-card-foreground;
     box-shadow: var(--shadow-card);
   }
 
+  .workspace-symbol {
+    @apply flex shrink-0 items-center border-s-[3px] border-safety-500 py-2 ps-3 text-primary;
+  }
+
+  .metric-strip {
+    @apply grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-border shadow-xs;
+  }
+
   .velora-kpi-card {
-    @apply relative overflow-hidden rounded-2xl border border-border/85 bg-card p-4 text-card-foreground transition-[border-color,box-shadow] sm:p-5;
+    @apply relative overflow-hidden rounded-xl border border-border bg-card p-4 text-card-foreground transition-[border-color,box-shadow] sm:p-5;
     box-shadow: var(--shadow-card);
     transition-duration: var(--duration-normal);
   }
 
-  .velora-kpi-card:hover {
+  a:hover .velora-kpi-card {
     @apply border-brand-300/80 dark:border-brand-700/70;
     box-shadow: var(--shadow-md);
   }
 
   .velora-chip-link {
-    @apply inline-flex min-h-10 items-center gap-2 rounded-xl border border-border/85 bg-card px-3.5 py-2 text-sm font-medium text-foreground shadow-2xs transition-[border-color,background-color,color,box-shadow] hover:border-brand-300 hover:bg-brand-50/60 hover:text-primary dark:hover:border-brand-700 dark:hover:bg-brand-950/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background;
+    @apply inline-flex min-h-10 items-center gap-2 rounded-lg border border-border bg-card px-3.5 py-2 text-sm font-medium text-foreground shadow-2xs transition-[border-color,background-color,color,box-shadow] hover:border-brand-300 hover:bg-brand-50/60 hover:text-primary dark:hover:border-brand-700 dark:hover:bg-brand-950/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background;
     transition-duration: var(--duration-fast);
   }
 }
@@ -640,19 +646,19 @@
 -------------------------------------------------- */
 @layer utilities {
   .page-shell {
-    @apply min-h-svh bg-surface;
+    @apply min-h-full bg-background;
   }
 
   .page-shell-padded {
-    @apply min-h-svh bg-surface p-3 sm:p-4;
+    @apply min-h-full bg-background p-4 sm:p-6;
   }
 
   .page-main {
-    @apply mx-auto w-full min-w-0 p-3 sm:p-4 md:p-6;
+    @apply mx-auto w-full min-w-0 px-4 py-5 sm:px-6 sm:py-6;
   }
 
   .page-route-header {
-    @apply border-border/80 border-b bg-background/90 px-3 py-3 backdrop-blur-md supports-[backdrop-filter]:bg-background/75 sm:px-4;
+    @apply border-border border-b bg-card px-4 py-3 sm:px-6;
     box-shadow: var(--shadow-xs);
   }
 
@@ -679,7 +685,7 @@
 
   /* Entrance animation for route content (re-keyed per navigation) */
   .page-enter {
-    animation: fade-in-up var(--duration-slow) var(--ease-emphasized) both;
+    animation: fade-in var(--duration-fast) ease-out both;
   }
 
   /* Ambient app background: soft brand/accent aurora wash */
@@ -767,7 +773,7 @@ button {
   opacity: var(--delivery-incomplete-opacity);
   color: var(--muted-foreground);
   background-color: var(--delivery-incomplete-surface);
-  border: 1px dashed var(--delivery-incomplete-border);
+  border-block-end: 1px dashed var(--delivery-incomplete-border);
   filter: grayscale(0.65);
   transition:
     opacity var(--duration-fast) var(--ease-standard),
@@ -1056,7 +1062,7 @@ button {
     display: block;
     overflow: visible;
     border: 1px solid var(--border);
-    border-radius: 0.875rem;
+    border-radius: var(--radius-xl);
     background: var(--card);
     box-shadow: var(--shadow-2xs, 0 1px 2px rgb(0 0 0 / 0.04));
   }
@@ -1074,8 +1080,8 @@ button {
   }
 
   .mobile-card-table-region tbody tr td:first-child {
-    border-top-left-radius: 0.875rem;
-    border-top-right-radius: 0.875rem;
+    border-top-left-radius: var(--radius-xl);
+    border-top-right-radius: var(--radius-xl);
     background: color-mix(in oklch, var(--muted) 45%, transparent);
     font-weight: 600;
   }
@@ -1086,7 +1092,7 @@ button {
 
   .mobile-card-table-region tbody tr td > * {
     min-inline-size: 0;
-    overflow-wrap: break-word;
+    overflow-wrap: anywhere;
   }
 
   .mobile-card-table-region tbody tr td::before {
@@ -1121,7 +1127,7 @@ button {
     display: block;
     margin-block-start: 0.75rem;
     border: 1px solid var(--border);
-    border-radius: 0.875rem;
+    border-radius: var(--radius-xl);
     background: color-mix(in oklch, var(--muted) 40%, transparent);
     overflow: hidden;
   }

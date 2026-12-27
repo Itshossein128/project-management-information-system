@@ -62,7 +62,7 @@ export function Field({
           <label
             id={resolvedIds.labelId}
             htmlFor={htmlFor}
-            className="text-sm font-medium leading-snug text-foreground/90"
+            className="text-sm font-medium leading-snug text-foreground"
           >
             {label}
             {required ? (
@@ -96,13 +96,13 @@ export function Field({
       {children(resolvedIds)}
 
       {helpText != null && (
-        <div id={resolvedIds.helpId} className="text-xs text-muted-foreground">
+        <div id={resolvedIds.helpId} className="field-hint leading-relaxed [overflow-wrap:anywhere]">
           {helpText}
         </div>
       )}
 
       {error != null && (
-        <div id={resolvedIds.errorId} className="text-xs text-destructive">
+        <div id={resolvedIds.errorId} className="field-error">
           {error}
         </div>
       )}

@@ -1,5 +1,6 @@
+import { LoadingMark } from "@/components/ui/loading";
 import { useState } from "react";
-import { AlertTriangle, Loader2 } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import { apiFetch } from "@/app/lib/api-client";
 import { useToast } from "@/components/ui/toast";
 import { Badge } from "@/components/ui/badge";
@@ -197,7 +198,7 @@ export function ConflictCard({
               onClick={() => void apply()}
               className="inline-flex items-center gap-2 rounded-md bg-primary px-5 py-2 text-sm text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
             >
-              {busy && choice !== "merge" && <Loader2 className="size-4 animate-spin" />}
+              {busy && choice !== "merge" && <LoadingMark />}
               اعمال تصمیم
             </button>
           </div>

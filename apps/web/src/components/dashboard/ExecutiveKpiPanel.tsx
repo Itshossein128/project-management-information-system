@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { KPICard } from "@/components/progress/KPICard";
 import { formatFaAmount } from "@/app/lib/api/economic";
 import type { ProjectKpis } from "@/app/lib/api/kpis";
+import { formatLocaleDateTime } from "@/app/lib/jalali-utils";
 import { PATHS } from "@/app/routeVars";
 
 function fmtPct(v: number | null | undefined, digits = 1): string {
@@ -37,7 +38,7 @@ export function ExecutiveKpiPanel({
   canViewCash: boolean;
   canViewAlerts: boolean;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const p = kpis?.panel;
   if (!p) return null;
   const base = `/${PATHS.PROJECT}/${projectId}`;
@@ -71,7 +72,7 @@ export function ExecutiveKpiPanel({
       key: "physical",
       title: t("dashboard.physicalProgress"),
       value: fmtPct(p.physical_actual_pct),
-      subtitle: `${t("dashboard.variance")}: ${fmtPct(p.schedule_variance_pct)}`,
+      subtitle: `${t("dashboard.variance")}: \u2066${fmtPct(p.schedule_variance_pct)}\u2069`,
       href: `${base}/${PATHS.PROJECT_PROGRESS}`,
     },
     {
@@ -171,34 +172,27 @@ export function ExecutiveKpiPanel({
 
   if (visible.length === 0) return null;
 
-  const SECTION_ACCENT: Record<Section, string> = {
-    schedule: "bg-brand-600 dark:bg-brand-400",
-    cost: "bg-success-600 dark:bg-success-400",
-    cash: "bg-info-600 dark:bg-info-400",
-    alerts: "bg-safety-500 dark:bg-safety-400",
-  };
-
   return (
     <section className="mb-6" data-testid="executive-kpi-panel">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-section-title">{t("dashboard.executiveTitle")}</h2>
-        <span className="rounded-md bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground tabular-nums">
-          {t("dashboard.asOf", { date: kpis.as_of })}
+        <h2 className="text-section-title">{t("dashboard.projectIndicators")}</h2>
+        <span className="text-xs text-muted-foreground tabular-nums">
+          {t("dashboard.asOf", { date: `\u2066${formatLocaleDateTime(kpis.as_of, i18n.language)}\u2069` })}
         </span>
       </div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+      <div className="metric-strip flex flex-wrap">
         {visible.map((c) => (
           <Link
             key={c.key}
             to={c.href}
-            className="block h-full rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            className="group block min-w-0 grow basis-[calc(50%-1px)] bg-card sm:basis-[calc(33.333%-1px)] xl:basis-[calc(20%-1px)] focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
           >
             <KPICard
               title={c.title}
               value={c.value}
               subtitle={c.subtitle}
               trend={c.trend}
-              accentClass={SECTION_ACCENT[c.section]}
+              className="rounded-none border-0 p-3 shadow-none sm:p-4 group-hover:bg-muted/50"
             />
           </Link>
         ))}

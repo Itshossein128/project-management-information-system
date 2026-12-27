@@ -97,7 +97,7 @@ export function ProjectLifecycleBar({ project }: Props) {
 
   return (
     <div
-      className="mb-5 flex flex-wrap items-center gap-2.5 rounded-2xl border border-border/85 bg-card/90 px-4 py-3 text-sm shadow-2xs"
+      className="mb-5 flex flex-wrap items-center gap-2 border-b pb-4 text-sm empty:hidden"
       data-testid="project-lifecycle-bar"
     >
       {activationError ? (
@@ -146,6 +146,7 @@ export function ProjectLifecycleBar({ project }: Props) {
         <Button
           type="button"
           size="sm"
+          className="max-sm:min-h-11"
           variant="default"
           disabled={busy}
           data-testid="project-submit-btn"
@@ -166,6 +167,7 @@ export function ProjectLifecycleBar({ project }: Props) {
             <Button
               type="button"
               size="sm"
+              className="max-sm:min-h-11"
               variant="outline"
               disabled={busy}
               data-testid="project-withdraw-btn"
@@ -181,6 +183,7 @@ export function ProjectLifecycleBar({ project }: Props) {
           <Button
             type="button"
             size="sm"
+            className="max-sm:min-h-11"
             variant="success"
             disabled={busy}
             data-testid="project-approve-btn"
@@ -191,6 +194,7 @@ export function ProjectLifecycleBar({ project }: Props) {
           <Button
             type="button"
             size="sm"
+            className="max-sm:min-h-11"
             variant="destructive"
             disabled={busy}
             data-testid="project-reject-btn"
@@ -205,6 +209,7 @@ export function ProjectLifecycleBar({ project }: Props) {
           <Button
             type="button"
             size="sm"
+            className="max-sm:min-h-11"
             variant="outline"
             disabled={busy}
             onClick={() => run.mutate("suspend")}
@@ -214,6 +219,7 @@ export function ProjectLifecycleBar({ project }: Props) {
           <Button
             type="button"
             size="sm"
+            className="max-sm:min-h-11"
             variant="outline"
             disabled={busy}
             onClick={() => run.mutate("complete")}
@@ -226,6 +232,7 @@ export function ProjectLifecycleBar({ project }: Props) {
         <Button
           type="button"
           size="sm"
+          className="max-sm:min-h-11"
           variant="outline"
           disabled={busy}
           onClick={() => run.mutate("archive")}

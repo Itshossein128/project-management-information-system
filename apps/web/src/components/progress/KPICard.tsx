@@ -23,7 +23,7 @@ export function KPICard({
   return (
     <div
       className={cn(
-        "velora-kpi-card flex h-full min-w-0 flex-col justify-between gap-3",
+        "velora-kpi-card flex h-full min-w-0 flex-col gap-2 [overflow-wrap:anywhere]",
         className,
       )}
     >
@@ -34,24 +34,24 @@ export function KPICard({
         />
       ) : null}
       <div className="min-w-0">
-        <p className="truncate text-xs font-medium text-muted-foreground sm:text-sm">
+        <p className="text-sm font-medium leading-5 text-muted-foreground">
           {title}
         </p>
-        <p className="mt-2 text-2xl font-bold tracking-tight text-foreground tabular-nums xl:text-[1.75rem]">
-          {value}
+        <p className="mt-1 text-xl font-bold leading-snug text-foreground tabular-nums sm:text-2xl">
+          <bdi dir={/[0-9۰-۹]/.test(value) ? "ltr" : "auto"} className={value.length > 10 ? "text-base" : undefined}>{value}</bdi>
         </p>
       </div>
-      <div className="min-w-0 space-y-1.5">
+      <div className="mt-auto min-w-0 space-y-1 empty:hidden">
         {subtitle ? (
-          <p className="truncate text-xs text-muted-foreground">{subtitle}</p>
+          <p className="text-xs leading-relaxed text-muted-foreground">{subtitle}</p>
         ) : null}
         {trend ? (
           <span
             className={cn(
-              "inline-flex w-fit items-center rounded-full px-2.5 py-0.5 text-xs font-medium",
+              "inline-flex max-w-full items-center text-xs font-medium",
               trend.positive
-                ? "bg-success-50 text-success-700 dark:bg-success-950/60 dark:text-success-300"
-                : "bg-danger-50 text-danger-700 dark:bg-danger-950/60 dark:text-danger-300",
+                ? "text-success-700 dark:text-success-300"
+                : "text-danger-700 dark:text-danger-300",
             )}
           >
             {trend.label}

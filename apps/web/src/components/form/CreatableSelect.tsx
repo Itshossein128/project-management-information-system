@@ -1,3 +1,4 @@
+import { fieldStyles } from "@/components/ui/field-styles";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { Check, ChevronDown, Plus } from "lucide-react";
@@ -212,16 +213,16 @@ export function CreatableSelect({
                 disabled={disabled}
                 dir={dir}
                 className={cn(
-                  "border-input bg-card hover:border-neutral-400 dark:bg-card dark:hover:border-neutral-600 flex min-h-11 w-full min-w-0 items-center justify-between gap-2 rounded-md border px-3 py-2 text-base shadow-xs transition-[color,box-shadow,border-color] outline-none focus-visible:border-primary focus-visible:ring-[3px] focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50 sm:h-9 sm:min-h-9 sm:text-sm",
-                  "aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:bg-danger-50/70 dark:aria-invalid:bg-destructive/15",
-                  !value && "text-muted-foreground/75",
+                  fieldStyles,
+                  "flex h-9 max-sm:h-11 w-full items-center justify-between gap-2 text-start",
+                  !value && "text-muted-foreground",
                   className,
                 )}
               >
               <span className="truncate">
                 {value ? selectedLabel : (placeholder ?? "")}
               </span>
-              <ChevronDown className="size-4 shrink-0 opacity-50" aria-hidden />
+              <ChevronDown className="size-4 shrink-0 text-muted-foreground" aria-hidden />
             </button>
           </PopoverTrigger>
 
@@ -296,7 +297,7 @@ export function CreatableSelect({
                         id={`option-${name}-${opt.value}`}
                         disabled={disabled || opt.disabled}
                         className={cn(
-                          "hover:bg-accent hover:text-accent-foreground flex min-h-10 w-full items-center gap-2 rounded-sm px-2.5 py-2 text-sm outline-none disabled:pointer-events-none disabled:opacity-50 sm:min-h-8 sm:px-2 sm:py-1.5",
+                          "hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring flex min-h-11 w-full items-center gap-2 rounded-sm px-2.5 py-2 text-sm outline-none disabled:pointer-events-none disabled:opacity-50 sm:min-h-9 sm:px-2 sm:py-1.5",
                           selected && "bg-accent/60",
                         )}
                         onClick={() => selectOption(opt.value)}
@@ -308,7 +309,7 @@ export function CreatableSelect({
                           )}
                           aria-hidden
                         />
-                        <span className="truncate">{opt.label}</span>
+                        <span className="text-start [overflow-wrap:anywhere]">{opt.label}</span>
                       </button>
                     </li>
                   );

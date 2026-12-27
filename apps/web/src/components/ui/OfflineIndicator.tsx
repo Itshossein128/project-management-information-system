@@ -1,7 +1,8 @@
+import { LoadingMark } from "@/components/ui/loading";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { useTranslation } from "react-i18next";
-import { AlertTriangle, CloudOff, RefreshCw } from "lucide-react";
+import { AlertTriangle, CloudOff } from "lucide-react";
 import { cn } from "@/app/lib/utils";
 import { getStoredActorId } from "@/app/lib/auth-storage";
 import { useOnlineStatus } from "@/app/hooks/useOnlineStatus";
@@ -89,7 +90,7 @@ export function OfflineIndicator() {
         data-testid="offline-indicator"
         className="flex w-full items-center gap-2 bg-info-600 px-4 py-2 text-sm text-white"
       >
-        <RefreshCw className="size-4 animate-spin" aria-hidden />
+        <LoadingMark />
         {t("offline.syncingCount", { count: stats.syncing })}
       </div>
     );

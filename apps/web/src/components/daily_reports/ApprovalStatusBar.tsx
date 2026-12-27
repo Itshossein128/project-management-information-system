@@ -66,7 +66,7 @@ export function ApprovalStatusBar({
   const locked = report.is_locked || status === "approved";
 
   const getStatusLabel = (s: ReportStatus) => {
-    return t(`status.${s}`, STATUS_LABELS[s] ?? s);
+    return t(`reportFilters.statuses.${s}`, STATUS_LABELS[s] ?? s);
   };
 
   const versions = useQuery({
@@ -85,75 +85,44 @@ export function ApprovalStatusBar({
       (item.status === "draft" || item.status === "submitted"),
   );
 
-  const workflowSteps = [
-    {
-      key: "draft",
-      label: getStatusLabel("draft"),
-      done: status === "submitted" || status === "under_review" || status === "approved",
-      active: status === "draft" || status === "rejected",
-      isRejected: false,
-    },
-    {
-      key: "submitted",
-      label: getStatusLabel("submitted"),
-      done: status === "under_review" || status === "approved",
-      active: status === "submitted",
-      isRejected: false,
-    },
-    {
-      key: "under_review",
-      label: getStatusLabel("under_review"),
-      done: status === "approved",
-      active: status === "under_review",
-      isRejected: false,
-    },
-    {
-      key: "final",
-      label: status === "rejected" ? getStatusLabel("rejected") : getStatusLabel("approved"),
-      done: status === "approved",
-      active: status === "approved" || status === "rejected",
-      isRejected: status === "rejected",
-    },
+  const workflowSteps: ReportStatus[] = [
+    "draft", "submitted", "under_review", status === "rejected" ? "rejected" : "approved",
   ];
+  const currentStep = workflowSteps.indexOf(status);
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm" data-testid="approval-status-bar">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 bg-muted/20 px-3.5 py-3 sm:px-5">
+    <div className="overflow-hidden velora-surface" data-testid="approval-status-bar">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 px-3.5 py-3 sm:px-5">
         <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-3">
-          <ol className="scrollbar-none flex max-w-full items-center gap-1.5 overflow-x-auto text-xs font-medium sm:flex-wrap sm:gap-2">
-            {workflowSteps.map((step, idx) => (
-              <li key={step.key} className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-                {idx > 0 ? <span className="hidden h-px w-4 bg-border sm:block" aria-hidden="true" /> : null}
-                <span
-                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 ${
-                    step.isRejected
-                      ? "bg-destructive/15 text-destructive"
-                      : step.done
-                        ? "bg-success-500/15 text-success-700 dark:text-success-300"
-                        : step.active
-                          ? "bg-safety-500/15 text-safety-700 dark:text-safety-300"
-                          : "bg-muted text-muted-foreground"
-                  }`}
-                >
-                  {step.done ? (
-                    <CheckCircle2 className="size-3.5" aria-hidden="true" />
-                  ) : (
-                    <span className="inline-flex size-4 items-center justify-center rounded-full bg-current/15 text-[10px]">
-                      {idx + 1}
-                    </span>
-                  )}
-                  {step.label}
-                </span>
+          <ol className="grid w-full grid-cols-2 gap-2 text-xs font-medium sm:flex sm:w-auto sm:flex-wrap">
+            {workflowSteps.map((step, index) => (
+              <li
+                key={step}
+                aria-current={step === status ? "step" : undefined}
+                className="flex min-h-6 items-center gap-1.5 text-muted-foreground"
+              >
+                {index > 0 && <span className="hidden h-px w-4 bg-border sm:block" aria-hidden="true" />}
+                {step === status ? (
+                  <Badge
+                    variant={STATUS_BADGE[status]}
+                    label={getStatusLabel(status)}
+                    data-testid="report-status-badge"
+                  />
+                ) : (
+                  <>
+                    {index < currentStep && status !== "rejected" ? (
+                      <CheckCircle2 className="size-3.5 shrink-0 text-success-700 dark:text-success-400" aria-hidden="true" />
+                    ) : (
+                      <span className="w-3.5 text-center tabular-nums">{index + 1}</span>
+                    )}
+                    {getStatusLabel(step)}
+                  </>
+                )}
               </li>
             ))}
           </ol>
-          <Badge
-            variant={STATUS_BADGE[status]}
-            label={getStatusLabel(status)}
-            data-testid="report-status-badge"
-          />
           {locked ? (
-            <span className="inline-flex items-center gap-1 rounded-full border border-border/60 bg-background px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
               <Lock className="size-3" />
               {t("dailyReports.lockedTag")}
             </span>
@@ -490,7 +459,7 @@ export function ApprovalStatusBar({
       <div className="grid grid-cols-2 gap-3 px-5 py-3 text-xs text-muted-foreground sm:grid-cols-3 lg:grid-cols-5">
         <div className="space-y-0.5">
           <span className="block text-[11px] opacity-80">تاریخ گزارش</span>
-          <span className="font-semibold tabular-nums text-foreground">{report.report_date}</span>
+          <span className="font-semibold tabular-nums text-foreground">{formatLocaleDateTime(report.report_date, i18n.language)}</span>
         </div>
         {report.created_at ? (
           <div className="space-y-0.5">

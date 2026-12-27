@@ -1,0 +1,60 @@
+.construction-site {
+  --ink: var(--palette-brand-800);
+  --deck: var(--palette-neutral-0);
+  --edge: var(--palette-brand-100);
+  --shade: var(--palette-brand-400);
+  --signal: var(--palette-accent-500);
+  --flange: var(--palette-accent-200);
+  display: block;
+  width: 100%;
+  height: auto;
+  stroke-linecap: round;
+}
+
+.dark .construction-site {
+  --ink: var(--palette-brand-100);
+  --deck: var(--palette-brand-700);
+  --edge: var(--palette-brand-600);
+  --shade: var(--palette-brand-900);
+  --signal: var(--palette-accent-400);
+}
+
+.site-trolley { transform: translateX(32px); }
+.site-lift { transform: translateY(-38px); }
+.site-cable {
+  transform-origin: 126px 59px;
+  transform: scaleY(0.42424);
+}
+
+/* The 66-unit cable stays pinned to the trolley as the load descends. */
+@media (prefers-reduced-motion: no-preference) {
+  .construction-site[data-moving="true"] {
+    --cycle: 3.8s cubic-bezier(.45, 0, .35, 1) infinite;
+    .site-trolley { animation: traverse var(--cycle); }
+    .site-lift { animation: hoist var(--cycle); }
+    .site-cable { animation: unspool var(--cycle); }
+  }
+  .loading-bays path { animation: build-bay 1.2s ease-in-out infinite; }
+  .loading-bays path:nth-child(2) { animation-delay: -1s; }
+  .loading-bays path:nth-child(3) { animation-delay: -.8s; }
+}
+
+@keyframes traverse {
+  0%, 100% { transform: translateX(32px); }
+  26%, 74% { transform: translateX(0); }
+}
+
+@keyframes hoist {
+  0%, 22%, 78%, 100% { transform: translateY(-38px); }
+  46%, 54% { transform: translateY(0); }
+}
+
+@keyframes unspool {
+  0%, 22%, 78%, 100% { transform: scaleY(.42424); }
+  46%, 54% { transform: scaleY(1); }
+}
+
+@keyframes build-bay {
+  0%, 65%, 100% { opacity: .4; transform: translateY(0); }
+  32% { opacity: 1; transform: translateY(-1px); }
+}

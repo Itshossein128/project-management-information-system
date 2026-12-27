@@ -1,3 +1,4 @@
+import { ConstructionLoading, LoadingMark } from "@/components/ui/loading";
 import { useTranslation } from "react-i18next";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -28,10 +29,9 @@ import {
   type WeatherCondition,
   INACTIVITY_REASONS,
 } from "@/app/lib/api/daily-reports";
-import { formatDisplayDate } from "@/app/lib/jalali-utils";
+import { formatLocaleDateTime, formatReportWeekday } from "@/app/lib/jalali-utils";
 import {
   Breadcrumb,
-  LoadingSkeleton,
   PageHeader,
 } from "@/components/layout/page-header";
 import { EmptyState } from "@/components/layout/empty-state";
@@ -51,6 +51,7 @@ import { Button } from "@/components/ui/sprint-button";
 
 export default function DailyReportViewPage() {
   const { t, i18n } = useTranslation();
+  const formatDisplayDate = (date: string | null | undefined) => formatLocaleDateTime(date, i18n.language);
   const isFa = (i18n.language || "fa").startsWith("fa");
   const tourSteps = useMemo(() => buildDailyReportViewTour({ isFa }), [isFa]);
   const { startTour } = useProductTour({
@@ -188,9 +189,9 @@ export default function DailyReportViewPage() {
 
   if (reportQuery.isLoading) {
     return (
-      <main className='page-main page-shell mx-auto px-4 py-6'>
-        <LoadingSkeleton rows={8} />
-      </main>
+      <div className='page-main'>
+        <ConstructionLoading />
+      </div>
     );
   }
 
@@ -198,36 +199,36 @@ export default function DailyReportViewPage() {
 
   if (reportQuery.isError) {
     return (
-      <main className='page-main page-shell mx-auto px-4 py-6'>
+      <div className='page-main page-shell mx-auto px-4 py-6'>
         <Breadcrumb
           items={[
-            { label: "گزارش‌های روزانه", href: base },
-            { label: "خطا" },
+            { label: t("pages.dailyReports.title"), href: base },
+            { label: t("common.error") },
           ]}
         />
         <QueryErrorState onRetry={() => void reportQuery.refetch()} />
-      </main>
+      </div>
     );
   }
 
   if (!report) {
     return (
-      <main className='page-main page-shell mx-auto px-4 py-6'>
+      <div className='page-main page-shell mx-auto px-4 py-6'>
         <Breadcrumb
           items={[
-            { label: "گزارش‌های روزانه", href: base },
-            { label: "یافت نشد" },
+            { label: t("pages.dailyReports.title"), href: base },
+            { label: t("common.notFound") },
           ]}
         />
         <EmptyState
-          title='گزارش یافت نشد'
+          title={t("dailyReports.summary.emptyTitle")}
           action={
             <Link to={base} className='text-sm text-primary underline'>
-              بازگشت به فهرست
+              {t("pages.dailyReports.title")}
             </Link>
           }
         />
-      </main>
+      </div>
     );
   }
 
@@ -245,14 +246,13 @@ export default function DailyReportViewPage() {
   };
 
   return (
-    <main className='w-full min-w-0 space-y-5 px-4 py-5 sm:px-6'>
-      <header className='overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm' data-tour='dr-view-header'>
-        <div className='h-1 w-full bg-gradient-to-l from-safety-500 via-safety-600 to-brand-800' aria-hidden='true' />
+    <div className='w-full min-w-0 space-y-5 px-4 py-5 sm:px-6'>
+      <header className='velora-surface overflow-hidden' data-tour='dr-view-header'>
         <div className='space-y-3.5 p-3.5 sm:px-6 sm:py-4'>
           <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
             <div className='flex min-w-0 flex-1 items-center gap-3'>
               <span
-                className='flex size-10 shrink-0 items-center justify-center rounded-xl border border-safety-500/25 bg-safety-500/12 text-safety-700 shadow-2xs dark:text-safety-300 sm:size-11 sm:rounded-2xl'
+                className='workspace-symbol'
                 aria-hidden='true'
               >
                 <FileText className='size-5' />
@@ -265,7 +265,7 @@ export default function DailyReportViewPage() {
                     className='inline-flex items-center gap-1 transition-colors hover:text-foreground'
                   >
                     <ArrowRight className='size-3.5 rtl:rotate-0 ltr:rotate-180' aria-hidden='true' />
-                    <span>گزارش‌های روزانه</span>
+                    <span>{t("pages.dailyReports.title")}</span>
                   </button>
                   {report.prepared_by_name ? (
                     <>
@@ -281,7 +281,11 @@ export default function DailyReportViewPage() {
                 <h1 className='mt-0.5 text-base font-bold leading-snug tracking-tight text-foreground sm:text-xl'>
                   {t("dailyReports.referenceHeader.title", {
                     date: formatDisplayDate(header?.report_date ?? report.report_date),
-                    day: header?.day_of_week ?? report.day_of_week,
+                    day: formatReportWeekday(
+                      header?.report_date ?? report.report_date,
+                      header?.day_of_week ?? report.day_of_week,
+                      i18n.language,
+                    ),
                   })}
                 </h1>
               </div>
@@ -306,24 +310,26 @@ export default function DailyReportViewPage() {
                   {t("common.edit")}
                 </Link>
               ) : null}
-              <div className='grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center' data-tour='dr-view-exports'>
+              <div className='flex w-full flex-wrap items-center gap-2 sm:w-auto' data-tour='dr-view-exports'>
                 <button
                   type='button'
                   onClick={exportExcel}
+                  aria-busy={downloadingExcel}
                   disabled={downloadingExcel}
-                  className='inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-border/80 bg-background px-3 text-xs font-medium text-foreground shadow-2xs transition-colors hover:bg-muted disabled:opacity-50 sm:h-9 sm:min-h-9 sm:px-3.5'
+                  className='inline-flex min-h-10 flex-auto items-center justify-center gap-1.5 rounded-lg border bg-card px-2 py-1 text-xs font-medium hover:bg-muted disabled:opacity-50 sm:min-h-9 sm:flex-none sm:px-3.5'
                 >
-                  <FileSpreadsheet className='size-4 shrink-0 text-emerald-600 dark:text-emerald-400' aria-hidden='true' />
-                  <span className='truncate'>{t("dailyReports.referenceHeader.dailyExcel")}</span>
+                  {downloadingExcel ? <LoadingMark /> : <FileSpreadsheet className='size-4 shrink-0 text-success-700 dark:text-success-400' aria-hidden='true' />}
+                  <span>{t("dailyReports.referenceHeader.dailyExcel")}</span>
                 </button>
                 <button
                   type='button'
                   onClick={exportPdf}
+                  aria-busy={downloading}
                   disabled={downloading}
-                  className='inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-border/80 bg-background px-3 text-xs font-medium text-foreground shadow-2xs transition-colors hover:bg-muted disabled:opacity-50 sm:h-9 sm:min-h-9 sm:px-3.5'
+                  className='inline-flex min-h-10 flex-auto items-center justify-center gap-1.5 rounded-lg border bg-card px-2 py-1 text-xs font-medium hover:bg-muted disabled:opacity-50 sm:min-h-9 sm:flex-none sm:px-3.5'
                 >
-                  <Download className='size-4 shrink-0 text-rose-600 dark:text-rose-400' aria-hidden='true' />
-                  <span className='truncate'>{t("dailyReports.referenceHeader.dailyPdf")}</span>
+                  {downloading ? <LoadingMark /> : <Download className='size-4 shrink-0 text-danger-700 dark:text-danger-400' aria-hidden='true' />}
+                  <span>{t("dailyReports.referenceHeader.dailyPdf")}</span>
                 </button>
               </div>
               <div data-tour='dr-view-tour-trigger'>
@@ -350,7 +356,7 @@ export default function DailyReportViewPage() {
       <div className='space-y-5'>
         {headerQuery.isError ? <QueryErrorState onRetry={() => void headerQuery.refetch()} /> : null}
         {header ? (
-          <div className='overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm' data-tour='dr-view-reference'>
+          <div className='velora-surface overflow-hidden' data-tour='dr-view-reference'>
             <div className='grid grid-cols-2 divide-y divide-border/60 sm:grid-cols-4 sm:divide-y-0 sm:divide-x sm:divide-x-reverse'>
               <Info label={t("dailyReports.referenceHeader.project")} value={header.project_name} unknown={unknown} />
               <Info label={t("dailyReports.referenceHeader.number")} value={header.official_numbering.official_report_number ?? unknown} unknown={unknown} mono />
@@ -694,7 +700,7 @@ export default function DailyReportViewPage() {
           </>
         )}
       </div>
-    </main>
+    </div>
   );
 }
 
@@ -737,7 +743,7 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <div className='rounded-2xl border border-border bg-card p-5 shadow-sm'>
+    <div className='velora-surface p-5'>
       <h3 className='mb-3 text-base font-semibold'>{title}</h3>
       {children}
     </div>

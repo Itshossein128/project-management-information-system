@@ -160,7 +160,7 @@ type Story = StoryObj;
 
 /**
  * Velora's signature operational page header used across Daily Reports and all 6 Specialty Units:
- * - `h-1` semantic top gradient strip (`DEPT_VISUAL_META[slug].topBarClass`)
+ * - A shared leading rule and unit icon
  * - Compact breadcrumb + non-truncated title + touch-safe action buttons (`min-h-10 sm:min-h-8`)
  * - Horizontally scrollable `SpecialtyUnitsQuickBar` (auto-scrolls active pill, `scrollbar-none`)
  * - 2×2 mobile KPI `StatCard` grid (`grid-cols-2 lg:grid-cols-4`)
@@ -202,13 +202,12 @@ export const EditorialHeaderAndQuickBar: Story = {
 
     return (
       <div className="space-y-4">
-        <header className="relative overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm">
-          <div className={`h-1 w-full bg-gradient-to-l ${metaInfo.topBarClass}`} />
+        <header className="relative overflow-hidden velora-surface">
           <div className="space-y-3 p-4 sm:space-y-4 sm:p-5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex min-w-0 items-center gap-3">
                 <div
-                  className={`flex size-10 shrink-0 items-center justify-center rounded-xl border sm:size-11 ${metaInfo.accentClass}`}
+                  className="workspace-symbol"
                 >
                   <HeaderIcon className="size-5" aria-hidden="true" />
                 </div>

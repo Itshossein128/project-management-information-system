@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
-import { X } from "lucide-react";
+import { CheckCircle2, CircleAlert, TriangleAlert, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { cn } from "src/app/lib/utils";
 
@@ -31,10 +31,10 @@ interface ToastContextValue {
 
 const ToastContext = createContext<ToastContextValue | null>(null);
 
-const variantClass: Record<ToastVariant, string> = {
-  success: "border-success-500/50 bg-success-50 text-success-900 dark:bg-success-950 dark:text-success-100",
-  error: "border-danger-500/50 bg-danger-50 text-danger-900 dark:bg-danger-950 dark:text-danger-100",
-  warning: "border-warning-500/50 bg-warning-50 text-warning-900 dark:bg-warning-950 dark:text-warning-100",
+const toastStyle = {
+  success: { Icon: CheckCircle2, color: "text-success-700 dark:text-success-400" },
+  error: { Icon: CircleAlert, color: "text-danger-700 dark:text-danger-400" },
+  warning: { Icon: TriangleAlert, color: "text-warning-800 dark:text-warning-400" },
 };
 
 const DEFAULT_DURATION_MS = 4000;
@@ -134,23 +134,22 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     <ToastContext.Provider value={value}>
       {children}
       <div
-        className="pointer-events-none fixed bottom-4 start-4 z-[100] flex max-w-sm flex-col gap-2"
+        className="pointer-events-none fixed bottom-4 start-4 z-[100] flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-2"
         aria-live="polite"
         aria-relevant="additions text"
       >
         {toasts.map((item) => {
+          const { Icon, color } = toastStyle[item.variant];
           const isAlert = item.variant === "error" || Boolean(item.action);
           return (
             <div
               key={item.id}
-              className={cn(
-                "pointer-events-auto flex items-start gap-2 rounded-lg border px-4 py-3 text-sm shadow-lg",
-                variantClass[item.variant],
-              )}
+              className="pointer-events-auto flex items-center gap-2 rounded-lg border bg-popover py-2 ps-3 pe-1.5 text-sm text-popover-foreground shadow-lg"
               role="alert"
               aria-live={isAlert ? "assertive" : "polite"}
             >
-              <p className="flex-1">{item.message}</p>
+              <Icon aria-hidden="true" className={cn("size-[18px] shrink-0", color)} />
+              <p className="min-w-0 flex-1 leading-relaxed [overflow-wrap:anywhere]">{item.message}</p>
               {item.action ? (
                 <UndoCountdownButton
                   label={item.action.label}
@@ -163,7 +162,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               ) : null}
               <button
                 type="button"
-                className="shrink-0 rounded p-0.5 opacity-70 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="grid size-9 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 aria-label={t("common.close", "بستن")}
                 onClick={() => dismiss(item.id)}
               >

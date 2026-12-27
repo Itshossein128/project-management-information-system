@@ -39,7 +39,7 @@ export function WbsPackageMetaWarning({
 
   return (
     <div
-      className="flex flex-col gap-2.5 rounded-2xl border border-warning-300/80 bg-warning-50/90 px-4 py-3 text-sm text-warning-900 shadow-2xs sm:flex-row sm:items-center sm:justify-between dark:border-warning-800 dark:bg-warning-950/40 dark:text-warning-100"
+      className="flex flex-col gap-2.5 rounded-xl border border-warning-300/80 bg-warning-50/90 px-4 py-3 text-sm text-warning-900 shadow-2xs sm:flex-row sm:items-center sm:justify-between dark:border-warning-800 dark:bg-warning-950/40 dark:text-warning-100"
       data-testid={testId}
       role="status"
     >

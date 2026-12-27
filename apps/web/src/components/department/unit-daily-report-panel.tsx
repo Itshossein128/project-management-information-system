@@ -455,10 +455,10 @@ export function UnitDailyReportPanel({
     <section
       id="container-unitDailyReportPanel"
       aria-labelledby="text-unitDailyReportTitle"
-      className="overflow-x-clip rounded-2xl border border-border/80 bg-card shadow-sm"
+      className="overflow-x-clip velora-surface"
     >
       {/* Band 1: Unified Editorial Command Bar (Title + Status + Joined Date Stepper) */}
-      <div className="flex flex-col gap-3 rounded-t-2xl border-b border-border/70 bg-gradient-to-b from-muted/35 to-card px-3.5 py-3.5 sm:px-5 sm:py-4 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-3 rounded-t-xl border-b bg-card px-3.5 py-3.5 sm:px-5 sm:py-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap items-center gap-2.5">
           <h2 id="text-unitDailyReportTitle" className="text-base font-bold tracking-tight text-foreground sm:text-lg">
             {t("businessDepartment.unitReport.title")}

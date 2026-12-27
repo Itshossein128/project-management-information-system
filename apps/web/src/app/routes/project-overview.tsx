@@ -17,7 +17,7 @@ import { useTranslation } from "react-i18next";
 import { ProjectProvider, usePermission, useProject } from "@/app/contexts/project-context";
 import { fetchMembers } from "@/app/lib/api/members";
 import { fetchProjectKpis } from "@/app/lib/api/kpis";
-import { formatDisplayDate } from "@/app/lib/jalali-utils";
+import { formatLocaleDateTime } from "@/app/lib/jalali-utils";
 import { formatRoleLabel } from "@/app/lib/role-labels";
 import { useOnlineStatus } from "@/app/hooks/useOnlineStatus";
 import { warmProjectCache } from "@/app/lib/offlineCache";
@@ -115,49 +115,42 @@ function OverviewContent() {
       key: "wbs",
       title: t("projectOverview.moduleWbs"),
       icon: Network,
-      badge: "bg-brand-100/80 text-brand-700 dark:bg-brand-900/50 dark:text-brand-200",
       href: (id: string) => `/${PATHS.PROJECT}/${id}/${PATHS.PROJECT_WBS}`,
     },
     {
       key: "weather",
       title: t("projectOverview.moduleWeather"),
       icon: CloudSun,
-      badge: "bg-info-100/80 text-info-700 dark:bg-info-950/60 dark:text-info-300",
       href: (id: string) => `/${PATHS.PROJECT}/${id}/${PATHS.PROJECT_WEATHER}`,
     },
     {
       key: "schedule",
       title: t("projectOverview.moduleSchedule"),
       icon: CalendarRange,
-      badge: "bg-brand-100/80 text-brand-700 dark:bg-brand-900/50 dark:text-brand-200",
       href: (id: string) => `/${PATHS.PROJECT}/${id}/schedule/${PATHS.PROJECT_GANTT}`,
     },
     {
       key: "reports",
       title: t("projectOverview.moduleReports"),
       icon: ClipboardList,
-      badge: "bg-safety-100/80 text-safety-700 dark:bg-safety-950/60 dark:text-safety-300",
       href: (id: string) => `/${PATHS.PROJECT}/${id}/${PATHS.PROJECT_DAILY_REPORTS}`,
     },
     {
       key: "costs",
       title: t("projectOverview.moduleCosts"),
       icon: Wallet,
-      badge: "bg-success-100/80 text-success-700 dark:bg-success-950/60 dark:text-success-300",
       href: (id: string) => `/${PATHS.PROJECT}/${id}/${PATHS.PROJECT_COSTS}`,
     },
     {
       key: "contracts",
       title: t("projectOverview.moduleContracts"),
       icon: FileText,
-      badge: "bg-warning-100/80 text-warning-800 dark:bg-warning-950/60 dark:text-warning-300",
       href: (id: string) => `/${PATHS.PROJECT}/${id}/${PATHS.PROJECT_CONTRACTS}`,
     },
     {
       key: "documents",
       title: t("projectOverview.moduleDocuments"),
       icon: FolderOpen,
-      badge: "bg-info-100/80 text-info-700 dark:bg-info-950/60 dark:text-info-300",
       href: (id: string) => `/${PATHS.PROJECT}/${id}/${PATHS.PROJECT_DOCUMENTS}`,
     },
   ];
@@ -174,7 +167,6 @@ function OverviewContent() {
         key: `unit-${dept.slug}`,
         title: t(dept.labelI18nKey, { defaultValue: dept.slug }),
         icon: meta.Icon,
-        badge: meta.accentClass,
         href: (id: string) => `/${PATHS.PROJECT}/${id}/${dept.slug}`,
       };
     }),
@@ -200,28 +192,19 @@ function OverviewContent() {
       <Breadcrumb
         items={[
           { label: t("project.title"), href: `/${PATHS.PROJECT}` },
-          { label: project.project_name },
+          { label: project.project_code || t("nav.projectOverview") },
         ]}
       />
 
-      <header data-tour="project-overview-header" className="mb-5 flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0 space-y-1.5">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-[1.75rem]">
-              {project.project_name}
-            </h1>
-            <Badge
-              variant={projectStatusBadge[project.status] ?? "neutral"}
-              label={t(projectStatusI18nKey[project.status] ?? project.status)}
-            />
-          </div>
-          {project.project_code ? (
-            <p>
-              <bdi className="inline-block rounded-md bg-muted px-2 py-0.5 font-mono text-xs text-muted-foreground">
-                {project.project_code}
-              </bdi>
-            </p>
-          ) : null}
+      <header data-tour="project-overview-header" className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+          <h1 className="text-page-title min-w-0 font-bold [overflow-wrap:anywhere]">
+            {project.project_name}
+          </h1>
+          <Badge
+            variant={projectStatusBadge[project.status] ?? "neutral"}
+            label={t(projectStatusI18nKey[project.status] ?? project.status)}
+          />
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <ProductTourButton onClick={startTour} />
@@ -294,7 +277,7 @@ function OverviewContent() {
                 {t("project.startDate")}
               </dt>
               <dd className="text-sm font-semibold text-foreground tabular-nums">
-                <bdi>{formatDisplayDate(project.start_date)}</bdi>
+                <bdi>{formatLocaleDateTime(project.start_date, i18n.language)}</bdi>
               </dd>
             </div>
             <div className="space-y-1">
@@ -302,7 +285,7 @@ function OverviewContent() {
                 {t("project.finish")}
               </dt>
               <dd className="text-sm font-semibold text-foreground tabular-nums">
-                <bdi>{formatDisplayDate(project.planned_finish_date)}</bdi>
+                <bdi>{formatLocaleDateTime(project.planned_finish_date, i18n.language)}</bdi>
               </dd>
             </div>
           </dl>
@@ -354,11 +337,11 @@ function OverviewContent() {
           {activeMembers.length === 0 ? (
             <EmptyState title={t("projectMembers.empty")} className="my-auto py-6" />
           ) : (
-            <ul className="space-y-2">
+            <ul className="divide-y">
               {activeMembers.slice(0, 6).map((m) => (
                 <li
                   key={m.user_id ?? m.invited_email}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-border/65 bg-muted/20 px-3 py-2 text-sm"
+                  className="flex items-center justify-between gap-3 py-2.5 text-sm"
                 >
                   <div className="flex min-w-0 items-center gap-2.5">
                     <span
@@ -371,7 +354,7 @@ function OverviewContent() {
                       {m.full_name}
                     </span>
                   </div>
-                  <span className="shrink-0 rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
+                  <span className="max-w-[45%] text-xs font-medium text-muted-foreground [overflow-wrap:anywhere]">
                     {m.roles?.[0] ? formatRoleLabel(m.roles[0], t) : "—"}
                   </span>
                 </li>
@@ -384,7 +367,7 @@ function OverviewContent() {
       {visibleModules.length > 0 ? (
         <section data-tour="project-overview-modules" className="mb-6">
           <h2 className="text-section-title mb-3">{t("project.modules")}</h2>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="velora-surface grid grid-cols-1 gap-x-6 px-4 py-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {visibleModules.map((mod) => {
               const Icon = mod.icon;
               const href = mod.href(projectId);
@@ -396,22 +379,22 @@ function OverviewContent() {
                   data-delivery-status={delivery.status}
                   data-delivery-phases={delivery.phases.join(",") || undefined}
                   className={cn(
-                    "velora-surface group flex items-center justify-between gap-3 p-4 transition-[border-color,box-shadow,transform] duration-150 hover:-translate-y-0.5 hover:border-brand-300/80 hover:shadow-md dark:hover:border-brand-700/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                    "group flex min-h-12 min-w-0 items-center justify-between gap-2 rounded-md px-2 py-2.5 transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring",
                     delivery.incomplete && DELIVERY_INCOMPLETE_NAV_CLASS,
                   )}
                 >
                   <div className="flex min-w-0 items-center gap-3">
                     <span
-                      className={`grid size-9 shrink-0 place-items-center rounded-xl ${mod.badge}`}
+                      className="shrink-0 text-muted-foreground"
                     >
                       <Icon className="size-[18px]" aria-hidden="true" />
                     </span>
-                    <span className="truncate text-sm font-semibold text-foreground group-hover:text-primary">
+                    <span className="text-sm font-medium [overflow-wrap:anywhere]">
                       {mod.title}
                     </span>
                   </div>
                   <ArrowUpRight
-                    className="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:text-primary ltr:group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
+                    className="size-3.5 shrink-0 text-muted-foreground group-hover:text-primary rtl:-scale-x-100"
                     aria-hidden="true"
                   />
                 </Link>

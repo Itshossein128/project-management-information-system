@@ -1,6 +1,6 @@
 # Auth Pages Specification (Login & Register)
 
-> **Scope:** `/login`, `/register`, `/forgot-password`, `/reset-password`
+> **Scope:** `/setup`, `/login`, `/register`, `/forgot-password`, `/reset-password`
 > **Inherits:** [`design-system/velora/MASTER.md`](../velora/MASTER.md)
 > **Implementation:** `apps/web/src/components/layout/auth-page.tsx`, `apps/web/src/app/routes/login.tsx`, `apps/web/src/app/routes/register.tsx`, `apps/web/src/app/app.css`
 
@@ -8,8 +8,8 @@
 
 ## 1. Layout & Shell (`.auth-shell`)
 
-- **Viewport:** `min-h-svh`, centered flex column with `px-4 pb-8`.
-- **Backdrop:** `.app-aurora` soft steel-slate + safety-orange wash layered with a subtle radial blueprint dot grid (`24px` spacing, masked softly toward the edges).
+- **Viewport:** `min-h-svh`, centered flex column with `px-4 pb-8 sm:px-8`.
+- **Backdrop:** `bg-background` with a static `ConstructionSite` elevation beside the form at `lg` and above. On smaller screens the form takes the full available width up to 440px.
 - **Top Header Bar:** `max-w-6xl`, horizontal space-between:
   - **Brand Mark (`BrandMark`):** Canonical Velora steel-slate badge (`bg-brand-700` / dark `bg-brand-600`) with `3px` bottom `bg-safety-500` signal strip, paired with `Velora` wordmark and workspace subtitle (`nav.workspaceSubtitle`) — matching the Sidebar lockup on `/projects`.
   - **Preferences Bar:** `AppPreferencesBar` (Theme toggle + `فا / EN` language switcher).
@@ -20,8 +20,7 @@
 
 | Part | Token / Class | Details |
 |------|---------------|---------|
-| Container | `.auth-card` | `max-w-[27.5rem]` (440px), `rounded-2xl`, `border-border/90`, `bg-card`, `var(--shadow-lg)`, `fade-in-up` entrance |
-| Top Accent Bar | `h-1 w-full` | On-palette steel-slate to safety-orange strip (`from-brand-700 via-brand-500 to-safety-500`) |
+| Container | `.auth-card` | `max-w-[27.5rem]` (440px), `rounded-xl`, `border-border`, `bg-card`, `var(--shadow-card)` |
 | Header | `CardHeader` | `space-y-1.5`; `<h1 class="auth-title">` (`--text-auth-title: 1.5rem`, `700`) + `CardDescription` (`leading-relaxed`) |
 | Form Body | `CardContent` | `flex flex-col gap-4`; each field group uses `grid gap-1.5` (label-to-input tighter than group-to-group per Gestalt Proximity) |
 | Multi-column Row | Register Name Row | `grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3` (keeps consistent `16px` vertical rhythm on mobile) |
@@ -33,7 +32,7 @@
 
 - **Inputs:** `min-h-12` (48px) on `< 640px`, `min-h-11` (44px) on `>= 640px`; `border-input` (≥ 3:1 WCAG 1.4.11 contrast in light & dark modes); hover feedback `hover:border-brand-400/80`.
 - **Password Input (`PasswordInput`):** Forced `dir="ltr"` with `pe-11` clearance for the visibility toggle button (`aria-pressed`, localized `aria-label`, tooltip, `autoCorrect="off"`, `autoCapitalize="none"`, `spellCheck={false}`).
-- **Submit Button:** Full-width `variant="default"`, `min-h-12 sm:min-h-11`, displays `Loader2` spinner and disables inputs/button while `aria-busy="true"`.
+- **Submit Button:** Full-width `variant="default"`, `min-h-12 sm:min-h-11`, uses `loading` to show the three-slab mark, set `aria-busy` and prevent duplicate submissions. Keep the localized label visible.
 - **Secondary Links (Forgot Password / Auth Switch):** Always include `py-1.5 px-1.5 -mx-1` for touch comfort and high-contrast `focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2`.
 - **Auth Switch Pattern:** Never wrap the entire prompt sentence in a link. Use muted prompt text (`.auth-switch-prompt`) followed by a distinct primary-colored action link (`.auth-switch-link`).
 

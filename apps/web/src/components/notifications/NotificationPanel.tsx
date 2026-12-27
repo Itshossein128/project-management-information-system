@@ -1,7 +1,8 @@
+import { LoadingMark } from "@/components/ui/loading";
 import { useId } from "react";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
-import { Check, CheckCheck, Loader2, X } from "lucide-react";
+import { Check, CheckCheck, X } from "lucide-react";
 import { cn } from "@/app/lib/utils";
 import { formatDisplayDateTime } from "@/app/lib/jalali-utils";
 import type {
@@ -66,7 +67,7 @@ export function NotificationPanel({
             className="inline-flex items-center gap-1 rounded-sm text-xs text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
           >
             {markAllRead.isPending ? (
-              <Loader2 className="size-3.5 animate-spin" aria-hidden />
+              <LoadingMark className="size-3.5" />
             ) : (
               <CheckCheck className="size-3.5" aria-hidden />
             )}
@@ -168,7 +169,7 @@ export function NotificationPanel({
                         onClick={() => markRead.mutate(n.id)}
                       >
                         {markRead.isPending && markRead.variables === n.id ? (
-                          <Loader2 className="size-3.5 animate-spin" aria-hidden />
+                          <LoadingMark className="size-3.5" />
                         ) : (
                           <Check className="size-3.5" aria-hidden />
                         )}

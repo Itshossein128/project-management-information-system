@@ -58,13 +58,12 @@ export const EditorialAccentHeader: Story = {
     const metaInfo = DEPT_VISUAL_META.buildings;
     const UnitIcon = metaInfo.Icon;
     return (
-      <header className="relative overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm">
-        <div className={`h-1 w-full bg-gradient-to-l ${metaInfo.topBarClass}`} />
+      <header className="relative overflow-hidden velora-surface">
         <div className="space-y-3 p-4 sm:space-y-4 sm:p-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex min-w-0 items-center gap-3">
               <div
-                className={`flex size-10 shrink-0 items-center justify-center rounded-xl border sm:size-11 ${metaInfo.accentClass}`}
+                className="workspace-symbol"
               >
                 <UnitIcon className="size-5" aria-hidden="true" />
               </div>

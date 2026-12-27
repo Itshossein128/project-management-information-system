@@ -23,7 +23,7 @@ export const Sidebar = ({ className, onClose }: SidebarProps) => {
       id="container-mainSidebar"
       className={cn("flex h-dvh flex-col border-e border-sidebar-border bg-sidebar text-sidebar-foreground", className)}
     >
-      <div id="container-sidebarBrand" className="flex shrink-0 items-center gap-3 border-b border-sidebar-border px-5 py-3">
+      <div id="container-sidebarBrand" className="flex min-h-[69px] shrink-0 items-center gap-3 border-b border-sidebar-border px-5 py-3">
         <Link to="/projects" className="flex min-w-0 flex-1 items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring" aria-label={t("nav.sidebarProjects")}>
           <BrandMark
             size="lg"

@@ -11,12 +11,12 @@ export interface PageHeaderProps {
 
 export function PageHeader({ title, subtitle, actions, className }: PageHeaderProps) {
   return (
-    <div className={cn("mb-6 flex flex-wrap items-start justify-between gap-4", className)}>
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
-        {subtitle ? <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p> : null}
+    <div className={cn("mb-5 flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-3", className)}>
+      <div className="min-w-0 [overflow-wrap:anywhere]">
+        <h1 className="text-page-title font-bold">{title}</h1>
+        {subtitle ? <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{subtitle}</p> : null}
       </div>
-      {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
+      {actions ? <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">{actions}</div> : null}
     </div>
   );
 }
@@ -28,13 +28,13 @@ export interface BreadcrumbItem {
 
 export function Breadcrumb({ items }: { items: BreadcrumbItem[] }) {
   return (
-    <nav aria-label="Breadcrumb" className="mb-4 text-sm text-muted-foreground">
+    <nav aria-label="Breadcrumb" className="mb-3 text-xs leading-5 text-muted-foreground">
       <ol className="flex flex-wrap items-center gap-1">
         {items.map((item, i) => {
           const isLast = i === items.length - 1;
           return (
-            <li key={item.label} className="flex items-center gap-1">
-              {i > 0 ? <span aria-hidden>/</span> : null}
+            <li key={item.label} className="flex min-w-0 items-center gap-2 [overflow-wrap:anywhere]">
+              {i > 0 ? <span aria-hidden className="text-muted-foreground/60">/</span> : null}
               {item.href && !isLast ? (
                 <Link to={item.href} className="hover:text-foreground">
                   {item.label}
@@ -56,7 +56,7 @@ export function Breadcrumb({ items }: { items: BreadcrumbItem[] }) {
 
 export function LoadingSkeleton({ rows = 5, className }: { rows?: number; className?: string }) {
   return (
-    <div className={cn("space-y-2", className)}>
+    <div aria-busy="true" className={cn("space-y-2", className)}>
       {Array.from({ length: rows }).map((_, i) => (
         <Skeleton key={i} className="h-10 w-full" />
       ))}
