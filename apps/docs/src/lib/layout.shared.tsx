@@ -20,20 +20,25 @@ export function baseOptions(): BaseLayoutProps {
     links: [
       {
         text: 'مستندات',
-        url: '/docs',
+        url: '/',
+        active: 'url',
+      },
+      {
+        text: 'مجوزها (RBAC)',
+        url: '/permissions',
         active: 'nested-url',
       },
       {
         text: 'ماتریس شکاف‌ها',
-        url: '/docs/codebase-status/gap-matrix',
+        url: '/codebase-status/gap-matrix',
       },
       {
         text: 'منابع PMI',
-        url: '/docs/pmi-pdfs',
+        url: '/pmi-pdfs',
       },
       {
         text: 'دیتابیس',
-        url: '/docs/database-schema',
+        url: '/database-schema',
       },
       {
         type: 'custom',

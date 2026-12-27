@@ -78,7 +78,7 @@ export const PERMISSION_MODULE_ORDER = [
 export function permissionModule(codename: string): string {
   if (codename.includes("wbs")) return "wbs";
   if (codename.includes("activit")) return "activities";
-  if (codename.includes("report")) return "reports";
+  if (codename.includes("report") || codename.includes("_unit_")) return "reports";
   if (codename.includes("cost")) return "costs";
   if (codename.includes("contract")) return "contracts";
   if (codename.includes("ipc")) return "ipcs";

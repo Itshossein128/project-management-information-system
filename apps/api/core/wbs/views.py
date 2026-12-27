@@ -6,7 +6,11 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from drf_spectacular.utils import extend_schema, extend_schema_view
 
-from permissions.project import HasProjectPermission, IsProjectMember
+from permissions.project import (
+    HasProjectPermission,
+    IsProjectMember,
+    active_member_has_any_unit_permission,
+)
 from projects.models import WBS
 from wbs.serializers import (
     WBSCreateSerializer,
@@ -48,7 +52,12 @@ class WBSViewSet(viewsets.ViewSet):
 
     @property
     def required_permission(self):
-        if self.action in ('list', 'flat'):
+        if self.action == 'flat':
+            project_id = self.kwargs.get('project_pk')
+            if active_member_has_any_unit_permission(self.request.user, project_id, mode='view'):
+                return 'view_project'
+            return 'view_wbs'
+        if self.action == 'list':
             return 'view_wbs'
         return 'edit_wbs'
 

@@ -25,6 +25,9 @@ import { isOfflineDBAvailable } from "@/app/lib/offlineDB";
 import { useToast } from "@/components/ui/toast";
 import { PATHS } from "@/app/routeVars";
 import { cn } from "@/app/lib/utils";
+import { BUSINESS_DEPARTMENTS } from "@/config/business-departments.config";
+import { isProjectPathAllowed } from "@/config/project-navigation-permissions";
+import { DEPT_VISUAL_META } from "@/components/department/specialty-units-quick-bar";
 import {
   DELIVERY_INCOMPLETE_NAV_CLASS,
   getRouteDeliveryStatus,
@@ -77,7 +80,8 @@ function OverviewContent() {
   const canViewDashboard = has("view_dashboard");
   const canViewCost = has("view_costs") || canViewDashboard;
   const canViewCash = has("view_cashflow") || canViewDashboard;
-  const canViewAlerts = has("view_project") || canViewDashboard;
+  const canViewAlerts = has("view_reports") || canViewDashboard || has("edit_project");
+  const canManageProjectSettings = has("manage_members") || has("edit_project");
 
   const { data: members = [] } = useQuery({
     queryKey: ["members", projectId],
@@ -158,6 +162,25 @@ function OverviewContent() {
     },
   ];
 
+  const visibleModules = [
+    ...BUSINESS_DEPARTMENTS.filter(
+      (dept) =>
+        has(`view_unit_${dept.slug}`) ||
+        has(`edit_unit_${dept.slug}`) ||
+        has("view_reports"),
+    ).map((dept) => {
+      const meta = DEPT_VISUAL_META[dept.slug] ?? DEPT_VISUAL_META.buildings;
+      return {
+        key: `unit-${dept.slug}`,
+        title: t(dept.labelI18nKey, { defaultValue: dept.slug }),
+        icon: meta.Icon,
+        badge: meta.accentClass,
+        href: (id: string) => `/${PATHS.PROJECT}/${id}/${dept.slug}`,
+      };
+    }),
+    ...MODULES.filter((mod) => isProjectPathAllowed(mod.href(projectId), has)),
+  ];
+
   if (isLoading) return <LoadingSkeleton rows={8} />;
   if (projectError) return <QueryErrorState error={projectErr} onRetry={refetchProject} />;
   if (!project) return <EmptyState title={t("project.notFound")} />;
@@ -202,17 +225,19 @@ function OverviewContent() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <ProductTourButton onClick={startTour} />
-          <Link
-            to={`/${PATHS.PROJECT}/${projectId}/${PATHS.PROJECT_SETTINGS}/${PATHS.PROJECT_MEMBERS}`}
-            className={buttonVariants({
-              variant: "outline",
-              size: "sm",
-              className: "min-h-10 rounded-lg px-3.5",
-            })}
-          >
-            <Settings className="size-4" aria-hidden="true" />
-            {t("project.settings")}
-          </Link>
+          {canManageProjectSettings ? (
+            <Link
+              to={`/${PATHS.PROJECT}/${projectId}/${PATHS.PROJECT_SETTINGS}/${PATHS.PROJECT_MEMBERS}`}
+              className={buttonVariants({
+                variant: "outline",
+                size: "sm",
+                className: "min-h-10 rounded-lg px-3.5",
+              })}
+            >
+              <Settings className="size-4" aria-hidden="true" />
+              {t("project.settings")}
+            </Link>
+          ) : null}
         </div>
       </header>
 
@@ -356,43 +381,45 @@ function OverviewContent() {
         </section>
       </div>
 
-      <section data-tour="project-overview-modules" className="mb-6">
-        <h2 className="text-section-title mb-3">{t("project.modules")}</h2>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {MODULES.map((mod) => {
-            const Icon = mod.icon;
-            const href = mod.href(projectId);
-            const delivery = getRouteDeliveryStatus(href);
-            return (
-              <Link
-                key={mod.key}
-                to={href}
-                data-delivery-status={delivery.status}
-                data-delivery-phases={delivery.phases.join(",") || undefined}
-                className={cn(
-                  "velora-surface group flex items-center justify-between gap-3 p-4 transition-[border-color,box-shadow,transform] duration-150 hover:-translate-y-0.5 hover:border-brand-300/80 hover:shadow-md dark:hover:border-brand-700/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-                  delivery.incomplete && DELIVERY_INCOMPLETE_NAV_CLASS,
-                )}
-              >
-                <div className="flex min-w-0 items-center gap-3">
-                  <span
-                    className={`grid size-9 shrink-0 place-items-center rounded-xl ${mod.badge}`}
-                  >
-                    <Icon className="size-[18px]" aria-hidden="true" />
-                  </span>
-                  <span className="truncate text-sm font-semibold text-foreground group-hover:text-primary">
-                    {mod.title}
-                  </span>
-                </div>
-                <ArrowUpRight
-                  className="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:text-primary ltr:group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
-                  aria-hidden="true"
-                />
-              </Link>
-            );
-          })}
-        </div>
-      </section>
+      {visibleModules.length > 0 ? (
+        <section data-tour="project-overview-modules" className="mb-6">
+          <h2 className="text-section-title mb-3">{t("project.modules")}</h2>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {visibleModules.map((mod) => {
+              const Icon = mod.icon;
+              const href = mod.href(projectId);
+              const delivery = getRouteDeliveryStatus(href);
+              return (
+                <Link
+                  key={mod.key}
+                  to={href}
+                  data-delivery-status={delivery.status}
+                  data-delivery-phases={delivery.phases.join(",") || undefined}
+                  className={cn(
+                    "velora-surface group flex items-center justify-between gap-3 p-4 transition-[border-color,box-shadow,transform] duration-150 hover:-translate-y-0.5 hover:border-brand-300/80 hover:shadow-md dark:hover:border-brand-700/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                    delivery.incomplete && DELIVERY_INCOMPLETE_NAV_CLASS,
+                  )}
+                >
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span
+                      className={`grid size-9 shrink-0 place-items-center rounded-xl ${mod.badge}`}
+                    >
+                      <Icon className="size-[18px]" aria-hidden="true" />
+                    </span>
+                    <span className="truncate text-sm font-semibold text-foreground group-hover:text-primary">
+                      {mod.title}
+                    </span>
+                  </div>
+                  <ArrowUpRight
+                    className="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:text-primary ltr:group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
+                    aria-hidden="true"
+                  />
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      ) : null}
 
       <div data-tour="project-overview-charter">
         <KickoffCharterPanel projectId={projectId} />

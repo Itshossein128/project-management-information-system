@@ -81,6 +81,89 @@ def active_member_has_codename(user, project_id, codename: str) -> bool:
     return member.has_permission(codename)
 
 
+def normalize_specialty_unit(unit: str | None) -> str | None:
+    """Normalize a specialty unit / legacy department slug to a canonical unit or None."""
+    if not unit:
+        return None
+    raw = str(unit).strip().lower()
+    if raw == 'civil':
+        return 'buildings'
+    from common.reporting_units import is_canonical_unit
+
+    return raw if is_canonical_unit(raw) else None
+
+
+def active_member_has_unit_permission(
+    user,
+    project_id,
+    unit: str | None,
+    mode: str = 'view',
+) -> bool:
+    """Check specialty-unit report access ('view' or 'edit') for an active project member.
+
+    Rules:
+    - An explicit per-member override on `edit_unit_<unit>` / `view_unit_<unit>` takes precedence.
+    - Otherwise, either the unit-scoped permission or the project-wide `view_reports` / `edit_reports`
+      permission grants access. `edit_unit_<unit>` implies `view` access for that same unit.
+    """
+    member = _get_active_member(user, project_id)
+    if member is None:
+        return False
+    canonical = normalize_specialty_unit(unit)
+    if mode == 'edit':
+        if canonical:
+            unit_code = f'edit_unit_{canonical}'
+            override = next(
+                (o for o in member.permission_overrides.all() if o.permission_codename == unit_code),
+                None,
+            )
+            if override is not None:
+                return override.is_granted
+            if member.has_permission(unit_code):
+                return True
+        return member.has_permission('edit_reports')
+
+    if canonical:
+        view_code = f'view_unit_{canonical}'
+        edit_code = f'edit_unit_{canonical}'
+        view_override = next(
+            (o for o in member.permission_overrides.all() if o.permission_codename == view_code),
+            None,
+        )
+        if view_override is not None:
+            return view_override.is_granted
+        if member.has_permission(view_code) or member.has_permission(edit_code):
+            return True
+    return member.has_permission('view_reports')
+
+
+def active_member_has_any_unit_permission(user, project_id, mode: str = 'view') -> bool:
+    """True when the member can view/edit reports project-wide or for at least one specialty unit."""
+    from common.reporting_units import CANONICAL_SPECIALTY_UNITS
+
+    member = _get_active_member(user, project_id)
+    if member is None:
+        return False
+    global_code = 'edit_reports' if mode == 'edit' else 'view_reports'
+    if member.has_permission(global_code):
+        return True
+    for unit in CANONICAL_SPECIALTY_UNITS:
+        if active_member_has_unit_permission(user, project_id, unit, mode=mode):
+            return True
+    return False
+
+
+def active_member_allowed_units(user, project_id, mode: str = 'view') -> set[str]:
+    """Return the set of canonical specialty units the active member may view or edit."""
+    from common.reporting_units import CANONICAL_SPECIALTY_UNITS
+
+    return {
+        unit
+        for unit in CANONICAL_SPECIALTY_UNITS
+        if active_member_has_unit_permission(user, project_id, unit, mode=mode)
+    }
+
+
 def _get_project_id(request, view) -> str | None:
     project_id = getattr(request, 'project_id', None)
     if project_id is not None:
@@ -111,6 +194,8 @@ def _get_active_member(user, project_id):
         )
         .prefetch_related(
             'member_roles__role__role_permissions',
+            'positions__default_permissions',
+            'position__default_permissions',
             'permission_overrides',
         )
         .first()
@@ -125,6 +210,8 @@ def _get_any_member(user, project_id):
         ProjectMember.objects.filter(project_id=project_id, user_id=user.id)
         .prefetch_related(
             'member_roles__role__role_permissions',
+            'positions__default_permissions',
+            'position__default_permissions',
             'permission_overrides',
         )
         .first()
@@ -220,7 +307,11 @@ class CanReadReportExport(BasePermission):
         user = request.user
         if request.method not in SAFE_METHODS or not project_id or not user.is_authenticated:
             return False
-        if active_member_has_codename(user, project_id, 'view_reports'):
+        unit = view.kwargs.get('unit')
+        if unit:
+            if active_member_has_unit_permission(user, project_id, unit, mode='view'):
+                return True
+        elif active_member_has_codename(user, project_id, 'view_reports'):
             return True
         if not user.org_unit_id or not has_organizational_observation(user):
             return False
@@ -229,6 +320,65 @@ class CanReadReportExport(BasePermission):
         return Project.objects.filter(
             pk=project_id, owning_unit_id=user.org_unit_id, owning_unit__status=OrgUnitStatus.ACTIVE,
         ).exists()
+
+
+class HasUnitReportPermission(BasePermission):
+    """Enforce per-unit specialty report permissions with global view_reports/edit_reports fallback."""
+
+    message = _('You do not have permission to perform this action.')
+    allow_observation = True
+
+    def __init__(self, *, allow_observation: bool | None = None):
+        if allow_observation is not None:
+            self.allow_observation = allow_observation
+
+    def _resolve_unit(self, request, view) -> str | None:
+        getter = getattr(view, 'get_target_unit', None)
+        if callable(getter):
+            return getter(request)
+        return view.kwargs.get('unit')
+
+    def has_permission(self, request, view):
+        permission = getattr(view, 'required_permission', None)
+        if not permission:
+            return False
+        project_id = _get_project_id(request, view)
+        if not project_id or not request.user or not request.user.is_authenticated:
+            return False
+
+        if permission == 'approve_reports':
+            return active_member_has_codename(request.user, project_id, 'approve_reports')
+
+        unit = self._resolve_unit(request, view)
+        if permission == 'view_reports':
+            if self.allow_observation and request.method in SAFE_METHODS and _observation_allows(request.user, project_id, view):
+                return True
+            if unit is not None:
+                return active_member_has_unit_permission(request.user, project_id, unit, mode='view')
+            return active_member_has_any_unit_permission(request.user, project_id, mode='view')
+
+        if permission == 'edit_reports':
+            if unit is not None:
+                return active_member_has_unit_permission(request.user, project_id, unit, mode='edit')
+            return active_member_has_any_unit_permission(request.user, project_id, mode='edit')
+
+        return active_member_has_codename(request.user, project_id, permission)
+
+    def has_object_permission(self, request, view, obj):
+        project_id = _get_project_id(request, view)
+        if not project_id or not request.user or not request.user.is_authenticated:
+            return False
+        unit = getattr(obj, 'unit', None) or getattr(obj, 'department', None) or self._resolve_unit(request, view)
+        permission = getattr(view, 'required_permission', None)
+        if permission == 'approve_reports':
+            return active_member_has_codename(request.user, project_id, 'approve_reports')
+        if permission == 'view_reports':
+            if self.allow_observation and request.method in SAFE_METHODS and _observation_allows(request.user, project_id, view):
+                return True
+            return active_member_has_unit_permission(request.user, project_id, unit, mode='view')
+        if permission == 'edit_reports':
+            return active_member_has_unit_permission(request.user, project_id, unit, mode='edit')
+        return self.has_permission(request, view)
 
 
 class HasProjectPermission(BasePermission):

@@ -19,6 +19,18 @@ PERMISSIONS: dict[str, str] = {
     'view_reports': 'View reports',
     'edit_reports': 'Edit reports',
     'approve_reports': 'Approve reports',
+    'view_unit_buildings': 'View buildings unit reports',
+    'edit_unit_buildings': 'Edit buildings unit reports',
+    'view_unit_electrical': 'View electrical unit reports',
+    'edit_unit_electrical': 'Edit electrical unit reports',
+    'view_unit_mechanical': 'View mechanical unit reports',
+    'edit_unit_mechanical': 'Edit mechanical unit reports',
+    'view_unit_machinery': 'View machinery unit reports',
+    'edit_unit_machinery': 'Edit machinery unit reports',
+    'view_unit_warehouse': 'View warehouse unit reports',
+    'edit_unit_warehouse': 'Edit warehouse unit reports',
+    'view_unit_security': 'View security/HSE unit reports',
+    'edit_unit_security': 'Edit security/HSE unit reports',
     'view_contracts': 'View contracts',
     'edit_contracts': 'Edit contracts',
     'approve_contracts': 'Approve contracts and change orders',
@@ -202,6 +214,36 @@ DEFAULT_ROLE_PERMISSIONS: dict[str, list[str]] = {
         'view_reports',
         'view_dashboard',
     ],
+    'buildings_reporter': [
+        'view_project',
+        'view_unit_buildings',
+        'edit_unit_buildings',
+    ],
+    'electrical_reporter': [
+        'view_project',
+        'view_unit_electrical',
+        'edit_unit_electrical',
+    ],
+    'mechanical_reporter': [
+        'view_project',
+        'view_unit_mechanical',
+        'edit_unit_mechanical',
+    ],
+    'machinery_reporter': [
+        'view_project',
+        'view_unit_machinery',
+        'edit_unit_machinery',
+    ],
+    'warehouse_reporter': [
+        'view_project',
+        'view_unit_warehouse',
+        'edit_unit_warehouse',
+    ],
+    'security_reporter': [
+        'view_project',
+        'view_unit_security',
+        'edit_unit_security',
+    ],
 }
 
 DEFAULT_ROLE_DESCRIPTIONS: dict[str, str] = {
@@ -219,4 +261,10 @@ DEFAULT_ROLE_DESCRIPTIONS: dict[str, str] = {
     'supervisor_consultant': 'ناظر / مشاور (عمدتاً مشاهده).',
     'hr_officer': 'منابع انسانی و ظرفیت.',
     'technical_office': 'دفتر فنی — تعیین و تأیید روش اندازه‌گیری فعالیت‌ها.',
+    'buildings_reporter': 'ثبت و مدیریت گزارش روزانه واحد ابنیه.',
+    'electrical_reporter': 'ثبت و مدیریت گزارش روزانه واحد تأسیسات برقی.',
+    'mechanical_reporter': 'ثبت و مدیریت گزارش روزانه واحد تأسیسات مکانیکی.',
+    'machinery_reporter': 'ثبت و مدیریت گزارش روزانه واحد ماشین‌آلات.',
+    'warehouse_reporter': 'ثبت و مدیریت گزارش روزانه واحد انبار.',
+    'security_reporter': 'ثبت و مدیریت گزارش روزانه واحد حراست و HSE.',
 }

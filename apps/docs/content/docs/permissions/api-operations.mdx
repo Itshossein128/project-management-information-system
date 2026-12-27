@@ -1,0 +1,210 @@
+---
+title: ماتریس مجوز تمام عملیات و Endpointهای بک‌اند (API Operations)
+description: مرجع کامل و دقیق مجوزهای تمامی ۲۷ اپ Django در apps/api/core/ به تفکیک مسیر API، متد HTTP / Action، کلاس Permission، کد مجوز (codename) و قواعد امنیتی ویژه.
+---
+
+<Callout type="info" title="قرارداد استاندارد پاسخ‌های عدم دسترسی">
+  - **`401 Unauthorized`**: توکن JWT ارسال نشده یا منقضی شده است (`IsAuthenticated`).
+  - **`403 Forbidden`**: کاربر احراز هویت شده اما فاقد گروه سازمانی، عضویت فعال، کد مجوز، نقش مرحله یا واحد مجاز است (یا در حالت Rate-limit).
+  - **`400 Bad Request` (`sod_self_approve` / `sod_missing_creator`)**: نقض قانون تفکیک وظایف (SoD).
+  - **`503 Service Unavailable` (`audit_unavailable`)**: شکست در ثبت لاگ ممیزی دسترسی (`RoleAccessChange`) که موجب Rollback کامل عملیات می‌شود.
+</Callout>
+
+---
+
+## ۱. احراز هویت و مدیریت حساب‌های سازمانی (`authentication`)
+
+پیشوند مسیر: `/api/auth/`
+
+| مسیر / عملیات | متد / Action | کلاس مجوز (`permission_classes`) | شرط دقیق و نکات ویژه |
+| :--- | :--- | :--- | :--- |
+| `setup-status/` | `GET` | `AllowAny` | بررسی نیاز سیستم به راه‌اندازی اولیه. |
+| `setup/` (`InitialSetupView`) | `POST` | `AllowAny` + بررسی توکن | ساخت اولین سوپرادمین + گروه `admin`؛ پس از ساخت اولین کاربر برای همیشه `403`. |
+| `register/` (`UserRegistrationView`) | `POST` | `AllowAny` | در تنظیمات پیش‌فرض سازمانی بسته (`403 registration_disabled`). |
+| `login/`, `forgot-password/`, `reset-password/`, `token/refresh/` | `POST` | `AllowAny` | دارای محدودیت نرخ (`ratelimit`) بر بستر Redis. |
+| `logout/`, `change-password/`, `me/` (`UserProfileView`), `system-roles/`, `invitations/accept/` | `GET` / `POST` / `PATCH` | `IsAuthenticated` | عملیات شخصی کاربر احراز هویت‌شده. |
+| `users/` (`UserListView`) | `GET`, `POST` | `IsAuthenticated`, `IsOrganizationalAccountAdmin` | لیست و ساخت کاربر سازمانی فقط برای `is_superuser` یا گروه `admin`/`hr`. |
+| `users/{id}/status/` (`AccountStatusView`) | `PATCH` / `POST` | `IsAuthenticated`, `IsOrganizationalAccountAdmin` | فعال/غیرفعال‌سازی حساب کاربری + ثبت `account_status_changed` در `RoleAccessChange`. |
+| `users/{id}/assignments/` (`UserAssignmentsListView`) | `GET` | `IsAuthenticated` + شرط inline | کاربر فقط انتساب‌های خودش را می‌بیند؛ مشاهده انتساب دیگران نیازمند `IsOrganizationalAccountAdmin`. |
+
+---
+
+## ۲. مراجع پایه، نقش‌های سازمانی، قالب‌ها و اعلان‌ها (`master_data`, `projects`, `project_templates`, `notifications`, `storage`)
+
+| اپ و مسیر API | عملیات / متد | کلاس مجوز | مجوز / شرط دقیق |
+| :--- | :--- | :--- | :--- |
+| **`master_data`** `/api/v1/organization-units/`, `contract-types/`, `units/`, `units/{id}/availability/` | `GET` | `IsAuthenticated`, `IsOrgRefWriterOrReadOnly` | همه کاربران احراز هویت‌شده. |
+| **`master_data`** (همان‌مسیرها) | `POST`, `PATCH`, `DELETE` | `IsAuthenticated`, `IsOrgRefWriterOrReadOnly` | فقط `is_superuser` یا گروه‌های `admin`، `hr`، `business-setup`. |
+| **`projects`** `/api/v1/permissions/` | `GET` | `IsAuthenticated` | کاتالوگ ۵۸ کد مجوز پروژه. |
+| **`projects`** `/api/v1/roles/` (`RoleViewSet`) | `GET` (`list`, `retrieve`, `impact`) | `IsAuthenticated` | مشاهده نقش‌های سیستمی و سفارشی سازمانی. |
+| **`projects`** `/api/v1/roles/` | `POST`, `PATCH`, `DELETE`, `permissions` | `IsOrganizationalAccountAdmin` | نقش سیستمی غیرقابل ویرایش/حذف (`403`)؛ نقش در حال استفاده غیرقابل حذف (`409`). |
+| **`projects`** `/api/v1/access-changes/` | `GET` | `IsAuthenticated` + بررسی inline | فقط `is_superuser` یا گروه `admin`. |
+| **`projects`** `/api/v1/users/lookup/` | `GET` | `IsAuthenticated` + بررسی inline | فقط `IsOrganizationalAccountAdmin` یا عضو فعال پروژه‌ای که `manage_members` دارد. |
+| **`project_templates`** `/api/v1/project-templates/` | `GET` | `IsAuthenticated` | مشاهده قالب‌های پروژه. |
+| **`project_templates`** (ویرایش/حذف/کاتالوگ نیرو) | `POST`, `PATCH`, `DELETE` | `IsAuthenticated` + بررسی inline | فقط `is_superuser` یا سازنده/ادمین قالب؛ اعمال قالب (`apply`) روی پروژه نیازمند `edit_wbs` در پروژه مقصد. |
+| **`project_templates`** `/api/v1/projects/{project_pk}/save-as-template/` | `POST` | `IsAuthenticated`, `HasProjectPermission` | `edit_wbs` (+ محدودیت `is_superuser`/مالکیت برای قالب عمومی). |
+| **`project_templates`** `/api/v1/projects/{project_pk}/reporting-configuration/` | `GET` | `IsAuthenticated` + بررسی inline | دارنده `view_project` / `view_reports` **یا** دارنده هر یک از مجوزهای `view_unit_*` / `edit_unit_*` (استثنای dropdown). |
+| **`project_templates`** `/api/v1/projects/{project_pk}/reporting-configuration/` | `POST`, `PUT`, `PATCH`, `DELETE` | `IsAuthenticated` + بررسی inline | نیازمند `edit_project`. |
+| **`notifications`** `/api/v1/notifications/` | `GET` و عملیات خواندن | `IsAuthenticated` | محدود به اعلان‌های `request.user`. |
+| **`storage`** `/api/v1/projects/{project_pk}/storage/upload-url/` | `POST` | `IsAuthenticated`, `IsProjectMember`, `HasProjectPermission` | `upload_documents`. |
+| **`storage`** `/api/v1/storage/files/{file_id}/confirm/` | `POST` | `IsAuthenticated`, `CanAccessStoredFile` (`require_uploader=True`) | فقط کاربری که فایل را آپلود کرده (`uploaded_by == user`). |
+| **`storage`** `/api/v1/storage/files/{file_id}/download-url/` | `GET` | `IsAuthenticated`, `CanAccessStoredFile` | عضو فعال پروژه با مجوز خواندن منبع فایل (`view_documents` یا `view_reports`) + عضویت در `restricted_allowlist` در صورت وجود. **OBS مجاز نیست.** |
+
+---
+
+## ۳. هسته پروژه، چرخه عمر، اعضا، ذی‌نفعان، داشبورد و گزارش‌ها (`projects`)
+
+پیشوند مسیر: `/api/v1/projects/`
+
+| مسیر / عملیات | متد / Action | کلاس مجوز | `required_permission` / شرط دقیق |
+| :--- | :--- | :--- | :--- |
+| `/` (`list`) | `GET` | `IsAuthenticated`, `IsProjectMember` | فیلترشده روی پروژه‌های عضویت فعال کاربر (یا همه پروژه‌ها برای `is_superuser` / گروه `admin`). |
+| `/` (`create`) | `POST` | `IsAuthenticated`, `CanCreateProject` | گروه `admin`، `manager`، `business-setup` یا `is_superuser`. |
+| `templates/`, `from_template/` | `GET`, `POST` | `IsBusinessSetup` | گروه `business-setup` (یا `is_superuser`). |
+| `{project_pk}/` (`retrieve`) | `GET` | `IsAuthenticated`, `IsProjectMember` | عضو فعال پروژه یا OBS. |
+| `{project_pk}/` (`partial_update`) | `PATCH` | `IsAuthenticated`, `HasProjectPermission` | `edit_project`؛ *(اگر Payload منحصراً شامل فیلدهای وزن پیشرفت `PROGRESS_WEIGHT_FIELDS` باشد: `edit_activities`.)* |
+| `{project_pk}/` (`update`, `destroy`) | `PUT`, `DELETE` | `IsAuthenticated`, `HasProjectPermission` | `edit_project`. |
+| `{project_pk}/submit/`, `withdraw/`, `reject/`, `suspend/`, `complete/`, `archive/` | `POST` | `IsAuthenticated`, `HasProjectPermission` | `edit_project`. |
+| `{project_pk}/approve/` | `POST` | `IsAuthenticated`, `HasProjectPermission` | `approve_project` (+ رعایت SoD). |
+| `{project_pk}/resume/`, `resume-preview/` | `POST`, `GET` | `IsAuthenticated`, `IsStatusUndoAuthority` | عضو دارای `edit_project`. |
+| `{project_pk}/undo-completion/`, `undo-completion-preview/` | `POST`, `GET` | `IsAuthenticated`, `IsStatusUndoAuthority` | فقط `_is_global_admin` (`is_superuser` یا گروه `admin`). |
+| `{project_pk}/restore-preview/`, `restore/`, `restore-attempts/{id}/` | `GET`, `POST` | `IsAuthenticated`, `IsRestoreAdministrator` | فقط `_is_global_admin` (`is_superuser` یا گروه `admin`) + در نوشتن بررسی عضویت فعال. |
+| `{project_pk}/restore-history/`, `status-undo-history/` | `GET` | `IsAuthenticated`, `HasProjectPermission` | `view_project`. |
+| `{project_pk}/kickoff-charter/`, `change-requests/` | `GET` / نوشتاری | `IsAuthenticated`, `IsProjectMember`, `HasProjectPermission` | خواندن: `view_project` · ایجاد/ویرایش/ارسال: `edit_project` · تأیید/رد CR: `approve_project` (با SoD). |
+| `{project_pk}/capabilities/`, `fiscal-period-locks/` | `GET` / نوشتاری | `IsAuthenticated`, `IsProjectMember`, `HasProjectPermission` | خواندن: `view_project` · تغییر/ایجاد/غیرفعال‌سازی: `edit_project`. |
+| `{project_pk}/members/` (`list`) | `GET` | `IsAuthenticated`, `IsProjectMember` | عضو پروژه یا OBS (اطلاعات تماس بدون `view_person_contacts` سانسور می‌شود). |
+| `{project_pk}/members/` (`create`, `partial_update`, `invitations/...`) | `POST`, `PATCH` | `IsAuthenticated`, `ActiveMemberPermission` | **`manage_members` (فقط عضو فعال، بدون bypass سوپرادمین).** |
+| `{project_pk}/members/{user_id}/permissions/` | `GET` / `POST`, `DELETE` | `IsProjectMember` / `ActiveMemberPermission` | خواندن: عضو پروژه · تغییر/حذف Override: **`manage_members` (عضو فعال).** |
+| `{project_pk}/roles/` (`LocalRoleViewSet`) | `GET` (`list`, `impact`) / نوشتاری | `IsProjectMember` / `ActiveMemberPermission` | خواندن: عضو پروژه · ایجاد/ویرایش/مجوز/حذف نقش محلی: **`manage_members` (عضو فعال).** |
+| `{project_pk}/access-changes/` | `GET` | `IsAuthenticated` + بررسی inline | عضو فعال با `manage_members` یا `is_superuser` / گروه `admin`. |
+| `{project_pk}/stakeholders/`, `stakeholders/matrix/`, `communication-plans/` | `GET` / نوشتاری | `IsAuthenticated`, `IsProjectMember`, `HasProjectPermission` | خواندن: `view_project` (تماس حساس نیازمند `view_sensitive_contacts`) · ویرایش: `edit_project` · مشاهده/بازیابی حذف‌شده‌ها (`restore`): `view_deleted_stakeholders` + `edit_project`. |
+| `{project_pk}/execution-locations/` | `GET` / نوشتاری | `IsAuthenticated`, `IsProjectMember`, `HasProjectPermission` (`OBS=True`) | خواندن: `view_project` (یا دارندگان گزارش واحد در لیست) · نوشتاری: `edit_project`. |
+| `{project_pk}/dashboard/pack/`, `kpis/`, `kpis/drill/`, `health/` | `GET` | `IsAuthenticated`, `IsProjectMember`, `HasProjectPermission` | `view_dashboard` + سانسور خودکار دستمزد/تماس (`redact_sensitive_payload`). |
+| `{project_pk}/reports/...` (کاتالوگ، اجرا، خروجی، دانلود) | `GET`, `POST` | `IsAuthenticated`, `IsProjectMember`, `_DashboardOrReports` | `view_dashboard` **یا** `view_reports` + سانسور خودکار فیلدهای حساس. |
+| `/api/v1/portfolio/...` (`PortfolioDashboardView`, `PortfolioSummaryView`, `PortfolioReport*`) | `GET`, `POST` | `IsAuthenticated` | تجمیع صرفاً روی پروژه‌هایی که کاربر مجاز به دیدن آن‌هاست. |
+
+---
+
+## ۴. WBS، زمان‌بندی، پیشرفت و اندازه‌گیری (`wbs`, `schedule`)
+
+پیشوند مسیر: `/api/v1/projects/{project_pk}/`
+
+| مسیر / عملیات | متد / Action | کلاس مجوز | `required_permission` / شرط ویژه |
+| :--- | :--- | :--- | :--- |
+| `wbs/` (`list`, `retrieve`) | `GET` | `IsAuthenticated`, `IsProjectMember`, `HasProjectPermission` | `view_wbs`. |
+| `wbs/flat/` | `GET` | `IsAuthenticated`, `IsProjectMember`, `HasProjectPermission` | `view_wbs` **یا** *(استثنای dropdown فرم: عضو فعال با هر یک از مجوزهای `view_unit_*`/`edit_unit_*` + `view_project`)*. |
+| `wbs/` (`create`, `update`, `destroy`, `move`), MSP/P6 Import Start & Preview | `POST`, `PATCH`, `DELETE` | `IsAuthenticated`, `IsProjectMember`, `HasProjectPermission` | `edit_wbs` (وضعیت ایمپورت: `view_wbs`). |
+| `activities/` (`list`) | `GET` | `IsAuthenticated`, `IsProjectMember`, `HasProjectPermission` | `view_activities` **یا** *(استثنای dropdown فرم برای دارندگان `view_unit_*`/`edit_unit_*`)*. |
+| `activities/{id}/` (`retrieve`), `gantt/`, `gantt/pdf/`, `schedule/status/` | `GET` | `IsAuthenticated`, `IsProjectMember`, `HasProjectPermission` | `view_activities`. |
+| `activities/` (`create`, `update`), `baselines/`, `calendars/`, `calendar-exceptions/`, `schedule-change-requests/` | `GET` / نوشتاری | `IsAuthenticated`, `IsProjectMember`, `HasProjectPermission` | خواندن: `view_activities` · ایجاد/ویرایش/قفل/ارسال/تأیید/رد CR زمان‌بندی: `edit_activities`. |
+| `activities/{id}/` (`destroy`) | `DELETE` | `IsAuthenticated`, `ActiveMemberPermission` | **`delete_activities` (فقط عضو فعال، بدون bypass سوپرادمین).** |
+| `activities/{id}/measurement/` | `GET` / نوشتاری | `IsAuthenticated`, `IsProjectMember`, `HasProjectPermission` | خواندن: `view_activities` **یا** `view_dashboard` · ویرایش پیش‌نویس: `edit_activities`. |
+| `activities/{id}/measurement/approve/` | `POST` | `IsAuthenticated`, `IsProjectMember`, `HasProjectPermission` | **`approve_measurement`** (مختص دفتر فنی / مدیر پروژه). |
+| `progress/snapshot/`, `progress/manual/` | `GET` / `PATCH`, `POST` | `IsAuthenticated`, `IsProjectMember`, `HasProjectPermission` | خواندن: `view_dashboard` · ثبت پیشرفت دستی / ویرایش اسنپ‌شات: `edit_activities`. |
+| `progress/reports/`, `progress/reports/{id}/approve/`, `figure-override/` | `GET` / `POST` | `IsAuthenticated`, `IsProjectMember`, `HasProjectPermission` | خواندن: `view_dashboard` · تأیید گزارش دوره‌ای و بازنویسی ارقام: `approve_reports`. |
+
+---
+
+## ۵. گزارش‌های روزانه، ۶ واحد تخصصی، بتن، ریسک و HSE (`field_reports`, `sub_reports`, `concrete_operations`, `risk`, `inventory`)
+
+پیشوند مسیر: `/api/v1/projects/{project_pk}/`
+
+| اپ و مسیر / عملیات | متد / Action | کلاس مجوز | `required_permission` و قواعد ویژه |
+| :--- | :--- | :--- | :--- |
+| **`field_reports`** `daily-reports/` (`list`, `retrieve`, `versions`, `by_date` GET) | `GET` | `IsAuthenticated`, `IsProjectMember`, `HasProjectPermission` (`OBS=True`) | `view_reports` (OBS هم‌واحد). |
+| **`field_reports`** `daily-reports/` (`create`, `update`, `submit`, `correction-cancel`, child sections) | `POST`, `PATCH`, `DELETE` | `IsAuthenticated`, `HasProjectPermission` | `edit_reports`. |
+| **`field_reports`** `daily-reports/{id}/approve/`, `reject/` | `POST` | `IsAuthenticated`, `HasProjectPermission` | `approve_reports` (+ SoD). |
+| **`field_reports`** `daily-reports/{id}/pdf/`, `excel/`, `excel-range/` | `GET` | `IsAuthenticated`, `CanReadReportExport` | خروجی فقط با `view_reports` (عضو فعال یا OBS هم‌واحد). |
+| **`field_reports`** `equipment/`, `equipment/utilization/`, `personnel-summary/`, `labor-productivity/`, `activity-log/`, `labor-camp/`, `equipment-log/`, `manpower/`, `weather/` | `GET` / نوشتاری | `IsAuthenticated`, `IsProjectMember`, `HasProjectPermission` (`OBS=True`) | خواندن: `view_reports` · نوشتاری: `edit_reports`. *(در تجهیزات و کارکرد، فیلدهای دستمزد بدون `view_wage` سانسور می‌شوند.)* |
+| **`sub_reports`** `unit-reports/` (`retrieve`, `history`, `current`) و زیربخش‌ها (`activities`, `labor`, `machinery`, `materials` `GET`) | `GET` | `IsAuthenticated`, `IsProjectMember`, `HasUnitReportPermission` (`OBS=True`) | `view_reports` **یا** `view_unit_{u}` **یا** `edit_unit_{u}` دقیقاً برای واحد `{u}`. |
+| **`sub_reports`** `unit-reports/` (`create`, `update`, `submit`, زیربخش‌ها `POST/PATCH/DELETE`) | `POST`, `PATCH`, `DELETE` | `IsAuthenticated`, `IsProjectMember`, `HasUnitReportPermission` | `edit_reports` **یا** `edit_unit_{u}` دقیقاً برای واحد `{u}`. |
+| **`sub_reports`** `unit-reports/{id}/approve/`, `reject/` | `POST` | `IsAuthenticated`, `IsProjectMember`, `HasUnitReportPermission` | `approve_reports` + قانون SoD (`is_unit_report_self_approval_violation` با استثنای عضو فعال با نقش `project_manager`). |
+| **`sub_reports`** `unit-reports/{id}/excel/`, `pdf/` | `GET` | `IsAuthenticated`, `CanReadReportExport` | `view_reports` یا مجوز همان واحد `{u}`. |
+| **`sub_reports`** `unit-reports/{id}/attachments/` (`list`, `download`) | `GET` | `IsAuthenticated`, `HasUnitReportPermission(allow_observation=False)` | عضو فعال با مجوز همان واحد (بدون OBS). |
+| **`sub_reports`** `sync/v2/` (`SyncOperationsV2View`) | `POST` | `IsAuthenticated` + بررسی inline | بررسی دقیق مجوز ویرایش هر عملیات همگام‌سازی بر اساس واحد و پروژه (`403` در صورت عدم دسترسی). |
+| **`sub_reports`** `contractor-labor-ledger/`, `discipline-sub-reports/` | `GET` / نوشتاری / تأیید | `HasProjectPermission` (`OBS=True`) | خواندن: `view_reports` · نوشتاری: `edit_reports` · تأیید: `approve_reports`. |
+| **`sub_reports`** `/api/v1/unit-reports/quarantine/` | `GET` | `IsAuthenticated`, `IsOrganizationalAccountAdmin` | مشاهده رکوردهای قرنطینه مهاجرت صرفاً برای ادمین سازمانی. |
+| **`concrete_operations`** `concrete-operations/` | `GET` | `IsAuthenticated`, `IsProjectMember`, `HasProjectPermission` | `view_reports`. |
+| **`risk`** `barriers/`, `risks/`, `risk-matrix/`, `risk-actions/`, `inspections/`, `nonconformities/`, `corrective-actions/`, `hse-events/`, `work-permits/`, `safety-trainings/`, `quality-safety-report/` | `GET` / نوشتاری | `IsAuthenticated`, `IsProjectMember`, `HasProjectPermission` | خواندن: `view_reports` · ایجاد/ویرایش/حذف: `edit_reports`. |
+| **`inventory`** `department-activity-records/`, `department-activity-data/` | `GET` / نوشتاری | `IsAuthenticated`, `IsProjectMember`, `HasUnitReportPermission` | فیلترشده روی واحدهای مجاز کاربر (`view_reports`/`view_unit_{u}` برای خواندن، `edit_reports`/`edit_unit_{u}` برای نوشتن). |
+| **`inventory`** `space-material-requests/` | `GET` / نوشتاری | `IsAuthenticated`, `IsProjectMember`, `HasProjectPermission` | خواندن: `view_reports` · نوشتاری: `edit_reports`. |
+| **`inventory`** `/api/items/` (`ItemViewSet` کاتالوگ سراسری) | `GET` / نوشتاری | `IsAuthenticated`, `IsVisitorReadOnly` / `IsOrgCatalogWriteAuthority` | خواندن: کاربران احراز هویت‌شده · ایجاد/ویرایش/حذف/ایمپورت/اکسپورت: `IsOrganizationalAccountAdmin` یا `IsHrOrAdmin`. |
+
+---
+
+## ۶. کنترل هزینه، جریان نقدی و تحلیل اقتصادی (`cost_control`, `cash_flow`, `economic`)
+
+پیشوند مسیر: `/api/v1/projects/{project_pk}/`
+
+| اپ و مسیر / عملیات | متد / Action | کلاس مجوز | `required_permission` / شرط ویژه |
+| :--- | :--- | :--- | :--- |
+| **`cost_control`** `budget-versions/`, `budget-lines/`, `budget-change-requests/`, `cbs/`, `payments/`, `actual-costs/`, `commitments/`, `variance/`, `cost-summary/`, `ledger/`, `budget-remaining/`, `contract-cost-remaining/` | `GET` | `IsAuthenticated`, `IsProjectMember`, `HasProjectPermission` | `view_costs`. |
+| **`cost_control`** ایجاد/ویرایش CBS، بودجه، انتقال بودجه، تعهد، پرداخت، هزینه واقعی، تخصیص `CostPool` | `POST`, `PATCH`, `PUT`, `DELETE` | `IsAuthenticated`, `IsProjectMember`, `HasProjectPermission` | `edit_costs`. |
+| **`cost_control`** تأیید نسخه بودجه، تأیید CR بودجه، `commitments/{id}/approve/`, `actual-costs/{id}/approve/`, `actual-costs/{id}/void/` | `POST` | `IsAuthenticated`, `IsProjectMember`, `HasProjectPermission` | `approve_costs` (+ SoD روی تأیید نهایی). |
+| **`cost_control`** `suppliers/` (سطح پروژه) | `GET` / نوشتاری | `IsAuthenticated`, `IsProjectMember`, `HasProjectPermission` | خواندن: `view_suppliers` · نوشتاری: `edit_suppliers`. |
+| **`cost_control`** `/api/v1/suppliers/` (`GlobalSupplierListView`) | `GET` | `IsAuthenticated` | لیست سراسری تأمین‌کنندگان. |
+| **`cash_flow`** `cash-flow/`, `monthly/`, `forecast/`, `gap-analysis/`, `receivables/`, `projection/`, `suggested-need/`, `priority-score/` | `GET` / نوشتاری | `IsAuthenticated`, `IsProjectMember`, `HasProjectPermission` | خواندن: `view_cashflow` · ایجاد/ویرایش/پیش‌بینی/امتیاز اولویت (`PUT`): `edit_cashflow`. |
+| **`cash_flow`** پرتفولیو (`cycles/`, `propose/`, `decisions/`, `simulations/`, `report/`) | `GET`, `POST` | `IsAuthenticated` | محدود به پروژه‌های مجاز کاربر. |
+| **`economic`** `snapshot/`, `history/`, `financing-cost/`, `inflation-indices/`, `forecast/`, `working-capital/`, `cash-flow-real/`, `sensitivity/`, `simulate/status/`, `latest-simulation/` | `GET` | `IsAuthenticated`, `IsProjectMember`, `HasProjectPermission` | `view_dashboard`. |
+| **`economic`** `inflation-mapping/` (`POST/PATCH/DELETE`), `simulate/` (`POST`) | `POST`, `PATCH`, `DELETE` | `IsAuthenticated`, `HasProjectPermission` | `edit_cashflow`. |
+| **`economic`** `/api/v1/economic/inflation-indices/` (`InflationIndexUpsertView` سراسری) | `PUT` | `IsAuthenticated` + بررسی inline | فقط `IsOrganizationalAccountAdmin`. |
+
+---
+
+## ۷. قراردادها، صورت‌وضعیت‌ها (IPC) و پیمانکاران فرعی (`contracts`, `subcontractors`)
+
+پیشوند مسیر: `/api/v1/projects/{project_pk}/`
+
+| اپ و مسیر / عملیات | متد / Action | کلاس مجوز | `required_permission` / شرط ویژه |
+| :--- | :--- | :--- | :--- |
+| **`contracts`** `contracts/`, `ipc-collections/` (`GET`), `ipc-receivables/` | `GET` | `IsAuthenticated`, `IsProjectMember`, `HasProjectPermission` | `view_contracts`. |
+| **`contracts`** `contracts/` (نوشتاری), `items/bulk/`, `change-orders/` (ایجاد/ویرایش/رد), `ipc-collections/` (نوشتاری) | `POST`, `PATCH`, `DELETE` | `IsAuthenticated`, `HasProjectPermission` | `edit_contracts`. |
+| **`contracts`** `change-orders/{id}/approve/` | `POST` | `IsAuthenticated`, `IsProjectMember`, `HasProjectPermission` | `approve_contracts` (+ SoD). |
+| **`contracts`** `ipcs/` (`list`, `retrieve`, `pdf/`) | `GET` | `IsAuthenticated`, `IsProjectMember`, `HasProjectPermission` | `view_ipcs`. |
+| **`contracts`** `ipcs/` (`create`, `populate/`, `items/`, `deductions/`, `submit/`) | `POST`, `PATCH`, `DELETE` | `IsAuthenticated`, `HasProjectPermission` | `edit_ipcs`. |
+| **`contracts`** `ipcs/{id}/approve/`, `pay/`, `reject/` | `POST` | `IsAuthenticated`, `HasProjectPermission` | `approve_ipcs` (+ SoD). |
+| **`subcontractors`** `subcontractors/`, `warnings/` (`GET`), `risk-summary/` | `GET` | `IsAuthenticated`, `SubcontractorReadPermission` | عضو فعال با `view_contracts` یا OBS هم‌واحد. *(تماس بدون `view_sensitive_contacts` و مبالغ بدون `view_costs` مخفی می‌شوند.)* |
+| **`subcontractors`** `scores/` (`GET`) | `GET` | `IsAuthenticated`, `SubcontractorScoreReadPermission` | عضو فعال با **`view_subcontractor_evaluations`** (بدون OBS). |
+| **`subcontractors`** `subcontractors/`, `contract-options/`, `scores/`, `warnings/` (نوشتاری) | `POST`, `PATCH`, `DELETE` | `IsAuthenticated`, `SubcontractorEditPermission` | عضو فعال با `edit_contracts`. |
+| **`subcontractors`** `export/`, `{id}/export/` | `GET` | `IsAuthenticated`, `SubcontractorExportPermission` | عضو فعال با **`view_contracts` + `export_subcontractors`** (بدون OBS). |
+
+---
+
+## ۸. تأمین و خرید و مدیریت مصالح (`procurement`, `resources`)
+
+پیشوند مسیر: `/api/v1/projects/{project_pk}/`
+
+| اپ و مسیر / عملیات | متد / Action | کلاس مجوز | `required_permission` / شرط ویژه |
+| :--- | :--- | :--- | :--- |
+| **`procurement`** `requisitions/`, `blocks/`, `quotes/`, `quotes/compare/`, `purchase-orders/`, `transfers/`, `block-stock/`, `approval-logs/` و تمام ۱۰ گزارش تدارکات | `GET` | `IsAuthenticated`, `IsProjectMember`, `HasProjectPermission` | `view_procurement`. |
+| **`procurement`** `blocks/` (ایجاد/ویرایش/حذف) | `POST`, `PATCH`, `DELETE` | `IsAuthenticated`, `IsProjectMember`, `HasProjectPermission` | `edit_reports`. |
+| **`procurement`** `requisitions/` (ایجاد/ویرایش/Hold), `assign-items/`, `partial-approve/`, `quotes/` (نوشتاری/انتخاب برنده/ساخت PO), `purchase-orders/` (نوشتاری/تحویل), `grn/`, `issue-stock/`, `transfers/` (ایجاد/تأیید/رد) | `POST`, `PATCH`, `DELETE` | `IsAuthenticated`, `IsProjectMember`, `HasProjectPermission` | `edit_procurement`. |
+| **`procurement`** اکشن‌های گردش‌کار ۸ مرحله‌ای (`approve`, `reject`, `return` روی `RequisitionHeader`) | `POST` | `IsAuthenticated`, `ProcurementStepPermission` | نقش دقیق گام جاری (`block_engineer`, `technical_office`, `workshop_supervisor`, `project_controller`, `project_manager`, `procurement_officer`, `hq_project_controller`, `ceo_or_pm_budget`). **بدون bypass `admin`/`superuser`.** |
+| **`procurement`** `requisitions/{id}/create-commitment/`, `purchase-orders/{id}/create-commitment/` | `POST` | `IsAuthenticated`, `IsProjectMember`, `HasProjectPermission` | `edit_costs`. |
+| **`resources`** `materials/`, `inventory-transactions/`, `material-balance/`, `material-consumption/`, `running-balance/` | `GET` / نوشتاری | `IsAuthenticated`, `IsProjectMember`, `HasProjectPermission` (`OBS=True`) | خواندن: `view_reports` · نوشتاری: `edit_reports`. |
+| **`resources`** `material-requests/` | `GET` / ایجاد-ویرایش / تأیید / سفارش-تحویل-لغو | `IsAuthenticated`, `HasProjectPermission` | خواندن: `view_procurement` · ایجاد/ویرایش: `edit_reports` · تأیید (`approve`): `approve_procurement` · سفارش/تحویل/لغو: `edit_procurement`. |
+
+---
+
+## ۹. اسناد، مکاتبات، گردش‌کار، HR، هشدارها، پشتیبان تصمیم و جداول پویا (`documents`, `workflow`, `hr`, `alerts`, `decision_support`, `business_meta`)
+
+پیشوند مسیر: `/api/v1/projects/{project_pk}/`
+
+| اپ و مسیر / عملیات | متد / Action | کلاس مجوز | `required_permission` / شرط ویژه |
+| :--- | :--- | :--- | :--- |
+| **`documents`** `documents/` (`GET` / نوشتاری) و `revisions/` | `GET` / `POST`, `PATCH`, `DELETE` | `IsAuthenticated`, `IsProjectMember`, `HasProjectPermission` | خواندن: `view_documents` · ایجاد/ویرایش/آپلود نسخه: `upload_documents`. |
+| **`documents`** `correspondence/`, `correspondence/{id}/respond/` | `GET` / نوشتاری | `IsAuthenticated`, `IsProjectMember`, `HasProjectPermission` | خواندن: `view_correspondence` · ایجاد/ویرایش/پاسخ: `edit_correspondence`. |
+| **`workflow`** `definitions/{id}/activate/`, `retire/` | `POST` | `IsAuthenticated`, `IsProjectMember`, `HasProjectPermission` | `edit_project`. |
+| **`workflow`** `instances/{id}/action/` | `POST` | `IsAuthenticated`, `IsProjectMember` + بررسی inline | نیازمند `edit_project` یا مجوز/نقش گام جاری (در غیر این صورت `403`). |
+| **`workflow`** `instances/{id}/logs/` | `GET` | `IsAuthenticated`, `IsProjectMember`, `HasProjectPermission` | `view_documents` **یا** `edit_project`. |
+| **`hr`** `persons/{user_id}/dossier/` (`PersonDossierView`) | `GET` / نوشتاری | `IsAuthenticated`, `IsProjectMember`, `HasProjectPermission` | خواندن پرونده خود کاربر: بدون نیاز به `view_hr` · خواندن دیگران: `view_hr` (تماس با `view_person_contacts`) · ویرایش: `edit_hr`. |
+| **`hr`** `capacity/preview/`, `capacity-exceptions/` | `GET` / نوشتاری / تأیید | `IsAuthenticated`, `IsProjectMember`, `HasProjectPermission` | خواندن: `view_hr` · ثبت/ویرایش: `edit_hr` · تأیید/رد استثنا: `approve_hr`. |
+| **`hr`** `labor-rates/` (`ApprovedLaborRateViewSet`), `labor-cost-estimate/` | `GET` / نوشتاری | `IsAuthenticated`, `IsProjectMember`, `HasProjectPermission` | خواندن: `view_hr` (مقادیر دستمزد بدون `view_wage` سانسور می‌شوند) · ایجاد/حذف نرخ دستمزد: `edit_wage`. |
+| **`hr`** `leave-requests/`, `overtime-requests/` (`BaseHRRequestViewSet`) | `GET` / نوشتاری / تأیید | `IsAuthenticated`, `IsProjectMember`, `HasProjectPermission` | خواندن: `view_reports` · ثبت/ویرایش: `edit_reports` · تأیید/رد: `approve_reports`. |
+| **`alerts`** `alert-logs/`, `active-alerts/` | `GET` | `IsAuthenticated`, `IsProjectMember`, `HasProjectPermission` | `view_project`. |
+| **`alerts`** `alert-rules/`, `alert-logs/{id}/acknowledge/` | `GET`, `POST`, `PATCH`, `DELETE` | `IsAuthenticated`, `HasProjectPermission` | `edit_project`. |
+| **`decision_support`** `decision-cases/`, `decision-runs/` | `GET` / نوشتاری | `IsAuthenticated`, `IsProjectMember`, `HasProjectPermission` | خواندن: `view_decision_support` · ایجاد/ویرایش/اجرای تحلیل: `edit_decision_support`. |
+| **`business_meta`** `tables/`, `fields/` | `GET` / نوشتاری | `IsAuthenticated`, `IsProjectMember`, `HasProjectPermission` | خواندن: `view_project` · ایجاد/ویرایش/حذف: `edit_project`. |
+| **`business_meta`** `tables/{slug}/rows/`, `export/`, `import/` | `GET` / نوشتاری | `IsAuthenticated`, `IsProjectMember`, `HasProjectPermission` | خواندن و خروجی اکسل: `view_reports` · ایجاد/ویرایش/حذف/ایمپورت اکسل: `edit_reports`. |
+| **`business_meta`** `positions/` (`ProjectPositionViewSet`) | `GET` / نوشتاری | `CanViewProjectMembers`, `IsVisitorReadOnly` / `ActiveMemberPermission` | خواندن: عضو فعال یا OBS (نه نوشتن برای `visitor`) · نوشتاری: عضو فعال با `manage_members`. |
+| **`business_meta`** `/api/relations/` (`RelationDefinitionViewSet`) | همه متدها | `IsBusinessSetup` | گروه `business-setup` (یا `is_superuser`). |

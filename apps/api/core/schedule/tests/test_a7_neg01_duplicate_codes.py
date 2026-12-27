@@ -24,7 +24,9 @@ def snapshot(project):
 
 
 @pytest.mark.django_db
-def test_manual_duplicate_codes_do_not_create_project_or_wbs(auth_client, project):
+def test_manual_duplicate_codes_do_not_create_project_or_wbs(auth_client, user, project):
+    from django.contrib.auth.models import Group
+    user.groups.add(Group.objects.get_or_create(name='manager')[0])
     before_projects = list(Project.objects.order_by('pk').values())
     response = auth_client.post('/api/v1/projects/', {
         'project_code': f'  {project.project_code}  ', 'project_name': 'Duplicate',

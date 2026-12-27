@@ -22,7 +22,7 @@ from rest_framework.views import APIView
 from business_meta.models import Project
 from common.jalali import parse_jalali_or_gregorian
 from common.validators import validate_xlsx_upload
-from permissions.project import HasProjectPermission, IsProjectMember
+from permissions.project import HasUnitReportPermission, IsProjectMember
 from rest_framework.permissions import SAFE_METHODS
 
 from .department_activity_io import (
@@ -64,7 +64,10 @@ def _parse_query_date(raw_date: str | None) -> date | None:
 
 
 class _DepartmentActivityDataBase(APIView):
-    permission_classes = [IsAuthenticated, IsProjectMember, HasProjectPermission]
+    permission_classes = [IsAuthenticated, IsProjectMember, HasUnitReportPermission]
+
+    def get_target_unit(self, request):
+        return request.query_params.get('department') or None
 
     @property
     def required_permission(self):

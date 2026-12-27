@@ -183,8 +183,10 @@ def get_attachment_counts(report):
 
 
 def get_attachment_links(report, user=None):
-    """Return links only for a user who can view this project."""
-    if not active_member_has_codename(user, report.project_id, 'view_reports'):
+    """Return links only for a user who can view this unit report."""
+    from permissions.project import active_member_has_unit_permission
+
+    if not active_member_has_unit_permission(user, report.project_id, report.unit, mode='view'):
         return {}
     counts = get_attachment_counts(report)
     return {'links': counts['links']}

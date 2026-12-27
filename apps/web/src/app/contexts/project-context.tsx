@@ -61,7 +61,7 @@ export function usePermission(projectId: string) {
   const isObserver =
     user?.roles?.includes(ROLES.ADMIN) === true || user?.is_superuser === true;
 
-  const { data: members } = useQuery({
+  const { data: members, isFetched: membersFetched } = useQuery({
     queryKey: ["members", projectId],
     queryFn: () => fetchMembers(projectId),
     enabled: Boolean(projectId && userId),
@@ -123,6 +123,7 @@ export function usePermission(projectId: string) {
 
   return {
     has,
+    isReady: Boolean(membersFetched && (!isActiveMember || isFetched)),
     permissions: data?.permissions ?? [],
     effective: data?.effective ?? {},
     permissionFetchBlocked: Boolean(permissionFetchBlocked),

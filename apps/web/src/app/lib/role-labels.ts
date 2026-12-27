@@ -17,6 +17,12 @@ export const AVAILABLE_PROJECT_ROLE_CODES = [
   "technical_office",
   "workshop_supervisor",
   "ceo",
+  "buildings_reporter",
+  "electrical_reporter",
+  "mechanical_reporter",
+  "machinery_reporter",
+  "warehouse_reporter",
+  "security_reporter",
 ] as const;
 
 export type AvailableProjectRoleCode =

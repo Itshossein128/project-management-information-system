@@ -1,4 +1,5 @@
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 from django.core.management.base import BaseCommand
 
 from master_data.models import MemberStatus, ProjectMember, ProjectMemberRole, Role
@@ -24,12 +25,23 @@ class Command(BaseCommand):
     help = 'Seeds E2E role users and a shared project for role-redirect tests.'
 
     def handle(self, *args, **options):
+        admin_group, _ = Group.objects.get_or_create(name='admin')
+        visitor_group, _ = Group.objects.get_or_create(name='visitor')
+
         admin, _ = User.objects.get_or_create(
             mobile='+10000000001',
-            defaults={'username': 'admin', 'full_name': 'Admin'},
+            defaults={
+                'username': 'admin',
+                'full_name': 'Admin',
+                'is_staff': True,
+                'is_superuser': True,
+            },
         )
+        admin.is_staff = True
+        admin.is_superuser = True
         admin.set_password('devpass123')
         admin.save()
+        admin.groups.add(admin_group)
 
         visitor, _ = User.objects.get_or_create(
             mobile='+10000000003',
@@ -37,6 +49,7 @@ class Command(BaseCommand):
         )
         visitor.set_password('devpass123')
         visitor.save()
+        visitor.groups.add(visitor_group)
 
         project = Project.objects.filter(project_code=E2E_PROJECT_CODE).first()
         if project is None:

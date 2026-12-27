@@ -688,7 +688,7 @@ class TestCR04001AuditRegressions:
         assert float(m2.actual_progress) == pytest.approx(0.70)
 
     # ------------------------------------------------------------------ Scope A2
-    def test_a2_scope_restricted_to_buildings_other_units_keep_synchronous_rejection(self, project):
+    def test_a2_scope_applies_to_execution_units_and_other_units_keep_synchronous_rejection(self, project):
         site_user, _, site_client = _member_client(
             project, username='site_scope', mobile='+989121005001', role_name='site_supervisor',
         )
@@ -701,39 +701,53 @@ class TestCR04001AuditRegressions:
             'unit': 'عدد',
         }
 
-        # 1. Buildings (گزارش ابنیه) ALLOWS A2 pending capture across section POST, nested PATCH, and offline v2
-        r_bld = _open_unit_report(site_client, project, SpecialtyUnit.BUILDINGS, '2026-05-15')
-        bld_post = site_client.post(
-            f'/api/v1/projects/{project.id}/units/buildings/daily-reports/{r_bld}/activities/',
+        # 1. Execution units (ابنیه، تأسیسات برقی، تأسیسات مکانیکی) ALL allow A2 pending capture
+        # across section POST, nested PATCH, and offline v2
+        for exec_unit in (
+            SpecialtyUnit.BUILDINGS,
+            SpecialtyUnit.ELECTRICAL,
+            SpecialtyUnit.MECHANICAL,
+        ):
+            r_exec = _open_unit_report(site_client, project, exec_unit, '2026-05-15')
+            exec_post = site_client.post(
+                f'/api/v1/projects/{project.id}/units/{exec_unit}/daily-reports/{r_exec}/activities/',
+                payload,
+                format='json',
+            )
+            assert exec_post.status_code == 201, exec_post.data
+            assert exec_post.data[0]['measurement_readiness_status'] == 'pending_measurement_approval'
+
+            exec_patch = site_client.patch(
+                f'/api/v1/projects/{project.id}/units/{exec_unit}/daily-reports/{r_exec}/',
+                {'activities': [{'row_number': 1, **payload}]},
+                format='json',
+            )
+            assert exec_patch.status_code == 200, exec_patch.data
+            assert exec_patch.data['measurement_approval_blockers'][0]['code'] == 'measurement_not_approved'
+
+        # 2. Non-execution units (e.g. machinery) STILL synchronously reject unapproved measurement!
+        r_mach = _open_unit_report(site_client, project, SpecialtyUnit.MACHINERY, '2026-05-15')
+        mach_post = site_client.post(
+            f'/api/v1/projects/{project.id}/units/machinery/daily-reports/{r_mach}/activities/',
             payload,
             format='json',
         )
-        assert bld_post.status_code == 201, bld_post.data
-        assert bld_post.data[0]['measurement_readiness_status'] == 'pending_measurement_approval'
+        assert mach_post.status_code in (400, 422), mach_post.data
+        assert mach_post.data['error']['code'] == 'measurement_not_approved'
+        assert DisciplineSubReportActivity.objects.filter(sub_report_id=r_mach, is_deleted=False).count() == 0
 
-        # 2. Electrical (سایر واحدها) MUST STILL synchronously reject unapproved measurement!
-        r_elec = _open_unit_report(site_client, project, SpecialtyUnit.ELECTRICAL, '2026-05-15')
-        elec_post = site_client.post(
-            f'/api/v1/projects/{project.id}/units/electrical/daily-reports/{r_elec}/activities/',
-            payload,
-            format='json',
-        )
-        assert elec_post.status_code in (400, 422), elec_post.data
-        assert elec_post.data['error']['code'] == 'measurement_not_approved'
-        assert DisciplineSubReportActivity.objects.filter(sub_report_id=r_elec, is_deleted=False).count() == 0
-
-        # Nested PATCH on electrical ALSO preserves synchronous rejection (not widened to A2)
-        elec_patch = site_client.patch(
-            f'/api/v1/projects/{project.id}/units/electrical/daily-reports/{r_elec}/',
+        # Nested PATCH on machinery ALSO preserves synchronous rejection
+        mach_patch = site_client.patch(
+            f'/api/v1/projects/{project.id}/units/machinery/daily-reports/{r_mach}/',
             {'activities': [{'row_number': 1, **payload}]},
             format='json',
         )
-        assert elec_patch.status_code == 400, elec_patch.data
-        assert elec_patch.data['error']['code'] == 'measurement_not_approved'
-        assert DisciplineSubReportActivity.objects.filter(sub_report_id=r_elec, is_deleted=False).count() == 0
+        assert mach_patch.status_code == 400, mach_patch.data
+        assert mach_patch.data['error']['code'] == 'measurement_not_approved'
+        assert DisciplineSubReportActivity.objects.filter(sub_report_id=r_mach, is_deleted=False).count() == 0
 
-        # Offline v2 on electrical ALSO preserves synchronous rejection
-        elec_sync = site_client.post(
+        # Offline v2 on machinery ALSO preserves synchronous rejection
+        mach_sync = site_client.post(
             f'/api/v1/projects/{project.id}/daily-reports/sync-operations/v2/',
             {
                 'contract_version': 2,
@@ -743,9 +757,9 @@ class TestCR04001AuditRegressions:
                         'local_report_id': str(uuid.uuid4()),
                         'scope': {
                             'kind': 'unit',
-                            'unit': SpecialtyUnit.ELECTRICAL,
+                            'unit': SpecialtyUnit.MACHINERY,
                             'report_date': '2026-05-15',
-                            'report_id': r_elec,
+                            'report_id': r_mach,
                         },
                         'action': 'create',
                         'target': {'kind': 'activity', 'client_id': str(uuid.uuid4())},
@@ -757,6 +771,6 @@ class TestCR04001AuditRegressions:
             },
             format='json',
         )
-        assert elec_sync.status_code == 200
-        assert elec_sync.data['results'][0]['outcome'] != 'success'
-        assert DisciplineSubReportActivity.objects.filter(sub_report_id=r_elec, is_deleted=False).count() == 0
+        assert mach_sync.status_code == 200
+        assert mach_sync.data['results'][0]['outcome'] != 'success'
+        assert DisciplineSubReportActivity.objects.filter(sub_report_id=r_mach, is_deleted=False).count() == 0

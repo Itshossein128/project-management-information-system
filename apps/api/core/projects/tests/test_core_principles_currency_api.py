@@ -24,6 +24,8 @@ def test_project_accepts_irt_currency(auth_client, project):
 
 @pytest.mark.django_db
 def test_create_project_with_currency(auth_client, user):
+    from django.contrib.auth.models import Group
+    user.groups.add(Group.objects.get_or_create(name='manager')[0])
     resp = auth_client.post(
         '/api/v1/projects/',
         {

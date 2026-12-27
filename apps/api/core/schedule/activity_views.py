@@ -10,7 +10,12 @@ from rest_framework.response import Response
 
 from config.exceptions import ConflictError
 from config.pagination import DefaultPageNumberPagination
-from permissions.project import ActiveMemberPermission, HasProjectPermission, IsProjectMember
+from permissions.project import (
+    ActiveMemberPermission,
+    HasProjectPermission,
+    IsProjectMember,
+    active_member_has_any_unit_permission,
+)
 from projects.models import Activity, ActivityRelation
 from schedule.serializers import (
     ActivityCreateUpdateSerializer,
@@ -54,7 +59,12 @@ class ActivityViewSet(viewsets.ModelViewSet):
 
     @property
     def required_permission(self):
-        if self.action in ('list', 'retrieve', 'weight_summary', 'network'):
+        if self.action == 'list':
+            project_id = self.kwargs.get('project_pk')
+            if active_member_has_any_unit_permission(self.request.user, project_id, mode='view'):
+                return 'view_project'
+            return self.view_permission
+        if self.action in ('retrieve', 'weight_summary', 'network'):
             return self.view_permission
         return self.edit_permission
 

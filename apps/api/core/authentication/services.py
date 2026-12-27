@@ -8,7 +8,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
-from django.db import transaction
+from django.db import connection, transaction
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from rest_framework_simplejwt.token_blacklist.models import OutstandingToken, BlacklistedToken
@@ -19,6 +19,31 @@ from .utils import get_tokens_for_user
 logger = logging.getLogger(__name__)
 User = get_user_model()
 DEFAULT_REGISTRATION_GROUP_NAME = 'visitor'
+SYSTEM_AUTH_GROUPS = (
+    'admin',
+    'hr',
+    'manager',
+    'visitor',
+    'business-setup',
+    'engineer',
+    'accountant',
+)
+_INITIAL_SETUP_ADVISORY_LOCK_KEY = 7281946501
+
+
+class InitialSetupAlreadyCompleted(Exception):
+    """Raised when attempting one-time admin bootstrap on an already initialized instance."""
+
+
+def ensure_system_groups() -> None:
+    """Ensure baseline Django auth groups exist on a fresh single-tenant database."""
+    for name in SYSTEM_AUTH_GROUPS:
+        Group.objects.get_or_create(name=name)
+
+
+def is_instance_initialized() -> bool:
+    """True once at least one user account exists in this organization instance."""
+    return User.objects.exists()
 
 
 def _hash_token(token: str) -> str:
@@ -50,10 +75,8 @@ class UserRegistrationService:
         except ValidationError as e:
             raise ValidationError({'password': e.messages}) from e
         user = User.objects.create_user(password=password, **fields)
-        try:
-            user.groups.add(Group.objects.get(name=DEFAULT_REGISTRATION_GROUP_NAME))
-        except Group.DoesNotExist:
-            logger.warning("Group '%s' not found", DEFAULT_REGISTRATION_GROUP_NAME)
+        group, _ = Group.objects.get_or_create(name=DEFAULT_REGISTRATION_GROUP_NAME)
+        user.groups.add(group)
         return user
 
     def register_and_generate_tokens(self, **validated_data) -> tuple[User, dict]:
@@ -63,8 +86,53 @@ class UserRegistrationService:
         validated_data.pop('phone_number', None)
         validated_data.pop('first_name', None)
         validated_data.pop('last_name', None)
+        validated_data.pop('status', None)
 
         user = self.register_user(password=password, **validated_data)
+        tokens = get_tokens_for_user(user)
+        return user, tokens
+
+
+class InitialSetupService:
+    """One-time atomic bootstrap for the first organization administrator."""
+
+    @transaction.atomic
+    def setup_initial_admin(self, **validated_data) -> tuple[User, dict]:
+        if connection.vendor == 'postgresql':
+            with connection.cursor() as cursor:
+                cursor.execute('SELECT pg_advisory_xact_lock(%s)', [_INITIAL_SETUP_ADVISORY_LOCK_KEY])
+
+        if User.objects.exists():
+            raise InitialSetupAlreadyCompleted()
+
+        validated_data.pop('password_confirm', None)
+        password = validated_data.pop('password')
+        validated_data.pop('phone_number', None)
+        validated_data.pop('first_name', None)
+        validated_data.pop('last_name', None)
+        validated_data.pop('status', None)
+
+        try:
+            validate_password(password)
+        except ValidationError as e:
+            raise ValidationError({'password': e.messages}) from e
+
+        ensure_system_groups()
+        user = User.objects.create_superuser(password=password, **validated_data)
+        admin_group, _ = Group.objects.get_or_create(name='admin')
+        user.groups.add(admin_group)
+
+        from permissions.role_services import record_access_change
+
+        record_access_change(
+            actor=user,
+            project=None,
+            subject_user=user,
+            role=None,
+            action='initial_admin_created',
+            before={},
+            after={'username': user.username, 'groups': ['admin'], 'is_superuser': True},
+        )
         tokens = get_tokens_for_user(user)
         return user, tokens
 

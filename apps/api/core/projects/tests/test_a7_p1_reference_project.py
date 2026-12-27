@@ -15,6 +15,7 @@ def _client_for(user):
 
 @pytest.mark.django_db
 def test_a7_p1_reference_project(auth_client, user, django_user_model):
+    user.groups.add(Group.objects.get_or_create(name='manager')[0])
     hr_group, _ = Group.objects.get_or_create(name='hr')
     hr = django_user_model.objects.create_user(
         username='a7p1-hr',
@@ -241,6 +242,7 @@ def _project_body(code, name):
 
 @pytest.mark.django_db
 def test_project_code_spaces_match_the_stored_code(auth_client, user):
+    user.groups.add(Group.objects.get_or_create(name='manager')[0])
     created = auth_client.post('/api/v1/projects/', _project_body('A7P1-SPACE', 'Space'), format='json')
     assert created.status_code == 201, created.content
     exact = auth_client.post('/api/v1/projects/', _project_body('A7P1-SPACE', 'Exact'), format='json')

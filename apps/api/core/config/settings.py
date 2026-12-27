@@ -23,11 +23,11 @@ if not SECRET_KEY:
 
 DEBUG = _DEBUG
 
-ALLOWED_HOSTS = [
+ALLOWED_HOSTS = list(dict.fromkeys(
     h.strip()
     for h in os.environ.get('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
     if h.strip()
-]
+))
 
 INSTALLED_APPS = [
     'corsheaders',
@@ -221,14 +221,22 @@ SIMPLE_JWT = {
 
 from corsheaders.defaults import default_headers
 
-CORS_ALLOWED_ORIGINS = [
+CORS_ALLOWED_ORIGINS = list(dict.fromkeys(
     origin.strip()
     for origin in os.environ.get(
         'CORS_ALLOWED_ORIGINS',
         'http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000',
     ).split(',')
     if origin.strip()
-]
+))
+CSRF_TRUSTED_ORIGINS = list(dict.fromkeys(
+    origin.strip()
+    for origin in os.environ.get(
+        'CSRF_TRUSTED_ORIGINS',
+        ','.join(CORS_ALLOWED_ORIGINS),
+    ).split(',')
+    if origin.strip()
+))
 CORS_ALLOW_HEADERS = [
     *default_headers,
     'idempotency-key',
@@ -424,3 +432,9 @@ RATELIMIT_ENABLE = True
 RATELIMIT_VIEW = 'authentication.ratelimit_handlers.ratelimit_view'
 
 DAILY_REPORT_EXCEL_RANGE_MAX_DAYS = int(os.environ.get('DAILY_REPORT_EXCEL_RANGE_MAX_DAYS', '31'))
+
+# Single-tenant deployment onboarding & registration posture:
+# Public self-registration is closed by default after initial admin setup;
+# operators may set INITIAL_SETUP_TOKEN to gate the one-time /api/auth/setup/ endpoint.
+ALLOW_PUBLIC_REGISTRATION = os.environ.get('ALLOW_PUBLIC_REGISTRATION', 'false').lower() in ('1', 'true', 'yes')
+INITIAL_SETUP_TOKEN = os.environ.get('INITIAL_SETUP_TOKEN', '').strip()

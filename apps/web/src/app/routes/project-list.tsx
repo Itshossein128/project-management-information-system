@@ -16,7 +16,9 @@ import {
 } from "lucide-react";
 import { Link, useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
+import { useAuth } from "@/app/contexts/auth-context";
 import { fetchPortfolioSummary } from "@/app/lib/api/central-data";
+import { ROLES } from "@/config/roles";
 import { fetchProjects, type ProjectListItem } from "@/app/lib/api/projects";
 import { formatDisplayDate } from "@/app/lib/jalali-utils";
 import { cn } from "@/app/lib/utils";
@@ -48,6 +50,12 @@ const overview = (project: ProjectListItem) =>
 
 export default function ProjectListPage() {
   const { t, i18n } = useTranslation();
+  const { hasRole, user } = useAuth();
+  const canCreateProjects =
+    Boolean(user?.is_superuser) ||
+    hasRole(ROLES.ADMIN) ||
+    hasRole(ROLES.MANAGER) ||
+    hasRole(ROLES.BUSINESS_SETUP);
   const tourSteps = useMemo(() => buildProjectListTour(t), [t]);
   const { startTour } = useProductTour({
     tourId: "project-list",
@@ -325,13 +333,15 @@ export default function ProjectListPage() {
           actions={
             <div className="flex flex-wrap items-center gap-2">
               <ProductTourButton onClick={startTour} />
-              <Link
-                className={buttonVariants({ className: "min-h-11 rounded-lg px-4" })}
-                to={`/${PATHS.PROJECT}/${PATHS.PROJECT_NEW}`}
-              >
-                <Plus className="size-4" aria-hidden="true" />
-                {t("project.create")}
-              </Link>
+              {canCreateProjects ? (
+                <Link
+                  className={buttonVariants({ className: "min-h-11 rounded-lg px-4" })}
+                  to={`/${PATHS.PROJECT}/${PATHS.PROJECT_NEW}`}
+                >
+                  <Plus className="size-4" aria-hidden="true" />
+                  {t("project.create")}
+                </Link>
+              ) : null}
             </div>
           }
         />
@@ -551,21 +561,23 @@ export default function ProjectListPage() {
             description={t(
               filtersActive
                 ? "project.list.noMatchesHint"
-                : "project.list.emptyHint",
+                : canCreateProjects
+                  ? "project.list.emptyHint"
+                  : "project.list.emptyNoCreateHint",
             )}
             action={
               filtersActive ? (
                 <Button variant="outline" onClick={resetFilters}>
                   {t("project.list.clearFilters")}
                 </Button>
-              ) : (
+              ) : canCreateProjects ? (
                 <Link
                   className={buttonVariants()}
                   to={`/${PATHS.PROJECT}/${PATHS.PROJECT_NEW}`}
                 >
                   {t("project.create")}
                 </Link>
-              )
+              ) : undefined
             }
           />
         ) : (

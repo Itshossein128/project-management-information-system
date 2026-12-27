@@ -3,6 +3,8 @@ Authentication views following SOLID principles.
 Views delegate business logic to services (Dependency Inversion Principle).
 Uses phone_number as identifier (no username/email).
 """
+import hmac
+from django.conf import settings
 from rest_framework import status, generics
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -37,12 +39,15 @@ from business_meta.serializers import ProjectMemberReadSerializer
 from master_data.models import ProjectMember
 from .permissions import IsHrOrAdmin, IsOrganizationalAccountAdmin
 from .services import (
+    InitialSetupAlreadyCompleted,
+    InitialSetupService,
     UserRegistrationService,
     PasswordResetService,
     PasswordChangeService,
     LoginService,
     account_can_authenticate,
     blacklist_user_tokens,
+    is_instance_initialized,
 )
 from permissions.role_services import record_access_change
 from projects.member_serializers import ProjectMemberListSerializer
@@ -76,6 +81,95 @@ def _error_envelope(message, code='validation_error', details=None, http_status=
         }),
         status=http_status,
     )
+
+
+class SetupStatusView(APIView):
+    """Public read-only onboarding status for a single-tenant Velora instance."""
+
+    permission_classes = [AllowAny]
+
+    @extend_schema(
+        summary="Get instance onboarding status",
+        description=(
+            "Reports whether initial organization administrator setup is required, "
+            "whether a setup token is configured, and whether public self-registration is enabled."
+        ),
+        tags=['Authentication'],
+    )
+    def get(self, request):
+        return Response({
+            'needs_setup': not is_instance_initialized(),
+            'requires_setup_token': bool(getattr(settings, 'INITIAL_SETUP_TOKEN', '')),
+            'allow_public_registration': bool(getattr(settings, 'ALLOW_PUBLIC_REGISTRATION', False)),
+        })
+
+
+@auth_ratelimit('10/m')
+class InitialSetupView(generics.CreateAPIView):
+    """One-time atomic initial organization administrator bootstrap endpoint."""
+
+    queryset = User.objects.all()
+    serializer_class = UserRegistrationSerializer
+    permission_classes = [AllowAny]
+
+    @extend_schema(
+        summary="Create initial organization administrator",
+        description=(
+            "Creates the first administrator account (superuser + admin group) on an "
+            "uninitialized instance. Permanently closes once any user exists."
+        ),
+        request=UserRegistrationSerializer,
+        tags=['Authentication'],
+    )
+    def create(self, request, *args, **kwargs):
+        if is_instance_initialized():
+            return _error_envelope(
+                _('Initial administrator setup has already been completed.'),
+                code='setup_already_completed',
+                http_status=status.HTTP_409_CONFLICT,
+            )
+
+        expected_token = getattr(settings, 'INITIAL_SETUP_TOKEN', '')
+        if expected_token:
+            provided_token = str((request.data or {}).get('setup_token') or '')
+            if not provided_token or not hmac.compare_digest(provided_token, expected_token):
+                return _error_envelope(
+                    _('A valid initial setup token is required.'),
+                    code='invalid_setup_token',
+                    http_status=status.HTTP_403_FORBIDDEN,
+                )
+
+        serializer = self.get_serializer(data=request.data)
+        if not serializer.is_valid():
+            return Response(
+                localize_api_payload(serializer.errors),
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            user, tokens = InitialSetupService().setup_initial_admin(**serializer.validated_data)
+        except InitialSetupAlreadyCompleted:
+            return _error_envelope(
+                _('Initial administrator setup has already been completed.'),
+                code='setup_already_completed',
+                http_status=status.HTTP_409_CONFLICT,
+            )
+        except (ValidationError, DjangoValidationError) as e:
+            return Response(
+                localize_api_payload(
+                    e.message_dict if hasattr(e, 'message_dict') else {'error': getattr(e, 'messages', [str(e)])}
+                ),
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        return Response(
+            {
+                'access': tokens['access'],
+                'refresh': tokens['refresh'],
+                'user': UserSerializer(user).data,
+            },
+            status=status.HTTP_201_CREATED,
+        )
 
 
 @auth_ratelimit('10/m')
@@ -129,6 +223,19 @@ class UserRegistrationView(generics.CreateAPIView):
     )
     def create(self, request, *args, **kwargs):
         """Handle user registration."""
+        if not is_instance_initialized():
+            return _error_envelope(
+                _('Initial administrator setup must be completed first.'),
+                code='initial_setup_required',
+                http_status=status.HTTP_409_CONFLICT,
+            )
+        if not getattr(settings, 'ALLOW_PUBLIC_REGISTRATION', False):
+            return _error_envelope(
+                _('Public self-registration is disabled. Contact your organization administrator.'),
+                code='registration_disabled',
+                http_status=status.HTTP_403_FORBIDDEN,
+            )
+
         serializer = self.get_serializer(data=request.data)
 
         if serializer.is_valid():
@@ -143,10 +250,10 @@ class UserRegistrationView(generics.CreateAPIView):
                     },
                     status=status.HTTP_201_CREATED,
                 )
-            except ValidationError as e:
+            except (ValidationError, DjangoValidationError) as e:
                 return Response(
                     localize_api_payload(
-                        e.message_dict if hasattr(e, 'message_dict') else {'error': e.messages}
+                        e.message_dict if hasattr(e, 'message_dict') else {'error': getattr(e, 'messages', [str(e)])}
                     ),
                     status=status.HTTP_400_BAD_REQUEST
                 )

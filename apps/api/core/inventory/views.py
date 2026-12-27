@@ -18,7 +18,15 @@ from authentication.permissions import IsHrOrAdmin, IsOrganizationalAccountAdmin
 from business_meta.permissions import IsVisitorReadOnly
 from common.mixins import ProjectNestedViewSetMixin
 from common.validators import validate_xlsx_upload
-from permissions.project import HasProjectPermission, IsProjectMember
+from permissions.project import (
+    HasProjectPermission,
+    HasUnitReportPermission,
+    IsProjectMember,
+    active_member_allowed_units,
+    active_member_has_codename,
+    active_member_has_unit_permission,
+    has_organizational_observation,
+)
 
 from .department_activity_services import get_department_activity_queryset
 from .item_services import export_items_to_excel, import_items_from_excel
@@ -342,7 +350,15 @@ class DepartmentActivityRecordViewSet(ProjectNestedViewSetMixin, viewsets.ModelV
     }
 
     def get_permissions(self):
-        return [IsAuthenticated(), IsProjectMember(), HasProjectPermission()]
+        return [IsAuthenticated(), IsProjectMember(), HasUnitReportPermission()]
+
+    def get_target_unit(self, request):
+        dept = request.query_params.get('department')
+        if not dept and request.method not in SAFE_METHODS:
+            data = getattr(request, 'data', None)
+            if isinstance(data, dict):
+                dept = data.get('department')
+        return dept or None
 
     @property
     def required_permission(self):
@@ -361,7 +377,17 @@ class DepartmentActivityRecordViewSet(ProjectNestedViewSetMixin, viewsets.ModelV
         project_pk = self.kwargs.get('project_pk')
         if project_pk is None:
             return self.queryset.none()
-        return get_department_activity_queryset(project_pk, self.request.query_params)
+        qs = get_department_activity_queryset(project_pk, self.request.query_params)
+        user = self.request.user
+        if (
+            self.request.method in SAFE_METHODS
+            and has_organizational_observation(user)
+        ) or active_member_has_codename(user, project_pk, 'view_reports'):
+            return qs
+        allowed = active_member_allowed_units(user, project_pk, mode='view')
+        if 'buildings' in allowed:
+            allowed = set(allowed) | {'civil'}
+        return qs.filter(department__in=allowed)
 
     # -- unit-report ownership (feature 032, data-model §6) --------------
 
@@ -401,6 +427,11 @@ class DepartmentActivityRecordViewSet(ProjectNestedViewSetMixin, viewsets.ModelV
         project_pk = self.kwargs.get('project_pk')
         record_date = serializer.validated_data.get('date')
         department = serializer.validated_data.get('department')
+        if project_pk is not None and not active_member_has_unit_permission(
+            self.request.user, project_pk, department, mode='edit'
+        ):
+            from rest_framework.exceptions import PermissionDenied
+            raise PermissionDenied('You do not have permission to edit this unit.')
         parent = self._current_parent_report(record_date, department) if record_date and department else None
         self._assert_parent_mutable(parent)
         kwargs = {'project_id': project_pk} if project_pk is not None else {}
@@ -410,6 +441,13 @@ class DepartmentActivityRecordViewSet(ProjectNestedViewSetMixin, viewsets.ModelV
 
     def perform_update(self, serializer):
         instance = serializer.instance
+        target_department = serializer.validated_data.get('department', instance.department)
+        project_pk = self.kwargs.get('project_pk')
+        if project_pk is not None and not active_member_has_unit_permission(
+            self.request.user, project_pk, target_department, mode='edit'
+        ):
+            from rest_framework.exceptions import PermissionDenied
+            raise PermissionDenied('You do not have permission to edit this unit.')
         parent = instance.unit_report or self._current_parent_report(instance.date, instance.department)
         self._assert_parent_mutable(parent)
         if parent is not None and instance.unit_report_id is None:

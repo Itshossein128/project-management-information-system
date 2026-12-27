@@ -1,0 +1,10 @@
+{
+  "title": "مجوزها و کنترل دسترسی (RBAC)",
+  "pages": [
+    "index",
+    "catalog",
+    "roles-matrix",
+    "pages-permissions",
+    "api-operations"
+  ]
+}

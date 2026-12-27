@@ -88,7 +88,7 @@ export function clearAuth(): void {
   clearStoredAuth();
 }
 
-const PUBLIC_AUTH_PATHS = ["/login", "/register", "/forgot-password", "/reset-password"];
+const PUBLIC_AUTH_PATHS = ["/login", "/register", "/setup", "/forgot-password", "/reset-password"];
 
 /** Wipe session and send the user to login when refresh can no longer recover. */
 function handleUnauthorizedSession(): void {

@@ -6,6 +6,7 @@
 @import "../design/tokens/effects.css";
 @import "../design/tokens/typography.css";
 @import "../design/tokens/date-picker.css";
+@import "../design/tokens/tour.css";
 
 /* Persian (fa) — Vazirmatn; Latin (en) — Inter */
 @import "@fontsource/vazirmatn/400.css";
@@ -809,24 +810,7 @@ button {
   }
 }
 
-/* driver.js popovers use `all: unset` plus a Helvetica stack, so they skip app fonts. */
-.driver-popover,
-.driver-popover-title,
-.driver-popover-description,
-.driver-popover-footer-btn,
-.driver-popover-progress-text,
-.driver-popover-close-btn {
-  font-family: var(--driver-popover-font-family, var(--font-sans));
-}
-
-.driver-popover {
-  max-width: min(22rem, calc(100vw - 1.5rem)) !important;
-}
-
-[dir="rtl"] .driver-popover-close-btn {
-  right: auto;
-  left: 0;
-}
+/* Product tour (driver.js) theme rules live in ../design/tokens/tour.css */
 
 @keyframes toast-undo-countdown {
   from {

@@ -28,8 +28,8 @@ x-api-environment: &api-environment
   SEED_DEMO_DATA: "false"
   SKIP_MIGRATIONS: "true"
   FRONTEND_URL: ${FRONTEND_URL:?Set FRONTEND_URL to the public application URL}
-  ALLOWED_HOSTS: ${ALLOWED_HOSTS:?Set ALLOWED_HOSTS explicitly}
-  CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:?Set CORS_ALLOWED_ORIGINS explicitly}
+  ALLOWED_HOSTS: ${ALLOWED_HOSTS:?Set ALLOWED_HOSTS explicitly},velora-project-management.ir,www.velora-project-management.ir
+  CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:?Set CORS_ALLOWED_ORIGINS explicitly},https://velora-project-management.ir,https://www.velora-project-management.ir
   AWS_S3_ENDPOINT_URL: ${AWS_S3_PUBLIC_ENDPOINT_URL:?Set the browser-accessible S3 endpoint}
   AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:?Set AWS_ACCESS_KEY_ID}
   AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:?Set AWS_SECRET_ACCESS_KEY}

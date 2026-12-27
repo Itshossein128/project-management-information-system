@@ -189,8 +189,15 @@ def assert_editable(report, user, *, unit=None):
 
 def _check_mutation_permission(report, user, codename, enabled):
     if enabled:
-        from permissions.project import member_has_codename
-        if not member_has_codename(user, report.project_id, codename):
+        from permissions.project import active_member_has_unit_permission, member_has_codename
+
+        if codename == 'edit_reports':
+            allowed = active_member_has_unit_permission(user, report.project_id, report.unit, mode='edit')
+        elif codename == 'view_reports':
+            allowed = active_member_has_unit_permission(user, report.project_id, report.unit, mode='view')
+        else:
+            allowed = member_has_codename(user, report.project_id, codename)
+        if not allowed:
             raise PermissionDenied('Current project permission is required')
 
 

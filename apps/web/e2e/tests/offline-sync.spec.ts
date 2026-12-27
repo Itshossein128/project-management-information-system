@@ -26,7 +26,9 @@ test.describe("Offline sync — Sprint 5", () => {
     context,
   }) => {
     await page.goto("/projects");
-    await expect(page.locator("body")).toBeVisible();
+    await expect(page.getByRole("heading", { name: /پروژه|Projects/i }).first()).toBeVisible({
+      timeout: 15_000,
+    });
     await expect(page.getByTestId("offline-indicator")).toHaveCount(0, {
       timeout: 15_000,
     });

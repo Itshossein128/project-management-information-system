@@ -1,12 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { isMarkdownPreferred, rewritePath } from 'fumadocs-core/negotiation';
+import { isMarkdownPreferred } from 'fumadocs-core/negotiation';
 import { DOCS_SESSION_COOKIE, verifySessionToken } from '@/lib/auth';
-import { docsRoute } from '@/lib/shared';
-
-const { rewrite: rewriteDocs } = rewritePath(
-  `${docsRoute}{/*path}`,
-  `/llms.mdx${docsRoute}{/*path}.md`,
-);
 
 function isPublicPath(pathname: string): boolean {
   return (
@@ -51,15 +45,11 @@ export default function proxy(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  // files like `/docs/page.md` are served by the rewrites of the Next.js config
-  const result =
-    isMarkdownPreferred(request) && !/\.(md|txt)$/.test(pathname) && rewriteDocs(pathname);
-
-  if (result) {
+  if (isMarkdownPreferred(request) && !isApiOrAssetPath(pathname)) {
     const rewriteUrl = request.nextUrl.clone();
-    rewriteUrl.pathname = result;
+    const normalized = pathname.replace(/\/+$/, '');
+    rewriteUrl.pathname = normalized ? `/llms.mdx${normalized}.md` : '/llms.mdx/index.md';
     return NextResponse.rewrite(rewriteUrl, {
-      // this URL has two representations, selected by `Accept`
       headers: { Vary: 'Accept' },
     });
   }

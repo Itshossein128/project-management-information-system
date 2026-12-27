@@ -59,7 +59,14 @@ export function Select({
   const dir = i18n.dir();
 
   // Extract events and aria props that are safe for buttons
-  const { "aria-label": ariaLabel, "aria-labelledby": ariaLabelledby, style, onBlur, onFocus } = props;
+  const {
+    "aria-label": ariaLabel,
+    "aria-labelledby": ariaLabelledby,
+    "data-testid": dataTestId,
+    style,
+    onBlur,
+    onFocus,
+  } = props as SelectProps & { "data-testid"?: string };
 
   return (
     <Field name={name} label={label} helpText={helpText} error={error} htmlFor={selectId} className={fieldClassName}>
@@ -80,6 +87,7 @@ export function Select({
         >
           <SelectTrigger
             id={selectId}
+            data-testid={dataTestId}
             className={cn("w-full", className)}
             aria-invalid={error != null || undefined}
             aria-describedby={describedBy || undefined}

@@ -170,6 +170,7 @@ class ProjectDetailSerializer(serializers.ModelSerializer):
     status_undo_remediation = serializers.SerializerMethodField()
     can_edit_progress_weights = serializers.SerializerMethodField()
     has_kickoff_charter = serializers.SerializerMethodField()
+    has_independent_approver = serializers.SerializerMethodField()
 
     def get_can_edit_progress_weights(self, obj):
         from projects.progress_weights import can_edit_progress_weights
@@ -179,6 +180,17 @@ class ProjectDetailSerializer(serializers.ModelSerializer):
     def get_has_kickoff_charter(self, obj):
         from projects.models import ProjectKickoffCharter
         return ProjectKickoffCharter.objects.filter(project_id=obj.pk).exists()
+
+    def get_has_independent_approver(self, obj):
+        if obj.status not in (ProjectStatus.DRAFT, ProjectStatus.PENDING_APPROVAL):
+            return None
+        request = self.context.get('request')
+        if obj.status == ProjectStatus.PENDING_APPROVAL:
+            exclude_user = obj.approval_submitted_by_id or (request.user if request else None)
+        else:
+            exclude_user = request.user if request else None
+        from projects.lifecycle_service import has_independent_approver
+        return has_independent_approver(obj, exclude_user=exclude_user)
 
     def _undo_has(self, obj, permission):
         from permissions.project import member_has_codename
@@ -247,6 +259,7 @@ class ProjectDetailSerializer(serializers.ModelSerializer):
             'progress_cost_weight_override',
             'can_edit_progress_weights',
             'has_kickoff_charter',
+            'has_independent_approver',
             'created_at',
             'updated_at',
         ]
@@ -256,6 +269,7 @@ class ProjectDetailSerializer(serializers.ModelSerializer):
             'name',
             'slug',
             'approval_submitted_by',
+            'has_independent_approver',
             'budget_approved_at',
             'budget_approved_by',
             'created_at',
