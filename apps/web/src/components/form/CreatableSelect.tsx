@@ -80,6 +80,12 @@ export function CreatableSelect({
   const [customOptions, setCustomOptions] = React.useState<SelectOption[]>([]);
   const [query, setQuery] = React.useState("");
   const [creating, setCreating] = React.useState(false);
+  const [creationError, setCreationError] = React.useState(false);
+  const mountedRef = React.useRef(false);
+  React.useEffect(() => {
+    mountedRef.current = true;
+    return () => { mountedRef.current = false; };
+  }, []);
   const searchRef = React.useRef<HTMLInputElement>(null);
 
   const allOptions = React.useMemo(() => {
@@ -132,11 +138,13 @@ export function CreatableSelect({
 
   const commitCustom = async () => {
     const next = query.trim();
-    if (!next || exactMatch || creating) return;
+    if (!allowCustom || !next || exactMatch || creating) return;
+    setCreationError(false);
     if (onCreateOption) {
       setCreating(true);
       try {
         const result = await onCreateOption(next);
+        if (!mountedRef.current) return;
         if (result) {
           const opt: SelectOption =
             typeof result === "string"
@@ -148,11 +156,15 @@ export function CreatableSelect({
           selectOption(opt.value);
           return;
         }
+        setCreationError(true);
       } catch {
-        // Fallback to local custom option when remote creation fails
+        if (mountedRef.current) setCreationError(true);
       } finally {
-        setCreating(false);
+        if (mountedRef.current) setCreating(false);
       }
+      // A server-backed option is not a free-text value. Keep the query and
+      // previous selection on failure; never invent an identifier.
+      return;
     }
     setCustomOptions((prev) =>
       prev.some((opt) => opt.value === next)
@@ -190,10 +202,11 @@ export function CreatableSelect({
           <Popover
             open={open}
             onOpenChange={(next) => {
-              if (disabled) return;
+              if (disabled || creating) return;
               setOpen(next);
               if (!next) {
                 setQuery("");
+                setCreationError(false);
                 onBlur?.();
               }
             }}
@@ -242,17 +255,21 @@ export function CreatableSelect({
                 id={searchInputId}
                 name={`${name}Search`}
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setCreationError(false);
+                }}
                 placeholder={
                   searchPlaceholder ??
                   addPlaceholder ??
                   t("form.creatableSelect.searchPlaceholder")
                 }
-                disabled={disabled}
+                disabled={disabled || creating}
                 autoComplete="off"
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
                     e.preventDefault();
+                    if (creating) return;
                     if (canAddCustom) {
                       void commitCustom();
                       return;
@@ -294,7 +311,7 @@ export function CreatableSelect({
                       <button
                         type="button"
                         id={`option-${name}-${opt.value}`}
-                        disabled={disabled || opt.disabled}
+                        disabled={disabled || creating || opt.disabled}
                         className={cn(
                           "hover:bg-accent hover:text-accent-foreground flex min-h-10 w-full items-center gap-2 rounded-sm px-2.5 py-2 text-sm outline-none disabled:pointer-events-none disabled:opacity-50 sm:min-h-8 sm:px-2 sm:py-1.5",
                           selected && "bg-accent/60",
@@ -317,6 +334,11 @@ export function CreatableSelect({
             </ul>
 
             <div className="border-t p-2">
+              {creationError && (
+                <p role="alert" className="mb-2 text-sm text-destructive">
+                  {t("form.creatableSelect.creationFailed")}
+                </p>
+              )}
               <Button
                 id={`button-${name}AddCustom`}
                 type="button"
