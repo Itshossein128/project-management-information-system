@@ -40,7 +40,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
-        runtimeCaching: [
+        runtimeCaching: process.env.VITE_VELORA_ENV === "develop" ? [] : [
           {
             urlPattern: /^https:\/\/.*\/api\/v1\/projects\/.*\/wbs\//,
             handler: "StaleWhileRevalidate",

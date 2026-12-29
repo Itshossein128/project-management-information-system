@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ShieldAlert } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useParams } from "react-router";
 import { useAuth } from "@/app/contexts/auth-context";
@@ -227,6 +228,8 @@ function RiskRegisterContent() {
   return (
     <div className="space-y-6">
       <PageHeader
+        accent="safety"
+        icon={<ShieldAlert />}
         title={t("pages.riskRegister.title")}
         subtitle={t("pages.riskRegister.subtitle")}
       />

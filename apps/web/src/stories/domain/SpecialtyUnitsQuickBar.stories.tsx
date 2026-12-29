@@ -76,9 +76,9 @@ export const Mobile375AutoScroll: Story = {
 export const UnitIcons: Story = {
   render: () => (
     <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      {Object.entries(DEPT_VISUAL_META).map(([slug, { Icon }]) => (
+      {Object.entries(DEPT_VISUAL_META).map(([slug, { Icon, accentClass }]) => (
         <li key={slug} className="velora-surface flex items-center gap-3 p-4">
-          <span className="workspace-symbol">
+          <span className={`workspace-symbol ${accentClass}`}>
             <Icon className="size-5" aria-hidden="true" />
           </span>
           <bdi className="font-mono text-sm">{slug}</bdi>

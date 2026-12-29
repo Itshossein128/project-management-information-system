@@ -1,3 +1,4 @@
+import { isDevelop } from "@/app/lib/environment";
 import { cn } from "@/app/lib/utils";
 import { useTranslation } from "react-i18next";
 
@@ -55,6 +56,7 @@ export function BrandMark({
             className="block truncate text-lg font-bold tracking-tight text-foreground"
           >
             {t("common.brandName", { defaultValue: "Velora" })}
+            {isDevelop && <bdi className="ms-1.5 rounded-sm bg-warning-100 px-1 text-xs text-warning-900">DEV</bdi>}
           </span>
           {subtitle ? (
             <span className="block truncate text-xs font-normal text-muted-foreground">

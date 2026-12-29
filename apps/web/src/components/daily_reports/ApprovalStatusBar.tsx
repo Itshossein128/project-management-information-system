@@ -92,7 +92,7 @@ export function ApprovalStatusBar({
 
   return (
     <div className="overflow-hidden velora-surface" data-testid="approval-status-bar">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 px-3.5 py-3 sm:px-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 bg-muted/25 px-3.5 py-3 sm:px-5">
         <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-3">
           <ol className="grid w-full grid-cols-2 gap-2 text-xs font-medium sm:flex sm:w-auto sm:flex-wrap">
             {workflowSteps.map((step, index) => (
@@ -111,18 +111,22 @@ export function ApprovalStatusBar({
                 ) : (
                   <>
                     {index < currentStep && status !== "rejected" ? (
-                      <CheckCircle2 className="size-3.5 shrink-0 text-success-700 dark:text-success-400" aria-hidden="true" />
+                      <CheckCircle2 className="size-4 shrink-0 text-success-600 dark:text-success-400" aria-hidden="true" />
                     ) : (
-                      <span className="w-3.5 text-center tabular-nums">{index + 1}</span>
+                      <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-full border border-border bg-card text-[11px] font-semibold tabular-nums text-muted-foreground">
+                        {index + 1}
+                      </span>
                     )}
-                    {getStatusLabel(step)}
+                    <span className={index < currentStep && status !== "rejected" ? "text-foreground/80" : undefined}>
+                      {getStatusLabel(step)}
+                    </span>
                   </>
                 )}
               </li>
             ))}
           </ol>
           {locked ? (
-            <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
+            <span className="inline-flex items-center gap-1 rounded-full border border-border/80 bg-card px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
               <Lock className="size-3" />
               {t("dailyReports.lockedTag")}
             </span>

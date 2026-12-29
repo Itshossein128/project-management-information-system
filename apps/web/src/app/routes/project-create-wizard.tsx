@@ -292,9 +292,9 @@ export default function ProjectCreateWizardPage() {
         />
       </div>
 
-      <nav aria-label={t("projectWizard.title")} data-tour="project-wizard-stepper" className="mb-5">
+      <nav aria-label={t("projectWizard.title")} data-tour="project-wizard-stepper" className="mb-6">
         <span className="sr-only">{t("projectWizard.stepProgress", { step, total: steps.length })}</span>
-        <ol className="grid grid-cols-3 gap-1 sm:gap-2">
+        <ol className="velora-surface grid grid-cols-3 divide-x rtl:divide-x-reverse divide-border/75 overflow-hidden">
           {steps.map((label, index) => {
             const active = step === index + 1;
             const complete = step > index + 1;
@@ -302,17 +302,28 @@ export default function ProjectCreateWizardPage() {
               <li
                 key={label}
                 aria-current={active ? "step" : undefined}
-                className={`flex min-w-0 items-center gap-1.5 border-b-2 py-3 text-xs sm:gap-2 sm:text-sm ${
-                  active ? "border-safety-500 font-semibold" : complete ? "border-success-600" : "border-border text-muted-foreground"
+                className={`relative flex min-w-0 items-center gap-2.5 px-3 py-3.5 text-xs transition-colors sm:px-4 sm:text-sm ${
+                  active
+                    ? "bg-muted/35 font-semibold text-foreground after:absolute after:inset-x-0 after:bottom-0 after:h-[2.5px] after:bg-safety-500"
+                    : complete
+                      ? "bg-card font-medium text-foreground after:absolute after:inset-x-0 after:bottom-0 after:h-[2.5px] after:bg-success-600/70"
+                      : "bg-card text-muted-foreground"
                 }`}
               >
                 <span className="sr-only">{t("projectWizard.stepNumber", { number: index + 1 })}</span>
-                {complete ? (
-                  <Check className="size-4 shrink-0 text-success-700 dark:text-success-400" aria-hidden />
-                ) : (
-                  <span aria-hidden className="font-mono text-xs tabular-nums">{String(index + 1).padStart(2, "0")}</span>
-                )}
-                {label}
+                <span
+                  aria-hidden="true"
+                  className={`grid size-7 shrink-0 place-items-center rounded-lg text-xs font-semibold tabular-nums ${
+                    active
+                      ? "bg-primary text-primary-foreground shadow-2xs"
+                      : complete
+                        ? "border border-success-200/80 bg-success-50 text-success-700 dark:border-success-800/60 dark:bg-success-950/60 dark:text-success-300"
+                        : "border border-border/80 bg-muted/70 text-muted-foreground"
+                  }`}
+                >
+                  {complete ? <Check className="size-3.5" /> : index + 1}
+                </span>
+                <span className="min-w-0 leading-snug [overflow-wrap:anywhere]">{label}</span>
               </li>
             );
           })}

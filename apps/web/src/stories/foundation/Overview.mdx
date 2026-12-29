@@ -12,10 +12,11 @@ This Storybook is the live **Source of Truth** for Velora's visual language, des
 ## Core Design Principles
 
 - **Product Category:** Construction / project-control enterprise dashboard
-- **Design Dials:** Variance `4/10` (Balanced) · Motion `3/10` (Subtle) · Density `8/10` (Dense)
-- **Soft UI Evolution:** Subtle depth, clear contrast (WCAG AA), compact tables and KPI grids
+- **Design Philosophy:** *Engineering Precision meets Site Authority* — structural drawings, Swiss architectural title blocks, and construction-site safety telemetry.
+- **Design Dials:** Variance `4/10` (Balanced Architectural) · Motion `3/10` (Tactile & Restraint) · Density `8/10` (Dense Control Room)
+- **Signature Motifs:** `.velora-structural-rule` (`3px` steel + safety-orange datum cap), `.velora-drafting-grid` (coordinate dot sheets), `StatStrip` (engineering title blocks), `PlannedActualBar` (EVM dual-track baseline needle), and axonometric `ConstructionSite` / `LoadingMark` slabs.
 - **Bilingual & Bidirectional:** Persian (`fa`, RTL, `Vazirmatn`) by default with full English (`en`, LTR, `Inter`) support — switchable from the Storybook toolbar above.
-- **Light & Dark Modes:** Semantic OKLCH tokens automatically adapt between Light and `.dark` themes — switchable from the Storybook toolbar above.
+- **Light, Dark & High-Contrast Modes:** Semantic OKLCH tokens (`color-mix(in oklab, ...)` neutral-safe) with `@media (forced-colors: active)` fallbacks.
 
 ---
 
@@ -24,11 +25,13 @@ This Storybook is the live **Source of Truth** for Velora's visual language, des
 | Layer | Purpose | Source File |
 |-------|---------|-------------|
 | **Primitives** | Raw OKLCH color scales (`brand`, `accent`, `neutral`, `success`, `warning`, `danger`, `info`) | `apps/web/src/design/tokens/palette.css` |
-| **Elevation & Motion** | Shadows, easing curves, durations, scrollbar tokens | `apps/web/src/design/tokens/effects.css` |
-| **Typography Scale** | Font sizes, line heights, letter spacing | `apps/web/src/design/tokens/typography.css` |
+| **Elevation & Motion** | Shadows, structural motifs, easing curves, durations, z-index, scrollbar tokens | `apps/web/src/design/tokens/effects.css` |
+| **Typography Scale** | Font sizes (`display`, `kpi`, `page-title`, `code`, `overline`), line heights, tracking | `apps/web/src/design/tokens/typography.css` |
 | **Date Picker Theme** | `react-multi-date-picker` semantic overrides (`.rmdp-velora`) | `apps/web/src/design/tokens/date-picker.css` |
-| **Semantic & Tailwind** | `:root` & `.dark` semantic mappings, `@theme inline` Tailwind utilities, layout patterns | `apps/web/src/app/app.css` |
-| **TS Token Helpers** | Programmatic `palette`, `semantic`, `chartColor()`, `chartPalette()` | `apps/web/src/design/tokens/` |
+| **Tour & Construction** | Guided product tour (`.velora-tour-popover`) & axonometric crane (`construction.css`) | `apps/web/src/design/tokens/tour.css`, `construction.css` |
+| **Semantic & Tailwind** | `:root` & `.dark` semantic mappings, `@theme inline`, architectural motifs, forced-colors | `apps/web/src/app/app.css` |
+| **TS Token Helpers** | Programmatic `palette`, `semantic`, `spacing`, `radius`, `elevation`, `motion`, `typography`, `chartColor()` | `apps/web/src/design/tokens/` |
+| **UI Primitives Barrel** | Complete component catalog (`Card`, `Button`, `Badge`, `CodeBadge`, `Progress`, `PlannedActualBar`, `StatStrip`, `StatusBeacon`, `Avatar`, `WorkflowStepper`, `AlertDialog`, `DropdownMenu`, `RadioCard`, `Separator`, `Skeleton*`) | `apps/web/src/components/ui/index.ts` |
 
 ---
 

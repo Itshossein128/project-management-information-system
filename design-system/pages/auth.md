@@ -9,7 +9,7 @@
 ## 1. Layout & Shell (`.auth-shell`)
 
 - **Viewport:** `min-h-svh`, centered flex column with `px-4 pb-8 sm:px-8`.
-- **Backdrop:** `bg-background` with a static `ConstructionSite` elevation beside the form at `lg` and above. On smaller screens the form takes the full available width up to 440px.
+- **Backdrop:** `.app-canvas` subtle daylight wash with a framed drafting-sheet panel holding the static `ConstructionSite` axonometric elevation beside the form at `lg` and above. On smaller screens the form takes the full available width up to 440px.
 - **Top Header Bar:** `max-w-6xl`, horizontal space-between:
   - **Brand Mark (`BrandMark`):** Canonical Velora steel-slate badge (`bg-brand-700` / dark `bg-brand-600`) with `3px` bottom `bg-safety-500` signal strip, paired with `Velora` wordmark and workspace subtitle (`nav.workspaceSubtitle`) — matching the Sidebar lockup on `/projects`.
   - **Preferences Bar:** `AppPreferencesBar` (Theme toggle + `فا / EN` language switcher).
@@ -20,7 +20,7 @@
 
 | Part | Token / Class | Details |
 |------|---------------|---------|
-| Container | `.auth-card` | `max-w-[27.5rem]` (440px), `rounded-xl`, `border-border`, `bg-card`, `var(--shadow-card)` |
+| Container | `.auth-card` | `max-w-[27.5rem]` (440px), `rounded-xl`, `border-border/90`, `bg-card`, `var(--shadow-lg)`, topped with a crisp `3px` two-tone steel + safety-orange structural rule matching `BrandMark` |
 | Header | `CardHeader` | `space-y-1.5`; `<h1 class="auth-title">` (`--text-auth-title: 1.5rem`, `700`) + `CardDescription` (`leading-relaxed`) |
 | Form Body | `CardContent` | `flex flex-col gap-4`; each field group uses `grid gap-1.5` (label-to-input tighter than group-to-group per Gestalt Proximity) |
 | Multi-column Row | Register Name Row | `grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3` (keeps consistent `16px` vertical rhythm on mobile) |

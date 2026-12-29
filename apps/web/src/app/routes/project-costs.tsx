@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
+import { Banknote, Coins, Gauge, ReceiptText, Scale, Wallet } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useParams } from "react-router";
 import { ProjectProvider, usePermission, useProject } from "@/app/contexts/project-context";
@@ -180,32 +181,49 @@ function CostsContent() {
   return (
     <div className="space-y-6">
       <PageHeader
+        accent="success"
+        icon={<Wallet />}
         title={t("pages.costs.title")}
         subtitle={project.project_name}
         actions={<ProductTourButton onClick={startTour} />}
       />
 
       <div
-        className="grid gap-4 md:grid-cols-2 xl:grid-cols-5"
+        className="grid gap-3.5 md:grid-cols-2 xl:grid-cols-5"
         data-testid="costs-kpi-grid"
         data-tour="costs-kpi-grid"
       >
         <KPICard
+          tone="brand"
+          icon={<Banknote />}
           title="بودجه کل (BAC)"
           value={summary ? formatFaAmount(summary.total_budget) : "—"}
         />
         <KPICard
+          tone="safety"
+          icon={<ReceiptText />}
           title="هزینه واقعی"
           value={summary ? formatFaAmount(summary.total_actual) : "—"}
         />
         <KPICard
+          tone="info"
+          icon={<Coins />}
           title="تعهدات"
           value={summary ? formatFaAmount(summary.total_committed) : "—"}
           subtitle="قراردادهای فعال"
         />
         <KPICard
+          tone={
+            consumption != null && consumption > 100
+              ? "danger"
+              : consumption != null && consumption > 85
+                ? "warning"
+                : "success"
+          }
+          icon={<Gauge />}
           title="درصد مصرف بودجه"
           value={consumption != null ? `${consumption.toFixed(1)}٪` : "—"}
+          progress={consumption != null ? { actual: consumption } : undefined}
           trend={
             consumption != null && consumption > 100
               ? { label: "بیش از بودجه", positive: false }
@@ -215,6 +233,12 @@ function CostsContent() {
           }
         />
         <KPICard
+          tone={
+            summary && summary.total_budget - summary.total_actual < 0
+              ? "danger"
+              : "success"
+          }
+          icon={<Scale />}
           title="واریانس"
           value={
             summary
@@ -226,7 +250,7 @@ function CostsContent() {
       </div>
 
       <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)} className="w-full" dir={i18n.dir()}>
-        <TabsList className="mb-4" data-testid="costs-tabs" data-tour="costs-tabs">
+        <TabsList variant="line" className="mb-4 w-full" data-testid="costs-tabs" data-tour="costs-tabs">
           {TABS.map((t) => (
             <TabsTrigger key={t.id} value={t.id} data-testid={`costs-tab-${t.id}`}>
               {t.label}

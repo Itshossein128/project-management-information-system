@@ -1815,7 +1815,7 @@ export function SectionActivities({
                       {isEditingInactiveLocation ? (
                         <div
                           role="status"
-                          className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-900 dark:text-amber-200"
+                          className="rounded-lg border border-warning-500/40 bg-warning-500/10 px-3 py-2 text-xs text-warning-900 dark:text-warning-200"
                         >
                           {t(
                             "executionLocations.picker.inactiveSelected",

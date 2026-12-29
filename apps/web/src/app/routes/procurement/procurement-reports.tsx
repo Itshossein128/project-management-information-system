@@ -433,7 +433,7 @@ function ReportsDashboardContent() {
                         <td className="px-3 py-2">{row.supplier_name}</td>
                         <td className="px-3 py-2">{row.expected_delivery_date}</td>
                         <td className="px-3 py-2">{row.actual_delivery_date || "تحویل‌نشده"}</td>
-                        <td className="px-3 py-2 font-semibold text-red-600">{row.delay_days}</td>
+                        <td className="px-3 py-2 font-semibold text-danger-600 dark:text-danger-400">{row.delay_days}</td>
                         <td className="px-3 py-2">{row.delay_reason || "—"}</td>
                       </tr>
                     ))}
@@ -496,13 +496,13 @@ function ReportsDashboardContent() {
                     <p className="text-xs text-muted-foreground">متعهدشده (Commitment)</p>
                     <p className="text-lg font-bold">{Number(obligations?.total_committed_amount ?? 0).toLocaleString()}</p>
                   </div>
-                  <div className="rounded-lg border border-border bg-card p-4">
+                  <div className="velora-kpi-card p-4">
                     <p className="text-xs text-muted-foreground">پرداخت‌شده</p>
-                    <p className="text-lg font-bold text-emerald-600">{Number(obligations?.total_paid_amount ?? 0).toLocaleString()}</p>
+                    <p className="text-lg font-bold tabular-nums text-success-600 dark:text-success-400">{Number(obligations?.total_paid_amount ?? 0).toLocaleString()}</p>
                   </div>
-                  <div className="rounded-lg border border-border bg-card p-4">
+                  <div className="velora-kpi-card p-4">
                     <p className="text-xs text-muted-foreground">مانده تعهد پرداخت</p>
-                    <p className="text-lg font-bold text-amber-600">{Number(obligations?.total_remaining_balance ?? 0).toLocaleString()}</p>
+                    <p className="text-lg font-bold tabular-nums text-warning-600 dark:text-warning-400">{Number(obligations?.total_remaining_balance ?? 0).toLocaleString()}</p>
                   </div>
                 </div>
                 {(obligations?.items?.length ?? 0) > 0 && (
@@ -603,7 +603,7 @@ function ReportsDashboardContent() {
                         <td className="px-3 py-2">{r.activity_code} — {r.activity_name}</td>
                         <td className="px-3 py-2">{r.activity_needed_date}</td>
                         <td className="px-3 py-2">{r.expected_or_actual_delivery || "—"}</td>
-                        <td className={`px-3 py-2 font-semibold ${r.schedule_slip_days > 0 ? "text-red-600" : "text-emerald-600"}`}>
+                        <td className={`px-3 py-2 font-semibold tabular-nums ${r.schedule_slip_days > 0 ? "text-danger-600 dark:text-danger-400" : "text-success-600 dark:text-success-400"}`}>
                           {r.schedule_slip_days}
                         </td>
                         <td className="px-3 py-2">

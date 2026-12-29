@@ -59,6 +59,7 @@ export function Modal({
       <DialogContent
         id={`modal-${idBase}Body`}
         showCloseButton={false}
+        accentTone="brand"
         className={cn(
           "flex max-h-[92dvh] w-[calc(100vw-1.25rem)] max-w-3xl flex-col gap-0 rounded-xl p-0 sm:max-h-[90dvh] sm:w-[calc(100vw-2rem)] sm:max-w-3xl",
           className
@@ -73,7 +74,7 @@ export function Modal({
       >
         <DialogHeader
           id={`modal-${idBase}Header`}
-          className="flex shrink-0 flex-row items-center justify-between gap-3 border-b border-border px-4 py-3"
+          className="flex shrink-0 flex-row items-center justify-between gap-3 border-b border-border/80 bg-muted/25 px-4 py-3.5 pt-4"
         >
           <DialogTitle
             id={`text-${idBase}ModalTitle`}

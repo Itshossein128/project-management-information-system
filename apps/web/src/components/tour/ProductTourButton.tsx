@@ -1,4 +1,4 @@
-import { CircleHelp } from "lucide-react";
+import { Compass } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/app/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -29,13 +29,13 @@ export function ProductTourButton({
           size={size}
           onClick={onClick}
           className={cn(
-            "gap-1.5 px-2.5 text-xs font-medium",
+            "gap-1.5 px-2.5 text-xs font-medium hover:border-safety-400/60 hover:bg-safety-50/55 hover:text-foreground dark:hover:border-safety-500/50 dark:hover:bg-safety-950/35",
             className,
           )}
           data-testid="product-tour-button"
           aria-label={tourTitle}
         >
-          <CircleHelp className="size-4" aria-hidden="true" />
+          <Compass className="size-3.5 text-safety-600 dark:text-safety-400" aria-hidden="true" />
           <span>{t("tour.buttonLabel", { defaultValue: "راهنما" })}</span>
         </Button>
       </TooltipTrigger>

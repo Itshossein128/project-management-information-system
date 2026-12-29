@@ -13,6 +13,7 @@ import {
 } from "@/config/delivery-plan-pages";
 import { ICONS } from "@/components/icons";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { StatusBeacon } from "@/components/ui/status-beacon";
 import { useProjectNavigation } from "./hooks/useNavigation";
 
 const toPath = (path: string) => `/${path}`.replace(/\/+/g, "/");
@@ -39,11 +40,16 @@ export function ProjectNavigation() {
   if (!projectId) return null;
 
   return (
-    <nav id="nav-projectNavigation" aria-label={t("nav.projectNavigation")} className="sticky top-0 z-10 border-b border-border bg-card px-3 py-1.5 sm:px-6 sm:py-2">
+    <nav id="nav-projectNavigation" aria-label={t("nav.projectNavigation")} className="sticky top-0 z-10 border-b border-border/85 bg-card/95 px-3 py-1.5 shadow-2xs backdrop-blur-sm sm:px-6 sm:py-2">
       <div className="mb-1 flex min-w-0 items-center gap-1.5 text-[11px] sm:gap-2 sm:text-xs">
+        <StatusBeacon
+          status={project?.status === "active" ? "live" : "active"}
+          size="sm"
+          pulse={project?.status === "active"}
+        />
         <span className="shrink-0 font-semibold text-muted-foreground">{t("nav.section.project")}</span>
-        <span aria-hidden="true" className="text-muted-foreground">/</span>
-        <span className="truncate font-medium" title={project?.project_name}>{project?.project_name ?? t("nav.projectWorkspace")}</span>
+        <span aria-hidden="true" className="text-muted-foreground/60">/</span>
+        <span className="truncate font-semibold text-foreground" title={project?.project_name}>{project?.project_name ?? t("nav.projectWorkspace")}</span>
       </div>
       <ul ref={navListRef} className="scrollbar-none flex items-center gap-1 overflow-x-auto pb-0.5">
         {items.map((item) => {
@@ -63,8 +69,9 @@ export function ProjectNavigation() {
                     aria-current={currentChild ? "location" : undefined}
                     data-delivery-status={allChildrenIncomplete ? "incomplete" : "complete"}
                     className={cn(
-                      "flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
-                      currentChild && "bg-secondary font-semibold text-secondary-foreground",
+                      "relative flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
+                      currentChild &&
+                        "bg-secondary font-semibold text-secondary-foreground ring-1 ring-inset ring-brand-200/80 after:absolute after:inset-x-2.5 after:bottom-0 after:h-[2.5px] after:rounded-full after:bg-safety-500 dark:ring-brand-800/70",
                       allChildrenIncomplete && DELIVERY_INCOMPLETE_NAV_CLASS,
                     )}
                   >

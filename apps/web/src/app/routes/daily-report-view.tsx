@@ -252,7 +252,7 @@ export default function DailyReportViewPage() {
           <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
             <div className='flex min-w-0 flex-1 items-center gap-3'>
               <span
-                className='workspace-symbol'
+                className='workspace-symbol border-safety-500/25 bg-safety-500/10 text-safety-700 dark:border-safety-500/30 dark:bg-safety-500/15 dark:text-safety-300'
                 aria-hidden='true'
               >
                 <FileText className='size-5' />

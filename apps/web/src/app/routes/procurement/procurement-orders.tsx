@@ -182,7 +182,7 @@ function OrdersContent() {
                   <td className="px-3 py-2">
                     <div>{po.delivery_status_display}</div>
                     {po.delay_days > 0 && (
-                      <div className="text-xs font-semibold text-red-600">
+                      <div className="text-xs font-semibold text-danger-600 dark:text-danger-400">
                         {po.delay_days} روز تأخیر
                       </div>
                     )}

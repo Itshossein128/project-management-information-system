@@ -33,6 +33,7 @@ import {
   projectStatusI18nKey,
 } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { CodeBadge } from "@/components/ui/code-badge";
 import { Input } from "@/components/form/Input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select } from "@/components/form/Select";
@@ -184,9 +185,7 @@ export default function ProjectListPage() {
       key: "project_code",
       label: t("project.code"),
       render: (row: ProjectListItem) => (
-        <bdi className="inline-block whitespace-nowrap rounded-md bg-muted/75 px-2 py-0.5 font-mono text-xs text-muted-foreground">
-          {row.project_code}
-        </bdi>
+        <CodeBadge code={row.project_code} variant="brand" size="xs" />
       ),
     },
     {
@@ -328,6 +327,8 @@ export default function ProjectListPage() {
       <div data-tour="project-list-header">
         <PageHeader
           className="mb-5 items-center gap-3"
+          accent="brand"
+          icon={<FolderKanban />}
           title={t("project.title")}
           subtitle={t("project.subtitle")}
           actions={
@@ -354,30 +355,34 @@ export default function ProjectListPage() {
         aria-label={t("project.list.overview")}
         aria-busy={portfolioPending}
       >
-        <dl className="velora-surface grid grid-cols-1 divide-y md:grid-cols-3 md:divide-x md:divide-y-0">
+        <dl className="grid grid-cols-1 gap-3 md:grid-cols-3">
           {([
             {
               key: "project_count",
               label: "project.list.portfolioProjects",
               icon: FolderKanban,
-              badge: "text-brand-700 dark:text-brand-200",
+              topBar: "bg-brand-600/85 dark:bg-brand-400/75",
+              badge: "border-brand-200/70 bg-brand-50/90 text-brand-700 dark:border-brand-800/60 dark:bg-brand-950/60 dark:text-brand-200",
             },
             {
               key: "total_budget",
               label: "centralData.budget",
               icon: Wallet,
-              badge: "text-success-700 dark:text-success-300",
+              topBar: "bg-success-600/85 dark:bg-success-400/75",
+              badge: "border-success-200/70 bg-success-50/90 text-success-700 dark:border-success-800/60 dark:bg-success-950/60 dark:text-success-300",
             },
             {
               key: "total_actual",
               label: "glossary.actualCost",
               icon: ReceiptText,
-              badge: "text-safety-700 dark:text-safety-300",
+              topBar: "bg-safety-500/90 dark:bg-safety-400/85",
+              badge: "border-safety-200/70 bg-safety-50/90 text-safety-700 dark:border-safety-800/60 dark:bg-safety-950/60 dark:text-safety-300",
             },
-          ] as const).map(({ key, label, icon: Icon, badge }) => (
-            <div key={key} className="flex min-w-0 items-center justify-between gap-2 p-4 md:flex-col md:items-start md:gap-3 sm:p-5">
+          ] as const).map(({ key, label, icon: Icon, topBar, badge }) => (
+            <div key={key} className="velora-kpi-card flex min-w-0 items-center justify-between gap-3 md:flex-col md:items-start">
+              <span aria-hidden="true" className={`absolute inset-x-0 top-0 h-[2.5px] ${topBar}`} />
               <dt className="flex shrink-0 items-center gap-2.5 text-sm font-medium text-muted-foreground">
-                <span className={`shrink-0 ${badge}`}>
+                <span className={`grid size-9 shrink-0 place-items-center rounded-lg border ${badge}`}>
                   <Icon className="size-[18px]" aria-hidden="true" />
                 </span>
                 <span className="truncate">{t(label)}</span>
@@ -547,6 +552,7 @@ export default function ProjectListPage() {
           <QueryErrorState onRetry={() => void refetch()} />
         ) : !isLoading && count === 0 ? (
           <EmptyState
+            variant={filtersActive ? "default" : "blueprint"}
             icon={filtersActive ? <Search /> : <FolderKanban />}
             title={t(
               filtersActive ? "project.list.noMatches" : "project.empty",

@@ -1,9 +1,9 @@
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
-import { CheckCircle2, CircleAlert, TriangleAlert, X } from "lucide-react";
+import { CheckCircle2, CircleAlert, Info, TriangleAlert, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { cn } from "src/app/lib/utils";
 
-type ToastVariant = "success" | "error" | "warning";
+type ToastVariant = "success" | "error" | "warning" | "info";
 
 interface ToastAction {
   label: string;
@@ -27,14 +27,32 @@ interface ToastContextValue {
   success: (message: string, options?: ToastOptions) => void;
   error: (message: string, options?: ToastOptions) => void;
   warning: (message: string, options?: ToastOptions) => void;
+  info: (message: string, options?: ToastOptions) => void;
 }
 
 const ToastContext = createContext<ToastContextValue | null>(null);
 
 const toastStyle = {
-  success: { Icon: CheckCircle2, color: "text-success-700 dark:text-success-400" },
-  error: { Icon: CircleAlert, color: "text-danger-700 dark:text-danger-400" },
-  warning: { Icon: TriangleAlert, color: "text-warning-800 dark:text-warning-400" },
+  success: {
+    Icon: CheckCircle2,
+    border: "border-s-success-600 dark:border-s-success-500",
+    badge: "bg-success-500/12 text-success-700 dark:bg-success-500/20 dark:text-success-400",
+  },
+  error: {
+    Icon: CircleAlert,
+    border: "border-s-danger-600 dark:border-s-danger-500",
+    badge: "bg-danger-500/12 text-danger-700 dark:bg-danger-500/20 dark:text-danger-400",
+  },
+  warning: {
+    Icon: TriangleAlert,
+    border: "border-s-warning-500 dark:border-s-warning-400",
+    badge: "bg-warning-500/15 text-warning-800 dark:bg-warning-500/20 dark:text-warning-300",
+  },
+  info: {
+    Icon: Info,
+    border: "border-s-info-600 dark:border-s-info-400",
+    badge: "bg-info-500/12 text-info-700 dark:bg-info-500/20 dark:text-info-300",
+  },
 };
 
 const DEFAULT_DURATION_MS = 4000;
@@ -126,6 +144,8 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         push(message, "error", options),
       warning: (message: string, options?: ToastOptions) =>
         push(message, "warning", options),
+      info: (message: string, options?: ToastOptions) =>
+        push(message, "info", options),
     }),
     [push],
   );
@@ -139,16 +159,24 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         aria-relevant="additions text"
       >
         {toasts.map((item) => {
-          const { Icon, color } = toastStyle[item.variant];
+          const { Icon, border, badge } = toastStyle[item.variant];
           const isAlert = item.variant === "error" || Boolean(item.action);
           return (
             <div
               key={item.id}
-              className="pointer-events-auto flex items-center gap-2 rounded-lg border bg-popover py-2 ps-3 pe-1.5 text-sm text-popover-foreground shadow-lg"
+              className={cn(
+                "animate-scale-in pointer-events-auto flex items-center gap-2.5 rounded-xl border border-border/90 border-s-[3px] bg-popover/95 py-2.5 ps-3 pe-1.5 text-sm text-popover-foreground shadow-lg backdrop-blur-md",
+                border,
+              )}
               role="alert"
               aria-live={isAlert ? "assertive" : "polite"}
             >
-              <Icon aria-hidden="true" className={cn("size-[18px] shrink-0", color)} />
+              <span
+                aria-hidden="true"
+                className={cn("grid size-7 shrink-0 place-items-center rounded-md", badge)}
+              >
+                <Icon className="size-4" />
+              </span>
               <p className="min-w-0 flex-1 leading-relaxed [overflow-wrap:anywhere]">{item.message}</p>
               {item.action ? (
                 <UndoCountdownButton

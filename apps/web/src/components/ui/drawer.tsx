@@ -30,19 +30,20 @@ export function Drawer({
   return (
     <DialogPrimitive.Root open={isOpen} onOpenChange={(o) => !o && onClose()}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-overlay data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
+        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-overlay backdrop-blur-[2px] data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
         <DialogPrimitive.Content
           {...focus}
           {...(description ? {} : { "aria-describedby": undefined })}
           className={cn(
-            "fixed inset-y-0 end-0 z-50 flex h-dvh w-full max-w-md flex-col border-border bg-card shadow-xl",
+            "fixed inset-y-0 end-0 z-50 flex h-dvh w-full max-w-md flex-col overflow-hidden border-border/90 bg-card shadow-xl",
             "data-[state=closed]:animate-out data-[state=closed]:slide-out-to-end",
             "data-[state=open]:animate-in data-[state=open]:slide-in-from-end duration-200",
             "border-s outline-none",
             className,
           )}
         >
-          <div className="flex shrink-0 items-start justify-between gap-3 border-b border-border/80 bg-card px-5 py-4">
+          <span aria-hidden="true" className="velora-structural-rule shrink-0" />
+          <div className="flex shrink-0 items-start justify-between gap-3 border-b border-border/80 bg-muted/25 px-5 py-4">
             <div className="min-w-0 space-y-0.5">
               <DialogPrimitive.Title className="text-base font-semibold leading-snug text-foreground [overflow-wrap:anywhere]" asChild>
                 <h2 id="drawer-title">{title}</h2>
@@ -66,7 +67,7 @@ export function Drawer({
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4">{children}</div>
           {footer ? (
-            <div className="shrink-0 border-t border-border/80 bg-card px-5 py-3.5">{footer}</div>
+            <div className="shrink-0 border-t border-border/80 bg-muted/20 px-5 py-3.5">{footer}</div>
           ) : null}
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>

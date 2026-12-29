@@ -51,3 +51,24 @@ export const LineVariant: Story = {
     </Tabs>
   ),
 };
+
+export const PillsVariant: Story = {
+  render: () => (
+    <Tabs defaultValue="all" className="max-w-lg">
+      <TabsList variant="pills">
+        <TabsTrigger value="all">همه موارد</TabsTrigger>
+        <TabsTrigger value="critical">مسیر بحرانی</TabsTrigger>
+        <TabsTrigger value="delayed">دارای تأخیر</TabsTrigger>
+      </TabsList>
+      <TabsContent value="all" className="pt-3 text-sm text-muted-foreground">
+        نمایش کلیه بسته‌های کاری فعال در پروژه.
+      </TabsContent>
+      <TabsContent value="critical" className="pt-3 text-sm text-muted-foreground">
+        فقط فعالیت‌های با شناوری کل صفر روی مسیر بحرانی.
+      </TabsContent>
+      <TabsContent value="delayed" className="pt-3 text-sm text-muted-foreground">
+        فعالیت‌هایی که از خط مبنای برنامه‌ای عقب هستند.
+      </TabsContent>
+    </Tabs>
+  ),
+};

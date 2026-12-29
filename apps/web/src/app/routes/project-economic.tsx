@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { LineChart } from "lucide-react";
 import { useState } from "react";
 import { useParams } from "react-router";
 import { ProjectProvider, usePermission, useProject } from "@/app/contexts/project-context";
@@ -83,9 +84,14 @@ function EconomicContent() {
 
   return (
     <div className="space-y-6" data-testid="economic-page">
-      <PageHeader title={t("pages.economic.title")} subtitle={project.project_name} />
+      <PageHeader
+        accent="brand"
+        icon={<LineChart />}
+        title={t("pages.economic.title")}
+        subtitle={project.project_name}
+      />
 
-      <div className="flex flex-wrap items-end gap-3">
+      <div className="velora-surface flex flex-wrap items-end gap-3 p-4">
         <JalaliDatePicker
           name="economic_as_of"
           label="تاریخ مبنا (اختیاری)"
@@ -95,7 +101,7 @@ function EconomicContent() {
       </div>
 
       <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)} className="w-full" dir={i18n.dir()}>
-        <TabsList className="mb-4">
+        <TabsList variant="line" className="mb-4 w-full">
           {TABS.map((t) => (
             <TabsTrigger key={t.id} value={t.id}>
               {t.label}

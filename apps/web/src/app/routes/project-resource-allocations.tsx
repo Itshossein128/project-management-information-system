@@ -182,7 +182,7 @@ function Content() {
 
       {conflict && (
         <div
-          className="rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm space-y-2"
+          className="rounded-xl border border-warning-300/85 border-s-[3px] border-s-warning-500 bg-warning-50/85 p-3.5 text-sm text-warning-900 space-y-2 dark:border-warning-800/80 dark:border-s-warning-400 dark:bg-warning-950/40 dark:text-warning-100"
           role="alert"
         >
           <p className="font-medium">{t("hr.capacity.capacityConflict")}</p>

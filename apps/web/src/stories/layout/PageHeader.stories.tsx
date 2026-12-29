@@ -63,7 +63,7 @@ export const EditorialAccentHeader: Story = {
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex min-w-0 items-center gap-3">
               <div
-                className="workspace-symbol"
+                className={`workspace-symbol ${metaInfo.accentClass}`}
               >
                 <UnitIcon className="size-5" aria-hidden="true" />
               </div>

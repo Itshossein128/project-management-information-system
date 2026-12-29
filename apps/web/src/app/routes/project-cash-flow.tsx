@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { Wallet } from "lucide-react";
 import { useState } from "react";
 import { useParams } from "react-router";
 import { ProjectProvider, usePermission, useProject } from "@/app/contexts/project-context";
@@ -40,10 +41,15 @@ function CashFlowContent() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t("pages.cashFlow.title")} subtitle={project.project_name} />
+      <PageHeader
+        accent="info"
+        icon={<Wallet />}
+        title={t("pages.cashFlow.title")}
+        subtitle={project.project_name}
+      />
 
       <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)} className="w-full" dir={i18n.dir()}>
-        <TabsList className="mb-4">
+        <TabsList variant="line" className="mb-4 w-full">
           {TABS.map((tab) => (
             <TabsTrigger key={tab.id} value={tab.id}>
               {t(tab.labelKey)}

@@ -1,3 +1,4 @@
+import { AUTH_STORAGE_KEYS } from "@/app/lib/auth-types";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   createExecutionLocation,
@@ -25,7 +26,7 @@ export type { ExecutionLocationCatalogQueryResult };
 function getCurrentActorId(): string | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = window.localStorage.getItem("auth_user");
+    const raw = window.localStorage.getItem(AUTH_STORAGE_KEYS.user);
     const parsed = raw ? (JSON.parse(raw) as { id?: unknown } | null) : null;
     if (typeof parsed?.id === "string" || typeof parsed?.id === "number") {
       return String(parsed.id);

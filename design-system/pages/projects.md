@@ -9,7 +9,7 @@
 
 ## 1. Visual Alignment with Auth Pages
 
-- **Backdrop & Width:** Inherits the neutral background from `AppShell`'s `<main id="container-appShellMain">` and uses a full-bleed fluid container (`w-full min-w-0 px-4 py-5 sm:px-6 sm:py-6`) with no artificial `max-w-*` gutters, maximizing horizontal space for KPI cards and dense project tables.
+- **Backdrop & Width:** Inherits `.app-canvas` from `AppShell`'s `<main id="container-appShellMain">` and uses a full-bleed fluid container (`w-full min-w-0 px-4 py-5 sm:px-6 sm:py-6`) with no artificial `max-w-*` gutters, maximizing horizontal space for KPI cards and dense project tables.
 - **Brand Identity:** Sidebar and Mobile Header render the canonical `BrandMark` (`bg-brand-700` + `3px` bottom `bg-safety-500` bar) identical to the Auth page header.
 - **Heading Hierarchy:** App shell header uses `<span>` for the workspace or brand title so `PageHeader` owns the single semantic `<h1>` on the page.
 - **Primary CTAs:** `+ Create project` and `Search` buttons share the same solid primary fill (`buttonVariants({ variant: "default" })`) and `rounded-lg` geometry as Auth submit buttons.
@@ -18,8 +18,8 @@
 
 ## 2. Portfolio Summary Strip (`data-testid="portfolio-summary"`)
 
-- Use one `.velora-surface` with three columns from `md` up and stacked rows below it. Use 1px dividers between metrics.
-- Keep the numeric values in the foreground color. Use brand, success and safety for the project, budget and actual cost icons respectively.
+- Equal-width 3-column `.velora-kpi-card` grid (`grid-cols-1 gap-3 md:grid-cols-3`) so metrics remain balanced and RTL-safe across breakpoints.
+- Keep numeric values in foreground color with `size-9 rounded-lg border` soft-tinted semantic icon badges (`brand` for projects, `success` for budget, `safety` for actual cost).
 - Use bold tabular numerals, from `text-lg` on mobile to `xl:text-2xl`. Keep currency codes next to their amounts.
 - **Portfolio Quick Links:** Styled with `.velora-chip-link` elevated pills (`Portfolio dashboard`, `Portfolio liquidity`) with directional arrow hover motion (`rtl:-scale-x-100`).
 

@@ -52,8 +52,8 @@
 }
 
 .rmdp-velora .rmdp-day.rmdp-today span {
-  background-color: color-mix(in oklch, var(--primary) 14%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--primary) 45%, transparent);
+  background-color: color-mix(in oklab, var(--primary) 14%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--primary) 45%, transparent);
   color: var(--foreground);
 }
 
@@ -111,7 +111,7 @@
 }
 
 .rmdp-velora .rmdp-button:not(.rmdp-action-button):hover {
-  background-color: color-mix(in oklch, var(--primary) 85%, var(--foreground));
+  background-color: color-mix(in oklab, var(--primary) 85%, var(--foreground));
 }
 
 /* Toolbar plugin (Today / Deselect / Close) */

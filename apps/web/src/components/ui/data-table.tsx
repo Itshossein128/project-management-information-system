@@ -34,7 +34,7 @@ export function DataTable<T>({
   }
 
   if (data.length === 0) {
-    return <EmptyState title={resolvedEmptyMessage} className="velora-surface" />;
+    return <EmptyState title={resolvedEmptyMessage} className="velora-surface border-solid bg-card" />;
   }
 
   const cellContent = (col: Column<T>, row: T) =>

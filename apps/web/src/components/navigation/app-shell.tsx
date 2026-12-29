@@ -125,7 +125,7 @@ export function AppShell() {
 
         <main
           id="container-appShellMain"
-          className="relative isolate min-h-0 flex-1 scroll-pt-28 overflow-x-hidden overflow-y-auto overscroll-y-contain [scrollbar-gutter:stable]"
+          className="app-canvas min-h-0 flex-1 scroll-pt-28 overflow-x-hidden overflow-y-auto overscroll-y-contain [scrollbar-gutter:stable]"
         >
           <ProjectNavigation />
           <div

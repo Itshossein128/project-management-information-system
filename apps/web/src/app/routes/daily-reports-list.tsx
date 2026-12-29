@@ -73,22 +73,24 @@ function StatCard({
   value,
   tone,
   icon: Icon,
+  iconBg,
 }: {
   label: string;
   value: number | undefined;
   tone: string;
   icon: typeof FileText;
+  iconBg: string;
 }) {
   const { i18n } = useTranslation();
   return (
-    <div className='flex items-center justify-between gap-2.5 bg-card p-3 sm:gap-3 sm:p-4'>
+    <div className='velora-kpi-card flex items-center justify-between gap-2.5 p-3.5 sm:gap-3 sm:p-4'>
       <div className='min-w-0'>
         <p className='text-xs font-medium text-muted-foreground'>{label}</p>
         <div className={`mt-1 text-xl font-bold tabular-nums sm:text-2xl ${tone}`}>
           {value == null ? <Skeleton className="h-7 w-10" /> : value.toLocaleString(i18n.language)}
         </div>
       </div>
-      <span className={`shrink-0 ${tone}`} aria-hidden="true">
+      <span className={`grid size-9 shrink-0 place-items-center rounded-lg border sm:size-10 ${iconBg}`} aria-hidden="true">
         <Icon className='size-4 sm:size-5' />
       </span>
     </div>
@@ -347,12 +349,17 @@ export default function DailyReportsListPage() {
       className='w-full min-w-0 space-y-5 px-4 py-5 sm:px-6'
       data-testid="daily-reports-list"
     >
-      <header className='velora-surface overflow-hidden' data-tour='dr-list-header'>
-        <div className='space-y-3.5 p-3.5 sm:px-6 sm:py-4'>
+      <header className='velora-surface relative overflow-hidden' data-tour='dr-list-header'>
+        <span aria-hidden='true' className='velora-structural-rule block' />
+        <span
+          aria-hidden='true'
+          className='velora-drafting-grid pointer-events-none absolute inset-x-0 top-0 h-20 opacity-45 [mask-image:linear-gradient(to_bottom,black,transparent)]'
+        />
+        <div className='relative space-y-3.5 p-3.5 sm:px-6 sm:py-4'>
           <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
             <div className='flex min-w-0 flex-1 items-center gap-3'>
               <span
-                className='workspace-symbol'
+                className='workspace-symbol border-safety-500/25 bg-safety-500/10 text-safety-700 dark:border-safety-500/30 dark:bg-safety-500/15 dark:text-safety-300'
                 aria-hidden='true'
               >
                 <ClipboardCheck className='size-5' />
@@ -456,30 +463,34 @@ export default function DailyReportsListPage() {
         </div>
       ) : null}
 
-      <div className='metric-strip lg:grid-cols-4' aria-busy={listQuery.isLoading} data-tour='dr-list-stats'>
+      <div className='grid grid-cols-2 gap-3 lg:grid-cols-4' aria-busy={listQuery.isLoading} data-tour='dr-list-stats'>
         <StatCard
           label={t("dailyReports.summary.total")}
           value={listQuery.isLoading ? undefined : stats.total}
           tone='text-foreground'
           icon={FileText}
+          iconBg='border-brand-200/70 bg-brand-50/80 text-brand-700 dark:border-brand-800/60 dark:bg-brand-950/50 dark:text-brand-200'
         />
         <StatCard
           label={t("dailyReports.summary.approved")}
           value={listQuery.isLoading ? undefined : stats.approved}
           tone='text-success-700 dark:text-success-400'
           icon={CheckCircle2}
+          iconBg='border-success-200/70 bg-success-50/80 text-success-700 dark:border-success-800/60 dark:bg-success-950/50 dark:text-success-300'
         />
         <StatCard
           label={t("dailyReports.summary.pending")}
           value={listQuery.isLoading ? undefined : stats.pending}
           tone='text-warning-800 dark:text-warning-400'
           icon={Clock}
+          iconBg='border-warning-200/70 bg-warning-50/80 text-warning-800 dark:border-warning-800/60 dark:bg-warning-950/50 dark:text-warning-300'
         />
         <StatCard
           label={t("dailyReports.summary.draft")}
           value={listQuery.isLoading ? undefined : stats.draft}
           tone='text-muted-foreground'
           icon={FileEdit}
+          iconBg='border-border bg-muted/60 text-muted-foreground'
         />
       </div>
 

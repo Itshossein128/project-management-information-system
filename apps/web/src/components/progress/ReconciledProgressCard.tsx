@@ -423,7 +423,7 @@ export function ReconciledProgressCard({
                               {showCorrectionMeta ? (
                                 <div
                                   data-testid="reconciliation-correction-meta"
-                                  className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 rounded border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-xs"
+                                  className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-warning-500/35 bg-warning-500/10 px-2.5 py-1.5 text-xs text-warning-900 dark:text-warning-200"
                                 >
                                   <span className="font-semibold">{t("correctionBadge")}</span>
                                   <span>

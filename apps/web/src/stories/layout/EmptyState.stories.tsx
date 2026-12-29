@@ -27,6 +27,24 @@ export const Default: Story = {
   },
 };
 
+export const BlueprintSheet: Story = {
+  args: {
+    variant: "blueprint",
+    icon: <FolderKanban />,
+    title: "ساختار شکست کار (WBS) تعریف نشده است",
+    description:
+      "می‌توانید از الگوی آماده پروژه‌های عمرانی شروع کنید یا فایل MS Project را وارد نمایید.",
+    action: (
+      <>
+        <Button size="sm" variant="blueprint">
+          ورود از MS Project
+        </Button>
+        <Button size="sm">ایجاد ریشه WBS</Button>
+      </>
+    ),
+  },
+};
+
 export const AccessDeniedState: Story = {
   render: () => <AccessDenied />,
 };

@@ -576,7 +576,7 @@ export function DepartmentPage({ slug }: DepartmentPageProps) {
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex min-w-0 flex-1 items-center gap-3">
                     <span
-                      className="workspace-symbol"
+                      className={`workspace-symbol ${meta.accentClass}`}
                       aria-hidden="true"
                     >
                       <DeptIcon className="size-5" />

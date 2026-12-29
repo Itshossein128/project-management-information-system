@@ -1,3 +1,4 @@
+import { AUTH_STORAGE_KEYS } from "@/app/lib/auth-types";
 /**
  * Silent cache warming for offline use (Sprint 4, Section 1.6).
  *
@@ -45,7 +46,7 @@ interface JobTitleDTO {
 function getStoredActorIdForCache(): string | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = window.localStorage.getItem("auth_user");
+    const raw = window.localStorage.getItem(AUTH_STORAGE_KEYS.user);
     const parsed = raw ? (JSON.parse(raw) as { id?: unknown } | null) : null;
     if (typeof parsed?.id === "string" || typeof parsed?.id === "number") {
       return String(parsed.id);
