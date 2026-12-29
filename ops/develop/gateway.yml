@@ -1,0 +1,36 @@
+# Unique internal DNS aliases prevent the proxy from ever resolving production services.
+http:
+  routers:
+    login:
+      rule: PathPrefix(`/api/auth/login`)
+      middlewares: [login-limit]
+      priority: 100
+      service: preview-api
+    api:
+      rule: PathPrefix(`/api`) || PathPrefix(`/admin`) || PathPrefix(`/static`)
+      middlewares: [limit]
+      priority: 80
+      service: preview-api
+    storage:
+      rule: PathPrefix(`/ipcas-files/`)
+      priority: 75
+      service: preview-storage
+    web:
+      rule: PathPrefix(`/`)
+      priority: 1
+      service: preview-web
+  middlewares:
+    login-limit:
+      rateLimit: {average: 10, period: 1m, burst: 5}
+    limit:
+      rateLimit: {average: 80, burst: 100}
+  services:
+    preview-api:
+      loadBalancer:
+        servers: [{url: "http://velora-develop-backend:8000"}]
+    preview-web:
+      loadBalancer:
+        servers: [{url: "http://velora-develop-frontend:3000"}]
+    preview-storage:
+      loadBalancer:
+        servers: [{url: "http://velora-develop-storage:9000"}]

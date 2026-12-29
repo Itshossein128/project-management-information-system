@@ -1,0 +1,144 @@
+name: velora-develop
+x-service: &service
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: {max-size: "5m", max-file: "2"}
+  pids_limit: 96
+  cpu_shares: 128
+  oom_score_adj: 500
+
+services:
+  postgres:
+    <<: *service
+    image: postgres:16-alpine
+    mem_limit: 160m
+    command: ["postgres", "-c", "shared_buffers=24MB", "-c", "max_connections=30", "-c", "work_mem=2MB"]
+    environment:
+      POSTGRES_DB: velora_develop
+      POSTGRES_USER: velora_develop
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "velora_develop", "-d", "velora_develop"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+
+  redis:
+    <<: *service
+    image: redis:7-alpine
+    mem_limit: 48m
+    command: ["redis-server", "--maxmemory", "26mb", "--maxmemory-policy", "allkeys-lru", "--save", ""]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 8
+
+  minio:
+    networks: {default: {aliases: [velora-develop-storage]}}
+    <<: *service
+    image: quay.io/minio/minio:latest
+    mem_limit: 192m
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: velora_develop
+      MINIO_ROOT_PASSWORD: ${S3_PASSWORD:?}
+      MINIO_API_CORS_ALLOW_ORIGIN: https://toop-e-ghelgheli-2.ir
+      GOMEMLIMIT: 130MiB
+      GOMAXPROCS: "1"
+    volumes: [objects:/data]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  api:
+    networks: {default: {aliases: [velora-develop-backend]}}
+    <<: *service
+    image: velora-develop-api:${RELEASE:?}
+    volumes: ["./apps/api/core:/app/core:ro"]
+    mem_limit: 320m
+    cpus: 0.65
+    command: [gunicorn, config.wsgi:application, --bind, "0.0.0.0:8000", --workers, "1", --threads, "2", --timeout, "75"]
+    environment:
+      SECRET_KEY: ${APP_KEY:?}
+      INITIAL_SETUP_TOKEN: ${SETUP_TOKEN:?}
+      DATABASE_URL: postgres://velora_develop:${DB_PASSWORD:?}@postgres:5432/velora_develop
+      ALLOWED_HOSTS: toop-e-ghelgheli-2.ir,www.toop-e-ghelgheli-2.ir,127.0.0.1,localhost,api
+      FRONTEND_URL: https://toop-e-ghelgheli-2.ir
+      CORS_ALLOWED_ORIGINS: https://toop-e-ghelgheli-2.ir,https://www.toop-e-ghelgheli-2.ir
+      CSRF_TRUSTED_ORIGINS: https://toop-e-ghelgheli-2.ir,https://www.toop-e-ghelgheli-2.ir
+      DEBUG: "false"
+      SEED_DEMO_DATA: "false"
+      SKIP_MIGRATIONS: "true"
+      ALLOW_PUBLIC_REGISTRATION: "false"
+      AUDIT_LOG_ASYNC: "false"
+      CELERY_TASK_ALWAYS_EAGER: "true"
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
+      EMAIL_BACKEND: django.core.mail.backends.dummy.EmailBackend
+      AWS_S3_ENDPOINT_URL: https://toop-e-ghelgheli-2.ir
+      AWS_ACCESS_KEY_ID: velora_develop
+      AWS_SECRET_ACCESS_KEY: ${S3_PASSWORD:?}
+      AWS_STORAGE_BUCKET_NAME: ipcas-files
+      AWS_S3_USE_SSL: "true"
+      IMPORT_CONTAINMENT_REQUIRED: "true"
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health/', timeout=4)"]
+      interval: 15s
+      timeout: 6s
+      retries: 6
+      start_period: 30s
+
+  web:
+    networks: {default: {aliases: [velora-develop-frontend]}}
+    <<: *service
+    image: velora-develop-web:${RELEASE:?}
+    volumes: ["./build:/app/apps/web/build:ro"]
+    mem_limit: 208m
+    cpus: 0.5
+    environment:
+      PORT: "3000"
+      NODE_OPTIONS: --max-old-space-size=125
+    command: ["./node_modules/.bin/react-router-serve", "./build/server/index.js"]
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/login').then(r=>{if(!r.ok)process.exit(1)})"]
+      interval: 20s
+      timeout: 6s
+      retries: 5
+
+  gateway:
+    <<: *service
+    image: traefik:v3.3
+    mem_limit: 72m
+    environment:
+      GOMEMLIMIT: 48MiB
+      GOMAXPROCS: "1"
+    command:
+      - --entrypoints.preview.address=:8081
+      - --providers.file.filename=/etc/preview.yml
+      - --log.level=ERROR
+      - --ping=true
+      - --ping.entrypoint=preview
+    volumes: ["./gateway.yml:/etc/preview.yml:ro"]
+    networks:
+      default:
+        priority: 1000
+      ingress:
+        aliases: [velora-develop-gateway]
+    healthcheck:
+      test: ["CMD", "traefik", "healthcheck", "--ping", "--ping.entrypoint=preview", "--entrypoints.preview.address=:8081"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+networks:
+  ingress:
+    external: true
+    name: ${INGRESS_NETWORK:?}
+volumes:
+  pgdata:
+  objects:

@@ -1,0 +1,27 @@
+# The exact hosts must win over every catch-all router, including /api and files.
+http:
+  routers:
+    develop-http:
+      rule: Host(`toop-e-ghelgheli-2.ir`) || Host(`www.toop-e-ghelgheli-2.ir`)
+      priority: 150
+      entryPoints: [web]
+      middlewares: [develop-headers]
+      service: develop-only
+    develop-https:
+      rule: Host(`toop-e-ghelgheli-2.ir`) || Host(`www.toop-e-ghelgheli-2.ir`)
+      priority: 150
+      entryPoints: [websecure]
+      tls: {}
+      middlewares: [develop-headers]
+      service: develop-only
+  middlewares:
+    develop-headers:
+      headers:
+        customResponseHeaders:
+          X-Velora-Environment: develop
+          X-Robots-Tag: noindex, nofollow
+          Cache-Control: private, no-store
+  services:
+    develop-only:
+      loadBalancer:
+        servers: [{url: "http://velora-develop-gateway:8081"}]

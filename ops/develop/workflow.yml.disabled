@@ -1,0 +1,77 @@
+name: Deploy develop
+on:
+  push:
+    branches: [develop]
+    paths:
+      - ".github/workflows/develop.yml"
+      - "ops/develop/**"
+      - "apps/web/**"
+      - "apps/api/**"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "package.json"
+permissions:
+  contents: read
+concurrency:
+  group: develop-deployment
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    if: github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 9
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter web
+      - run: pnpm --filter web typecheck
+      - run: pnpm --filter web build
+        env:
+          VITE_VELORA_ENV: develop
+          VITE_API_BASE_URL: /api
+      - name: Assemble isolated preview
+        run: |
+          set -euo pipefail
+          mkdir bundle
+          git archive HEAD apps/api/core | tar -x -C bundle
+          cp ops/develop/{compose.yml,gateway.yml,route.yml,deploy.sh} bundle/
+          cp -a apps/web/build bundle/
+          sha256sum apps/api/{Dockerfile,docker-entrypoint.sh,requirements.txt} apps/web/{Dockerfile,package.json} package.json pnpm-lock.yaml pnpm-workspace.yaml >bundle/runtime.sha256
+          bash -n bundle/deploy.sh
+          RELEASE=test DB_PASSWORD=test APP_KEY=test SETUP_TOKEN=test S3_PASSWORD=test INGRESS_NETWORK=temp docker compose -f bundle/compose.yml config -q
+          tar -czf preview.tgz -C bundle .
+      - name: Transfer the develop bundle
+        uses: appleboy/scp-action@ff85246acaad7bdce478db94a363cd2bf7c90345
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USERNAME }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          passphrase: ${{ secrets.SSH_PASSPHRASE || '' }}
+          password: ${{ secrets.SSH_PASSWORD || '' }}
+          port: ${{ secrets.SSH_PORT || 22 }}
+          source: preview.tgz
+          target: /opt/velora-develop/releases/${{ github.sha }}
+      - name: Start preview and verify routing
+        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USERNAME }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          passphrase: ${{ secrets.SSH_PASSPHRASE || '' }}
+          password: ${{ secrets.SSH_PASSWORD || '' }}
+          port: ${{ secrets.SSH_PORT || 22 }}
+          command_timeout: 12m
+          script: |
+            set -eu
+            cd /opt/velora-develop/releases/${{ github.sha }}
+            tar -xzf preview.tgz
+            bash deploy.sh ${{ github.sha }}
