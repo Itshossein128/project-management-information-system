@@ -164,6 +164,16 @@ SHEET_TITLES = {
     'en': 'Subcontractors',
 }
 
+ACTIVITY_SHEET_TITLES = {
+    'fa': 'فعالیت‌ها',
+    'en': 'Activities',
+}
+
+ACTIVITY_HEADERS = {
+    'fa': ['تاریخ', 'شیفت', 'قطعه', 'بلوک', 'طبقه', 'شرح', 'نفر', 'مقدار', 'واحد'],
+    'en': ['Date', 'Shift', 'Zone', 'Block', 'Floor', 'Description', 'Headcount', 'Quantity', 'Unit'],
+}
+
 
 def render_workbook(subs, *, kind: str, flags: dict, language: str) -> bytes:
     headers, body = build_rows(subs, kind=kind, flags=flags, language=language)
@@ -174,6 +184,35 @@ def render_workbook(subs, *, kind: str, flags: dict, language: str) -> bytes:
     sheet.append(headers)
     for row in body:
         sheet.append(row)
+    for cells in sheet.iter_rows(min_row=2):
+        for cell in cells:
+            if isinstance(cell.value, str):
+                literalize_cell(cell)
+    buffer = BytesIO()
+    book.save(buffer)
+    return buffer.getvalue()
+
+
+def render_activities_workbook(activities, *, language: str) -> bytes:
+    """Render server-side sanitized XLSX for subcontractor daily-report activities (M06)."""
+    lang = 'en' if str(language).lower().startswith('en') else 'fa'
+    book = Workbook()
+    sheet = book.active
+    sheet.title = ACTIVITY_SHEET_TITLES[lang]
+    sheet.append(ACTIVITY_HEADERS[lang])
+    for row in activities:
+        qty = _excel_decimal(Decimal(str(row.quantity))) if row.quantity is not None else None
+        sheet.append([
+            _format_date(row.report.report_date, lang) if row.report_id and row.report else '',
+            row.shift or '',
+            row.zone or '',
+            row.block or '',
+            row.floor or '',
+            row.activity_description or '',
+            row.headcount if row.headcount is not None else None,
+            qty,
+            row.unit or '',
+        ])
     for cells in sheet.iter_rows(min_row=2):
         for cell in cells:
             if isinstance(cell.value, str):

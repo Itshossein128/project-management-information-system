@@ -6,13 +6,13 @@ import uuid
 
 from django.db import transaction
 from django.http import Http404
-from django.utils import translation
+from django.utils import timezone, translation
 from django.utils.translation import get_language
 
 from common.cache_utils import invalidate_project_caches
 from config.exceptions import CodedValidationError
 from contracts.models import Contract, ContractType
-from subcontractors.models import Subcontractor
+from subcontractors.models import Subcontractor, SubcontractorContractAssignment
 from subcontractors.services.xlsx_export import request_language
 
 INVALID_CONTRACT_MESSAGES = {
@@ -107,6 +107,7 @@ def apply_subcontractor_write(
     payload = _payload_dict(data)
     contract_present = 'contract' in payload
     contract_raw = payload.pop('contract', None) if contract_present else None
+    change_reason = str(payload.pop('change_reason', '') or '').strip()[:250]
     language = request_language(request)
     with translation.override(language):
         serializer = SubcontractorWriteSerializer(
@@ -119,6 +120,7 @@ def apply_subcontractor_write(
 
         with transaction.atomic():
             locked = None
+            previous_contract_id = None
             if instance is not None:
                 locked = (
                     Subcontractor.objects.select_for_update()
@@ -127,16 +129,48 @@ def apply_subcontractor_write(
                 )
                 if locked is None:
                     raise Http404
+                previous_contract_id = locked.contract_id
                 serializer.instance = locked
             extras = {'updated_by': user}
             if instance is None:
                 extras['created_by'] = user
                 extras['project_id'] = project_id
+            next_contract = None
             if contract_present:
                 if contract_raw is None:
                     extras['contract'] = None
+                    next_contract = None
                 else:
-                    extras['contract'] = lock_eligible_contract(project_id, contract_raw)
+                    next_contract = lock_eligible_contract(project_id, contract_raw)
+                    extras['contract'] = next_contract
             saved = serializer.save(**extras)
+
+            # Maintain contract assignment history (D05) when the contract link changes.
+            if contract_present:
+                next_contract_id = next_contract.id if next_contract is not None else None
+                if instance is None:
+                    if next_contract is not None:
+                        SubcontractorContractAssignment.objects.create(
+                            project_id=project_id,
+                            subcontractor=saved,
+                            contract=next_contract,
+                            change_reason=change_reason,
+                            assigned_by=user,
+                        )
+                elif previous_contract_id != next_contract_id:
+                    now = timezone.now()
+                    SubcontractorContractAssignment.objects.filter(
+                        subcontractor=saved,
+                        effective_to__isnull=True,
+                    ).update(effective_to=now)
+                    if next_contract is not None:
+                        SubcontractorContractAssignment.objects.create(
+                            project_id=project_id,
+                            subcontractor=saved,
+                            contract=next_contract,
+                            change_reason=change_reason,
+                            assigned_by=user,
+                        )
+
             transaction.on_commit(lambda: invalidate_project_caches(project_id))
             return saved

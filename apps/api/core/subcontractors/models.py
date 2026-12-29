@@ -97,3 +97,123 @@ class SubcontractorWarning(AuditSoftDeleteModel):
 
     class Meta:
         db_table = 'subcontractor_warnings'
+
+
+class DossierSection(models.TextChoices):
+    IDENTITY = 'identity', 'Identity'
+    TECHNICAL_CAPACITY = 'technical_capacity', 'Technical capacity'
+    HSE_QUALITY = 'hse_quality', 'HSE & Quality'
+    COMMERCIAL = 'commercial', 'Commercial & Contract'
+    SCOPE = 'scope', 'Scope & Schedule'
+
+
+class DossierStage(models.TextChoices):
+    QUALIFICATION = 'qualification', 'Qualification'
+    AWARD = 'award', 'Award & Mobilization'
+
+
+class DossierItemStatus(models.TextChoices):
+    MISSING = 'missing', 'Missing'
+    PENDING_REVIEW = 'pending_review', 'Pending review'
+    VALID = 'valid', 'Valid'
+    DEFICIENT = 'deficient', 'Deficient'
+    EXPIRED = 'expired', 'Expired'
+
+
+class SubcontractorDossierItem(AuditSoftDeleteModel):
+    project = models.ForeignKey('projects.Project', on_delete=models.CASCADE, related_name='subcontractor_dossier_items')
+    subcontractor = models.ForeignKey(Subcontractor, on_delete=models.CASCADE, related_name='dossier_items')
+    section = models.CharField(max_length=30, choices=DossierSection.choices)
+    stage = models.CharField(max_length=20, choices=DossierStage.choices, default=DossierStage.QUALIFICATION)
+    item_code = models.CharField(max_length=40, blank=True, default='')
+    title = models.CharField(max_length=160)
+    is_required = models.BooleanField(default=True)
+    owner_unit = models.CharField(max_length=80, blank=True, default='')
+    status = models.CharField(max_length=20, choices=DossierItemStatus.choices, default=DossierItemStatus.MISSING)
+    version = models.PositiveIntegerField(default=1)
+    expiry_date = models.DateField(null=True, blank=True)
+    document_ref = models.CharField(max_length=200, blank=True, default='')
+    evidence_url = models.CharField(max_length=500, blank=True, default='')
+    deficiency_reason = models.TextField(blank=True, default='')
+    notes = models.TextField(blank=True, default='')
+    reviewed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='reviewed_sub_dossier_items',
+    )
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = 'subcontractor_dossier_items'
+        ordering = ['stage', 'section', 'item_code', 'created_at', 'id']
+
+
+class SubcontractorDossierItemVersion(models.Model):
+    dossier_item = models.ForeignKey(
+        SubcontractorDossierItem,
+        on_delete=models.CASCADE,
+        related_name='versions',
+    )
+    version = models.PositiveIntegerField()
+    status = models.CharField(max_length=20, choices=DossierItemStatus.choices)
+    document_ref = models.CharField(max_length=200, blank=True, default='')
+    evidence_url = models.CharField(max_length=500, blank=True, default='')
+    expiry_date = models.DateField(null=True, blank=True)
+    deficiency_reason = models.TextField(blank=True, default='')
+    notes = models.TextField(blank=True, default='')
+    reviewed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='archived_sub_dossier_reviews',
+    )
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    archived_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='archived_sub_dossier_versions',
+    )
+    archived_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'subcontractor_dossier_item_versions'
+        ordering = ['-version', '-archived_at']
+
+
+class SubcontractorContractAssignment(models.Model):
+    project = models.ForeignKey(
+        'projects.Project',
+        on_delete=models.CASCADE,
+        related_name='subcontractor_contract_assignments',
+    )
+    subcontractor = models.ForeignKey(
+        Subcontractor,
+        on_delete=models.CASCADE,
+        related_name='contract_assignments',
+    )
+    contract = models.ForeignKey(
+        'contracts.Contract',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='subcontractor_assignments',
+    )
+    effective_from = models.DateTimeField(auto_now_add=True)
+    effective_to = models.DateTimeField(null=True, blank=True)
+    change_reason = models.CharField(max_length=250, blank=True, default='')
+    assigned_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='subcontractor_contract_assignments',
+    )
+
+    class Meta:
+        db_table = 'subcontractor_contract_assignments'
+        ordering = ['-effective_from', '-id']

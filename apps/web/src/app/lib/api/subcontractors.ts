@@ -104,6 +104,154 @@ export interface ContractOption {
   status: string;
 }
 
+export interface HomonymMatch {
+  id: string;
+  company_name: string;
+  discipline: string;
+  status: string;
+}
+
+export interface DeleteDependencySummary {
+  subcontractor_id: string;
+  company_name: string;
+  has_linked_contract: boolean;
+  contract_state: "linked" | "unlinked" | "unavailable";
+  open_warnings_count: number;
+  scores_count: number;
+  dossier_items_count: number;
+  has_open_dependencies: boolean;
+}
+
+export type DossierSectionKey =
+  | "identity"
+  | "technical_capacity"
+  | "hse_quality"
+  | "commercial"
+  | "scope";
+
+export type DossierStageKey = "qualification" | "award";
+
+export type DossierItemStatusKey =
+  | "missing"
+  | "pending_review"
+  | "valid"
+  | "deficient"
+  | "expired";
+
+export interface DossierItemVersion {
+  id: number;
+  version: number;
+  status: DossierItemStatusKey;
+  document_ref: string | null;
+  evidence_url: string | null;
+  expiry_date: string | null;
+  deficiency_reason: string;
+  notes: string;
+  reviewed_by_name: string | null;
+  reviewed_at: string | null;
+  archived_by_name: string | null;
+  archived_at: string;
+}
+
+export interface DossierItem {
+  id: string;
+  section: DossierSectionKey;
+  stage: DossierStageKey;
+  item_code: string;
+  title: string;
+  is_required: boolean;
+  owner_unit: string;
+  status: DossierItemStatusKey;
+  effective_status: DossierItemStatusKey;
+  version: number;
+  expiry_date: string | null;
+  document_ref: string | null;
+  evidence_url: string | null;
+  deficiency_reason: string;
+  notes: string;
+  reviewed_by: string | null;
+  reviewed_by_name: string | null;
+  reviewed_at: string | null;
+  versions: DossierItemVersion[];
+}
+
+export interface DossierStageSummary {
+  stage: DossierStageKey;
+  status: "needs_configuration" | "incomplete" | "complete";
+  required_total: number;
+  required_valid: number;
+  optional_total: number;
+  optional_valid: number;
+  completion_pct: number;
+  is_complete: boolean;
+  deficiencies: Array<{
+    id: string;
+    item_code: string;
+    section: DossierSectionKey;
+    title: string;
+    status: DossierItemStatusKey;
+    owner_unit: string;
+    deficiency_reason: string;
+    expiry_date: string | null;
+  }>;
+}
+
+export interface DossierSummary {
+  overall_status: "needs_configuration" | "incomplete" | "complete";
+  overall_completion_pct: number;
+  required_total: number;
+  required_valid: number;
+  expired_count: number;
+  deficient_count: number;
+  qualification: DossierStageSummary;
+  award: DossierStageSummary;
+}
+
+export interface ContractScopeItem {
+  id: string;
+  boq_code: string;
+  description: string;
+  quantity: string | null;
+  unit_name: string | null;
+  unit_price: string | null;
+  total_amount: string | null;
+  activity_id: string | null;
+  activity_code: string | null;
+  activity_name: string | null;
+  wbs_code: string | null;
+  needs_activity_link: boolean;
+}
+
+export interface ContractAssignmentRecord {
+  id: number;
+  contract_id: string | null;
+  contract_number: string | null;
+  counterparty: string | null;
+  contract_status: string | null;
+  contract_available: boolean;
+  effective_from: string | null;
+  effective_to: string | null;
+  is_current: boolean;
+  change_reason: string;
+  assigned_by_name: string | null;
+}
+
+export interface ContractScopeOverview {
+  contract_state: "linked" | "unlinked" | "unavailable";
+  shared_subcontractor_count: number;
+  shared_subcontractors: Array<{ id: string; company_name: string; status: string }>;
+  scope_items: ContractScopeItem[];
+  unlinked_scope_items_count: number;
+  assignments: ContractAssignmentRecord[];
+}
+
+export interface SubcontractorDossierResponse {
+  summary: DossierSummary;
+  items: DossierItem[];
+  contract_scope: ContractScopeOverview;
+  created_count?: number;
+}
+
 export function fetchSubcontractors(
   projectId: string,
   params: Record<string, string> = {},
@@ -132,6 +280,88 @@ export function exportSubcontractorDossier(projectId: string, id: string) {
   return downloadApiAttachment(
     `${base(projectId)}/subcontractors/${id}/export.xlsx`,
     `subcontractor-${id}.xlsx`,
+  );
+}
+
+export function exportSubcontractorActivities(
+  projectId: string,
+  id: string,
+  params: { from?: string; to?: string } = {},
+) {
+  const clean: Record<string, string> = {};
+  if (params.from) clean.from = params.from;
+  if (params.to) clean.to = params.to;
+  const qs = new URLSearchParams(clean).toString();
+  return downloadApiAttachment(
+    `${base(projectId)}/subcontractors/${id}/activities/export.xlsx${qs ? `?${qs}` : ""}`,
+    `subcontractor-${id}-activities.xlsx`,
+  );
+}
+
+export function fetchSubcontractorHomonyms(
+  projectId: string,
+  companyName: string,
+  excludeId?: string,
+) {
+  const qs = new URLSearchParams({ company_name: companyName });
+  if (excludeId) qs.set("exclude_id", excludeId);
+  return apiJson<{ count: number; results: HomonymMatch[] }>(
+    `${base(projectId)}/subcontractors/homonyms/?${qs.toString()}`,
+  );
+}
+
+export function fetchSubcontractorDeleteCheck(projectId: string, id: string) {
+  return apiJson<DeleteDependencySummary>(
+    `${base(projectId)}/subcontractors/${id}/delete-check/`,
+  );
+}
+
+export function deleteSubcontractor(projectId: string, id: string) {
+  return apiJson<void>(`${base(projectId)}/subcontractors/${id}/`, {
+    method: "DELETE",
+  });
+}
+
+export function fetchSubcontractorDossier(projectId: string, id: string) {
+  return apiJson<SubcontractorDossierResponse>(
+    `${base(projectId)}/subcontractors/${id}/dossier/`,
+  );
+}
+
+export function initializeSubcontractorDossier(projectId: string, id: string) {
+  return apiJson<SubcontractorDossierResponse>(
+    `${base(projectId)}/subcontractors/${id}/dossier/initialize/`,
+    { method: "POST", body: JSON.stringify({}) },
+  );
+}
+
+export function createDossierItem(
+  projectId: string,
+  subId: string,
+  body: Record<string, unknown>,
+) {
+  return apiJson<DossierItem>(
+    `${base(projectId)}/subcontractors/${subId}/dossier/items/`,
+    { method: "POST", body: JSON.stringify(body) },
+  );
+}
+
+export function updateDossierItem(
+  projectId: string,
+  subId: string,
+  itemId: string,
+  body: Record<string, unknown>,
+) {
+  return apiJson<DossierItem>(
+    `${base(projectId)}/subcontractors/${subId}/dossier/items/${itemId}/`,
+    { method: "PATCH", body: JSON.stringify(body) },
+  );
+}
+
+export function deleteDossierItem(projectId: string, subId: string, itemId: string) {
+  return apiJson<void>(
+    `${base(projectId)}/subcontractors/${subId}/dossier/items/${itemId}/`,
+    { method: "DELETE" },
   );
 }
 
