@@ -4,13 +4,6 @@ import pytest
 from django.contrib.auth import get_user_model
 from rest_framework import status
 
-from cost_control.models import (
-    BudgetChangeRequest,
-    BudgetChangeRequestStatus,
-    BudgetVersion,
-    BudgetVersionKind,
-    BudgetVersionStatus,
-)
 from master_data.models import MemberStatus, ProjectMember, ProjectMemberRole
 from workflow.models import WorkflowInstance, WorkflowInstanceStatus, WorkflowType
 
@@ -18,32 +11,6 @@ User = get_user_model()
 
 DEFINITIONS = '/api/v1/projects/{project_id}/workflows/definitions/'
 INSTANCES = '/api/v1/projects/{project_id}/workflows/instances/'
-
-
-def _budget_change_request(project, user) -> BudgetChangeRequest:
-    version = BudgetVersion.objects.filter(project=project, is_deleted=False).first()
-    if version is None:
-        version = BudgetVersion.objects.create(
-            project=project,
-            kind=BudgetVersionKind.APPROVED,
-            status=BudgetVersionStatus.APPROVED,
-            version_number=1,
-            currency='IRR',
-            is_control=True,
-            created_by=user,
-            updated_by=user,
-        )
-    return BudgetChangeRequest.objects.create(
-        project=project,
-        base_version=version,
-        reason='test',
-        amount_delta=0,
-        project_impact='none',
-        status=BudgetChangeRequestStatus.DRAFT,
-        requested_by=user,
-        created_by=user,
-        updated_by=user,
-    )
 
 
 def _activate_single_stage_def(
@@ -82,12 +49,11 @@ def _activate_single_stage_def(
 
 
 @pytest.mark.django_db
-def test_approve_denied_when_wrong_stage(auth_client, project, user, other_user, project_manager_role):
+def test_approve_denied_when_wrong_stage(auth_client, project, user, budget_change_request, other_user, project_manager_role):
     member = ProjectMember.objects.get(project=project, user=user)
     ProjectMemberRole.objects.get_or_create(member=member, role=project_manager_role)
 
     def_id = _activate_single_stage_def(auth_client, project, approver_user=other_user)
-    bcr = _budget_change_request(project, user)
 
     inst_url = INSTANCES.format(project_id=project.id)
     start = auth_client.post(
@@ -95,7 +61,7 @@ def test_approve_denied_when_wrong_stage(auth_client, project, user, other_user,
         {
             'definition': def_id,
             'subject_type': 'budget_change',
-            'subject_id': str(bcr.id),
+            'subject_id': str(budget_change_request.id),
         },
         format='json',
     )
@@ -108,7 +74,7 @@ def test_approve_denied_when_wrong_stage(auth_client, project, user, other_user,
 
 @pytest.mark.django_db
 def test_approve_denied_when_member_inactive(
-    auth_client, project, user, other_user, project_manager_role, finance_manager_role,
+    auth_client, project, user, budget_change_request, other_user, project_manager_role, finance_manager_role,
 ):
     member = ProjectMember.objects.get(project=project, user=user)
     ProjectMemberRole.objects.get_or_create(member=member, role=project_manager_role)
@@ -120,7 +86,6 @@ def test_approve_denied_when_member_inactive(
     ProjectMemberRole.objects.create(member=fm_member, role=finance_manager_role)
 
     def_id = _activate_single_stage_def(auth_client, project, approver_user=None, approver_role='finance_manager')
-    bcr = _budget_change_request(project, user)
 
     inst_url = INSTANCES.format(project_id=project.id)
     start = auth_client.post(
@@ -128,7 +93,7 @@ def test_approve_denied_when_member_inactive(
         {
             'definition': def_id,
             'subject_type': 'budget_change',
-            'subject_id': str(bcr.id),
+            'subject_id': str(budget_change_request.id),
         },
         format='json',
     )
@@ -146,7 +111,7 @@ def test_approve_denied_when_member_inactive(
 
 @pytest.mark.django_db
 def test_approve_denied_when_not_project_member(
-    auth_client, project, user, other_user, project_manager_role, finance_manager_role,
+    auth_client, project, user, budget_change_request, other_user, project_manager_role, finance_manager_role,
 ):
     member = ProjectMember.objects.get(project=project, user=user)
     ProjectMemberRole.objects.get_or_create(member=member, role=project_manager_role)
@@ -158,7 +123,6 @@ def test_approve_denied_when_not_project_member(
     ProjectMemberRole.objects.create(member=fm_member, role=finance_manager_role)
 
     def_id = _activate_single_stage_def(auth_client, project, approver_user=None, approver_role='finance_manager')
-    bcr = _budget_change_request(project, user)
 
     inst_url = INSTANCES.format(project_id=project.id)
     start = auth_client.post(
@@ -166,7 +130,7 @@ def test_approve_denied_when_not_project_member(
         {
             'definition': def_id,
             'subject_type': 'budget_change',
-            'subject_id': str(bcr.id),
+            'subject_id': str(budget_change_request.id),
         },
         format='json',
     )
@@ -182,12 +146,11 @@ def test_approve_denied_when_not_project_member(
 
 
 @pytest.mark.django_db
-def test_edit_project_cannot_bypass_wrong_stage_for_reject(auth_client, project, user, other_user, project_manager_role):
+def test_edit_project_cannot_bypass_wrong_stage_for_reject(auth_client, project, user, budget_change_request, other_user, project_manager_role):
     member = ProjectMember.objects.get(project=project, user=user)
     ProjectMemberRole.objects.get_or_create(member=member, role=project_manager_role)
 
     def_id = _activate_single_stage_def(auth_client, project, approver_user=other_user)
-    bcr = _budget_change_request(project, user)
 
     inst_url = INSTANCES.format(project_id=project.id)
     start = auth_client.post(
@@ -195,7 +158,7 @@ def test_edit_project_cannot_bypass_wrong_stage_for_reject(auth_client, project,
         {
             'definition': def_id,
             'subject_type': 'budget_change',
-            'subject_id': str(bcr.id),
+            'subject_id': str(budget_change_request.id),
         },
         format='json',
     )

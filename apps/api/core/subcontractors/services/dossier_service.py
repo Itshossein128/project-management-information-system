@@ -155,6 +155,7 @@ def compute_dossier_summary(items: list[SubcontractorDossierItem], today: date |
 
 @transaction.atomic
 def initialize_default_dossier(sub: Subcontractor, user) -> list[SubcontractorDossierItem]:
+    Subcontractor.objects.select_for_update().get(pk=sub.pk, is_deleted=False)
     existing_codes = set(
         SubcontractorDossierItem.objects.filter(subcontractor=sub, is_deleted=False)
         .values_list('item_code', flat=True)
@@ -218,12 +219,14 @@ def update_dossier_item(
         item.reviewed_by = None
         item.reviewed_at = None
         item.deficiency_reason = ''
+        validated_data.pop('deficiency_reason', None)
 
     explicit_status = validated_data.pop('status', None)
     for field, val in validated_data.items():
         setattr(item, field, val)
 
-    if explicit_status is not None and not should_version:
+    # The form also submits the current status for an edit to unrelated metadata.
+    if explicit_status is not None and explicit_status != item.status and not should_version:
         item.status = explicit_status
         if explicit_status in (DossierItemStatus.VALID, DossierItemStatus.DEFICIENT):
             item.reviewed_by = user

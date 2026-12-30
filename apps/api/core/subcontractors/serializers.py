@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 from rest_framework import serializers
+from rest_framework.exceptions import PermissionDenied
 
 from common.serializers import JalaliDateField
 from subcontractors.models import (
@@ -256,17 +257,10 @@ class SubcontractorDetailSerializer(SubcontractorSerializer):
         return WarningSerializer(warnings, many=True).data
 
     def get_recent_activities(self, obj):
-        if not obj.company_name:
-            return []
-        from field_reports.models import DailyReportActivity
+        from subcontractors.services.listing import current_report_activities
 
         qs = (
-            DailyReportActivity.objects.filter(
-                report__project_id=obj.project_id,
-                is_deleted=False,
-                subcontractor_name__icontains=obj.company_name,
-            )
-            .select_related('report')
+            current_report_activities(obj)
             .only(
                 'id',
                 'report_id',
@@ -279,8 +273,7 @@ class SubcontractorDetailSerializer(SubcontractorSerializer):
                 'quantity',
                 'unit',
                 'report__report_date',
-            )
-            .order_by('-report__report_date')[:20]
+            )[:20]
         )
         return [
             {
@@ -417,6 +410,14 @@ class DossierItemSerializer(serializers.ModelSerializer):
         return str(value).strip()
 
     def validate(self, attrs):
+        previous_section = getattr(self.instance, 'section', None)
+        section = attrs.get('section', previous_section)
+        # Versions inherit their visibility from the parent, including archived evidence.
+        if previous_section == DossierSection.COMMERCIAL and section != previous_section:
+            raise serializers.ValidationError({'section': 'Commercial history must remain restricted.'})
+        if section == DossierSection.COMMERCIAL and not self.context.get('show_costs'):
+            if {'document_ref', 'evidence_url', 'notes'} & attrs.keys():
+                raise PermissionDenied()
         status_val = attrs.get('status', getattr(self.instance, 'status', DossierItemStatus.MISSING))
         reason = attrs.get('deficiency_reason', getattr(self.instance, 'deficiency_reason', ''))
         if status_val == DossierItemStatus.DEFICIENT and not str(reason or '').strip():

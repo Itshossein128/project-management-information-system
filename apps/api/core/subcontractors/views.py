@@ -42,7 +42,7 @@ from subcontractors.services.dossier_service import (
     initialize_default_dossier,
     update_dossier_item,
 )
-from subcontractors.services.listing import collect_subcontractors, find_homonyms
+from subcontractors.services.listing import collect_subcontractors, current_report_activities, find_homonyms
 from subcontractors.services.performance import SubcontractorPerformanceService
 from subcontractors.services.risk_service import (
     SCORE_REASON,
@@ -405,17 +405,7 @@ class SubcontractorActivitiesExportView(APIView):
             )
             raise CodedValidationError({'date_range': msg}, code='invalid_date_range')
 
-        from field_reports.models import DailyReportActivity
-
-        qs = (
-            DailyReportActivity.objects.filter(
-                report__project_id=sub.project_id,
-                is_deleted=False,
-                subcontractor_name__icontains=sub.company_name,
-            )
-            .select_related('report')
-            .order_by('-report__report_date', '-id')
-        )
+        qs = current_report_activities(sub)
         if date_from:
             qs = qs.filter(report__report_date__gte=date_from)
         if date_to:
@@ -489,13 +479,13 @@ class SubcontractorDossierItemListCreateView(APIView):
         ser.is_valid(raise_exception=True)
         validated = dict(ser.validated_data)
         validated.pop('replace_version', None)
-        item = SubcontractorDossierItem.objects.create(
+        item = SubcontractorDossierItem(
             project_id=sub.project_id,
             subcontractor=sub,
             created_by=request.user,
             updated_by=request.user,
-            **validated,
         )
+        update_dossier_item(item, validated, request.user)
         transaction.on_commit(lambda: invalidate_project_caches(project_pk))
         return Response(
             DossierItemSerializer(item, context={'request': request, **flags}).data,
@@ -506,9 +496,12 @@ class SubcontractorDossierItemListCreateView(APIView):
 class SubcontractorDossierItemDetailView(APIView):
     permission_classes = [IsAuthenticated, SubcontractorEditPermission]
 
-    def _get_item(self, project_pk, pk, item_id):
+    def _get_item(self, project_pk, pk, item_id, *, lock=False):
+        items = SubcontractorDossierItem.objects
+        if lock:
+            items = items.select_for_update(of=('self',))
         return get_object_or_404(
-            SubcontractorDossierItem.objects.select_related('reviewed_by').prefetch_related(
+            items.select_related('reviewed_by').prefetch_related(
                 'versions__reviewed_by', 'versions__archived_by',
             ),
             pk=item_id,
@@ -520,8 +513,9 @@ class SubcontractorDossierItemDetailView(APIView):
         )
 
     @extend_schema(summary='Update or replace version of a dossier item', tags=['Subcontractors'])
+    @transaction.atomic
     def patch(self, request, project_pk=None, pk=None, item_id=None):
-        item = self._get_item(project_pk, pk, item_id)
+        item = self._get_item(project_pk, pk, item_id, lock=True)
         flags = permission_flags(request.user, project_pk)
         ser = DossierItemSerializer(item, data=request.data, partial=True, context={'request': request, **flags})
         ser.is_valid(raise_exception=True)

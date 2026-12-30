@@ -34,6 +34,7 @@ import {
   formatDisplayDate,
   formatLocaleDateTime,
   isPersianLanguage,
+  jalaliToIso,
 } from "@/app/lib/jalali-utils";
 import { Checkbox, Field, Input, Select, TextArea } from "@/components/form";
 import { JalaliDatePicker } from "@/components/form/JalaliDatePicker";
@@ -107,7 +108,13 @@ function itemStatusBadgeVariant(status: DossierItemStatusKey) {
   return "neutral" as const;
 }
 
-function formatDateByLang(iso: string | null | undefined, lang: string): string {
+// Item dates are Jalali, while summaries and archived versions use ISO dates.
+function expiryIso(value: string | null | undefined): string {
+  return value?.includes("/") ? jalaliToIso(value) : value ?? "";
+}
+
+function formatDateByLang(value: string | null | undefined, lang: string): string {
+  const iso = expiryIso(value);
   if (!iso) return "—";
   return isPersianLanguage(lang) ? formatDisplayDate(iso) : iso.slice(0, 10);
 }
@@ -156,6 +163,7 @@ export function SubcontractorDossierPanel({
     onError: (e: Error) => toast.error(e.message),
   });
 
+  const redactCommercial = form.section === "commercial" && !canCosts;
   const saveItemMut = useMutation({
     mutationFn: () => {
       const payload: Record<string, unknown> = {
@@ -165,12 +173,14 @@ export function SubcontractorDossierPanel({
         title: form.title.trim(),
         owner_unit: form.owner_unit.trim(),
         is_required: form.is_required,
-        status: form.status,
-        document_ref: form.document_ref.trim(),
-        evidence_url: form.evidence_url.trim(),
+        ...(!editingItem || form.status !== editingItem.effective_status ? { status: form.status } : {}),
+        ...(!redactCommercial && {
+          document_ref: form.document_ref.trim(),
+          evidence_url: form.evidence_url.trim(),
+          notes: form.notes.trim(),
+        }),
         expiry_date: form.expiry_date || null,
         deficiency_reason: form.deficiency_reason.trim(),
-        notes: form.notes.trim(),
       };
       if (editingItem) {
         return updateDossierItem(projectId, subId, editingItem.id, payload);
@@ -237,7 +247,7 @@ export function SubcontractorDossierPanel({
       status: item.effective_status === "expired" ? "expired" : item.status,
       document_ref: item.document_ref ?? "",
       evidence_url: item.evidence_url ?? "",
-      expiry_date: item.expiry_date ?? "",
+      expiry_date: expiryIso(item.expiry_date),
       deficiency_reason: item.deficiency_reason || "",
       notes: item.notes || "",
     });
@@ -831,6 +841,7 @@ export function SubcontractorDossierPanel({
           <div className="grid gap-3 sm:grid-cols-2">
             <Select
               name="dossier_section"
+              disabled={editingItem?.section === "commercial"}
               label={t("pages.subcontractors.dossier.section")}
               value={form.section}
               onChange={(e) =>
@@ -872,7 +883,7 @@ export function SubcontractorDossierPanel({
                   id="dossier-item-code"
                   name="item_code"
                   dir="ltr"
-                  maxLength={60}
+                  maxLength={40}
                   value={form.item_code}
                   onChange={(e) => setForm({ ...form, item_code: e.target.value })}
                 />
@@ -904,7 +915,7 @@ export function SubcontractorDossierPanel({
               <Input
                 id="dossier-item-title"
                 name="dossier_title"
-                maxLength={180}
+                maxLength={160}
                 required
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
@@ -940,9 +951,10 @@ export function SubcontractorDossierPanel({
             {() => (
               <Input
                 id="dossier-doc-ref"
+                disabled={redactCommercial}
                 name="document_ref"
                 dir="ltr"
-                maxLength={120}
+                maxLength={200}
                 value={form.document_ref}
                 onChange={(e) => setForm({ ...form, document_ref: e.target.value })}
               />
@@ -957,6 +969,7 @@ export function SubcontractorDossierPanel({
             {() => (
               <Input
                 id="dossier-evidence-url"
+                disabled={redactCommercial}
                 name="evidence_url"
                 dir="ltr"
                 maxLength={500}
@@ -988,6 +1001,7 @@ export function SubcontractorDossierPanel({
 
           <TextArea
             name="dossier_notes"
+            disabled={redactCommercial}
             label={t("pages.subcontractors.dossier.notes")}
             rows={2}
             value={form.notes}

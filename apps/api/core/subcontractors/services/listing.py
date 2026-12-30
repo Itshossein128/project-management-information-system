@@ -83,3 +83,22 @@ def find_homonyms(project_id, company_name: str, *, exclude_id=None) -> list[dic
             })
     matches.sort(key=lambda item: (item['company_name'], item['id']))
     return matches
+
+
+def current_report_activities(sub):
+    """Use the same report revisions and stable ordering for preview and export."""
+    from field_reports.models import DailyReportActivity
+
+    if not sub.company_name:
+        return DailyReportActivity.objects.none()
+    return (
+        DailyReportActivity.objects.filter(
+            report__project_id=sub.project_id,
+            report__is_deleted=False,
+            report__is_current=True,
+            is_deleted=False,
+            subcontractor_name__icontains=sub.company_name,
+        )
+        .select_related('report')
+        .order_by('-report__report_date', '-id')
+    )

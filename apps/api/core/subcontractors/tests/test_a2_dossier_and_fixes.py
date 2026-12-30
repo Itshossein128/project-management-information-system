@@ -167,6 +167,16 @@ def test_server_side_activities_export_permissions_range_and_full_rows(api_clien
             unit='m3',
         )
 
+    for flags in ({'is_deleted': True}, {'is_current': False}):
+        obsolete = DailyReport.objects.create(
+            project=project, report_date=base_day + timedelta(days=30),
+            created_by=user, updated_by=user, **flags,
+        )
+        DailyReportActivity.objects.create(
+            report=obsolete, subcontractor_name=row.company_name,
+            shift='morning', activity_description='Obsolete report',
+        )
+
     no_export = make_user('a2-act-no-exp', '+989120001005')
     member_with_role(project, no_export, ['view_contracts'])
     exporter = make_user('a2-act-exp', '+989120001006')
@@ -187,6 +197,10 @@ def test_server_side_activities_export_permissions_range_and_full_rows(api_clien
     )
     assert reversed_resp.status_code == 400
     assert reversed_resp.data['error']['code'] == 'invalid_date_range'
+
+    preview = api_client.get(f'{BASE.format(project_id=project.id)}/{row.id}/').data['recent_activities']
+    assert len(preview) == 20
+    assert all(item['activity_description'] != 'Obsolete report' for item in preview)
 
     # Full export must contain all 25 rows (not truncated to 20)
     title_en, rows_en = _load_sheet(api_client.get(export_url, HTTP_ACCEPT_LANGUAGE='en'))
@@ -467,3 +481,45 @@ def test_contract_assignment_history_scope_items_and_shared_contract_warning(api
     unlinked = api_client.patch(f'{base}{sub_id}/', {'contract': None}, format='json')
     assert unlinked.status_code == 200
     assert SubcontractorContractAssignment.objects.filter(subcontractor_id=sub_id, effective_to__isnull=True).count() == 0
+
+
+@pytest.mark.django_db
+def test_commercial_versions_keep_reviewer_and_hidden_fields_on_metadata_edit(api_client, user):
+    project = make_project(user, 'A2-COMM', 'Commercial records')
+    row = subcontractor(project, user, 'تجهیزات')
+    editor = make_user('a2-comm-editor', '+989120001023')
+    member = member_with_role(project, editor, ['view_contracts', 'edit_contracts'])
+    grant(member, 'view_costs')
+    limited = make_user('a2-comm-limited', '+989120001024')
+    member_with_role(project, limited, ['view_contracts', 'edit_contracts'])
+    url = f'{BASE.format(project_id=project.id)}/{row.id}/dossier/items/'
+    api_client.force_authenticate(user=editor)
+    created = api_client.post(url, {
+        'section': 'commercial', 'stage': 'award', 'title': 'تضمین',
+        'document_ref': 'A', 'status': 'valid', 'notes': 'Private',
+    }, format='json')
+    assert created.status_code == 201
+    assert str(created.data['reviewed_by']) == str(editor.id)
+    assert created.data['reviewed_at']
+    detail = f"{url}{created.data['id']}/"
+    api_client.force_authenticate(user=limited)
+    metadata = api_client.patch(detail, {'title': 'تضمین تجاری', 'status': 'valid'}, format='json')
+    assert metadata.status_code == 200
+    assert str(metadata.data['reviewed_by']) == str(editor.id)
+    assert metadata.data['reviewed_at'] == created.data['reviewed_at']
+
+    api_client.force_authenticate(user=editor)
+    changed = api_client.patch(detail, {'document_ref': 'B'}, format='json')
+    assert changed.status_code == 200
+    assert changed.data['versions'][0]['reviewed_at']
+    assert changed.data['reviewed_at'] is None
+
+    api_client.force_authenticate(user=limited)
+    assert api_client.patch(detail, {'section': 'identity'}, format='json').status_code == 400
+    assert api_client.patch(detail, {'document_ref': '', 'notes': ''}, format='json').status_code == 403
+    result = api_client.patch(detail, {'owner_unit': 'قراردادها'}, format='json')
+    assert result.status_code == 200
+    assert result.data['document_ref'] is None
+    assert result.data['versions'][0]['document_ref'] is None
+    item = SubcontractorDossierItem.objects.get(pk=created.data['id'])
+    assert (item.document_ref, item.notes, item.version) == ('B', 'Private', 2)

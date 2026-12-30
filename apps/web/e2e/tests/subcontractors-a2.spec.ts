@@ -4,12 +4,19 @@
  * ROLES: admin (project_manager)
  */
 
-import { expect, test, type Page } from "@playwright/test";
+import { readFile } from "node:fs/promises";
+import { read, utils } from "xlsx";
+import { expect, test, type Download, type Page } from "@playwright/test";
 import { E2E_USERS, getE2ECredentials, loginAs } from "../helpers/auth";
 import { createProjectViaApi } from "../helpers/project";
 import { markToursSeen } from "../helpers/tour";
 
 const API_BASE = "http://127.0.0.1:8000/api/v1";
+
+async function workbookRows(download: Download) {
+  const book = read(await readFile(await download.path()), { type: "buffer" });
+  return utils.sheet_to_json<string[]>(book.Sheets[book.SheetNames[0]], { header: 1 });
+}
 
 async function selectRadixOption(page: Page, fieldName: string, optionLabel: string | RegExp) {
   await page.locator(`#select-${fieldName}`).click();
@@ -20,7 +27,7 @@ async function grantExportPermission(
   page: Page,
   projectBase: string,
   headers: Record<string, string>,
-  userId: string,
+  userId: string | number,
 ) {
   const resp = await page.request.post(
     `${API_BASE}${projectBase}/members/${userId}/permissions/`,
@@ -33,6 +40,8 @@ async function grantExportPermission(
 }
 
 test.describe("Subcontractors A.2 — Management, Dossier, Contract Link & Exports", () => {
+  test.describe.configure({ timeout: 60_000 });
+
   test.beforeEach(async ({ page }) => {
     await markToursSeen(
       page,
@@ -130,12 +139,13 @@ test.describe("Subcontractors A.2 — Management, Dossier, Contract Link & Expor
       page.getByTestId("export-subcontractor-list").click(),
     ]);
     expect(listDownload.suggestedFilename()).toMatch(/\.xlsx$/);
+    const [, ...rows] = await workbookRows(listDownload);
+    expect(rows.map((row) => row[1]).sort()).toEqual(["برق نوین", "کیان سازه"]);
   });
 
   test("dossier checklist, document versioning, contract reassignment history, exports, and soft-delete", async ({
     page,
   }) => {
-    test.setTimeout(60_000);
     const base = await createProjectViaApi(page);
     const { access, user } = await getE2ECredentials(page, E2E_USERS.admin);
     const headers = { Authorization: `Bearer ${access}` };
@@ -204,6 +214,7 @@ test.describe("Subcontractors A.2 — Management, Dossier, Contract Link & Expor
     await expect(page.getByTestId("dossier-item-ID-01")).toContainText("REG-200");
     await expect(page.getByTestId("dossier-item-ID-01")).toContainText("نسخه 2");
 
+    await expect(page.getByTestId("dossier-item-ID-01")).toContainText("در انتظار بررسی");
     await page.getByTestId("dossier-versions-toggle-ID-01").click();
     await expect(page.getByTestId("dossier-versions-ID-01")).toContainText("REG-100");
 
@@ -225,6 +236,9 @@ test.describe("Subcontractors A.2 — Management, Dossier, Contract Link & Expor
       page.getByTestId("export-subcontractor-dossier").click(),
     ]);
     expect(dossierDownload.suggestedFilename()).toMatch(/\.xlsx$/);
+    const dossierRows = await workbookRows(dossierDownload);
+    expect(dossierRows).toHaveLength(2);
+    expect(dossierRows[1].slice(0, 2)).toEqual([sub.id, "سازه پارس"]);
 
     // 6. Server-side Activities XLSX export
     await page.getByTestId("subcontractor-tab-activities").click();
@@ -233,6 +247,9 @@ test.describe("Subcontractors A.2 — Management, Dossier, Contract Link & Expor
       page.getByTestId("export-subcontractor-activities").click(),
     ]);
     expect(actDownload.suggestedFilename()).toMatch(/\.xlsx$/);
+    const activityRows = await workbookRows(actDownload);
+    expect(activityRows).toHaveLength(1);
+    expect(activityRows[0]).toHaveLength(9);
 
     // 7. Pre-delete dependency check & soft-delete confirmation
     await page.getByTestId("delete-subcontractor-btn").click();
@@ -246,5 +263,94 @@ test.describe("Subcontractors A.2 — Management, Dossier, Contract Link & Expor
     await expect(page.getByTestId("subcontractor-count")).toHaveText("0", {
       timeout: 10_000,
     });
+  });
+
+  test("mobile English dossier keeps expiry and restricted evidence on metadata edits", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.addInitScript(() => localStorage.setItem("app-language", "en"));
+    const base = await createProjectViaApi(page);
+    const { access, user } = await getE2ECredentials(page);
+    const headers = { Authorization: `Bearer ${access}` };
+    const api = API_BASE + base;
+    const created = await page.request.post(api + "/subcontractors/", {
+      headers, data: { company_name: "Mobile contractor" },
+    });
+    expect(created.status()).toBe(201);
+    const path = base + "/subcontractors/" + (await created.json()).id;
+    const items = API_BASE + path + "/dossier/items/";
+    const allowCosts = async (is_granted: boolean) => {
+      const result = await page.request.post(api + "/members/" + user.id + "/permissions/", {
+        headers, data: { permission_codename: "view_costs", is_granted },
+      });
+      expect(result.ok(), await result.text()).toBeTruthy();
+    };
+    await allowCosts(true);
+    const item = await page.request.post(items, {
+      headers,
+      data: {
+        item_code: "COM-01", title: "Guarantee", section: "commercial", stage: "award",
+        expiry_date: "2030-04-15", document_ref: "PRIVATE-123", status: "valid",
+      },
+    });
+    expect(item.status(), await item.text()).toBe(201);
+    await allowCosts(false);
+    await page.goto(path);
+    await page.getByTestId("subcontractor-tab-dossier").click();
+    const card = page.getByTestId("dossier-item-COM-01");
+    await expect(card).toContainText("2030-04-15");
+    await expect(card).not.toContainText("PRIVATE-123");
+    await page.getByTestId("dossier-edit-COM-01").click();
+    await expect(page.locator("#dossier-doc-ref")).toBeDisabled();
+    await expect(page.locator("#input-expiry_date")).toHaveValue("2030-04-15");
+    await page.locator("#dossier-owner-unit").fill("Finance desk");
+    await page.getByTestId("dossier-item-save").click();
+    await expect(card).toContainText("Finance desk");
+    await allowCosts(true);
+    await page.reload();
+    await page.getByTestId("subcontractor-tab-dossier").click();
+    await expect(card).toContainText("PRIVATE-123");
+    await expect(card).toContainText("2030-04-15");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  });
+
+  test("performance, financial summary, issuing and resolving a warning", async ({ page }) => {
+    const base = await createProjectViaApi(page);
+    const { access, user } = await getE2ECredentials(page);
+    const headers = { Authorization: `Bearer ${access}` };
+    const api = API_BASE + base;
+    for (const permission_codename of ["view_subcontractor_evaluations", "view_costs"]) {
+      const response = await page.request.post(api + "/members/" + user.id + "/permissions/", {
+        headers, data: { permission_codename, is_granted: true },
+      });
+      expect(response.ok(), await response.text()).toBeTruthy();
+    }
+    const contract = await page.request.post(api + "/contracts/", {
+      headers, data: { contract_number: "PERF-01", contract_type: "subcontract",
+        counterparty: "سازه", original_amount: "50000000" },
+    });
+    expect(contract.status()).toBe(201);
+    const sub = await page.request.post(api + "/subcontractors/", {
+      headers, data: { company_name: "سازه", contract: (await contract.json()).id },
+    });
+    expect(sub.status()).toBe(201);
+    await page.goto(base + "/subcontractors/" + (await sub.json()).id);
+    const button = (name: string) => page.getByRole("button", { name, exact: true });
+    await button("ثبت ارزیابی جدید").first().click();
+    await button("ذخیره").click();
+    await expect(page.getByRole("tabpanel").locator("tbody tr")).toHaveCount(1);
+    await page.getByTestId("subcontractor-tab-financial").click();
+    await expect(page.getByRole("tabpanel")).toContainText("صورت وضعیت ارسالی۰");
+    await expect(page.getByRole("tabpanel")).toContainText("صورت وضعیتی ثبت نشده");
+    await page.getByTestId("subcontractor-tab-warnings").click();
+    await button("صدور اخطار").first().click();
+    await expect(button("ثبت")).toBeDisabled();
+    const reason = "نیاز به اصلاح شرایط ایمنی در محدوده کارگاه";
+    await page.locator('[name="warning_reason"]').fill(reason);
+    await button("ثبت").click();
+    await expect(page.getByRole("tabpanel")).toContainText(reason);
+    await button("ثبت رفع مشکل").click();
+    await page.locator('[name="resolution_notes"]').fill("مورد بازرسی و اصلاح شد");
+    await button("ثبت رفع مشکل").last().click();
+    await expect(page.getByTestId("warning-resolved-date")).toBeVisible();
   });
 });
