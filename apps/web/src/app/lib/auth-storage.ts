@@ -1,3 +1,4 @@
+import { storagePrefix } from "./environment";
 /**
  * Single place for reading/writing auth state to localStorage and cookie.
  * Cookie is used so loaders can read auth on the server (SSR).
@@ -6,7 +7,7 @@
 import type { AuthUser, AuthTokens } from "./auth-types";
 import { AUTH_STORAGE_KEYS } from "./auth-types";
 
-const AUTH_COOKIE_NAME = "auth_token";
+const AUTH_COOKIE_NAME = storagePrefix + "auth_token";
 const AUTH_COOKIE_MAX_AGE = 7 * 24 * 60 * 60;
 
 type AuthStorageListener = () => void;
@@ -73,7 +74,7 @@ export function requireStoredActorId(): string {
  */
 export function getAccessTokenFromRequest(request: Request): string | null {
   const cookie = request.headers.get("Cookie") ?? "";
-  const match = cookie.match(new RegExp(`${AUTH_COOKIE_NAME}=([^;]+)`));
+  const match = cookie.match(new RegExp(`(?:^|; *)${AUTH_COOKIE_NAME}=([^;]+)`));
   return match ? decodeURIComponent(match[1]) : null;
 }
 
@@ -114,7 +115,7 @@ export function syncAuthCookieFromStorage(): void {
   if (!isClient()) return;
   const access = getStoredAccessToken();
   if (!access) return;
-  const cookie = document.cookie.match(new RegExp(`${AUTH_COOKIE_NAME}=([^;]+)`));
+  const cookie = document.cookie.match(new RegExp(`(?:^|; *)${AUTH_COOKIE_NAME}=([^;]+)`));
   const current = cookie ? decodeURIComponent(cookie[1]) : null;
   if (current !== access) {
     writeAuthCookie(access);

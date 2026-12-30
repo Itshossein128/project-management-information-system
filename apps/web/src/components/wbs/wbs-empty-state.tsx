@@ -5,7 +5,7 @@ import {
   FolderTree,
   Info,
   Plus,
-  Sparkles,
+  ListTree,
   Upload,
 } from "lucide-react";
 import { useState } from "react";
@@ -93,7 +93,7 @@ export function WbsEmptyState({
   const quickStarters = isFa ? QUICK_STARTER_FA : QUICK_STARTER_EN;
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm">
+    <div className="overflow-hidden velora-surface">
       <div className={`grid ${onOpenImport ? "lg:grid-cols-12" : ""}`}>
         {/* Primary Pane: Manual WBS Creation */}
         <form
@@ -175,7 +175,7 @@ export function WbsEmptyState({
             {/* Quick-fill starter chips */}
             <div className="space-y-2 pt-1">
               <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                <Sparkles className="size-3.5 text-safety-600 dark:text-safety-400" aria-hidden="true" />
+                <ListTree className="size-3.5 text-safety-600 dark:text-safety-400" aria-hidden="true" />
                 <span>
                   {isFa ? "پیشنهادهای سریع برای اولین سرفصل:" : "Quick suggestions for your first root node:"}
                 </span>

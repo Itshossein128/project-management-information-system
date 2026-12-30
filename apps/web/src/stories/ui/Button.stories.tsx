@@ -9,7 +9,18 @@ const meta = {
   argTypes: {
     variant: {
       control: "select",
-      options: ["default", "safety", "success", "destructive", "outline", "secondary", "ghost", "link"],
+      options: [
+        "default",
+        "safety",
+        "success",
+        "blueprint",
+        "subtle-destructive",
+        "destructive",
+        "outline",
+        "secondary",
+        "ghost",
+        "link",
+      ],
     },
     size: {
       control: "select",
@@ -39,9 +50,11 @@ export const Variants: Story = {
       <Button variant="default">اصلی (Default)</Button>
       <Button variant="safety">توجه / اقدام ویژه (Safety)</Button>
       <Button variant="success">تأیید نهایی (Success)</Button>
+      <Button variant="blueprint">نقشه مهندسی (Blueprint)</Button>
       <Button variant="secondary">ثانویه (Secondary)</Button>
       <Button variant="outline">حاشیه‌دار (Outline)</Button>
       <Button variant="ghost">شبح (Ghost)</Button>
+      <Button variant="subtle-destructive">لغو اصلاحیه (Subtle Destructive)</Button>
       <Button variant="destructive">حذف (Destructive)</Button>
       <Button variant="link">لینک (Link)</Button>
     </div>

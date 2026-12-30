@@ -7,6 +7,7 @@ import {
   ChevronRight,
   CircleHelp,
   FolderKanban,
+  LayoutDashboard,
   RefreshCw,
   Search,
   X,
@@ -142,6 +143,8 @@ export default function ExecutiveDashboardPage() {
         ]}
       />
       <PageHeader
+        accent="brand"
+        icon={<LayoutDashboard />}
         title={t("dashboard.executiveTitle")}
         subtitle={t("dashboard.portfolio.subtitle")}
         actions={
@@ -149,12 +152,9 @@ export default function ExecutiveDashboardPage() {
             variant="outline"
             className="min-h-10"
             onClick={() => void refetch()}
-            disabled={isFetching}
+            loading={isFetching}
           >
-            <RefreshCw
-              className={`size-4 ${isFetching ? "motion-safe:animate-spin" : ""}`}
-              aria-hidden="true"
-            />
+            {!isFetching && <RefreshCw className="size-4" aria-hidden="true" />}
             {t("dashboard.portfolio.refresh")}
           </Button>
         }
@@ -167,55 +167,64 @@ export default function ExecutiveDashboardPage() {
       ) : (
         <div className="space-y-6" data-testid="executive-portfolio-dashboard">
           <section aria-label={t("dashboard.portfolio.overview")}>
-            <dl className="grid gap-3 sm:grid-cols-3">
-              <div className="rounded-xl border border-border/80 bg-card p-4 shadow-sm">
-                <dt className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <FolderKanban
-                    className="size-4 text-primary"
-                    aria-hidden="true"
-                  />
+            <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="velora-kpi-card">
+                <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[2.5px] bg-brand-600/85 dark:bg-brand-400/75" />
+                <dt className="flex items-center gap-2.5 text-sm font-medium text-muted-foreground">
+                  <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-brand-200/70 bg-brand-50/90 text-brand-700 dark:border-brand-800/60 dark:bg-brand-950/60 dark:text-brand-200">
+                    <FolderKanban
+                      className="size-4"
+                      aria-hidden="true"
+                    />
+                  </span>
                   {t("dashboard.portfolio.projects")}
                 </dt>
                 <dd
-                  className="mt-3 text-3xl font-semibold tabular-nums"
+                  className="mt-3 text-3xl font-bold tracking-tight tabular-nums"
                   data-testid="portfolio-project-count"
                 >
                   {number(data?.projects.length ?? 0)}
                 </dd>
-                <dd className="mt-2 text-xs text-muted-foreground">
+                <dd className="mt-1.5 text-xs text-muted-foreground">
                   {t("dashboard.portfolio.projectsHint")}
                 </dd>
               </div>
-              <div className="rounded-xl border border-border/80 bg-card p-4 shadow-sm">
-                <dt className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <CircleHelp
-                    className="size-4 text-primary"
-                    aria-hidden="true"
-                  />
+              <div className="velora-kpi-card">
+                <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[2.5px] bg-warning-500/90 dark:bg-warning-400/80" />
+                <dt className="flex items-center gap-2.5 text-sm font-medium text-muted-foreground">
+                  <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-warning-200/70 bg-warning-50/90 text-warning-800 dark:border-warning-800/60 dark:bg-warning-950/60 dark:text-warning-300">
+                    <CircleHelp
+                      className="size-4"
+                      aria-hidden="true"
+                    />
+                  </span>
                   {t("dashboard.portfolio.incomplete")}
                 </dt>
                 <dd
-                  className="mt-3 text-3xl font-semibold tabular-nums"
+                  className="mt-3 text-3xl font-bold tracking-tight tabular-nums"
                   data-testid="portfolio-incomplete-count"
                 >
                   {number(incompleteCount)}
                 </dd>
-                <dd className="mt-2 text-xs text-muted-foreground">
+                <dd className="mt-1.5 text-xs text-muted-foreground">
                   {t("dashboard.portfolio.incompleteHint")}
                 </dd>
               </div>
-              <div className="rounded-xl border border-border/80 bg-card p-4 shadow-sm">
-                <dt className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <CalendarDays
-                    className="size-4 text-primary"
-                    aria-hidden="true"
-                  />
+              <div className="velora-kpi-card">
+                <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[2.5px] bg-info-600/85 dark:bg-info-400/75" />
+                <dt className="flex items-center gap-2.5 text-sm font-medium text-muted-foreground">
+                  <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-info-200/70 bg-info-50/90 text-info-700 dark:border-info-800/60 dark:bg-info-950/60 dark:text-info-300">
+                    <CalendarDays
+                      className="size-4"
+                      aria-hidden="true"
+                    />
+                  </span>
                   {t("dashboard.portfolio.reportDate")}
                 </dt>
-                <dd className="mt-3 text-xl font-semibold">
+                <dd className="mt-3 text-xl font-bold tracking-tight tabular-nums">
                   <time dateTime={data?.as_of}>{reportDate}</time>
                 </dd>
-                <dd className="mt-2 text-xs text-muted-foreground">
+                <dd className="mt-1.5 text-xs text-muted-foreground">
                   {t("dashboard.portfolio.reportDateHint")}
                 </dd>
               </div>
@@ -226,7 +235,7 @@ export default function ExecutiveDashboardPage() {
             <>
               <section
                 aria-label={t("dashboard.portfolio.searchLabel")}
-                className="rounded-xl border border-border/80 bg-card p-4 shadow-sm"
+                className="velora-surface p-4"
               >
                 <label
                   htmlFor="portfolio-search"
@@ -279,10 +288,11 @@ export default function ExecutiveDashboardPage() {
                       <section
                         key={row.project_id}
                         aria-labelledby={`portfolio-project-${row.project_id}`}
-                        className="overflow-hidden rounded-xl border border-border/80 bg-card shadow-sm"
+                        className="velora-surface relative overflow-hidden"
                         data-testid="portfolio-project-card"
                       >
-                        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 bg-muted/20 px-4 py-3">
+                        <span aria-hidden="true" className="velora-structural-rule block" />
+                        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 bg-muted/25 px-4 py-3 sm:px-5">
                           <h2
                             id={`portfolio-project-${row.project_id}`}
                             className="min-w-0 break-words text-base font-semibold"
@@ -335,6 +345,7 @@ export default function ExecutiveDashboardPage() {
             </>
           ) : (
             <EmptyState
+              variant="blueprint"
               icon={<FolderKanban />}
               title={t("dashboard.portfolioEmpty")}
               description={t("dashboard.portfolio.emptyHint")}

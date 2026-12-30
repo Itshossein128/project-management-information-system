@@ -73,42 +73,17 @@ export const Mobile375AutoScroll: Story = {
   },
 };
 
-export const AllUnitsAccentPalette: Story = {
-  render: () => {
-    const entries = Object.entries(DEPT_VISUAL_META);
-    return (
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {entries.map(([slug, metaInfo]) => {
-          const Icon = metaInfo.Icon;
-          return (
-            <div
-              key={slug}
-              className="overflow-hidden rounded-2xl border border-border bg-card shadow-xs"
-            >
-              <div className={`h-1.5 w-full bg-gradient-to-l ${metaInfo.topBarClass}`} />
-              <div className="flex items-center justify-between gap-3 p-4">
-                <div className="flex items-center gap-3">
-                  <div
-                    className={`flex size-10 items-center justify-center rounded-xl border ${metaInfo.accentClass}`}
-                  >
-                    <Icon className="size-5" aria-hidden="true" />
-                  </div>
-                  <div>
-                    <p className="font-mono text-xs font-semibold text-foreground">{slug}</p>
-                    <p className="text-[11px] text-muted-foreground">DEPT_VISUAL_META</p>
-                  </div>
-                </div>
-                <span
-                  className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-medium ${metaInfo.activePillClass}`}
-                >
-                  <Icon className="size-3.5" aria-hidden="true" />
-                  فعال
-                </span>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    );
-  },
+export const UnitIcons: Story = {
+  render: () => (
+    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {Object.entries(DEPT_VISUAL_META).map(([slug, { Icon, accentClass }]) => (
+        <li key={slug} className="velora-surface flex items-center gap-3 p-4">
+          <span className={`workspace-symbol ${accentClass}`}>
+            <Icon className="size-5" aria-hidden="true" />
+          </span>
+          <bdi className="font-mono text-sm">{slug}</bdi>
+        </li>
+      ))}
+    </ul>
+  ),
 };

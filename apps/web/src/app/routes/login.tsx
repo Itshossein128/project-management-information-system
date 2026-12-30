@@ -1,3 +1,4 @@
+import { ConstructionLoading } from "@/components/ui/loading";
 import {
   Button,
   CardContent,
@@ -11,7 +12,7 @@ import {
 import { AuthPage } from "@/components/layout/auth-page";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AlertCircle, Loader2 } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 import { Link, redirect, useNavigate, useSearchParams } from "react-router";
 import { fetchSetupStatus } from "@/app/lib/api/setup";
 import { useAuth } from "src/app/contexts/auth-context";
@@ -124,15 +125,7 @@ export default function Login() {
   const busy = submitting || isLoading;
 
   if (isAuthenticated) {
-    return (
-      <div className="flex min-h-svh items-center justify-center p-4">
-        <Loader2
-          className="h-8 w-8 animate-spin text-muted-foreground"
-          aria-hidden="true"
-        />
-        <span className="sr-only">{t("login.signingIn")}</span>
-      </div>
-    );
+    return <ConstructionLoading fullScreen label={t("login.signingIn")} />;
   }
 
   return (
@@ -240,11 +233,9 @@ export default function Login() {
             type="submit"
             data-testid="login-submit-btn"
             className="w-full"
-            disabled={busy || !interactive}
+            loading={busy}
+            disabled={!interactive}
           >
-            {busy && (
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            )}
             {busy ? t("login.signingIn") : t("common.signIn")}
           </Button>
           {allowPublicRegistration ? (

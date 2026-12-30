@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
-import { FileText } from "lucide-react";
+import { Building2, Clock3, FileText, HardHat, Plus, ShieldAlert } from "lucide-react";
 import { useState } from "react";
 import { Link, useParams } from "react-router";
 import {
@@ -24,8 +24,11 @@ import {
   PageHeader,
 } from "@/components/layout/page-header";
 import { QueryErrorState } from "@/components/layout/query-error-state";
+import { KPICard } from "@/components/progress/KPICard";
 import { ProductTourButton } from "@/components/tour/ProductTourButton";
 import { useProductTour } from "@/components/tour/useProductTour";
+import { Badge } from "@/components/ui/badge";
+import { CodeBadge } from "@/components/ui/code-badge";
 import { Button } from "@/components/ui/sprint-button";
 
 type Tab = "contracts" | "ipcs" | "receivables";
@@ -148,6 +151,8 @@ function ContractsContent() {
   return (
     <div className='space-y-6'>
       <PageHeader
+        accent="brand"
+        icon={<FileText />}
         title={t("pages.contracts.title")}
         subtitle={project.project_name}
         actions={
@@ -155,7 +160,10 @@ function ContractsContent() {
             <ProductTourButton onClick={startTour} />
             {canEdit ? (
               <Link to={newContractHref}>
-                <Button variant='primary'>قرارداد جدید</Button>
+                <Button variant='primary'>
+                  <Plus className='size-4' aria-hidden='true' />
+                  قرارداد جدید
+                </Button>
               </Link>
             ) : null}
           </div>
@@ -163,34 +171,43 @@ function ContractsContent() {
       />
 
       <div
-        className='grid gap-4 md:grid-cols-4'
+        className='grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4'
         data-testid='contracts-kpi-grid'
         data-tour='contracts-kpi-grid'
       >
-        <div className='rounded-lg border p-4'>
-          <p className='text-sm text-muted-foreground'>قرارداد اصلی</p>
-          <p className='text-lg font-semibold'>{formatFaAmount(mainTotal)}</p>
-        </div>
-        <div className='rounded-lg border p-4'>
-          <p className='text-sm text-muted-foreground'>پیمانکاران فرعی</p>
-          <p className='text-lg font-semibold'>{formatFaAmount(subTotal)}</p>
-        </div>
-        <div className='rounded-lg border p-4'>
-          <p className='text-sm text-muted-foreground'>IPC معوق</p>
-          <p className='text-lg font-semibold text-danger-600'>{overdueIpcs}</p>
-        </div>
-        <div className='rounded-lg border p-4'>
-          <p className='text-sm text-muted-foreground'>
-            ضمانت‌نامه در شرف انقضا
-          </p>
-          <p className='text-lg font-semibold'>
-            {rows.filter((c) => c.guarantee_expiry_alert).length}
-          </p>
-        </div>
+        <KPICard
+          tone='brand'
+          icon={<Building2 />}
+          title='قرارداد اصلی'
+          value={formatFaAmount(mainTotal)}
+        />
+        <KPICard
+          tone='info'
+          icon={<HardHat />}
+          title='پیمانکاران فرعی'
+          value={formatFaAmount(subTotal)}
+        />
+        <KPICard
+          tone={overdueIpcs > 0 ? "danger" : "success"}
+          icon={<Clock3 />}
+          title='IPC معوق'
+          value={String(overdueIpcs)}
+          trend={
+            overdueIpcs > 0
+              ? { label: "نیازمند پیگیری", positive: false }
+              : { label: "بدون معوقه", positive: true }
+          }
+        />
+        <KPICard
+          tone={rows.some((c) => c.guarantee_expiry_alert) ? "warning" : "brand"}
+          icon={<ShieldAlert />}
+          title='ضمانت‌نامه در شرف انقضا'
+          value={String(rows.filter((c) => c.guarantee_expiry_alert).length)}
+        />
       </div>
 
       <div
-        className='flex gap-2'
+        className='inline-flex max-w-full flex-wrap items-center gap-1 rounded-lg border border-border/70 bg-muted/75 p-1 shadow-[var(--shadow-inset)]'
         role='tablist'
         aria-label='بخش‌های قرارداد'
         data-testid='contracts-tabs'
@@ -198,24 +215,27 @@ function ContractsContent() {
       >
         <Button
           role='tab'
+          size='sm'
           aria-selected={tab === "contracts"}
-          variant={tab === "contracts" ? "primary" : "secondary"}
+          variant={tab === "contracts" ? "primary" : "ghost"}
           onClick={() => setTab("contracts")}
         >
           قراردادها
         </Button>
         <Button
           role='tab'
+          size='sm'
           aria-selected={tab === "ipcs"}
-          variant={tab === "ipcs" ? "primary" : "secondary"}
+          variant={tab === "ipcs" ? "primary" : "ghost"}
           onClick={() => setTab("ipcs")}
         >
           صدور موقت
         </Button>
         <Button
           role='tab'
+          size='sm'
           aria-selected={tab === "receivables"}
-          variant={tab === "receivables" ? "primary" : "secondary"}
+          variant={tab === "receivables" ? "primary" : "ghost"}
           onClick={() => setTab("receivables")}
         >
           {t("pages.contracts.receivablesTab")}
@@ -229,6 +249,7 @@ function ContractsContent() {
           <QueryErrorState onRetry={() => void refetchContracts()} />
         ) : rows.length === 0 ? (
           <EmptyState
+            variant='blueprint'
             icon={<FileText />}
             title='قراردادی ثبت نشده'
             description='اولین قرارداد پروژه را ایجاد کنید.'
@@ -242,38 +263,56 @@ function ContractsContent() {
           />
         ) : (
           <div
-            className='overflow-x-auto rounded-lg border'
+            className='velora-surface overflow-x-auto'
             role='tabpanel'
             data-testid='contracts-table'
             data-tour='contracts-table'
           >
-            <table className='w-full text-sm'>
-              <thead className='bg-muted/50'>
+            <table className='w-full text-sm tabular-nums'>
+              <thead className='border-b border-border/80 bg-muted/60 text-xs font-semibold text-muted-foreground'>
                 <tr>
                   {["شماره", "طرف مقابل", "نوع", "مبلغ", "وضعیت", "عملیات"].map(
                     (h) => (
-                      <th key={h} className='px-3 py-2 text-start'>
+                      <th key={h} className='px-4 py-3 text-start'>
                         {h}
                       </th>
                     ),
                   )}
                 </tr>
               </thead>
-              <tbody>
+              <tbody className='divide-y divide-border/60'>
                 {rows.map((c) => (
-                  <tr key={c.id} className='border-t'>
-                    <td className='px-3 py-2'>{c.contract_number || "—"}</td>
-                    <td className='px-3 py-2'>{c.counterparty}</td>
-                    <td className='px-3 py-2'>
+                  <tr key={c.id} className='transition-colors hover:bg-muted/40'>
+                    <td className='px-4 py-3'>
+                      {c.contract_number ? (
+                        <CodeBadge code={c.contract_number} variant='brand' size='xs' />
+                      ) : (
+                        "—"
+                      )}
+                    </td>
+                    <td className='px-4 py-3 font-medium text-foreground'>{c.counterparty}</td>
+                    <td className='px-4 py-3 text-muted-foreground'>
                       {CONTRACT_TYPE_LABELS[c.contract_type] ?? c.contract_type}
                     </td>
-                    <td className='px-3 py-2'>
-                      {formatFaAmount(c.effective_amount)}
+                    <td className='px-4 py-3 font-semibold'>
+                      <bdi dir='ltr'>{formatFaAmount(c.effective_amount)}</bdi>
                     </td>
-                    <td className='px-3 py-2'>{c.status}</td>
-                    <td className='px-3 py-2'>
+                    <td className='px-4 py-3'>
+                      <Badge
+                        size='sm'
+                        variant={
+                          c.status === "active"
+                            ? "success"
+                            : c.status === "terminated"
+                              ? "danger"
+                              : "neutral"
+                        }
+                        label={c.status}
+                      />
+                    </td>
+                    <td className='px-4 py-3'>
                       <Link
-                        className='text-primary underline'
+                        className='font-medium text-primary underline-offset-4 hover:underline'
                         to={`/${PATHS.PROJECT}/${projectId}/${PATHS.PROJECT_CONTRACTS}/${c.id}`}
                       >
                         جزئیات

@@ -1,6 +1,8 @@
+import { isDevelop } from "./lib/environment";
 import { ThemeSync } from "@/components/ThemeSync";
 import I18nSync from "@/components/i18Sync";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { Direction } from "radix-ui";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -23,7 +25,7 @@ const themeInitScript = `(function(){try{var t=localStorage.getItem("app-theme")
 
 export function meta() {
   return [
-    { title: "Velora" },
+    { title: isDevelop ? "Velora · DEV" : "Velora" },
     { name: "description", content: "Velora project control platform" },
   ];
 }
@@ -65,16 +67,21 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
+  const { i18n } = useTranslation();
+  const dir = isRTL(i18n.language) ? "rtl" : "ltr";
+
   return (
-    <AuthProvider>
-      <ThemeSync />
-      <TooltipProvider>
-      <ToastProvider>
-        <PwaManager />
-        <Outlet />
-      </ToastProvider>
-      </TooltipProvider>
-    </AuthProvider>
+    <Direction.DirectionProvider dir={dir}>
+      <AuthProvider>
+        <ThemeSync />
+        <TooltipProvider>
+          <ToastProvider>
+            <PwaManager />
+            <Outlet />
+          </ToastProvider>
+        </TooltipProvider>
+      </AuthProvider>
+    </Direction.DirectionProvider>
   );
 }
 

@@ -9,22 +9,18 @@
 
 ## 1. Visual Alignment with Auth Pages
 
-- **Backdrop & Width:** Inherits `.app-aurora` from `AppShell`'s `<main id="container-appShellMain">` and uses a full-bleed fluid container (`w-full min-w-0 px-4 py-5 sm:px-6 sm:py-6`) with no artificial `max-w-*` gutters, maximizing horizontal space for KPI cards and dense project tables.
+- **Backdrop & Width:** Inherits `.app-canvas` from `AppShell`'s `<main id="container-appShellMain">` and uses a full-bleed fluid container (`w-full min-w-0 px-4 py-5 sm:px-6 sm:py-6`) with no artificial `max-w-*` gutters, maximizing horizontal space for KPI cards and dense project tables.
 - **Brand Identity:** Sidebar and Mobile Header render the canonical `BrandMark` (`bg-brand-700` + `3px` bottom `bg-safety-500` bar) identical to the Auth page header.
-- **Heading Hierarchy:** App shell header uses `<span>` for the brand title so `PageHeader` owns the single semantic `<h1>` on the page.
-- **Primary CTAs:** `+ Create project` and `Search` buttons share the same refined primary gradient + crisp dark-mode contrast (`buttonVariants({ variant: "default" })`) and `rounded-lg` geometry as Auth submit buttons.
+- **Heading Hierarchy:** App shell header uses `<span>` for the workspace or brand title so `PageHeader` owns the single semantic `<h1>` on the page.
+- **Primary CTAs:** `+ Create project` and `Search` buttons share the same solid primary fill (`buttonVariants({ variant: "default" })`) and `rounded-lg` geometry as Auth submit buttons.
 
 ---
 
 ## 2. Portfolio Summary Strip (`data-testid="portfolio-summary"`)
 
-- **Grid:** Equal-width 3-column grid (`grid-cols-1 gap-3 md:grid-cols-3`) using `.velora-kpi-card` (`rounded-2xl`, `border-border/85`, `shadow-[var(--shadow-card)]`) so all KPI cards maintain balanced proportions across breakpoints.
-- **Architectural Top Bar:** Each KPI card carries a `3px` top semantic accent strip (`absolute inset-x-0 top-0 h-[3px]`):
-  - **Portfolio Projects:** `bg-brand-600` + `bg-brand-100/80 text-brand-700` icon badge (`FolderKanban`)
-  - **Budget:** `bg-success-600` + `bg-success-100/80 text-success-700` icon badge (`Wallet`)
-  - **Actual Cost:** `bg-safety-500` + `bg-safety-100/80 text-safety-700` icon badge (`ReceiptText`)
-  - *Strict Rule:* Never use raw Tailwind `teal-*` or `orange-*` classes.
-- **Typography:** `text-xl sm:text-2xl font-bold tracking-tight tabular-nums` with `rounded-md bg-muted px-2 py-0.5 text-xs font-semibold` currency pills.
+- Equal-width 3-column `.velora-kpi-card` grid (`grid-cols-1 gap-3 md:grid-cols-3`) so metrics remain balanced and RTL-safe across breakpoints.
+- Keep numeric values in foreground color with `size-9 rounded-lg border` soft-tinted semantic icon badges (`brand` for projects, `success` for budget, `safety` for actual cost).
+- Use bold tabular numerals, from `text-lg` on mobile to `xl:text-2xl`. Keep currency codes next to their amounts.
 - **Portfolio Quick Links:** Styled with `.velora-chip-link` elevated pills (`Portfolio dashboard`, `Portfolio liquidity`) with directional arrow hover motion (`rtl:-scale-x-100`).
 
 ---

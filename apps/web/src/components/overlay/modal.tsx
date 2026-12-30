@@ -2,6 +2,7 @@ import { Button } from "@/components/form";
 import { cn } from "@/app/lib/utils";
 import { X } from "lucide-react";
 import type { ComponentProps } from "react";
+import { useDialogFocus } from "@/components/overlay/use-dialog-focus";
 import { useTranslation } from "react-i18next";
 import {
   Dialog,
@@ -51,19 +52,21 @@ export function Modal({
   onInteractOutside,
 }: ModalProps) {
   const { t } = useTranslation();
+  const focus = useDialogFocus();
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange} modal={modal}>
       <DialogContent
         id={`modal-${idBase}Body`}
         showCloseButton={false}
+        accentTone="brand"
         className={cn(
-          "flex max-h-[92dvh] w-[calc(100vw-1.25rem)] max-w-3xl flex-col rounded-2xl p-0 sm:max-h-[90dvh] sm:w-full",
+          "flex max-h-[92dvh] w-[calc(100vw-1.25rem)] max-w-3xl flex-col gap-0 rounded-xl p-0 sm:max-h-[90dvh] sm:w-[calc(100vw-2rem)] sm:max-w-3xl",
           className
         )}
         aria-describedby={undefined}
-        onOpenAutoFocus={onOpenAutoFocus}
-        onCloseAutoFocus={onCloseAutoFocus}
+        onOpenAutoFocus={onOpenAutoFocus ?? focus.onOpenAutoFocus}
+        onCloseAutoFocus={onCloseAutoFocus ?? focus.onCloseAutoFocus}
         onEscapeKeyDown={onEscapeKeyDown}
         onPointerDownOutside={onPointerDownOutside}
         onFocusOutside={onFocusOutside}
@@ -71,7 +74,7 @@ export function Modal({
       >
         <DialogHeader
           id={`modal-${idBase}Header`}
-          className="flex shrink-0 flex-row items-center justify-between gap-3 border-b border-border px-4 py-3"
+          className="flex shrink-0 flex-row items-center justify-between gap-3 border-b border-border/80 bg-muted/25 px-4 py-3.5 pt-4"
         >
           <DialogTitle
             id={`text-${idBase}ModalTitle`}
@@ -93,7 +96,7 @@ export function Modal({
         </DialogHeader>
         <div
           id={`modal-${idBase}Content`}
-          className="min-h-0 flex-1 overflow-y-auto p-4"
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4"
         >
           {children}
         </div>

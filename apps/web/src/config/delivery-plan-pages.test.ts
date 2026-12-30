@@ -18,7 +18,7 @@ test("strict phase completion matches current delivery-plan.ts task statuses", (
   }
 });
 
-test("pages belonging exclusively to fully implemented phases (R.0, A.1, A.2, A.6, A.7) are enabled", () => {
+test("pages with all required phases or route tasks implemented are enabled", () => {
   const completePaths = [
     "delivery-plan",
     "/delivery-plan",
@@ -47,6 +47,13 @@ test("pages belonging exclusively to fully implemented phases (R.0, A.1, A.2, A.
     `/projects/${PID}/execution-locations`,
     `/projects/${PID}/weather`,
     `/projects/${PID}/barriers`,
+    `/projects/${PID}/progress`,
+    `/projects/${PID}/sync-conflicts`,
+    `/projects/${PID}/contracts`,
+    `/projects/${PID}/contracts/new`,
+    `/projects/${PID}/contracts/c-1`,
+    `/projects/${PID}/ipcs/i-1`,
+    `/projects/${PID}/stakeholders`,
     `/projects/${PID}/subcontractors`,
     `/projects/${PID}/subcontractors/sub-1`,
     `/projects/${PID}/settings`,
@@ -80,21 +87,15 @@ test("pages belonging exclusively to fully implemented phases (R.0, A.1, A.2, A.
   }
 });
 
-test("pages in phases with remaining tasks (A.3, A.3.C, A.4, A.5, A.8, A.9, A.10) are incomplete", () => {
+test("pages with outstanding delivery requirements remain incomplete", () => {
   const incompleteCases: Array<[string, string[]]> = [
     ["/portfolio/dashboard", ["A.10"]],
     ["/portfolio/liquidity", ["A.5", "A.10"]],
     [`/projects/${PID}/dashboard`, ["A.10"]],
     [`/projects/${PID}/standard-reports`, ["A.10"]],
     [`/projects/${PID}/schedule/status`, ["A.8"]],
-    [`/projects/${PID}/progress`, ["A.8"]],
     [`/projects/${PID}/activity-log`, ["A.8"]],
-    [`/projects/${PID}/sync-conflicts`, ["A.8"]],
     [`/projects/${PID}/concrete-operations`, ["A.8"]],
-    [`/projects/${PID}/contracts`, ["A.5"]],
-    [`/projects/${PID}/contracts/new`, ["A.5"]],
-    [`/projects/${PID}/contracts/c-1`, ["A.5"]],
-    [`/projects/${PID}/ipcs/i-1`, ["A.5"]],
     [`/projects/${PID}/documents`, ["A.4", "A.9"]],
     [`/projects/${PID}/decisions-workflow`, ["A.9"]],
     [`/projects/${PID}/cash-flow`, ["A.5"]],
@@ -109,7 +110,6 @@ test("pages in phases with remaining tasks (A.3, A.3.C, A.4, A.5, A.8, A.9, A.10
     [`/projects/${PID}/resource-allocations`, ["A.8"]],
     [`/projects/${PID}/leave-requests`, ["A.8"]],
     [`/projects/${PID}/overtime-requests`, ["A.8"]],
-    [`/projects/${PID}/stakeholders`, ["A.3", "A.3.C"]],
   ];
 
   for (const [path, expectedIncompletePhases] of incompleteCases) {
@@ -135,6 +135,29 @@ test("unmapped secondary modules and unknown routes default to incomplete", () =
     assert.equal(result.incomplete, true, `${path} should be incomplete`);
     assert.deepEqual(result.phases, []);
     assert.deepEqual(result.incompletePhases, []);
+  }
+});
+
+test("completed pages still depend on their own tasks in partially delivered phases", () => {
+  const cases = [
+    ["progress", "A.8.01"],
+    ["sync-conflicts", "A.8.02"],
+    ["contracts", "A.2.04"],
+    ["contracts/new", "A.5-available-2"],
+    ["ipcs/i-1", "A.5-available-2"],
+    ["stakeholders", "A.3.02"],
+    ["stakeholders", "A.3.C-available-1"],
+  ];
+  for (const [route, taskId] of cases) {
+    const phases = deliveryPlan.phases.map((phase) => ({
+      ...phase,
+      tasks: phase.tasks.map((task) =>
+        task.id === taskId ? { ...task, status: "remaining" as const } : task,
+      ),
+    }));
+    const path = `/projects/${PID}/${route}/?tab=overview#section`;
+    assert.equal(evaluateRouteDeliveryStatus(path, phases).incomplete, true, taskId);
+    assert.equal(evaluateRouteDeliveryStatus(`/projects/${PID}/wbs`, phases).incomplete, false);
   }
 });
 

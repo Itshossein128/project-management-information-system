@@ -1,6 +1,7 @@
+import { ConstructionLoading } from "@/components/ui/loading";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AlertCircle, Loader2 } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 import { Link, useNavigate } from "react-router";
 import {
   Button,
@@ -247,15 +248,7 @@ export default function Register() {
   }
 
   if (isAuthenticated || policyLoading) {
-    return (
-      <div className="flex min-h-svh items-center justify-center p-4">
-        <Loader2
-          className="h-8 w-8 animate-spin text-muted-foreground"
-          aria-hidden="true"
-        />
-        <span className="sr-only">{t("register.creating")}</span>
-      </div>
-    );
+    return <ConstructionLoading fullScreen label={policyLoading ? t("common.loading") : t("register.creating")} />;
   }
 
   if (!registrationAllowed) {
@@ -460,11 +453,8 @@ export default function Register() {
             type="submit"
             data-testid="register-submit-btn"
             className="w-full"
-            disabled={submitting}
+            loading={submitting}
           >
-            {submitting && (
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            )}
             {submitting ? t("register.creating") : t("common.register")}
           </Button>
           <p className="auth-switch-prompt">

@@ -11,7 +11,6 @@ import {
 import { AuthPage } from "@/components/layout/auth-page";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Loader2 } from "lucide-react";
 import { Link, useSearchParams } from "react-router";
 import { apiJson } from "src/app/lib/api-client";
 
@@ -126,10 +125,7 @@ export default function ResetPassword() {
           </div>
         </CardContent>
         <CardFooter className='flex flex-col gap-2'>
-          <Button type='submit' className='w-full' disabled={submitting}>
-            {submitting && (
-              <Loader2 className='h-4 w-4 animate-spin' aria-hidden='true' />
-            )}
+          <Button type='submit' className='w-full' loading={submitting}>
             {submitting
               ? t("resetPassword.updating")
               : t("resetPassword.updatePassword")}

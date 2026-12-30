@@ -734,11 +734,11 @@ function ExecutionLocationsContent() {
                           {t(`executionLocations.types.${loc.location_type}`, loc.location_type)}
                         </span>
                         {loc.is_effectively_active ? (
-                          <span className="inline-flex rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                          <span className="inline-flex rounded-full bg-success-100/90 px-2 py-0.5 text-xs font-medium text-success-800 ring-1 ring-inset ring-success-600/20 dark:bg-success-900/45 dark:text-success-300">
                             {t("executionLocations.badges.active", "فعال")}
                           </span>
                         ) : (
-                          <span className="inline-flex rounded-full bg-amber-500/15 px-2 py-0.5 text-xs font-medium text-amber-800 dark:text-amber-300">
+                          <span className="inline-flex rounded-full bg-warning-100/90 px-2 py-0.5 text-xs font-medium text-warning-800 ring-1 ring-inset ring-warning-600/25 dark:bg-warning-900/45 dark:text-warning-300">
                             {loc.is_active
                               ? t("executionLocations.badges.parentInactive", "والد غیرفعال")
                               : t("executionLocations.badges.inactive", "غیرفعال")}
@@ -825,7 +825,7 @@ function ExecutionLocationsContent() {
                       >
                         <Power
                           className={`size-3.5 ${
-                            loc.is_active ? "text-amber-600" : "text-emerald-600"
+                            loc.is_active ? "text-warning-600 dark:text-warning-400" : "text-success-600 dark:text-success-400"
                           }`}
                           aria-hidden="true"
                         />

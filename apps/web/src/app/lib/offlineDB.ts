@@ -1,3 +1,5 @@
+import { storagePrefix } from "./environment";
+import { AUTH_STORAGE_KEYS } from "@/app/lib/auth-types";
 /**
  * IndexedDB wrapper for Velora offline support (Sprint 4, O-01).
  *
@@ -9,7 +11,7 @@
 import { type DBSchema, type IDBPDatabase, openDB } from "idb";
 
 // Keep the historical IndexedDB name so existing offline caches stay readable.
-export const OFFLINE_DB_NAME = "ipcas-offline";
+export const OFFLINE_DB_NAME = storagePrefix + "ipcas-offline";
 export const OFFLINE_DB_VERSION = 6;
 
 export function normalizeWeatherValue(val: unknown): string {
@@ -504,7 +506,7 @@ export async function addToQueue(entry: QueueItem): Promise<void> {
 export async function getPendingQueue(): Promise<QueueItem[]> {
   let actorId: string | null = null;
   try {
-    const user = JSON.parse(localStorage.getItem("auth_user") ?? "null") as { id?: unknown } | null;
+    const user = JSON.parse(localStorage.getItem(AUTH_STORAGE_KEYS.user) ?? "null") as { id?: unknown } | null;
     if (typeof user?.id === "string" || typeof user?.id === "number") actorId = String(user.id);
   } catch {
     // Malformed or missing session data is never enough to establish ownership.

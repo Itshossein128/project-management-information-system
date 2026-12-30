@@ -10,7 +10,13 @@ import { ProjectProvider, useProject } from "~/contexts/project-context";
 import { usePermission } from "~/contexts/project-context";
 import { fetchRequisitions, fetchBlocks, type RequisitionScope } from "~/lib/api/procurement";
 import { PATHS } from "~/routeVars";
+import { PackageCheck } from "lucide-react";
+import { AccessDenied, EmptyState, NotFoundState } from "@/components/layout/empty-state";
 import { QueryErrorState } from "@/components/layout/query-error-state";
+import { CodeBadge } from "@/components/ui/code-badge";
+import { fieldStyles } from "@/components/ui/field-styles";
+import { Progress } from "@/components/ui/progress";
+import { cn } from "@/app/lib/utils";
 import { workflowProgressPercent } from "@/components/procurement/ProcurementWorkflowStepper";
 import { formatDisplayDateTime } from "@/app/lib/jalali-utils";
 
@@ -18,7 +24,7 @@ function ScopeBadge({ scope }: { scope: RequisitionScope }) {
   const { t } = useTranslation();
   if (scope === "workshop") {
     return (
-      <span className="rounded-full bg-purple-100 px-2 py-0.5 text-xs text-purple-800">
+      <span className="inline-flex items-center rounded-full bg-safety-100/90 px-2 py-0.5 text-xs font-medium text-safety-800 ring-1 ring-inset ring-safety-600/25 dark:bg-safety-950/60 dark:text-safety-300">
         {t("pages.procurement.workshop.badge")}
       </span>
     );
@@ -98,91 +104,111 @@ function ProcurementListContent() {
   });
 
   if (isLoading) return <LoadingSkeleton rows={10} />;
-  if (!project) return <p>{t("project.notFound")}</p>;
-  if (!canView) return <p className="p-8 text-center">{t("common.accessDenied")}</p>;
+  if (!project) return <NotFoundState title={t("project.notFound")} />;
+  if (!canView) return <AccessDenied />;
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-      <PageHeader title={t("pages.procurement.workshop.listTitle")} subtitle={project.project_name} />
-      <ProductTourButton onClick={startTour} />
-      </div>
+    <div className="space-y-5">
+      <PageHeader
+        accent="safety"
+        icon={<PackageCheck />}
+        title={t("pages.procurement.workshop.listTitle")}
+        subtitle={project.project_name}
+        actions={<ProductTourButton onClick={startTour} />}
+      />
 
-      <div className="flex flex-wrap items-end gap-3" data-tour="list-filters">
-        <label className="flex flex-col gap-1 text-sm">
-          <span>{t("pages.procurement.workshop.filterScope")}</span>
-          <select className="rounded-md border px-3 py-2" value={scopeFilter} onChange={(e) => setScopeFilter(e.target.value)}>
-            <option value="">{t("pages.procurement.workshop.filterAll")}</option>
-            <option value="block">{t("pages.procurement.workshop.scopeBlock")}</option>
-            <option value="workshop">{t("pages.procurement.workshop.scopeWorkshop")}</option>
-          </select>
-        </label>
+      <div className="velora-surface space-y-4 p-4 sm:p-5">
+        <div className="flex flex-wrap items-end gap-3" data-tour="list-filters">
+          <label className="flex min-w-[10rem] flex-col gap-1.5 text-xs font-medium text-muted-foreground">
+            <span>{t("pages.procurement.workshop.filterScope")}</span>
+            <select
+              className={cn(fieldStyles, "h-10 sm:h-9 text-foreground")}
+              value={scopeFilter}
+              onChange={(e) => setScopeFilter(e.target.value)}
+            >
+              <option value="">{t("pages.procurement.workshop.filterAll")}</option>
+              <option value="block">{t("pages.procurement.workshop.scopeBlock")}</option>
+              <option value="workshop">{t("pages.procurement.workshop.scopeWorkshop")}</option>
+            </select>
+          </label>
 
-        <label className="flex flex-col gap-1 text-sm">
-          <span>{t("pages.procurement.workshop.filterStatus")}</span>
-          <select className="rounded-md border px-3 py-2" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-            <option value="">{t("pages.procurement.workshop.filterAll")}</option>
-            <option value="draft">{t("pages.procurement.workshop.statusDraft")}</option>
-            <option value="technical_review">{t("pages.procurement.workshop.statusTechnicalReview")}</option>
-            <option value="workshop_approval">{t("pages.procurement.workshop.statusWorkshopApproval")}</option>
-            <option value="control_check">{t("pages.procurement.workshop.statusControlCheck")}</option>
-            <option value="pm_approval">{t("pages.procurement.workshop.statusPmApproval")}</option>
-            <option value="procurement_queue">{t("pages.procurement.workshop.statusProcurementQueue")}</option>
-            <option value="hq_control_approval">{t("pages.procurement.workshop.statusHqControl")}</option>
-            <option value="final_approval">{t("pages.procurement.workshop.statusFinalApproval")}</option>
-            <option value="approved">{t("pages.procurement.workshop.statusApproved")}</option>
-            <option value="rejected">{t("pages.procurement.workshop.statusRejected")}</option>
-          </select>
-        </label>
+          <label className="flex min-w-[12rem] flex-col gap-1.5 text-xs font-medium text-muted-foreground">
+            <span>{t("pages.procurement.workshop.filterStatus")}</span>
+            <select
+              className={cn(fieldStyles, "h-10 sm:h-9 text-foreground")}
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+            >
+              <option value="">{t("pages.procurement.workshop.filterAll")}</option>
+              <option value="draft">{t("pages.procurement.workshop.statusDraft")}</option>
+              <option value="technical_review">{t("pages.procurement.workshop.statusTechnicalReview")}</option>
+              <option value="workshop_approval">{t("pages.procurement.workshop.statusWorkshopApproval")}</option>
+              <option value="control_check">{t("pages.procurement.workshop.statusControlCheck")}</option>
+              <option value="pm_approval">{t("pages.procurement.workshop.statusPmApproval")}</option>
+              <option value="procurement_queue">{t("pages.procurement.workshop.statusProcurementQueue")}</option>
+              <option value="hq_control_approval">{t("pages.procurement.workshop.statusHqControl")}</option>
+              <option value="final_approval">{t("pages.procurement.workshop.statusFinalApproval")}</option>
+              <option value="approved">{t("pages.procurement.workshop.statusApproved")}</option>
+              <option value="rejected">{t("pages.procurement.workshop.statusRejected")}</option>
+            </select>
+          </label>
 
-        <label className="flex flex-col gap-1 text-sm">
-          <span>{t("pages.procurement.workshop.filterBlock")}</span>
-          <select className="rounded-md border px-3 py-2" value={blockFilter} onChange={(e) => setBlockFilter(e.target.value)}>
-            <option value="">{t("pages.procurement.workshop.filterAll")}</option>
-            {blocks.map((b) => (
-              <option key={b.id} value={b.id}>
-                {b.block_code} - {b.block_name}
-              </option>
-            ))}
-          </select>
-        </label>
+          <label className="flex min-w-[11rem] flex-col gap-1.5 text-xs font-medium text-muted-foreground">
+            <span>{t("pages.procurement.workshop.filterBlock")}</span>
+            <select
+              className={cn(fieldStyles, "h-10 sm:h-9 text-foreground")}
+              value={blockFilter}
+              onChange={(e) => setBlockFilter(e.target.value)}
+            >
+              <option value="">{t("pages.procurement.workshop.filterAll")}</option>
+              {blocks.map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.block_code} - {b.block_name}
+                </option>
+              ))}
+            </select>
+          </label>
 
-        {canView && (
-          <Link to={`/${PATHS.PROJECT}/${projectId}/${PATHS.PROJECT_PROCUREMENT_BLOCKS}`}>
-            <Button variant="outline">{t("pages.procurement.blocks.manage")}</Button>
-          </Link>
-        )}
-      </div>
-      <div className="flex flex-wrap items-center gap-3" data-tour="quick-actions">
-          {canCreate && (
-            <>
-              <Link to={`/${PATHS.PROJECT}/${projectId}/${PATHS.PROJECT_PROCUREMENT_NEW}`}>
-                <Button variant="default">{t("pages.procurement.workshop.newBlockRequest")}</Button>
-              </Link>
-              <Link to={`/${PATHS.PROJECT}/${projectId}/${PATHS.PROJECT_PROCUREMENT_NEW}?scope=workshop`}>
-                <Button variant="outline">{t("pages.procurement.workshop.newWorkshopRequest")}</Button>
-              </Link>
-            </>
+          {canView && (
+            <Link to={`/${PATHS.PROJECT}/${projectId}/${PATHS.PROJECT_PROCUREMENT_BLOCKS}`}>
+              <Button variant="blueprint" size="sm" className="min-h-10 sm:min-h-9">
+                {t("pages.procurement.blocks.manage")}
+              </Button>
+            </Link>
           )}
+        </div>
 
-          <Link to={`/${PATHS.PROJECT}/${projectId}/${PATHS.PROJECT_PROCUREMENT_OFFICER}`}>
-            <Button variant="outline">{t("pages.procurement.workshop.officerDesk")}</Button>
-          </Link>
-          <Link to={`/${PATHS.PROJECT}/${projectId}/${PATHS.PROJECT_PROCUREMENT_INVENTORY}`}>
-            <Button variant="outline">{t("pages.procurement.workshop.blockInventory")}</Button>
-          </Link>
-          <Link to={`/${PATHS.PROJECT}/${projectId}/${PATHS.PROJECT_PROCUREMENT_REPORTS}`}>
-            <Button variant="outline">{t("pages.procurement.workshop.reports")}</Button>
-          </Link>
-          <Link to={`/${PATHS.PROJECT}/${projectId}/${PATHS.PROJECT_PROCUREMENT_QUOTES}`}>
-            <Button variant="outline">استعلام قیمت (RFQ)</Button>
-          </Link>
-          <Link to={`/${PATHS.PROJECT}/${projectId}/${PATHS.PROJECT_PROCUREMENT_ORDERS}`}>
-            <Button variant="outline">سفارش‌های خرید (PO)</Button>
-          </Link>
-          <Link to={`/${PATHS.PROJECT}/${projectId}/${PATHS.PROJECT_PROCUREMENT_TRANSFERS}`}>
-            <Button variant="outline">{t("pages.procurement.transfers.nav")}</Button>
-          </Link>
+        <div className="flex flex-wrap items-center gap-2 border-t border-border/70 pt-3.5" data-tour="quick-actions">
+            {canCreate && (
+              <>
+                <Link to={`/${PATHS.PROJECT}/${projectId}/${PATHS.PROJECT_PROCUREMENT_NEW}`}>
+                  <Button variant="default" size="sm">{t("pages.procurement.workshop.newBlockRequest")}</Button>
+                </Link>
+                <Link to={`/${PATHS.PROJECT}/${projectId}/${PATHS.PROJECT_PROCUREMENT_NEW}?scope=workshop`}>
+                  <Button variant="safety" size="sm">{t("pages.procurement.workshop.newWorkshopRequest")}</Button>
+                </Link>
+              </>
+            )}
+
+            <Link to={`/${PATHS.PROJECT}/${projectId}/${PATHS.PROJECT_PROCUREMENT_OFFICER}`}>
+              <Button variant="outline" size="sm">{t("pages.procurement.workshop.officerDesk")}</Button>
+            </Link>
+            <Link to={`/${PATHS.PROJECT}/${projectId}/${PATHS.PROJECT_PROCUREMENT_INVENTORY}`}>
+              <Button variant="outline" size="sm">{t("pages.procurement.workshop.blockInventory")}</Button>
+            </Link>
+            <Link to={`/${PATHS.PROJECT}/${projectId}/${PATHS.PROJECT_PROCUREMENT_REPORTS}`}>
+              <Button variant="outline" size="sm">{t("pages.procurement.workshop.reports")}</Button>
+            </Link>
+            <Link to={`/${PATHS.PROJECT}/${projectId}/${PATHS.PROJECT_PROCUREMENT_QUOTES}`}>
+              <Button variant="outline" size="sm">استعلام قیمت (RFQ)</Button>
+            </Link>
+            <Link to={`/${PATHS.PROJECT}/${projectId}/${PATHS.PROJECT_PROCUREMENT_ORDERS}`}>
+              <Button variant="outline" size="sm">سفارش‌های خرید (PO)</Button>
+            </Link>
+            <Link to={`/${PATHS.PROJECT}/${projectId}/${PATHS.PROJECT_PROCUREMENT_TRANSFERS}`}>
+              <Button variant="outline" size="sm">{t("pages.procurement.transfers.nav")}</Button>
+            </Link>
+        </div>
       </div>
 
       <div data-tour="requisitions-results">
@@ -191,68 +217,69 @@ function ProcurementListContent() {
         ) : isError ? (
           <QueryErrorState onRetry={() => void refetch()} />
         ) : requisitions.length === 0 ? (
-          <p className="p-8 text-center text-muted-foreground">{t("pages.procurement.empty")}</p>
+          <EmptyState
+            variant="blueprint"
+            icon={<PackageCheck />}
+            title={t("pages.procurement.empty")}
+          />
         ) : (
-          <div className="overflow-x-auto rounded-lg border border-border">
-          <table className="w-full text-sm text-start">
-            <thead className="bg-muted/50">
+          <div className="velora-surface overflow-x-auto">
+          <table className="w-full text-sm text-start tabular-nums">
+            <thead className="border-b border-border/80 bg-muted/60 text-xs font-semibold text-muted-foreground">
               <tr>
-                <th className="px-3 py-2 text-start">{t("pages.procurement.workshop.colNumber")}</th>
-                <th className="px-3 py-2 text-start">{t("pages.procurement.workshop.colScope")}</th>
-                <th className="px-3 py-2 text-start">{t("pages.procurement.workshop.colBlock")}</th>
-                <th className="px-3 py-2 text-start">{t("pages.procurement.workshop.colType")}</th>
-                <th className="px-3 py-2 text-start">{t("pages.procurement.workshop.colDate")}</th>
-                <th className="px-3 py-2 text-start">{t("pages.procurement.workshop.colItems")}</th>
-                <th className="px-3 py-2 text-start">{t("pages.procurement.workshop.colStatus")}</th>
-                <th className="px-3 py-2 text-start">{t("pages.procurement.approval.colProgress")}</th>
-                <th className="px-3 py-2 text-start">{t("pages.procurement.approval.colLastAction")}</th>
-                <th className="px-3 py-2 text-start">{t("pages.procurement.approval.colNextApprover")}</th>
-                <th className="px-3 py-2 text-start">{t("pages.procurement.workshop.colActions")}</th>
+                <th className="px-3.5 py-3 text-start">{t("pages.procurement.workshop.colNumber")}</th>
+                <th className="px-3.5 py-3 text-start">{t("pages.procurement.workshop.colScope")}</th>
+                <th className="px-3.5 py-3 text-start">{t("pages.procurement.workshop.colBlock")}</th>
+                <th className="px-3.5 py-3 text-start">{t("pages.procurement.workshop.colType")}</th>
+                <th className="px-3.5 py-3 text-start">{t("pages.procurement.workshop.colDate")}</th>
+                <th className="px-3.5 py-3 text-start">{t("pages.procurement.workshop.colItems")}</th>
+                <th className="px-3.5 py-3 text-start">{t("pages.procurement.workshop.colStatus")}</th>
+                <th className="px-3.5 py-3 text-start">{t("pages.procurement.approval.colProgress")}</th>
+                <th className="px-3.5 py-3 text-start">{t("pages.procurement.approval.colLastAction")}</th>
+                <th className="px-3.5 py-3 text-start">{t("pages.procurement.approval.colNextApprover")}</th>
+                <th className="px-3.5 py-3 text-start">{t("pages.procurement.workshop.colActions")}</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="divide-y divide-border/60">
               {requisitions.map((req) => (
-                <tr key={req.id} className="border-t border-border">
-                  <td className="px-3 py-2 font-medium">{req.requisition_number}</td>
-                  <td className="px-3 py-2">
+                <tr key={req.id} className="transition-colors hover:bg-muted/40">
+                  <td className="px-3.5 py-2.5">
+                    <CodeBadge code={req.requisition_number} variant="brand" size="xs" />
+                  </td>
+                  <td className="px-3.5 py-2.5">
                     <ScopeBadge scope={req.scope} />
                     {req.scope === "block" && (
                       <span className="text-xs text-muted-foreground">{t("pages.procurement.workshop.scopeBlock")}</span>
                     )}
                   </td>
-                  <td className="px-3 py-2">
+                  <td className="px-3.5 py-2.5">
                     {req.scope === "workshop" ? t("pages.procurement.workshop.workshopBlockLabel") : req.block_code}
                   </td>
-                  <td className="px-3 py-2">
+                  <td className="px-3.5 py-2.5">
                     <span className="flex flex-wrap items-center gap-1">
                       <span>{req.requisition_type_display}</span>
                       {req.requisition_type === "fast_track" ? (
-                        <span className="rounded-full bg-danger-100 px-2 py-0.5 text-[10px] font-semibold text-danger-800">
+                        <span className="rounded-full bg-danger-100/90 px-2 py-0.5 text-[10px] font-semibold text-danger-800 ring-1 ring-inset ring-danger-600/20 dark:bg-danger-950/60 dark:text-danger-300">
                           {t("pages.procurement.workshop.fastTrackTag")}
                         </span>
                       ) : null}
                       {req.priority === "emergency" || req.requisition_type === "post_facto" ? (
-                        <span className="rounded-full bg-warning-100 px-2 py-0.5 text-[10px] text-warning-800">
+                        <span className="rounded-full bg-warning-100/90 px-2 py-0.5 text-[10px] font-medium text-warning-800 ring-1 ring-inset ring-warning-600/25 dark:bg-warning-950/60 dark:text-warning-300">
                           {t("pages.procurement.workshop.priorityEmergency")}
                         </span>
                       ) : null}
                     </span>
                   </td>
-                  <td className="px-3 py-2">{req.request_date}</td>
-                  <td className="px-3 py-2">{(req as any).item_count || 0}</td>
-                  <td className="px-3 py-2">
-                    <span className="rounded-full bg-info-100 px-2 py-1 text-xs text-info-800">{req.status_display}</span>
+                  <td className="px-3.5 py-2.5"><bdi dir="ltr">{req.request_date}</bdi></td>
+                  <td className="px-3.5 py-2.5 font-medium">{(req as any).item_count || 0}</td>
+                  <td className="px-3.5 py-2.5">
+                    <span className="inline-flex rounded-full bg-info-100/90 px-2.5 py-0.5 text-xs font-medium text-info-800 ring-1 ring-inset ring-info-600/20 dark:bg-info-950/60 dark:text-info-300">{req.status_display}</span>
                   </td>
-                  <td className="px-3 py-2">
+                  <td className="px-3.5 py-2.5">
                     {req.workflow_progress ? (
-                      <div className="min-w-[5rem] space-y-1">
-                        <span className="text-xs font-medium">{req.workflow_progress}</span>
-                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
-                          <div
-                            className="h-full rounded-full bg-primary transition-all"
-                            style={{ width: `${workflowProgressPercent(req.workflow_progress)}%` }}
-                          />
-                        </div>
+                      <div className="min-w-[5.5rem] space-y-1">
+                        <span className="text-xs font-semibold tabular-nums">{req.workflow_progress}</span>
+                        <Progress value={workflowProgressPercent(req.workflow_progress)} size="xs" tone="brand" />
                         {req.workflow_step_label ? (
                           <p className="text-[10px] text-muted-foreground">{req.workflow_step_label}</p>
                         ) : null}

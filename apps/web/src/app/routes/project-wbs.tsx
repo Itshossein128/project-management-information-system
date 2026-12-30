@@ -207,16 +207,19 @@ function ProjectWBSContent() {
 
   return (
     <div className="mx-auto w-full max-w-[1360px] space-y-4 sm:space-y-5">
-      {/* 1. Editorial Accent Header Card */}
       <header
         data-tour="project-wbs-header"
-        className="relative overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm"
+        className="relative overflow-hidden velora-surface"
       >
-        <div className="h-1 w-full bg-gradient-to-l from-brand-700 via-brand-600 to-safety-500" />
-        <div className="p-4 sm:px-6 sm:py-5">
+        <span aria-hidden="true" className="velora-structural-rule block" />
+        <span
+          aria-hidden="true"
+          className="velora-drafting-grid pointer-events-none absolute inset-x-0 top-0 h-24 opacity-45 [mask-image:linear-gradient(to_bottom,black,transparent)]"
+        />
+        <div className="relative p-4 sm:px-6 sm:py-5">
           <div className="flex flex-col gap-3.5 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex min-w-0 items-start gap-3.5 sm:items-center">
-              <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-brand-500/25 bg-brand-500/12 text-brand-700 sm:size-12 sm:rounded-2xl dark:text-brand-300">
+              <div className="workspace-symbol">
                 <FolderTree className="size-5 sm:size-6" aria-hidden="true" />
               </div>
               <div className="min-w-0">
@@ -278,7 +281,7 @@ function ProjectWBSContent() {
                     <Button
                       variant="secondary"
                       size="sm"
-                      className="min-h-10 rounded-xl text-xs sm:min-h-9"
+                      className="min-h-10 rounded-lg text-xs sm:min-h-9"
                       onClick={() => setSaveTemplateOpen(true)}
                     >
                       <BookmarkPlus className="size-4" aria-hidden="true" />
@@ -288,7 +291,7 @@ function ProjectWBSContent() {
                   <Button
                     variant="primary"
                     size="sm"
-                    className="min-h-10 rounded-xl text-xs sm:min-h-9"
+                    className="min-h-10 rounded-lg text-xs sm:min-h-9"
                     onClick={() => setMspOpen(true)}
                     data-testid="msp-import-btn"
                   >
@@ -308,12 +311,12 @@ function ProjectWBSContent() {
           data-testid="wbs-schedule-summary"
           data-tour="project-wbs-summary"
           aria-label={t("schedule.wbsSummaryTitle")}
-          className="grid grid-cols-3 gap-2 sm:gap-3 lg:grid-cols-12"
+          className="grid grid-cols-3 gap-2.5 sm:gap-3 lg:grid-cols-12"
         >
           {/* Critical path status (6/12 on desktop so full Persian sentence stays 1 crisp line) */}
-          <div className="col-span-3 flex items-center gap-3.5 rounded-2xl border border-border/80 bg-card p-3.5 shadow-xs sm:px-4 sm:py-3.5 lg:col-span-6">
+          <div className="velora-surface col-span-3 flex items-center gap-3.5 p-3.5 sm:px-4 sm:py-3.5 lg:col-span-6">
             <div
-              className={`flex size-10 shrink-0 items-center justify-center rounded-xl border ${
+              className={`flex size-10 shrink-0 items-center justify-center rounded-lg border ${
                 isTreeEmpty
                   ? "border-border bg-muted/60 text-muted-foreground"
                   : criticalValid
@@ -355,12 +358,12 @@ function ProjectWBSContent() {
           </div>
 
           {/* Work packages */}
-          <div className="flex items-center gap-3 rounded-2xl border border-border/80 bg-card p-3 shadow-xs sm:px-4 sm:py-3.5 lg:col-span-2">
-            <div className="hidden size-10 shrink-0 items-center justify-center rounded-xl border border-brand-500/20 bg-brand-500/10 text-brand-700 sm:flex dark:text-brand-300">
+          <div className="velora-surface flex min-w-0 items-center gap-3 p-3 sm:px-4 sm:py-3.5 lg:col-span-2">
+            <div className="hidden size-10 shrink-0 items-center justify-center rounded-lg border border-brand-500/20 bg-brand-500/10 text-brand-700 sm:flex dark:text-brand-300">
               <Layers className="size-4.5" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <p className="truncate text-[11px] text-muted-foreground sm:text-xs">
+              <p className="text-xs text-muted-foreground [overflow-wrap:anywhere]">
                 {isFa ? "بسته‌های کاری" : "Work Packages"}
               </p>
               <p className="mt-0.5 text-lg font-bold tabular-nums text-foreground sm:text-xl">
@@ -370,12 +373,12 @@ function ProjectWBSContent() {
           </div>
 
           {/* Milestones */}
-          <div className="flex items-center gap-3 rounded-2xl border border-border/80 bg-card p-3 shadow-xs sm:px-4 sm:py-3.5 lg:col-span-2">
-            <div className="hidden size-10 shrink-0 items-center justify-center rounded-xl border border-info-500/20 bg-info-500/10 text-info-700 sm:flex dark:text-info-400">
+          <div className="velora-surface flex min-w-0 items-center gap-3 p-3 sm:px-4 sm:py-3.5 lg:col-span-2">
+            <div className="hidden size-10 shrink-0 items-center justify-center rounded-lg border border-info-500/20 bg-info-500/10 text-info-700 sm:flex dark:text-info-400">
               <Flag className="size-4.5" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <p className="truncate text-[11px] text-muted-foreground sm:text-xs">
+              <p className="text-xs text-muted-foreground [overflow-wrap:anywhere]">
                 {t("schedule.colMilestone")}
               </p>
               <p className="mt-0.5 text-lg font-bold tabular-nums text-foreground sm:text-xl">
@@ -385,9 +388,9 @@ function ProjectWBSContent() {
           </div>
 
           {/* Baseline delays */}
-          <div className="flex items-center gap-3 rounded-2xl border border-border/80 bg-card p-3 shadow-xs sm:px-4 sm:py-3.5 lg:col-span-2">
+          <div className="velora-surface flex min-w-0 items-center gap-3 p-3 sm:px-4 sm:py-3.5 lg:col-span-2">
             <div
-              className={`hidden size-10 shrink-0 items-center justify-center rounded-xl border sm:flex ${
+              className={`hidden size-10 shrink-0 items-center justify-center rounded-lg border sm:flex ${
                 delaysCount > 0
                   ? "border-danger-500/20 bg-danger-500/10 text-danger-700 dark:text-danger-400"
                   : "border-border bg-muted/60 text-muted-foreground"
@@ -396,7 +399,7 @@ function ProjectWBSContent() {
               <Clock className="size-4.5" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <p className="truncate text-[11px] text-muted-foreground sm:text-xs">
+              <p className="text-xs text-muted-foreground [overflow-wrap:anywhere]">
                 {isFa ? "تأخیر مبنا" : t("schedule.colDelay")}
               </p>
               <p
@@ -443,7 +446,7 @@ function ProjectWBSContent() {
               onToggleFilter={() => setIncompleteOnly((prev) => !prev)}
             />
 
-            <div className="overflow-x-clip rounded-2xl border border-border/80 bg-card shadow-sm">
+            <div className="overflow-x-clip velora-surface">
               {/* Tree Toolbar */}
               <div className="flex flex-col gap-2.5 border-b border-border/70 bg-muted/25 p-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-4">
                 <div className="relative min-w-0 flex-1 sm:max-w-xs">
@@ -487,7 +490,7 @@ function ProjectWBSContent() {
                         seq: (prev?.seq ?? 0) + 1,
                       }))
                     }
-                    className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-border/80 bg-background px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-border/80 bg-background px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                   >
                     <ChevronsUpDown className="size-3.5" aria-hidden="true" />
                     <span>{isFa ? "باز کردن همه" : "Expand all"}</span>
@@ -500,7 +503,7 @@ function ProjectWBSContent() {
                         seq: (prev?.seq ?? 0) + 1,
                       }))
                     }
-                    className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-border/80 bg-background px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-border/80 bg-background px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                   >
                     <ChevronsDownUp className="size-3.5" aria-hidden="true" />
                     <span>{isFa ? "بستن همه" : "Collapse all"}</span>
@@ -511,7 +514,7 @@ function ProjectWBSContent() {
                       type="button"
                       onClick={() => setIncompleteOnly((prev) => !prev)}
                       aria-pressed={incompleteOnly}
-                      className={`inline-flex min-h-9 items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                      className={`inline-flex min-h-9 items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors ${
                         incompleteOnly
                           ? "border-warning-600 bg-warning-600 text-white"
                           : "border-warning-500/35 bg-warning-500/10 text-warning-800 hover:bg-warning-500/15 dark:text-warning-300"

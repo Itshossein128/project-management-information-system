@@ -1,7 +1,19 @@
 import { useTranslation } from "react-i18next";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { RefreshCw } from "lucide-react";
+import {
+  Activity,
+  AlertCircle,
+  AlertTriangle,
+  Banknote,
+  Calculator,
+  Clock3,
+  Coins,
+  Gauge,
+  RefreshCw,
+  Scale,
+  TrendingUp,
+} from "lucide-react";
 import { Link, useLocation, useParams, useSearchParams } from "react-router";
 import { ProjectProvider, useActiveProjectPermission, usePermission, useProject } from "@/app/contexts/project-context";
 import { ApiRequestError } from "@/app/lib/api-client";
@@ -34,6 +46,7 @@ import { ReconciledProgressCard } from "@/components/progress/ReconciledProgress
 import { SCurveChart } from "@/components/progress/SCurveChart";
 import { ProductTourButton } from "@/components/tour/ProductTourButton";
 import { useProductTour } from "@/components/tour/useProductTour";
+import { Alert, AlertAction, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/sprint-button";
 import { WbsEmptyBanner } from "@/components/wbs/wbs-empty-banner";
 import { fetchEconomicForecast, formatFaAmount } from "@/app/lib/api/economic";
@@ -303,37 +316,40 @@ function ProgressPageContent() {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <PageHeader
-          title={t("pages.progress.title")}
-          subtitle={project.project_name}
-          actions={<ProductTourButton onClick={startTour} />}
-        />
-        {canEdit ? (
-          <Button variant="secondary" size="sm" onClick={() => setManualOpen(true)} data-testid="progress-manual-btn">
-            ثبت پیشرفت دستی
-          </Button>
-        ) : null}
-      </div>
+      <PageHeader
+        accent="brand"
+        icon={<TrendingUp />}
+        title={t("pages.progress.title")}
+        subtitle={project.project_name}
+        actions={
+          <>
+            <ProductTourButton onClick={startTour} />
+            {canEdit ? (
+              <Button variant="secondary" size="sm" onClick={() => setManualOpen(true)} data-testid="progress-manual-btn">
+                ثبت پیشرفت دستی
+              </Button>
+            ) : null}
+          </>
+        }
+      />
 
       <WbsEmptyBanner projectId={projectId} />
 
       {kpis && kpis.validity && kpis.validity !== "valid" ? (
-        <div
-          className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm"
-          data-testid="evm-validity-banner"
-          role="status"
-        >
-          {kpis.warnings?.includes("baseline_not_locked")
-            ? t("progress.evm.baselineNotLocked")
-            : kpis.warnings?.includes("budget_baseline_not_approved") ||
-                kpis.warnings?.includes("budget_baseline_not_control")
-              ? t("progress.evm.budgetBaselineInvalid")
-              : t("progress.evm.partialValidity")}
-        </div>
+        <Alert variant="warning" data-testid="evm-validity-banner" role="status">
+          <AlertTriangle aria-hidden="true" />
+          <AlertDescription>
+            {kpis.warnings?.includes("baseline_not_locked")
+              ? t("progress.evm.baselineNotLocked")
+              : kpis.warnings?.includes("budget_baseline_not_approved") ||
+                  kpis.warnings?.includes("budget_baseline_not_control")
+                ? t("progress.evm.budgetBaselineInvalid")
+                : t("progress.evm.partialValidity")}
+          </AlertDescription>
+        </Alert>
       ) : null}
 
-      <div className="flex flex-wrap items-end gap-3">
+      <div className="velora-surface flex flex-wrap items-end gap-3 p-4">
         <div className="min-w-[260px] flex-1">
           <JalaliDateRangePicker
             name="progress_range"
@@ -357,24 +373,23 @@ function ProgressPageContent() {
       </div>
 
       {isInvalidDateError ? (
-        <div
-          role="alert"
-          data-testid="progress-invalid-date-alert"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive"
-        >
-          <span>
+        <Alert variant="destructive" data-testid="progress-invalid-date-alert">
+          <AlertCircle aria-hidden="true" />
+          <AlertDescription>
             {(snapshotErrorObj instanceof ApiRequestError && snapshotErrorObj.message) ||
               t("progress.reconciliation.invalidDate")}
-          </span>
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            onClick={() => handleDateRangeChange({ from: dateRange.from, to: todayTehran })}
-          >
-            {t("progress.reconciliation.resetToToday")}
-          </Button>
-        </div>
+          </AlertDescription>
+          <AlertAction>
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => handleDateRangeChange({ from: dateRange.from, to: todayTehran })}
+            >
+              {t("progress.reconciliation.resetToToday")}
+            </Button>
+          </AlertAction>
+        </Alert>
       ) : null}
 
       {snapshot?.reconciliation ? (
@@ -387,13 +402,19 @@ function ProgressPageContent() {
       ) : null}
 
       <div
-        className="grid gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"
+        className="grid gap-3.5 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"
         data-testid="progress-kpi-grid"
         data-tour="progress-kpi-grid"
       >
         <KPICard
+          tone={variance < -5 ? "danger" : variance < 0 ? "warning" : "success"}
+          icon={<TrendingUp />}
           title={t("progress.reconciliation.trackedProgress")}
           value={`${(snapshot?.actual_progress_pct ?? 0).toFixed(1)}٪`}
+          progress={{
+            actual: snapshot?.actual_progress_pct ?? 0,
+            planned: snapshot?.planned_progress_pct ?? undefined,
+          }}
           subtitle={`برنامه: ${(snapshot?.planned_progress_pct ?? 0).toFixed(1)}٪`}
           trend={
             variance !== 0
@@ -405,19 +426,27 @@ function ProgressPageContent() {
           }
         />
         <KPICard
+          tone="brand"
+          icon={<Activity />}
           title="PV"
           value={fmtMoneyOrStatus(pvAmount, evmIsUnregistered(kpis?.pv))}
         />
         <KPICard
+          tone="success"
+          icon={<Banknote />}
           title="EV"
           value={fmtMoneyOrStatus(evAmount, evmIsUnregistered(kpis?.ev))}
           footer={evmIsUnregistered(kpis?.ev) ? t("progress.evm.evUnregisteredHint") : undefined}
         />
         <KPICard
+          tone="safety"
+          icon={<Coins />}
           title="AC"
           value={fmtMoneyOrStatus(acAmount, evmIsUnregistered(kpis?.ac))}
         />
         <KPICard
+          tone={spi != null && spi < 1 ? "warning" : "brand"}
+          icon={<Clock3 />}
           title="SPI (شاخص عملکرد زمانی)"
           value={fmtIndexOrStatus(spi, evmIsNotComputable(kpis?.spi) && snapshot?.spi == null)}
           footer={
@@ -427,11 +456,15 @@ function ProgressPageContent() {
           }
         />
         <KPICard
+          tone={cpi != null && cpi < 1 ? "danger" : "success"}
+          icon={<Gauge />}
           title="CPI (شاخص عملکرد هزینه‌ای)"
           value={fmtIndexOrStatus(cpi, evmIsNotComputable(kpis?.cpi))}
           footer={evmIsUnregistered(kpis?.ac) ? t("progress.evm.costUnavailable") : undefined}
         />
         <KPICard
+          tone="info"
+          icon={<Calculator />}
           title="EAC (برآورد هزینه تکمیل)"
           value={
             evmIsNotComputable(kpis?.eac) || eac == null
@@ -440,6 +473,8 @@ function ProgressPageContent() {
           }
         />
         <KPICard
+          tone="info"
+          icon={<Coins />}
           title="ETC (باقی‌مانده تکمیل)"
           value={
             economicForecast?.etc_to_complete != null
@@ -450,7 +485,7 @@ function ProgressPageContent() {
           }
           footer={
             <Link
-              className="text-primary underline"
+              className="font-medium text-primary underline underline-offset-4"
               to={`/projects/${projectId}/${PATHS.PROJECT_ECONOMIC}`}
             >
               تحلیل اقتصادی
@@ -458,6 +493,8 @@ function ProgressPageContent() {
           }
         />
         <KPICard
+          tone="brand"
+          icon={<Scale />}
           title="VAC (انحراف تکمیل)"
           value={
             economicForecast?.vac != null
@@ -468,6 +505,8 @@ function ProgressPageContent() {
           }
         />
         <KPICard
+          tone="safety"
+          icon={<TrendingUp />}
           title="EAC (تعدیل تورم)"
           value={
             economicForecast?.eac_inflation_adjusted != null
@@ -479,7 +518,7 @@ function ProgressPageContent() {
               <>ضریب تورم: {economicForecast.inflation_factor.toFixed(2)}</>
             ) : (
               <Link
-                className="text-primary underline"
+                className="font-medium text-primary underline underline-offset-4"
                 to={`/projects/${projectId}/${PATHS.PROJECT_ECONOMIC}`}
               >
                 تحلیل اقتصادی
@@ -489,22 +528,23 @@ function ProgressPageContent() {
         />
       </div>
 
-      <section className="space-y-3 rounded-xl border border-border bg-card p-4">
-        <h2 className="text-lg font-semibold">{t("progress.evm.byPhase")}</h2>
+      <section className="velora-surface space-y-3 p-4 sm:p-5">
+        <h2 className="text-section-title">{t("progress.evm.byPhase")}</h2>
         <EvmPhaseTable rows={evmByPhase?.phases ?? []} />
       </section>
 
-      <section className="space-y-3 rounded-xl border border-border bg-card p-4">
-        <h2 className="text-lg font-semibold">{t("progress.evm.byCbs")}</h2>
+      <section className="velora-surface space-y-3 p-4 sm:p-5">
+        <h2 className="text-section-title">{t("progress.evm.byCbs")}</h2>
         <EvmCbsTable rows={evmByCbs?.nodes ?? []} />
       </section>
 
       <section
-        className="space-y-3 rounded-xl border border-border bg-card p-4"
+        className="velora-surface relative overflow-hidden space-y-3 p-4 sm:p-5"
         data-testid="progress-s-curve"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-semibold">منحنی S</h2>
+        <span aria-hidden="true" className="velora-structural-rule absolute inset-x-0 top-0" />
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <h2 className="text-section-title">منحنی S</h2>
           <div className="flex flex-wrap items-center gap-2">
             {(["daily", "weekly", "monthly"] as Interval[]).map((item) => (
               <Button

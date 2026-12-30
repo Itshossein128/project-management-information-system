@@ -4,6 +4,7 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { Button } from "@/components/form";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { isRTL } from "@/app/lib/i18n";
 import { formatRoleLabels } from "@/app/lib/role-labels";
 import { cn } from "@/app/lib/utils";
@@ -83,7 +84,7 @@ export function AppShellHeader({ className }: AppShellHeaderProps) {
   return (
     <header
       className={cn(
-        "app-chrome shrink-0 border-b px-3 py-2 sm:px-5 sm:py-3",
+        "app-chrome shrink-0 border-b px-3 py-2 sm:px-5 sm:py-3 lg:py-4",
         className,
       )}
     >
@@ -116,10 +117,11 @@ export function AppShellHeader({ className }: AppShellHeaderProps) {
           >
             <BrandMark size="sm" showWordmark={false} className="lg:hidden" />
             <span
-              className="min-w-0 truncate text-base font-bold tracking-tight text-foreground sm:text-xl sm:font-semibold"
+              className="min-w-0 truncate text-base font-bold tracking-tight text-foreground sm:text-xl sm:font-semibold lg:text-sm"
               id="text-appHeaderTitle"
             >
-              {t("home.headerTitle")}
+              <span className="lg:hidden">{t("home.headerTitle")}</span>
+              <span className="hidden lg:inline">{t("nav.section.workspace")}</span>
             </span>
           </Link>
         </div>
@@ -132,25 +134,35 @@ export function AppShellHeader({ className }: AppShellHeaderProps) {
               aria-hidden="true"
               className="hidden h-5 w-px bg-border/80 md:inline-block"
             />
-            <span
-              className="max-w-[10rem] truncate text-sm text-muted-foreground md:max-w-[14rem]"
-              id="text-appHeaderUser"
-              title={displayName}
-            >
-              {displayName}
-              {roleSummary ? (
-                <span className="ms-1 hidden text-xs lg:inline">
-                  ({roleSummary})
+            <div className="flex min-w-0 items-center gap-2.5">
+              <Avatar size="sm" tone="brand" aria-hidden="true">
+                <AvatarFallback>
+                  {avatarInitials ?? <UserRound className="size-3.5" />}
+                </AvatarFallback>
+              </Avatar>
+              <span
+                className="flex min-w-0 items-center gap-1.5 text-sm font-medium text-foreground"
+                id="text-appHeaderUser"
+                title={displayName}
+              >
+                <span className="max-w-[9rem] truncate md:max-w-[12rem]">
+                  {displayName}
                 </span>
-              ) : null}
-            </span>
+                {roleSummary ? (
+                  <span className="hidden max-w-[9rem] truncate rounded-md border border-border/80 bg-muted/65 px-2 py-0.5 text-[11px] font-medium text-muted-foreground lg:inline-block">
+                    {roleSummary}
+                  </span>
+                ) : null}
+              </span>
+            </div>
             <Button
               id="button-appHeaderSignOut"
               variant="outline"
               size="sm"
-              className="shrink-0"
+              className="shrink-0 gap-1.5"
               onClick={handleLogout}
             >
+              <LogOut className="size-3.5 rtl:rotate-180" aria-hidden="true" />
               {t("common.signOut")}
             </Button>
           </div>
@@ -170,7 +182,7 @@ export function AppShellHeader({ className }: AppShellHeaderProps) {
                 >
                   <span
                     aria-hidden="true"
-                    className="flex size-7 items-center justify-center rounded-md bg-gradient-to-br from-brand-600/15 to-safety-500/15 text-xs font-bold text-brand-700 ring-1 ring-brand-500/25 dark:from-brand-400/20 dark:to-safety-400/15 dark:text-brand-200"
+                    className="flex size-7 items-center justify-center rounded-md bg-brand-100/80 text-xs font-bold text-brand-800 ring-1 ring-inset ring-brand-500/20 dark:bg-brand-900/60 dark:text-brand-100 dark:ring-brand-400/25"
                   >
                     {avatarInitials ?? <UserRound className="size-4" />}
                   </span>
@@ -190,13 +202,13 @@ export function AppShellHeader({ className }: AppShellHeaderProps) {
                 sideOffset={8}
                 collisionPadding={12}
                 onOpenAutoFocus={(event) => event.preventDefault()}
-                className="w-72 max-w-[calc(100dvw-1.5rem)] overflow-hidden rounded-2xl border-border/80 p-0 shadow-lg"
+                className="w-72 max-w-[calc(100dvw-1.5rem)] overflow-hidden rounded-xl border-border/80 p-0 shadow-lg"
               >
                 <div className="border-b border-border/70 bg-muted/35 px-4 py-3.5">
                   <div className="flex items-center gap-3">
                     <span
                       aria-hidden="true"
-                      className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-600 to-safety-700 text-sm font-bold text-white shadow-xs"
+                      className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-700 text-sm font-bold text-white shadow-xs ring-1 ring-inset ring-white/15 dark:bg-brand-600"
                     >
                       {avatarInitials ?? <UserRound className="size-5" />}
                     </span>

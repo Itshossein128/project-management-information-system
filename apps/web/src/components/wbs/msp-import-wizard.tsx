@@ -366,7 +366,7 @@ export function MspImportWizard({
         aria-modal="true"
         aria-labelledby="text-mspImportModalTitle"
         id="modal-mspImportBody"
-        className="relative z-10 flex max-h-[92dvh] w-[calc(100vw-1.25rem)] max-w-2xl flex-col overflow-hidden rounded-2xl border border-border bg-background shadow-xl sm:w-full sm:max-h-[90dvh]"
+        className="relative z-10 flex max-h-[92dvh] w-[calc(100vw-1.25rem)] max-w-2xl flex-col overflow-hidden rounded-xl border border-border bg-background shadow-xl sm:w-full sm:max-h-[90dvh]"
       >
         <div
           id="modal-mspImportHeader"
@@ -431,14 +431,14 @@ export function MspImportWizard({
             <p className="text-sm" data-testid="msp-import-retry-hint">{t("scheduleImport.retryNeedsFile")}</p>
           ) : null}
           <label
-            className={`flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-border bg-muted/15 p-6 text-center transition-colors sm:p-8 ${busy ? "pointer-events-none opacity-50" : "hover:border-primary/50 hover:bg-primary/5"}`}
+            className={`flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-border bg-muted/15 p-6 text-center transition-colors sm:p-8 ${busy ? "pointer-events-none opacity-50" : "hover:border-primary/50 hover:bg-primary/5"}`}
             onDragOver={(e) => {
               e.preventDefault();
               e.dataTransfer.dropEffect = "copy";
             }}
             onDrop={handleDrop}
           >
-            <div className="flex size-12 items-center justify-center rounded-2xl border border-border bg-card text-primary shadow-2xs">
+            <div className="flex size-12 items-center justify-center rounded-xl border border-border bg-card text-primary shadow-2xs">
               <Upload className="size-6" aria-hidden="true" />
             </div>
             <div className="space-y-1">

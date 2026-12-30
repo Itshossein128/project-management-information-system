@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { HardHat } from "lucide-react";
 import { useState } from "react";
 import { useParams } from "react-router";
 import { useAuth } from "@/app/contexts/auth-context";
@@ -174,42 +175,49 @@ function QualityHseContent() {
   return (
     <div className="space-y-8">
       <PageHeader
+        accent="safety"
+        icon={<HardHat />}
         title={t("pages.qualityHse.title")}
         subtitle={t("pages.qualityHse.subtitle")}
       />
 
-      <section className="space-y-3">
-        <h2 className="text-lg font-medium">{t("pages.qualityHse.periodReport")}</h2>
-        <div className="flex flex-wrap gap-2">
-          <JalaliDatePicker
-            name="date_from"
-            label={t("pages.qualityHse.dateFrom")}
-            value={dateFrom}
-            onChange={setDateFrom}
-          />
-          <JalaliDatePicker
-            name="date_to"
-            label={t("pages.qualityHse.dateTo")}
-            value={dateTo}
-            onChange={setDateTo}
-          />
+      <section className="velora-surface space-y-4 p-5">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <h2 className="text-section-title">{t("pages.qualityHse.periodReport")}</h2>
+          <div className="flex flex-wrap gap-2">
+            <JalaliDatePicker
+              name="date_from"
+              label={t("pages.qualityHse.dateFrom")}
+              value={dateFrom}
+              onChange={setDateFrom}
+            />
+            <JalaliDatePicker
+              name="date_to"
+              label={t("pages.qualityHse.dateTo")}
+              value={dateTo}
+              onChange={setDateTo}
+            />
+          </div>
         </div>
         {reportQuery.isLoading ? (
           <LoadingSkeleton rows={3} />
         ) : emptyReport ? (
           <EmptyState
+            variant="blueprint"
+            icon={<HardHat />}
             title={t("pages.qualityHse.emptyReport")}
             description={t("pages.qualityHse.emptyReportDescription")}
           />
         ) : (
-          <ul className="grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
             {counts &&
               Object.entries(counts).map(([k, v]) => (
-                <li key={k} className="rounded border px-3 py-2">
-                  <span className="text-muted-foreground">
+                <li key={k} className="velora-kpi-card p-4">
+                  <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[2.5px] bg-safety-500/80" />
+                  <span className="text-xs font-medium text-muted-foreground">
                     {t(`pages.qualityHse.counts.${k}`, { defaultValue: k })}
                   </span>
-                  <div className="text-xl font-semibold">{v}</div>
+                  <div className="mt-1.5 text-2xl font-bold tabular-nums text-foreground">{v}</div>
                 </li>
               ))}
           </ul>

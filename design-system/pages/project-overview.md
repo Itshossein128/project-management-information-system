@@ -11,8 +11,8 @@
 
 - **Container:** Full-width fluid container (`w-full min-w-0 px-4 py-5 sm:px-6 sm:py-6`) inside `AppShell`'s `<main id="container-appShellMain">` (no nested `<main>`).
 - **Vertical Priority Order:**
-  1. Breadcrumb + Project Header (`<h1>` project name + status `Badge` + monospace `project_code` pill + Settings outline link).
-  2. Lifecycle Banner (`ProjectLifecycleBar`, `.velora-surface`-aligned `rounded-2xl`).
+  1. Breadcrumb + Project Header (`<h1>` project name + status `Badge` + monospace `project_code` pill + Tour & Settings buttons).
+  2. Lifecycle Banner (`ProjectLifecycleBar`, compact `.velora-surface` toolbar hidden when empty via `empty:hidden`).
   3. **Executive KPI Dashboard (`ExecutiveKpiPanel`)** — immediately above the fold.
   4. **Project Profile + Active Members** (`xl:grid-cols-[2fr_1fr]`).
   5. **Project Modules Grid** (`sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4`).
@@ -23,18 +23,12 @@
 
 ## 2. Executive KPI Cards (`KPICard` + `ExecutiveKpiPanel`)
 
-- **Grid:** Equal-width, equal-height cards (`grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5`, each card `h-full flex flex-col justify-between velora-kpi-card`).
-- **Semantic Top Accent Bar (`3px`):**
-  - Schedule KPIs → `bg-brand-600` / `dark:bg-brand-400`
-  - Cost KPIs → `bg-success-600` / `dark:bg-success-400`
-  - Cash KPIs → `bg-info-600` / `dark:bg-info-400`
-  - Alerts KPIs → `bg-safety-500` / `dark:bg-safety-400`
-- **Trends:** Rendered as pill badges (`rounded-full px-2.5 py-0.5 text-xs font-medium`) using `success` / `danger` soft scales.
+Equal-width responsive CSS grid (`grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5`) of interactive `.velora-kpi-card` tiles with an understated `2px` semantic top hairline (`brand` schedule, `success` cost, `info` cash, `safety` alerts), subtle corner drill-down arrow cue, and soft-ringed trend pills.
+
+Keep numbers and signs together in a left-to-right `<bdi>` run. Scale long monetary values gently (`text-lg sm:text-xl`) and allow wrapping before clipping. Use text labels alongside status colors.
 
 ---
 
 ## 3. Modules, Team & Charter
 
-- **Modules Grid:** Each module card uses `.velora-surface`, a `size-9 rounded-xl` semantic icon badge, and a directional `ArrowUpRight` (`rtl:-scale-x-100`) with subtle hover lift.
-- **Active Members:** Initials avatar pill (`size-8 rounded-full bg-brand-100/80 text-brand-700`) + name + muted role badge.
-- **Kickoff Charter:** `.velora-surface` card with header-aligned Velora `<Button>` save CTA and 2-column responsive textarea grid (`md:grid-cols-2`) using WCAG 1.4.11 `--input` borders.
+Render module links as individual interactive `.velora-surface card-interactive` tiles with soft-tinted `size-9 rounded-lg` semantic icon badges and directional arrows. Keep team members in a clean `divide-y` list with subtle ringed role pills. The kickoff charter uses a two-column form on larger screens and a single column on mobile.

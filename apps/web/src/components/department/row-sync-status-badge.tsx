@@ -1,7 +1,7 @@
+import { LoadingMark } from "@/components/ui/loading";
 import { useTranslation } from "react-i18next";
 import {
   Cloud,
-  RefreshCw,
   CheckCircle2,
   AlertCircle,
   AlertTriangle,
@@ -45,10 +45,9 @@ export function RowSyncStatusBadge({
     sending: {
       label: t("offline.statusSending", "در حال ارسال…"),
       icon: (
-        <RefreshCw
+        <LoadingMark
           data-testid="icon-refresh-sending"
-          className="h-3.5 w-3.5 animate-spin text-info-500"
-          aria-hidden="true"
+          className="size-3.5 text-info-500"
         />
       ),
       badgeClass:

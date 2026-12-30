@@ -1192,7 +1192,7 @@ export function SectionActivities({
       {canEdit ? (
         <aside
           data-tour="unit-activities-prerequisite"
-          className="relative flex flex-col gap-3 overflow-hidden rounded-xl border border-warning-300/65 border-s-4 border-s-warning-500 bg-gradient-to-l from-warning-50/85 via-warning-50/45 to-card p-3.5 text-xs leading-relaxed text-warning-950 shadow-2xs dark:border-warning-500/35 dark:border-s-warning-400 dark:from-warning-950/35 dark:via-warning-950/20 dark:to-card dark:text-warning-100 sm:flex-row sm:items-center sm:justify-between"
+          className="relative flex flex-col gap-3 overflow-hidden rounded-xl border border-warning-300/65 border-s-4 border-s-warning-500 bg-warning-50/60 p-3.5 text-xs leading-relaxed text-warning-950 shadow-2xs dark:border-warning-500/35 dark:border-s-warning-400 dark:bg-warning-950/30 dark:text-warning-100 sm:flex-row sm:items-center sm:justify-between"
         >
           <div className="flex min-w-0 flex-1 items-start gap-2.5">
             <span
@@ -1834,7 +1834,7 @@ export function SectionActivities({
                       {isEditingInactiveLocation ? (
                         <div
                           role="status"
-                          className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-900 dark:text-amber-200"
+                          className="rounded-lg border border-warning-500/40 bg-warning-500/10 px-3 py-2 text-xs text-warning-900 dark:text-warning-200"
                         >
                           {t(
                             "executionLocations.picker.inactiveSelected",

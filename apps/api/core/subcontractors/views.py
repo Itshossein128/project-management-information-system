@@ -1,3 +1,5 @@
+from datetime import date as date_type
+
 from django.db import transaction
 from django.db.models import Prefetch
 from django.http import HttpResponse
@@ -10,9 +12,16 @@ from rest_framework.views import APIView
 
 from common.cache_utils import invalidate_project_caches
 from common.viewsets import ProjectScopedViewSet
+from config.exceptions import CodedValidationError
 from permissions.project import active_member_has_codename
-from subcontractors.models import Subcontractor, SubcontractorPerformanceScore, SubcontractorWarning
+from subcontractors.models import (
+    Subcontractor,
+    SubcontractorDossierItem,
+    SubcontractorPerformanceScore,
+    SubcontractorWarning,
+)
 from subcontractors.serializers import (
+    DossierItemSerializer,
     PerformanceScoreSerializer,
     SubcontractorDetailSerializer,
     SubcontractorSerializer,
@@ -26,7 +35,14 @@ from subcontractors.services.access import (
     permission_flags,
 )
 from subcontractors.services.contract_links import apply_subcontractor_write, contract_state, eligible_contract_options
-from subcontractors.services.listing import collect_subcontractors
+from subcontractors.services.dossier_service import (
+    compute_dossier_summary,
+    contract_scope_overview,
+    delete_dependency_summary,
+    initialize_default_dossier,
+    update_dossier_item,
+)
+from subcontractors.services.listing import collect_subcontractors, current_report_activities, find_homonyms
 from subcontractors.services.performance import SubcontractorPerformanceService
 from subcontractors.services.risk_service import (
     SCORE_REASON,
@@ -37,7 +53,7 @@ from subcontractors.services.risk_service import (
     precalculate_risk_flags,
     score_trend,
 )
-from subcontractors.services.xlsx_export import render_workbook, request_language
+from subcontractors.services.xlsx_export import render_activities_workbook, render_workbook, request_language
 
 
 class SubcontractorReadPermission(BasePermission):
@@ -141,6 +157,11 @@ class SubcontractorViewSet(SubScopedViewSet):
         )
         saved = self.get_queryset().get(pk=saved.pk)
         return Response(_present(saved, request, self.get_project_id(), detail=True))
+
+    def perform_destroy(self, instance):
+        project_id = self.get_project_id()
+        super().perform_destroy(instance)
+        transaction.on_commit(lambda: invalidate_project_caches(project_id))
 
 
 class ContractOptionsView(APIView):
@@ -332,3 +353,182 @@ class RiskSummaryView(APIView):
                 'risk_reasons': localize_risk_reasons(reasons, request_language(request)),
             })
         return Response({'results': results})
+
+
+def _parse_iso_date(raw: str | None, field: str, language: str):
+    if not raw or not str(raw).strip():
+        return None
+    try:
+        return date_type.fromisoformat(str(raw).strip())
+    except ValueError:
+        msg = 'Invalid date format (expected YYYY-MM-DD)' if language == 'en' else 'فرمت تاریخ نامعتبر است (YYYY-MM-DD)'
+        raise CodedValidationError({field: msg}, code='invalid_date_range')
+
+
+class SubcontractorHomonymsView(APIView):
+    """Non-blocking check for same-project normalized company name matches (M01)."""
+    permission_classes = [IsAuthenticated, SubcontractorReadPermission]
+
+    @extend_schema(summary='Check same-project homonym subcontractors', tags=['Subcontractors'])
+    def get(self, request, project_pk=None):
+        company_name = request.query_params.get('company_name') or ''
+        exclude_id = (request.query_params.get('exclude_id') or '').strip() or None
+        matches = find_homonyms(project_pk, company_name, exclude_id=exclude_id)
+        return Response({'count': len(matches), 'results': matches})
+
+
+class SubcontractorDeleteCheckView(APIView):
+    """Inspect open dependencies before soft-deleting a subcontractor (M01)."""
+    permission_classes = [IsAuthenticated, SubcontractorEditPermission]
+
+    @extend_schema(summary='Check subcontractor dependencies prior to delete', tags=['Subcontractors'])
+    def get(self, request, project_pk=None, pk=None):
+        sub = get_object_or_404(_scoped_queryset(project_pk), pk=pk)
+        return Response(delete_dependency_summary(sub))
+
+
+class SubcontractorActivitiesExportView(APIView):
+    """Server-side permission-checked XLSX export of project daily-report activities (M06)."""
+    permission_classes = [IsAuthenticated, SubcontractorExportPermission]
+
+    @extend_schema(summary='Export subcontractor daily-report activities to XLSX', tags=['Subcontractors'])
+    def get(self, request, project_pk=None, pk=None):
+        sub = get_object_or_404(_scoped_queryset(project_pk), pk=pk)
+        lang = request_language(request)
+        date_from = _parse_iso_date(request.query_params.get('from'), 'from', lang)
+        date_to = _parse_iso_date(request.query_params.get('to'), 'to', lang)
+        if date_from and date_to and date_from > date_to:
+            msg = (
+                'Start date cannot be after end date.'
+                if lang == 'en'
+                else 'تاریخ شروع نمی‌تواند پس از تاریخ پایان باشد.'
+            )
+            raise CodedValidationError({'date_range': msg}, code='invalid_date_range')
+
+        qs = current_report_activities(sub)
+        if date_from:
+            qs = qs.filter(report__report_date__gte=date_from)
+        if date_to:
+            qs = qs.filter(report__report_date__lte=date_to)
+
+        content = render_activities_workbook(list(qs), language=lang)
+        return _xlsx_response(content, f'subcontractor-{sub.id}-activities.xlsx')
+
+
+def _dossier_items_queryset(sub):
+    return (
+        SubcontractorDossierItem.objects.filter(
+            subcontractor=sub,
+            project_id=sub.project_id,
+            is_deleted=False,
+        )
+        .select_related('reviewed_by')
+        .prefetch_related('versions__reviewed_by', 'versions__archived_by')
+    )
+
+
+def _dossier_payload(sub, request, project_pk):
+    flags = permission_flags(request.user, project_pk)
+    items = list(_dossier_items_queryset(sub))
+    summary = compute_dossier_summary(items)
+    serialized = DossierItemSerializer(
+        items,
+        many=True,
+        context={'request': request, **flags},
+    ).data
+    scope = contract_scope_overview(sub, show_costs=flags['show_costs'])
+    return {
+        'summary': summary,
+        'items': serialized,
+        'contract_scope': scope,
+    }
+
+
+class SubcontractorDossierView(APIView):
+    """Read dossier checklist, completeness summary, version history, and contract scope (D04 & D05)."""
+    permission_classes = [IsAuthenticated, SubcontractorReadPermission]
+
+    @extend_schema(summary='Get subcontractor dossier checklist and contract scope', tags=['Subcontractors'])
+    def get(self, request, project_pk=None, pk=None):
+        sub = get_object_or_404(_scoped_queryset(project_pk), pk=pk)
+        return Response(_dossier_payload(sub, request, project_pk))
+
+
+class SubcontractorDossierInitializeView(APIView):
+    """Initialize default 5-section dossier checklist items idempotently (D04 & D05)."""
+    permission_classes = [IsAuthenticated, SubcontractorEditPermission]
+
+    @extend_schema(summary='Initialize default dossier checklist items', tags=['Subcontractors'])
+    def post(self, request, project_pk=None, pk=None):
+        sub = get_object_or_404(_scoped_queryset(project_pk), pk=pk)
+        created = initialize_default_dossier(sub, request.user)
+        transaction.on_commit(lambda: invalidate_project_caches(project_pk))
+        payload = _dossier_payload(sub, request, project_pk)
+        payload['created_count'] = len(created)
+        return Response(payload, status=status.HTTP_201_CREATED if created else status.HTTP_200_OK)
+
+
+class SubcontractorDossierItemListCreateView(APIView):
+    permission_classes = [IsAuthenticated, SubcontractorEditPermission]
+
+    @extend_schema(summary='Create subcontractor dossier checklist item', tags=['Subcontractors'])
+    def post(self, request, project_pk=None, pk=None):
+        sub = get_object_or_404(_scoped_queryset(project_pk), pk=pk)
+        flags = permission_flags(request.user, project_pk)
+        ser = DossierItemSerializer(data=request.data, context={'request': request, **flags})
+        ser.is_valid(raise_exception=True)
+        validated = dict(ser.validated_data)
+        validated.pop('replace_version', None)
+        item = SubcontractorDossierItem(
+            project_id=sub.project_id,
+            subcontractor=sub,
+            created_by=request.user,
+            updated_by=request.user,
+        )
+        update_dossier_item(item, validated, request.user)
+        transaction.on_commit(lambda: invalidate_project_caches(project_pk))
+        return Response(
+            DossierItemSerializer(item, context={'request': request, **flags}).data,
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class SubcontractorDossierItemDetailView(APIView):
+    permission_classes = [IsAuthenticated, SubcontractorEditPermission]
+
+    def _get_item(self, project_pk, pk, item_id, *, lock=False):
+        items = SubcontractorDossierItem.objects
+        if lock:
+            items = items.select_for_update(of=('self',))
+        return get_object_or_404(
+            items.select_related('reviewed_by').prefetch_related(
+                'versions__reviewed_by', 'versions__archived_by',
+            ),
+            pk=item_id,
+            subcontractor_id=pk,
+            project_id=project_pk,
+            subcontractor__project_id=project_pk,
+            subcontractor__is_deleted=False,
+            is_deleted=False,
+        )
+
+    @extend_schema(summary='Update or replace version of a dossier item', tags=['Subcontractors'])
+    @transaction.atomic
+    def patch(self, request, project_pk=None, pk=None, item_id=None):
+        item = self._get_item(project_pk, pk, item_id, lock=True)
+        flags = permission_flags(request.user, project_pk)
+        ser = DossierItemSerializer(item, data=request.data, partial=True, context={'request': request, **flags})
+        ser.is_valid(raise_exception=True)
+        validated = dict(ser.validated_data)
+        replace_version = bool(validated.pop('replace_version', False))
+        updated = update_dossier_item(item, validated, request.user, replace_version=replace_version)
+        transaction.on_commit(lambda: invalidate_project_caches(project_pk))
+        updated = self._get_item(project_pk, pk, updated.pk)
+        return Response(DossierItemSerializer(updated, context={'request': request, **flags}).data)
+
+    @extend_schema(summary='Soft delete a dossier checklist item', tags=['Subcontractors'])
+    def delete(self, request, project_pk=None, pk=None, item_id=None):
+        item = self._get_item(project_pk, pk, item_id)
+        item.soft_delete(user=request.user)
+        transaction.on_commit(lambda: invalidate_project_caches(project_pk))
+        return Response(status=status.HTTP_204_NO_CONTENT)

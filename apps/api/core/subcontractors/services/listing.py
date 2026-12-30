@@ -32,16 +32,16 @@ def text_matches(sub, query: str, *, include_contact_name: bool) -> bool:
 def collect_subcontractors(qs, request, *, include_contact_name: bool, include_financial: bool):
     """Apply the approved filter order and return the ordered rows plus count."""
     status_filter = (request.query_params.get('status') or '').strip()
-    discipline = (request.query_params.get('discipline') or '').strip()
+    discipline = normalize_search_text(request.query_params.get('discipline') or '')
     query = request.query_params.get('q')
     risk_only = request.query_params.get('risk_only') == 'true'
 
     if status_filter:
         qs = qs.filter(status=status_filter)
-    if discipline:
-        qs = qs.filter(discipline__icontains=discipline)
 
     rows = list(qs)
+    if discipline:
+        rows = [row for row in rows if discipline in normalize_search_text(row.discipline or '')]
     if query is not None and normalize_search_text(query):
         rows = [row for row in rows if text_matches(row, query, include_contact_name=include_contact_name)]
 
@@ -58,3 +58,47 @@ def collect_subcontractors(qs, request, *, include_contact_name: bool, include_f
     if include_financial:
         batch_financial_summaries(visible)
     return visible, len(visible)
+
+
+def find_homonyms(project_id, company_name: str, *, exclude_id=None) -> list[dict]:
+    """Return active same-project subcontractors with the same normalized company name (M01)."""
+    from subcontractors.models import Subcontractor
+
+    target = normalize_search_text(company_name or '')
+    if not target or not project_id:
+        return []
+    qs = Subcontractor.objects.filter(project_id=project_id, is_deleted=False).only(
+        'id', 'company_name', 'discipline', 'status',
+    )
+    if exclude_id:
+        qs = qs.exclude(pk=exclude_id)
+    matches = []
+    for row in qs:
+        if normalize_search_text(row.company_name or '') == target:
+            matches.append({
+                'id': str(row.id),
+                'company_name': row.company_name,
+                'discipline': row.discipline,
+                'status': row.status,
+            })
+    matches.sort(key=lambda item: (item['company_name'], item['id']))
+    return matches
+
+
+def current_report_activities(sub):
+    """Use the same report revisions and stable ordering for preview and export."""
+    from field_reports.models import DailyReportActivity
+
+    if not sub.company_name:
+        return DailyReportActivity.objects.none()
+    return (
+        DailyReportActivity.objects.filter(
+            report__project_id=sub.project_id,
+            report__is_deleted=False,
+            report__is_current=True,
+            is_deleted=False,
+            subcontractor_name__icontains=sub.company_name,
+        )
+        .select_related('report')
+        .order_by('-report__report_date', '-id')
+    )

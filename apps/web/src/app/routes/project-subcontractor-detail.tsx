@@ -1,15 +1,19 @@
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { AlertTriangle, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 import { useAuth } from "@/app/contexts/auth-context";
 import { ProjectProvider, usePermission, useProject } from "@/app/contexts/project-context";
 import {
   computeOverallLive,
   createScore,
   createWarning,
+  deleteSubcontractor,
+  exportSubcontractorActivities,
   exportSubcontractorDossier,
   fetchSubcontractor,
+  fetchSubcontractorDeleteCheck,
   formatFaAmount,
   formatScore,
   resolveWarning,
@@ -20,7 +24,7 @@ import {
   type SubcontractorWarning,
 } from "@/app/lib/api/subcontractors";
 import { fetchIPCs } from "@/app/lib/api/contracts";
-import { jalaliToIso } from "@/app/lib/jalali-utils";
+import { formatDisplayDate, isPersianLanguage, jalaliToIso } from "@/app/lib/jalali-utils";
 import { PATHS } from "@/app/routeVars";
 import { Select, TextArea } from "@/components/form";
 import { JalaliDatePicker } from "@/components/form/JalaliDatePicker";
@@ -36,10 +40,22 @@ import {
   isInvalidSubcontractorContract,
   type SubcontractorFormValue,
 } from "@/components/subcontractors/SubcontractorForm";
+import { SubcontractorDossierPanel } from "@/components/subcontractors/SubcontractorDossierPanel";
 import { RiskBadge } from "@/components/subcontractors/RiskBadge";
 import { PerformanceRadarChart } from "@/components/subcontractors/PerformanceRadarChart";
 import { ScoreSlider } from "@/components/subcontractors/ScoreSlider";
 import { WarningTimeline } from "@/components/subcontractors/WarningTimeline";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Drawer } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/sprint-button";
 import { useToast } from "@/components/ui/toast";
@@ -48,7 +64,7 @@ import { ProductTourButton } from "@/components/tour/ProductTourButton";
 import { useProductTour } from "@/components/tour/useProductTour";
 import { buildProjectSubcontractorDetailTour } from "@/components/tour/completed-tours";
 
-type Tab = "performance" | "financial" | "warnings" | "activities";
+type Tab = "dossier" | "performance" | "financial" | "warnings" | "activities";
 
 function trendIcon(trend: string) {
   if (trend === "improving") return "↑";
@@ -62,6 +78,7 @@ function SubcontractorDetailContent() {
   const { user } = useAuth();
   const { projectId, project, isLoading: projectLoading } = useProject();
   const { subId = "" } = useParams();
+  const navigate = useNavigate();
   const qc = useQueryClient();
   const toast = useToast();
   const tourSteps = useMemo(() => buildProjectSubcontractorDetailTour(t), [t]);
@@ -79,6 +96,9 @@ function SubcontractorDetailContent() {
   const canIpcs = effective.view_ipcs === true;
   const canExport = effective.view_contracts === true && effective.export_subcontractors === true;
   const [editOpen, setEditOpen] = useState(false);
+  const [initialEditContract, setInitialEditContract] = useState<string>(NO_CONTRACT);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [exportingActivities, setExportingActivities] = useState(false);
   const [editForm, setEditForm] = useState<SubcontractorFormValue>({
     company_name: "",
     discipline: "",
@@ -86,6 +106,7 @@ function SubcontractorDetailContent() {
     phone: "",
     contract: NO_CONTRACT,
     status: "active",
+    change_reason: "",
   });
 
   const [tab, setTab] = useState<Tab>("performance");
@@ -133,6 +154,23 @@ function SubcontractorDetailContent() {
     enabled: canCosts && canIpcs && sub?.contract_state === "linked" && Boolean(sub?.contract),
   });
 
+  const deleteCheckQuery = useQuery({
+    queryKey: ["subcontractor-delete-check", projectId, subId],
+    queryFn: () => fetchSubcontractorDeleteCheck(projectId, subId),
+    enabled: canEdit && deleteDialogOpen && Boolean(subId),
+  });
+
+  const deleteMut = useMutation({
+    mutationFn: () => deleteSubcontractor(projectId, subId),
+    onSuccess: () => {
+      toast.success(t("pages.subcontractors.deleted"));
+      setDeleteDialogOpen(false);
+      void qc.invalidateQueries({ queryKey: ["subcontractors", projectId] });
+      navigate(`/${PATHS.PROJECT}/${projectId}/${PATHS.PROJECT_SUBCONTRACTORS}`);
+    },
+    onError: (error: Error) => toast.error(error.message),
+  });
+
   const saveEdit = useMutation({
     mutationFn: () => {
       const contract = contractPayload(editForm.contract);
@@ -142,6 +180,7 @@ function SubcontractorDetailContent() {
         status: editForm.status,
       };
       if (contract !== undefined) body.contract = contract;
+      if (editForm.change_reason?.trim()) body.change_reason = editForm.change_reason.trim();
       if (canContacts) {
         body.responsible_person = editForm.responsible_person;
         body.phone = editForm.phone;
@@ -152,6 +191,7 @@ function SubcontractorDetailContent() {
       toast.success(t("pages.subcontractors.saved"));
       setEditOpen(false);
       void qc.invalidateQueries({ queryKey: ["subcontractor", projectId, subId] });
+      void qc.invalidateQueries({ queryKey: ["subcontractor-dossier", projectId, subId] });
       void qc.invalidateQueries({ queryKey: ["subcontractors", projectId] });
     },
     onError: (error: Error) => {
@@ -211,67 +251,68 @@ function SubcontractorDetailContent() {
     onError: (e: Error) => toast.error(e.message),
   });
 
+  const activityRangeInvalid = Boolean(activityFrom && activityTo && activityFrom > activityTo);
+
   const filteredActivities = useMemo(() => {
-    if (!sub?.recent_activities) return [];
+    if (!sub?.recent_activities || activityRangeInvalid) return [];
     return sub.recent_activities.filter((a) => {
       if (activityFrom && a.report_date < activityFrom) return false;
       if (activityTo && a.report_date > activityTo) return false;
       return true;
     });
-  }, [sub?.recent_activities, activityFrom, activityTo]);
+  }, [sub?.recent_activities, activityFrom, activityTo, activityRangeInvalid]);
 
   const exportExcel = async () => {
-    const XLSX = await import("xlsx");
-    const h = (key: string) => t(`pages.subcontractors.activityExportHeaders.${key}`);
-    const rows = filteredActivities.map((a) => ({
-      [h("date")]: a.report_date,
-      [h("shift")]: a.shift,
-      [h("zone")]: a.zone ?? "",
-      [h("block")]: a.block ?? "",
-      [h("floor")]: a.floor ?? "",
-      [h("description")]: a.activity_description,
-      [h("headcount")]: a.headcount ?? "",
-      [h("quantity")]: a.quantity ?? "",
-      [h("unit")]: a.unit ?? "",
-    }));
-    const ws = XLSX.utils.json_to_sheet(rows);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, t("pages.subcontractors.activitiesSheet"));
-    XLSX.writeFile(wb, `sub-${sub?.company_name ?? subId}.xlsx`);
+    if (!canExport || activityRangeInvalid || exportingActivities) return;
+    setExportingActivities(true);
+    try {
+      await exportSubcontractorActivities(projectId, subId, {
+        from: activityFrom || undefined,
+        to: activityTo || undefined,
+      });
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : t("pages.subcontractors.activitiesDownloadError"),
+      );
+    } finally {
+      setExportingActivities(false);
+    }
   };
 
   if (projectLoading || (canView && isLoading)) {
     return (
-      <main className="page-main page-shell mx-auto max-w-7xl px-4 py-8">
+      <div className="page-main page-shell mx-auto max-w-7xl px-4 py-8">
         <LoadingSkeleton rows={12} />
-      </main>
+      </div>
     );
   }
 
   if (!canView) {
     return (
-      <main className="page-main page-shell mx-auto max-w-7xl px-4 py-8">
+      <div className="page-main page-shell mx-auto max-w-7xl px-4 py-8">
         <EmptyState
           title={t("common.accessDenied")}
           description={t("pages.subcontractors.detailAccessDenied")}
         />
-      </main>
+      </div>
     );
   }
 
   if (isError) {
     return (
-      <main className="page-main page-shell mx-auto max-w-7xl px-4 py-8">
+      <div className="page-main page-shell mx-auto max-w-7xl px-4 py-8">
         <QueryErrorState onRetry={() => void refetch()} />
-      </main>
+      </div>
     );
   }
 
   if (!project || !sub) {
     return (
-      <main className="page-main page-shell mx-auto max-w-7xl px-4 py-8">
+      <div className="page-main page-shell mx-auto max-w-7xl px-4 py-8">
         <EmptyState title={t("pages.subcontractors.notFound")} />
-      </main>
+      </div>
     );
   }
 
@@ -281,13 +322,14 @@ function SubcontractorDetailContent() {
   const recoveredPercent = advancePaid > 0 ? (Number(fin?.advance_recovered) / advancePaid) * 100 : 0;
   const tabs = [
     ["performance", t("pages.subcontractors.tabPerformance")],
+    ["dossier", t("pages.subcontractors.tabDossier")],
     ["financial", t("pages.subcontractors.tabFinancial")],
     ["warnings", t("pages.subcontractors.tabWarnings")],
     ["activities", t("pages.subcontractors.tabActivities")],
   ] as const;
 
   return (
-    <main className="page-main page-shell mx-auto max-w-7xl space-y-6 px-4 py-8">
+    <div className="page-main page-shell mx-auto max-w-7xl space-y-6 px-4 py-8">
       <Breadcrumb
         items={[
           { label: t("pages.subcontractors.breadcrumbProjects"), href: `/${PATHS.PROJECT}` },
@@ -329,23 +371,40 @@ function SubcontractorDetailContent() {
               </Button>
             ) : null}
             {canEdit ? (
-              <Button
-                variant="primary"
-                onClick={() => {
-                  setEditForm({
-                    company_name: sub.company_name,
-                    discipline: sub.discipline || "",
-                    responsible_person: canContacts ? sub.responsible_person || "" : "",
-                    phone: canContacts ? sub.phone || "" : "",
-                    contract: sub.contract_state === "unavailable" ? KEEP_CONTRACT : sub.contract || NO_CONTRACT,
-                    status: sub.status,
-                  });
-                  saveEdit.reset();
-                  setEditOpen(true);
-                }}
-              >
-                {t("pages.subcontractors.edit")}
-              </Button>
+              <>
+                <Button
+                  variant="primary"
+                  data-testid="edit-subcontractor-btn"
+                  onClick={() => {
+                    const currentContract =
+                      sub.contract_state === "unavailable"
+                        ? KEEP_CONTRACT
+                        : sub.contract || NO_CONTRACT;
+                    setInitialEditContract(currentContract);
+                    setEditForm({
+                      company_name: sub.company_name,
+                      discipline: sub.discipline || "",
+                      responsible_person: canContacts ? sub.responsible_person || "" : "",
+                      phone: canContacts ? sub.phone || "" : "",
+                      contract: currentContract,
+                      status: sub.status,
+                      change_reason: "",
+                    });
+                    saveEdit.reset();
+                    setEditOpen(true);
+                  }}
+                >
+                  {t("pages.subcontractors.edit")}
+                </Button>
+                <Button
+                  variant="danger"
+                  data-testid="delete-subcontractor-btn"
+                  onClick={() => setDeleteDialogOpen(true)}
+                >
+                  <Trash2 className="me-1.5 size-4" aria-hidden="true" />
+                  {t("pages.subcontractors.deleteRecord")}
+                </Button>
+              </>
             ) : null}
           </div>
         </div>
@@ -379,13 +438,22 @@ function SubcontractorDetailContent() {
       <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)} className="w-full" dir={i18n.dir()}>
         <TabsList className="mb-4" data-tour="subcontractor-detail-tabs">
           {tabs.map(([key, label]) => (
-            <TabsTrigger key={key} value={key}>
+            <TabsTrigger key={key} value={key} data-testid={`subcontractor-tab-${key}`}>
               {label}
             </TabsTrigger>
           ))}
         </TabsList>
 
         <div data-tour="subcontractor-detail-panel">
+        <ShadcnTabsContent value="dossier" className="mt-0">
+          <SubcontractorDossierPanel
+            projectId={projectId}
+            subId={subId}
+            canEdit={canEdit}
+            canCosts={canCosts}
+          />
+        </ShadcnTabsContent>
+
         <ShadcnTabsContent value="performance" className="space-y-6 mt-0">
           <div className="flex flex-wrap items-center justify-between gap-4">
             {canEval ? (
@@ -594,11 +662,25 @@ function SubcontractorDetailContent() {
               fieldClassName="min-w-[10rem]"
             />
             {canExport ? (
-              <Button variant="secondary" onClick={exportExcel}>
+              <Button
+                variant="secondary"
+                data-testid="export-subcontractor-activities"
+                loading={exportingActivities}
+                disabled={activityRangeInvalid || exportingActivities}
+                onClick={() => void exportExcel()}
+              >
                 {t("pages.subcontractors.exportActivities")}
               </Button>
             ) : null}
           </div>
+          {activityRangeInvalid ? (
+            <Alert variant="destructive" data-testid="activity-date-range-error">
+              <AlertTriangle className="size-4" aria-hidden="true" />
+              <AlertDescription>
+                {t("pages.subcontractors.activityDateRangeError")}
+              </AlertDescription>
+            </Alert>
+          ) : null}
           {filteredActivities.length === 0 ? (
             <EmptyState title={t("pages.subcontractors.noActivities")} />
           ) : (
@@ -616,7 +698,13 @@ function SubcontractorDetailContent() {
                 <tbody>
                   {filteredActivities.map((a) => (
                     <tr key={a.id} className="border-t">
-                      <td className="px-3 py-2">{a.report_date}</td>
+                      <td className="px-3 py-2 tabular-nums">
+                        <bdi dir="ltr">
+                          {isPersianLanguage(i18n.language)
+                            ? formatDisplayDate(a.report_date)
+                            : a.report_date}
+                        </bdi>
+                      </td>
                       <td className="px-3 py-2">{a.shift}</td>
                       <td className="px-3 py-2">{a.activity_description}</td>
                       <td className="px-3 py-2">{a.headcount ?? "—"}</td>
@@ -692,9 +780,11 @@ function SubcontractorDetailContent() {
             onChange={(v) => setScoreForm({ ...scoreForm, cooperation_score: v })}
           />
           {liveOverall != null ? (
-            <div className="rounded-lg bg-warning-50 p-4 text-center">
-              <p className="text-sm text-warning-800">{t("pages.subcontractors.computedOverall")}</p>
-              <p className="text-2xl font-bold text-warning-900">{formatScore(liveOverall)}</p>
+            <div className={`rounded-lg border border-border/70 p-4 text-center ${scoreBg(liveOverall)}`}>
+              <p className="text-sm text-muted-foreground">{t("pages.subcontractors.computedOverall")}</p>
+              <p className={`text-2xl font-bold tabular-nums ${scoreColor(liveOverall)}`}>
+                <bdi dir="ltr">{formatScore(liveOverall)}</bdi>
+              </p>
             </div>
           ) : null}
           <TextArea
@@ -771,7 +861,7 @@ function SubcontractorDetailContent() {
               variant="primary"
               loading={saveResolve.isPending}
               onClick={() => saveResolve.mutate()}
-              disabled={saveResolve.isPending}
+              disabled={saveResolve.isPending || !resolveForm.resolved_date}
             >
               {t("pages.subcontractors.submitResolve")}
             </Button>
@@ -799,13 +889,22 @@ function SubcontractorDetailContent() {
       </Drawer>
       <Drawer
         isOpen={editOpen}
-        onClose={() => setEditOpen(false)}
+        onClose={() => {
+          saveEdit.reset();
+          setEditOpen(false);
+        }}
         title={t("pages.subcontractors.edit")}
         footer={
           <Button
             variant="primary"
+            data-testid="subcontractor-edit-save"
             loading={saveEdit.isPending}
-            disabled={saveEdit.isPending || contractRejected || !editForm.company_name.trim()}
+            disabled={
+              saveEdit.isPending ||
+              contractRejected ||
+              !editForm.company_name.trim() ||
+              editForm.company_name.length > 120
+            }
             onClick={() => saveEdit.mutate()}
           >
             {t("pages.subcontractors.save")}
@@ -822,11 +921,74 @@ function SubcontractorDetailContent() {
           contractRejected={contractRejected}
           contractState={sub.contract_state}
           mode="edit"
+          excludeId={sub.id}
+          initialContract={initialEditContract}
           showContacts={canContacts}
           idPrefix="sub-edit"
         />
       </Drawer>
-    </main>
+
+      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <AlertDialogContent tone="danger" data-testid="delete-subcontractor-dialog">
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("pages.subcontractors.deleteTitle")}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("pages.subcontractors.deleteConfirmDesc")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          {deleteCheckQuery.data?.has_open_dependencies ? (
+            <Alert variant="warning" data-testid="delete-dependencies-warning">
+              <AlertTriangle className="size-4" aria-hidden="true" />
+              <AlertDescription>
+                <p className="font-semibold">
+                  {t("pages.subcontractors.deleteDependenciesWarning")}
+                </p>
+                <ul className="mt-1.5 list-disc space-y-1 ps-4 text-xs">
+                  {deleteCheckQuery.data.has_linked_contract ? (
+                    <li>{t("pages.subcontractors.deleteDepContract")}</li>
+                  ) : null}
+                  {deleteCheckQuery.data.open_warnings_count > 0 ? (
+                    <li>
+                      {t("pages.subcontractors.deleteDepWarnings", {
+                        count: deleteCheckQuery.data.open_warnings_count,
+                      })}
+                    </li>
+                  ) : null}
+                  {deleteCheckQuery.data.scores_count > 0 ? (
+                    <li>
+                      {t("pages.subcontractors.deleteDepScores", {
+                        count: deleteCheckQuery.data.scores_count,
+                      })}
+                    </li>
+                  ) : null}
+                  {deleteCheckQuery.data.dossier_items_count > 0 ? (
+                    <li>
+                      {t("pages.subcontractors.deleteDepDossier", {
+                        count: deleteCheckQuery.data.dossier_items_count,
+                      })}
+                    </li>
+                  ) : null}
+                </ul>
+              </AlertDescription>
+            </Alert>
+          ) : null}
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("pages.subcontractors.cancel")}</AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              data-testid="confirm-delete-subcontractor"
+              disabled={deleteMut.isPending}
+              onClick={(e) => {
+                e.preventDefault();
+                deleteMut.mutate();
+              }}
+            >
+              {t("pages.subcontractors.deleteRecord")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
   );
 }
 

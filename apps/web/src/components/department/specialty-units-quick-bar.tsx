@@ -102,7 +102,7 @@ export function SpecialtyUnitsQuickBar({
 
   useEffect(() => {
     const activeEl = navRef.current?.querySelector<HTMLElement>('[aria-current="page"]');
-    activeEl?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    activeEl?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", inline: "center", block: "nearest" });
   }, [activeSlug]);
 
   return (
@@ -113,7 +113,7 @@ export function SpecialtyUnitsQuickBar({
           ? "جابجایی سریع بین گزارش روزانه و واحدهای تخصصی"
           : "Quick switch between daily reports and specialty units"
       }
-      className="scrollbar-none flex items-center gap-1.5 overflow-x-auto rounded-xl bg-muted/50 p-1"
+      className="scrollbar-none flex min-w-0 items-center gap-1.5 overflow-x-auto rounded-xl bg-muted/50 p-1"
       data-testid="specialty-units-quick-bar"
     >
       {showDailyReports ? (
@@ -122,13 +122,13 @@ export function SpecialtyUnitsQuickBar({
             type="button"
             onClick={() => navigate(`/${PATHS.PROJECT}/${projectId}/${PATHS.PROJECT_DAILY_REPORTS}`)}
             aria-current={isDailyReportsActive ? "page" : undefined}
-            className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-medium transition-all sm:min-h-8 sm:px-3 sm:py-1.5 ${
+            className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-medium transition-all focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:min-h-8 sm:px-3 sm:py-1.5 ${
               isDailyReportsActive
                 ? DEPT_VISUAL_META["daily-reports"].activePillClass
                 : "border-transparent text-muted-foreground hover:bg-card hover:text-foreground hover:shadow-2xs"
             }`}
           >
-            <ClipboardCheck className="size-3.5" aria-hidden="true" />
+            <ClipboardCheck className="size-3.5 shrink-0" aria-hidden="true" />
             <span>{t("pages.dailyReports.title", isFa ? "گزارش‌های روزانه" : "Daily Reports")}</span>
           </button>
 
@@ -151,13 +151,13 @@ export function SpecialtyUnitsQuickBar({
             type="button"
             onClick={() => navigate(targetUrl)}
             aria-current={isActive ? "page" : undefined}
-            className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-medium transition-all sm:min-h-8 sm:px-3 sm:py-1.5 ${
+            className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-medium transition-all focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:min-h-8 sm:px-3 sm:py-1.5 ${
               isActive
                 ? meta.activePillClass
                 : "border-transparent text-muted-foreground hover:bg-card hover:text-foreground hover:shadow-2xs"
             }`}
           >
-            <ItemIcon className="size-3.5" aria-hidden="true" />
+            <ItemIcon className="size-3.5 shrink-0" aria-hidden="true" />
             <span>{t(item.labelI18nKey)}</span>
           </button>
         );

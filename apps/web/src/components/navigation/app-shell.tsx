@@ -40,7 +40,7 @@ function ProjectRouteGuard({ children }: { children: React.ReactNode }) {
       <div className="mx-auto max-w-xl p-6" data-testid="project-route-access-denied">
         <div
           role="alert"
-          className="rounded-2xl border border-destructive/30 bg-destructive/5 p-6 text-sm text-destructive shadow-xs space-y-3"
+          className="rounded-xl border border-destructive/30 bg-destructive/5 p-6 text-sm text-destructive shadow-xs space-y-3"
         >
           <p className="font-semibold">
             {isFa
@@ -125,7 +125,7 @@ export function AppShell() {
 
         <main
           id="container-appShellMain"
-          className="app-aurora min-h-0 flex-1 scroll-pt-28 overflow-x-hidden overflow-y-auto overscroll-y-contain [scrollbar-gutter:stable]"
+          className="app-canvas min-h-0 flex-1 scroll-pt-28 overflow-x-hidden overflow-y-auto overscroll-y-contain [scrollbar-gutter:stable]"
         >
           <ProjectNavigation />
           <div

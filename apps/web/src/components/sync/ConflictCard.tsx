@@ -4,7 +4,7 @@
  */
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AlertTriangle, Loader2 } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import type { OfflineConflict } from "@/app/lib/offlineDB";
 import { requestCorrectionTransfer, discardV2Conflict } from "@/app/lib/syncService";
 import { useToast } from "@/components/ui/toast";
@@ -154,11 +154,11 @@ export function V2ConflictCard({
       <Button
         type="button"
         size="sm"
-        disabled={busy || !confirmed}
+        disabled={!confirmed}
+        loading={busy}
         onClick={() => void apply()}
         data-testid="v2-conflict-apply"
       >
-        {busy ? <Loader2 className="size-4 animate-spin" /> : null}
         {t("pages.syncConflicts.v2.apply")}
       </Button>
     </article>

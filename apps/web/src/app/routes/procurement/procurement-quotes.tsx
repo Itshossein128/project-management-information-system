@@ -303,13 +303,13 @@ function QuotesContent() {
                           <div className="font-semibold">{q.supplier_name}</div>
                           <div className="flex flex-wrap gap-1 text-xs font-normal">
                             {q.is_selected && (
-                              <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-emerald-800">منتخب</span>
+                              <span className="rounded-md bg-success-100/90 px-1.5 py-0.5 text-success-800 ring-1 ring-inset ring-success-600/20 dark:bg-success-900/45 dark:text-success-300">منتخب</span>
                             )}
                             {q.is_lowest_total && (
-                              <span className="rounded bg-sky-100 px-1.5 py-0.5 text-sky-800">کمترین جمع</span>
+                              <span className="rounded-md bg-info-100/90 px-1.5 py-0.5 text-info-800 ring-1 ring-inset ring-info-600/20 dark:bg-info-900/45 dark:text-info-300">کمترین جمع</span>
                             )}
                             {q.is_fastest_delivery && (
-                              <span className="rounded bg-amber-100 px-1.5 py-0.5 text-amber-800">سریع‌ترین تحویل</span>
+                              <span className="rounded-md bg-warning-100/90 px-1.5 py-0.5 text-warning-800 ring-1 ring-inset ring-warning-600/25 dark:bg-warning-900/45 dark:text-warning-300">سریع‌ترین تحویل</span>
                             )}
                           </div>
                           {q.expected_delivery_date && (
@@ -335,7 +335,7 @@ function QuotesContent() {
                       {row.offers.map((offer) => (
                         <td
                           key={offer.quote_id}
-                          className={`px-3 py-2 ${offer.is_lowest_price ? "bg-emerald-50 font-semibold dark:bg-emerald-950/30" : ""}`}
+                          className={`px-3 py-2 ${offer.is_lowest_price ? "bg-success-50 font-semibold dark:bg-success-950/30" : ""}`}
                         >
                           {offer.unit_price == null ? (
                             "—"

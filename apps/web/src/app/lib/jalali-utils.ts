@@ -109,6 +109,14 @@ export function formatDisplayDateTime(iso: string | null | undefined): string {
   return time ? `${date} ${time}` : date;
 }
 
+/** Report days are calendar dates. Keep the date fixed across browser time zones. */
+export function formatReportWeekday(iso: string, label: string, language: string) {
+  if (isPersianLanguage(language)) return label;
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return label;
+  return date.toLocaleDateString(language, { weekday: "long", timeZone: "UTC" });
+}
+
 /** Format an ISO datetime according to locale: Jalali for Persian, Gregorian for English. */
 export function formatLocaleDateTime(iso: string | null | undefined, lang?: string | null): string {
   if (!iso) return "—";

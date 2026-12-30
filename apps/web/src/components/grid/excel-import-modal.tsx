@@ -1,3 +1,5 @@
+import { useDialogFocus } from "@/components/overlay/use-dialog-focus";
+import { useTranslation } from "react-i18next";
 import { useMemo, useState } from "react";
 import { z } from "zod";
 
@@ -30,8 +32,12 @@ export function ExcelImportModal<T extends Record<string, unknown>>({
   schema,
   onSubmitValidRows,
 }: ExcelImportModalProps<T>) {
+  const { t } = useTranslation();
+  const focus = useDialogFocus();
   const [file, setFile] = useState<File | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [reading, setReading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const loading = reading || submitting;
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<ExcelValidationResult<T> | null>(null);
 
@@ -50,8 +56,10 @@ export function ExcelImportModal<T extends Record<string, unknown>>({
   return (
     <Dialog open={open} onOpenChange={(isOpen) => !isOpen && !loading && onClose()}>
       <DialogContent
+        {...focus}
+        aria-describedby={undefined}
         id={`container-excelImportCard-${name}`}
-        className="flex max-h-[95dvh] w-full max-w-3xl flex-col p-0 sm:max-h-[90dvh]"
+        className="flex max-h-[90dvh] flex-col gap-0 p-0 sm:max-w-3xl"
         showCloseButton={false}
       >
         <DialogHeader className="flex shrink-0 flex-row items-center justify-between gap-3 border-b border-border px-4 py-3">
@@ -66,25 +74,27 @@ export function ExcelImportModal<T extends Record<string, unknown>>({
               onClose();
             }}
           >
-            Close
+            {t("common.close")}
           </Button>
         </DialogHeader>
         <div className="min-h-0 flex-1 overflow-y-auto p-4 space-y-4">
           <div id={`container-excelImportFile-${name}`} className="space-y-2">
-            <label id={`text-excelImportFileLabel-${name}`} className="text-sm font-medium">
-              Excel file (.xlsx)
+            <label htmlFor={`input-excelFile-${name}`} id={`text-excelImportFileLabel-${name}`} className="text-sm font-medium">
+              {t("grid.file")}
             </label>
             <input
               id={`input-excelFile-${name}`}
               type="file"
               accept=".xlsx"
+              className="block w-full min-w-0 rounded-md border border-input p-2 text-sm file:me-3 file:rounded file:bg-muted file:px-3 file:py-2"
+              disabled={loading}
               onChange={async (e) => {
                 setError(null);
                 setResult(null);
                 const f = e.target.files?.[0] ?? null;
                 setFile(f);
                 if (!f) return;
-                setLoading(true);
+                setReading(true);
                 try {
                   const parsed = await readExcelFile(f);
                   const validated = validateExcelRows<T>({
@@ -95,19 +105,19 @@ export function ExcelImportModal<T extends Record<string, unknown>>({
                   });
                   setResult(validated);
                 } catch (err) {
-                  setError(err instanceof Error ? err.message : "Failed to read Excel file.");
+                  setError(err instanceof Error ? err.message : t("grid.readError"));
                 } finally {
-                  setLoading(false);
+                  setReading(false);
                 }
               }}
             />
             {loading ? (
-              <p id={`text-excelImportLoading-${name}`} className="text-muted-foreground text-sm">
-                Reading and validating…
+              <p role="status" id={`text-excelImportLoading-${name}`} className="text-muted-foreground text-sm">
+                {reading ? t("grid.reading") : t("grid.submitting")}
               </p>
             ) : null}
             {error ? (
-              <p id={`text-excelImportError-${name}`} className="text-destructive text-sm">
+              <p role="alert" id={`text-excelImportError-${name}`} className="text-destructive text-sm">
                 {error}
               </p>
             ) : null}
@@ -116,8 +126,8 @@ export function ExcelImportModal<T extends Record<string, unknown>>({
           {result ? (
             <div id={`container-excelImportSummary-${name}`} className="rounded-md border p-3">
               <p id={`text-excelImportSummary-${name}`} className="text-sm">
-                Total rows: <span id={`text-excelImportTotal-${name}`}>{result.totalRows}</span> — Valid:{" "}
-                <span id={`text-excelImportValid-${name}`}>{validCount}</span> — Invalid:{" "}
+                {t("grid.total")} <span id={`text-excelImportTotal-${name}`}>{result.totalRows}</span> · {t("grid.valid")}{" "}
+                <span id={`text-excelImportValid-${name}`}>{validCount}</span> · {t("grid.invalid")}{" "}
                 <span id={`text-excelImportInvalid-${name}`}>{invalidCount}</span>
               </p>
 
@@ -138,7 +148,7 @@ export function ExcelImportModal<T extends Record<string, unknown>>({
                         });
                       }}
                     >
-                      Export error report
+                      {t("grid.exportErrors")}
                     </Button>
                   </div>
 
@@ -153,11 +163,11 @@ export function ExcelImportModal<T extends Record<string, unknown>>({
                           id={`text-excelImportInvalidRowTitle-${name}-${idx}`}
                           className="text-sm font-medium"
                         >
-                          Row {r.excelRow}
+                          {t("grid.row", { number: r.excelRow })}
                         </p>
                         <ul
                           id={`list-excelImportInvalidRowErrors-${name}-${idx}`}
-                          className="list-disc pl-5 text-sm text-destructive"
+                          className="list-disc ps-5 text-sm text-destructive"
                         >
                           {r.errors.map((e, eidx) => (
                             <li
@@ -175,7 +185,7 @@ export function ExcelImportModal<T extends Record<string, unknown>>({
                         id={`text-excelImportInvalidMore-${name}`}
                         className="pt-2 text-muted-foreground text-sm"
                       >
-                        Showing first 50 invalid rows. Export the report for all errors.
+                        {t("grid.more")}
                       </p>
                     ) : null}
                   </div>
@@ -194,27 +204,28 @@ export function ExcelImportModal<T extends Record<string, unknown>>({
                 onClose();
               }}
             >
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button
               id={`button-submitExcelImport-${name}`}
               type="button"
+              loading={submitting}
               disabled={!file || !result || invalidCount > 0 || validCount === 0 || loading}
               onClick={async () => {
                 if (!file || !result) return;
                 setError(null);
-                setLoading(true);
+                setSubmitting(true);
                 try {
                   await onSubmitValidRows(result.validRows, file);
                   onClose();
                 } catch (err) {
-                  setError(err instanceof Error ? err.message : "Import failed.");
+                  setError(err instanceof Error ? err.message : t("grid.fail"));
                 } finally {
-                  setLoading(false);
+                  setSubmitting(false);
                 }
               }}
             >
-              Import {validCount ? `(${validCount})` : ""}
+              {t("grid.submit")} {validCount ? `(${validCount})` : ""}
             </Button>
           </div>
         </div>

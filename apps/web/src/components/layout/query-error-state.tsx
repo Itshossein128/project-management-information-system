@@ -1,9 +1,9 @@
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, Lock } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { ApiRequestError } from "@/app/lib/api-client";
 import { cn } from "@/app/lib/utils";
 import { Button } from "@/components/ui/sprint-button";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Alert } from "@/components/ui/alert";
 
 export interface QueryErrorStateProps {
   message?: string;
@@ -23,25 +23,21 @@ export function QueryErrorState({
   const resolvedMessage =
     message ?? (isForbidden ? t("common.accessDenied") : t("common.loadFailed"));
 
+  const Icon = isForbidden ? Lock : AlertCircle;
   return (
     <Alert
-      variant="destructive"
-      className={cn(
-        "flex flex-col items-center justify-center gap-3 px-6 py-12 text-center bg-destructive/5",
-        className,
-      )}
+      variant={isForbidden ? "default" : "destructive"}
+      className={cn("flex min-w-0 flex-wrap items-center gap-3", className)}
     >
-      <div className="flex flex-col items-center justify-center gap-3 w-full">
-        <div className="text-destructive/70 [&>svg]:size-10"><AlertCircle aria-hidden /></div>
-        <AlertTitle className="text-base font-medium">
-          {resolvedMessage}
-        </AlertTitle>
-        {onRetry && !isForbidden ? (
-          <Button variant="secondary" size="sm" onClick={onRetry} className="mt-2">
-            {t("common.retry")}
-          </Button>
-        ) : null}
-      </div>
+      <Icon aria-hidden="true" className="shrink-0" />
+      <p className="min-w-0 flex-[1_1_10rem] leading-relaxed [overflow-wrap:anywhere]">
+        {resolvedMessage}
+      </p>
+      {onRetry && !isForbidden ? (
+        <Button type="button" variant="secondary" size="sm" onClick={onRetry}>
+          {t("common.retry")}
+        </Button>
+      ) : null}
     </Alert>
   );
 }

@@ -11,8 +11,24 @@
   --shadow-xl: 0 20px 25px -5px oklch(0.22 0.02 250 / 0.12), 0 8px 10px -6px oklch(0.22 0.02 250 / 0.08);
   --shadow-glow-sm: 0 2px 10px -2px oklch(0.37 0.04 250 / 0.24);
   --shadow-glow: 0 6px 20px -4px oklch(0.37 0.04 250 / 0.28);
-  --shadow-card: var(--shadow-sm);
+  --shadow-card: 0 1px 2px oklch(0.22 0.02 250 / 0.06), 0 2px 6px -1px oklch(0.22 0.02 250 / 0.045);
+  --shadow-card-hover: 0 4px 12px -2px oklch(0.22 0.02 250 / 0.1), 0 2px 4px -2px oklch(0.22 0.02 250 / 0.06);
+  --shadow-inset: inset 0 1px 2px oklch(0.22 0.02 250 / 0.06);
   --shadow-popover: var(--shadow-lg);
+
+  /* Architectural motifs & component tokens */
+  --structural-rule-height: 3px;
+  --drafting-grid-dot: oklch(0.55 0.02 250 / 0.26);
+  --drafting-grid-line: oklch(0.55 0.02 250 / 0.08);
+  --skeleton-base: var(--palette-neutral-100);
+  --skeleton-highlight: oklch(0.99 0.004 250);
+
+  /* Z-index layers */
+  --z-sticky: 20;
+  --z-sidebar: 30;
+  --z-overlay: 50;
+  --z-popover: 60;
+  --z-toast: 100;
 
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
@@ -46,6 +62,14 @@
   --shadow-xl: 0 20px 25px -5px oklch(0 0 0 / 0.55), 0 8px 10px -6px oklch(0 0 0 / 0.45);
   --shadow-glow-sm: 0 2px 10px -2px oklch(0.58 0.035 250 / 0.25);
   --shadow-glow: 0 6px 20px -4px oklch(0.58 0.035 250 / 0.3);
+  --shadow-card: 0 1px 2px oklch(0 0 0 / 0.4), 0 2px 6px -1px oklch(0 0 0 / 0.28);
+  --shadow-card-hover: 0 6px 16px -3px oklch(0 0 0 / 0.5), 0 2px 6px -2px oklch(0 0 0 / 0.35);
+  --shadow-inset: inset 0 1px 2px oklch(0 0 0 / 0.35);
+
+  --drafting-grid-dot: oklch(0.75 0.015 250 / 0.16);
+  --drafting-grid-line: oklch(0.75 0.015 250 / 0.07);
+  --skeleton-base: oklch(0.26 0.018 250);
+  --skeleton-highlight: oklch(0.32 0.02 250);
 
   --scrollbar-thumb: oklch(0.45 0.025 250 / 0.65);
   --scrollbar-thumb-hover: oklch(0.55 0.03 250 / 0.85);

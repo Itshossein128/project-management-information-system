@@ -1,4 +1,4 @@
-import { Loader2 } from "lucide-react";
+import { ConstructionLoading } from "@/components/ui/loading";
 import { useEffect } from "react";
 import { redirect, Outlet, useLocation, useNavigate } from "react-router";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -29,14 +29,7 @@ export default function AuthLayout() {
   }, [isAuthenticated, isLoading, location.pathname, location.search, navigate]);
 
   if (isLoading) {
-    return (
-      <div className="flex min-h-svh items-center justify-center p-4">
-        <Loader2
-          className="h-8 w-8 animate-spin text-muted-foreground"
-          aria-hidden="true"
-        />
-      </div>
-    );
+    return <ConstructionLoading fullScreen />;
   }
 
   if (!isAuthenticated) {

@@ -2,11 +2,14 @@ import { useEffect, useMemo, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   ArrowUpRight,
+  Building2,
   CalendarRange,
   ClipboardList,
   CloudSun,
+  Coins,
   FileText,
   FolderOpen,
+  HardHat,
   Network,
   Settings,
   Users,
@@ -17,7 +20,7 @@ import { useTranslation } from "react-i18next";
 import { ProjectProvider, usePermission, useProject } from "@/app/contexts/project-context";
 import { fetchMembers } from "@/app/lib/api/members";
 import { fetchProjectKpis } from "@/app/lib/api/kpis";
-import { formatDisplayDate } from "@/app/lib/jalali-utils";
+import { formatLocaleDateTime } from "@/app/lib/jalali-utils";
 import { formatRoleLabel } from "@/app/lib/role-labels";
 import { useOnlineStatus } from "@/app/hooks/useOnlineStatus";
 import { warmProjectCache } from "@/app/lib/offlineCache";
@@ -32,12 +35,17 @@ import {
   DELIVERY_INCOMPLETE_NAV_CLASS,
   getRouteDeliveryStatus,
 } from "@/config/delivery-plan-pages";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   Badge,
   projectStatusBadge,
   projectStatusI18nKey,
 } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { CodeBadge } from "@/components/ui/code-badge";
+import { SkeletonKpiGrid } from "@/components/ui/skeleton";
+import { StatItem, StatStrip } from "@/components/ui/stat-strip";
 import { EmptyState } from "@/components/layout/empty-state";
 import {
   Breadcrumb,
@@ -115,49 +123,49 @@ function OverviewContent() {
       key: "wbs",
       title: t("projectOverview.moduleWbs"),
       icon: Network,
-      badge: "bg-brand-100/80 text-brand-700 dark:bg-brand-900/50 dark:text-brand-200",
+      badge: "border-brand-200/70 bg-brand-50/90 text-brand-700 dark:border-brand-800/60 dark:bg-brand-950/60 dark:text-brand-200",
       href: (id: string) => `/${PATHS.PROJECT}/${id}/${PATHS.PROJECT_WBS}`,
     },
     {
       key: "weather",
       title: t("projectOverview.moduleWeather"),
       icon: CloudSun,
-      badge: "bg-info-100/80 text-info-700 dark:bg-info-950/60 dark:text-info-300",
+      badge: "border-info-200/70 bg-info-50/90 text-info-700 dark:border-info-800/60 dark:bg-info-950/60 dark:text-info-300",
       href: (id: string) => `/${PATHS.PROJECT}/${id}/${PATHS.PROJECT_WEATHER}`,
     },
     {
       key: "schedule",
       title: t("projectOverview.moduleSchedule"),
       icon: CalendarRange,
-      badge: "bg-brand-100/80 text-brand-700 dark:bg-brand-900/50 dark:text-brand-200",
+      badge: "border-brand-200/70 bg-brand-50/90 text-brand-700 dark:border-brand-800/60 dark:bg-brand-950/60 dark:text-brand-200",
       href: (id: string) => `/${PATHS.PROJECT}/${id}/schedule/${PATHS.PROJECT_GANTT}`,
     },
     {
       key: "reports",
       title: t("projectOverview.moduleReports"),
       icon: ClipboardList,
-      badge: "bg-safety-100/80 text-safety-700 dark:bg-safety-950/60 dark:text-safety-300",
+      badge: "border-safety-200/70 bg-safety-50/90 text-safety-700 dark:border-safety-800/60 dark:bg-safety-950/60 dark:text-safety-300",
       href: (id: string) => `/${PATHS.PROJECT}/${id}/${PATHS.PROJECT_DAILY_REPORTS}`,
     },
     {
       key: "costs",
       title: t("projectOverview.moduleCosts"),
       icon: Wallet,
-      badge: "bg-success-100/80 text-success-700 dark:bg-success-950/60 dark:text-success-300",
+      badge: "border-success-200/70 bg-success-50/90 text-success-700 dark:border-success-800/60 dark:bg-success-950/60 dark:text-success-300",
       href: (id: string) => `/${PATHS.PROJECT}/${id}/${PATHS.PROJECT_COSTS}`,
     },
     {
       key: "contracts",
       title: t("projectOverview.moduleContracts"),
       icon: FileText,
-      badge: "bg-warning-100/80 text-warning-800 dark:bg-warning-950/60 dark:text-warning-300",
+      badge: "border-warning-200/70 bg-warning-50/90 text-warning-800 dark:border-warning-800/60 dark:bg-warning-950/60 dark:text-warning-300",
       href: (id: string) => `/${PATHS.PROJECT}/${id}/${PATHS.PROJECT_CONTRACTS}`,
     },
     {
       key: "documents",
       title: t("projectOverview.moduleDocuments"),
       icon: FolderOpen,
-      badge: "bg-info-100/80 text-info-700 dark:bg-info-950/60 dark:text-info-300",
+      badge: "border-info-200/70 bg-info-50/90 text-info-700 dark:border-info-800/60 dark:bg-info-950/60 dark:text-info-300",
       href: (id: string) => `/${PATHS.PROJECT}/${id}/${PATHS.PROJECT_DOCUMENTS}`,
     },
   ];
@@ -200,28 +208,35 @@ function OverviewContent() {
       <Breadcrumb
         items={[
           { label: t("project.title"), href: `/${PATHS.PROJECT}` },
-          { label: project.project_name },
+          { label: project.project_code || t("nav.projectOverview") },
         ]}
       />
 
-      <header data-tour="project-overview-header" className="mb-5 flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0 space-y-1.5">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-[1.75rem]">
+      <header data-tour="project-overview-header" className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <span
+            aria-hidden="true"
+            className="relative hidden h-9 w-[3px] shrink-0 overflow-hidden rounded-full bg-brand-700 sm:block dark:bg-brand-400"
+          >
+            <span className="absolute inset-x-0 top-0 h-3 bg-safety-500" />
+          </span>
+          <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+            <h1 className="text-page-title min-w-0 font-bold [overflow-wrap:anywhere]">
               {project.project_name}
             </h1>
             <Badge
               variant={projectStatusBadge[project.status] ?? "neutral"}
               label={t(projectStatusI18nKey[project.status] ?? project.status)}
             />
+            {project.project_code ? (
+              <CodeBadge
+                code={project.project_code}
+                variant="brand"
+                size="sm"
+                copyable
+              />
+            ) : null}
           </div>
-          {project.project_code ? (
-            <p>
-              <bdi className="inline-block rounded-md bg-muted px-2 py-0.5 font-mono text-xs text-muted-foreground">
-                {project.project_code}
-              </bdi>
-            </p>
-          ) : null}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <ProductTourButton onClick={startTour} />
@@ -247,7 +262,7 @@ function OverviewContent() {
 
       {canViewDashboard ? (
         kpisLoading ? (
-          <LoadingSkeleton rows={3} className="mb-6" />
+          <SkeletonKpiGrid count={5} className="mb-6 xl:grid-cols-5" />
         ) : kpisError ? (
           <QueryErrorState error={kpisErrorObj} onRetry={() => void refetchKpis()} />
         ) : kpis ? (
@@ -263,55 +278,44 @@ function OverviewContent() {
       ) : null}
 
       <div data-tour="project-overview-summary" className="mb-6 grid grid-cols-1 gap-4 xl:grid-cols-[2fr_1fr]">
-        <section className="velora-surface p-5 sm:p-6">
-          <dl className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
-            <div className="space-y-1">
-              <dt className="text-xs font-medium text-muted-foreground">
-                {t("project.employer")}
-              </dt>
-              <dd className="text-sm font-semibold text-foreground">
-                {project.employer || "—"}
-              </dd>
-            </div>
-            <div className="space-y-1">
-              <dt className="text-xs font-medium text-muted-foreground">
-                {t("project.contractor")}
-              </dt>
-              <dd className="text-sm font-semibold text-foreground">
-                {project.contractor || "—"}
-              </dd>
-            </div>
-            <div className="space-y-1">
-              <dt className="text-xs font-medium text-muted-foreground">
-                {t("project.amount")}
-              </dt>
-              <dd className="text-sm font-semibold text-foreground tabular-nums">
-                <bdi>{formattedAmount}</bdi>
-              </dd>
-            </div>
-            <div className="space-y-1">
-              <dt className="text-xs font-medium text-muted-foreground">
-                {t("project.startDate")}
-              </dt>
-              <dd className="text-sm font-semibold text-foreground tabular-nums">
-                <bdi>{formatDisplayDate(project.start_date)}</bdi>
-              </dd>
-            </div>
-            <div className="space-y-1">
-              <dt className="text-xs font-medium text-muted-foreground">
-                {t("project.finish")}
-              </dt>
-              <dd className="text-sm font-semibold text-foreground tabular-nums">
-                <bdi>{formatDisplayDate(project.planned_finish_date)}</bdi>
-              </dd>
-            </div>
-          </dl>
+        <Card variant="blueprint" className="gap-0 p-0">
+          <StatStrip columns={3} className="rounded-none border-0 shadow-none">
+            <StatItem
+              icon={<Building2 />}
+              label={t("project.employer")}
+              value={project.employer || "—"}
+            />
+            <StatItem
+              icon={<HardHat />}
+              label={t("project.contractor")}
+              value={project.contractor || "—"}
+            />
+            <StatItem
+              icon={<Coins />}
+              label={t("project.amount")}
+              value={formattedAmount}
+              tone="brand"
+              numeric
+            />
+            <StatItem
+              icon={<CalendarRange />}
+              label={t("project.startDate")}
+              value={formatLocaleDateTime(project.start_date, i18n.language)}
+              numeric
+            />
+            <StatItem
+              icon={<CalendarRange />}
+              label={t("project.finish")}
+              value={formatLocaleDateTime(project.planned_finish_date, i18n.language)}
+              numeric
+            />
+          </StatStrip>
 
           {project.purpose || project.scope_description || project.main_deliverables ? (
-            <div className="mt-5 space-y-3 border-t border-border/60 pt-4 text-sm">
+            <div className="space-y-3 border-t border-border/75 bg-card p-5 text-sm sm:px-6">
               {project.purpose ? (
                 <div data-testid="overview-purpose" className="space-y-1">
-                  <p className="text-xs font-medium text-muted-foreground">
+                  <p className="text-xs font-semibold text-muted-foreground">
                     {t("project.purpose")}
                   </p>
                   <p className="leading-relaxed text-foreground">{project.purpose}</p>
@@ -319,7 +323,7 @@ function OverviewContent() {
               ) : null}
               {project.scope_description ? (
                 <div data-testid="overview-scope" className="space-y-1">
-                  <p className="text-xs font-medium text-muted-foreground">
+                  <p className="text-xs font-semibold text-muted-foreground">
                     {t("project.scope")}
                   </p>
                   <p className="leading-relaxed text-foreground">
@@ -329,7 +333,7 @@ function OverviewContent() {
               ) : null}
               {project.main_deliverables ? (
                 <div data-testid="overview-deliverables" className="space-y-1">
-                  <p className="text-xs font-medium text-muted-foreground">
+                  <p className="text-xs font-semibold text-muted-foreground">
                     {t("project.deliverables")}
                   </p>
                   <p className="leading-relaxed text-foreground">
@@ -339,52 +343,52 @@ function OverviewContent() {
               ) : null}
             </div>
           ) : null}
-        </section>
+        </Card>
 
-        <section className="velora-surface flex flex-col p-5 sm:p-6">
+        <Card variant="accent" accentTone="brand" className="gap-0 p-5 sm:p-6">
           <div className="mb-3 flex items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 text-base font-semibold text-foreground">
-              <Users className="size-4 text-muted-foreground" aria-hidden="true" />
+              <Users className="size-4 text-brand-600 dark:text-brand-300" aria-hidden="true" />
               {t("project.activeMembers")}
             </h2>
-            <span className="rounded-md bg-muted px-2 py-0.5 text-xs font-semibold text-muted-foreground tabular-nums">
-              {activeMembers.length.toLocaleString(i18n.language)}
-            </span>
+            <Badge
+              variant="brand"
+              size="sm"
+              dot={false}
+              label={activeMembers.length.toLocaleString(i18n.language)}
+            />
           </div>
           {activeMembers.length === 0 ? (
-            <EmptyState title={t("projectMembers.empty")} className="my-auto py-6" />
+            <EmptyState variant="compact" title={t("projectMembers.empty")} className="my-auto" />
           ) : (
-            <ul className="space-y-2">
+            <ul className="divide-y divide-border/70">
               {activeMembers.slice(0, 6).map((m) => (
                 <li
                   key={m.user_id ?? m.invited_email}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-border/65 bg-muted/20 px-3 py-2 text-sm"
+                  className="flex items-center justify-between gap-3 py-2.5 text-sm"
                 >
                   <div className="flex min-w-0 items-center gap-2.5">
-                    <span
-                      aria-hidden="true"
-                      className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-100/80 text-xs font-semibold text-brand-700 dark:bg-brand-900/50 dark:text-brand-200"
-                    >
-                      {getInitials(m.full_name)}
-                    </span>
+                    <Avatar size="sm" tone="brand" aria-hidden="true">
+                      <AvatarFallback>{getInitials(m.full_name)}</AvatarFallback>
+                    </Avatar>
                     <span className="truncate font-medium text-foreground">
                       {m.full_name}
                     </span>
                   </div>
-                  <span className="shrink-0 rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
+                  <span className="max-w-[45%] rounded-md bg-muted/80 px-2 py-0.5 text-xs font-medium text-muted-foreground ring-1 ring-inset ring-border/60 [overflow-wrap:anywhere]">
                     {m.roles?.[0] ? formatRoleLabel(m.roles[0], t) : "—"}
                   </span>
                 </li>
               ))}
             </ul>
           )}
-        </section>
+        </Card>
       </div>
 
       {visibleModules.length > 0 ? (
         <section data-tour="project-overview-modules" className="mb-6">
           <h2 className="text-section-title mb-3">{t("project.modules")}</h2>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {visibleModules.map((mod) => {
               const Icon = mod.icon;
               const href = mod.href(projectId);
@@ -396,22 +400,22 @@ function OverviewContent() {
                   data-delivery-status={delivery.status}
                   data-delivery-phases={delivery.phases.join(",") || undefined}
                   className={cn(
-                    "velora-surface group flex items-center justify-between gap-3 p-4 transition-[border-color,box-shadow,transform] duration-150 hover:-translate-y-0.5 hover:border-brand-300/80 hover:shadow-md dark:hover:border-brand-700/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                    "velora-surface card-interactive group flex min-h-14 min-w-0 items-center justify-between gap-3 px-3.5 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                     delivery.incomplete && DELIVERY_INCOMPLETE_NAV_CLASS,
                   )}
                 >
                   <div className="flex min-w-0 items-center gap-3">
                     <span
-                      className={`grid size-9 shrink-0 place-items-center rounded-xl ${mod.badge}`}
+                      className={`grid size-9 shrink-0 place-items-center rounded-lg border ${mod.badge}`}
                     >
                       <Icon className="size-[18px]" aria-hidden="true" />
                     </span>
-                    <span className="truncate text-sm font-semibold text-foreground group-hover:text-primary">
+                    <span className="text-sm font-semibold text-foreground transition-colors group-hover:text-primary [overflow-wrap:anywhere]">
                       {mod.title}
                     </span>
                   </div>
                   <ArrowUpRight
-                    className="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:text-primary ltr:group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
+                    className="size-4 shrink-0 text-muted-foreground/70 transition-colors group-hover:text-primary rtl:-scale-x-100"
                     aria-hidden="true"
                   />
                 </Link>

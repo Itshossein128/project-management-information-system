@@ -5,6 +5,7 @@ import type { Decorator, Preview } from "@storybook/react-vite";
 import { DocsContainer, type DocsContainerProps } from "@storybook/addon-docs/blocks";
 import { withThemeByClassName } from "@storybook/addon-themes";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Direction } from "radix-ui";
 import { useEffect, useState, type PropsWithChildren } from "react";
 import { MemoryRouter } from "react-router";
 import { themes } from "storybook/theming";
@@ -83,21 +84,23 @@ const withVeloraContext: Decorator = (Story, context) => {
   }, [theme]);
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <MemoryRouter>
-        <TooltipProvider>
-          <ToastProvider>
-            <div
-              dir={dir}
-              lang={locale}
-              className="bg-background text-foreground font-sans antialiased"
-            >
-              <Story />
-            </div>
-          </ToastProvider>
-        </TooltipProvider>
-      </MemoryRouter>
-    </QueryClientProvider>
+    <Direction.DirectionProvider dir={dir}>
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter>
+          <TooltipProvider>
+            <ToastProvider>
+              <div
+                dir={dir}
+                lang={locale}
+                className="bg-background text-foreground font-sans antialiased"
+              >
+                <Story />
+              </div>
+            </ToastProvider>
+          </TooltipProvider>
+        </MemoryRouter>
+      </QueryClientProvider>
+    </Direction.DirectionProvider>
   );
 };
 
@@ -174,6 +177,7 @@ const preview: Preview = {
           "Foundation",
           [
             "Overview",
+            "Control Room Showcase",
             "Mobile & Responsive Patterns",
             "Colors",
             "Typography",

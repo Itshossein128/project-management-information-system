@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import {
   flexRender,
   getCoreRowModel,
@@ -11,10 +12,12 @@ import {
   type RowSelectionState,
   type SortingState,
 } from "@tanstack/react-table";
+import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import { cn } from "@/app/lib/utils";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { GridPagination } from "./grid-pagination";
 import { getPageCount, shouldShowPagination } from "./pagination";
+import { LoadingMark } from "@/components/ui/loading";
 import { GridToolbar } from "./toolbar";
 
 export interface DataTableProps<TData> {
@@ -56,7 +59,7 @@ export function DataTable<TData>({
   name,
   columns,
   data,
-  emptyMessage = "No rows to display.",
+  emptyMessage,
   className,
   manual = false,
 
@@ -84,6 +87,7 @@ export function DataTable<TData>({
   toolbarRightSlot,
   searchPlaceholder,
 }: DataTableProps<TData>) {
+  const { t } = useTranslation();
   const [sortingInternal, setSortingInternal] = useState<SortingState>([]);
   const [paginationInternal, setPaginationInternal] = useState<PaginationState>({
     pageIndex: 0,
@@ -148,7 +152,7 @@ export function DataTable<TData>({
                 !table.getIsAllPageRowsSelected();
             }}
             onChange={table.getToggleAllPageRowsSelectedHandler()}
-            aria-label="Select all rows"
+            aria-label={t("grid.selectAll")}
           />
         </div>
       ),
@@ -163,7 +167,7 @@ export function DataTable<TData>({
             checked={row.getIsSelected()}
             disabled={!row.getCanSelect()}
             onChange={row.getToggleSelectedHandler()}
-            aria-label={`Select row ${row.index + 1}`}
+            aria-label={t("grid.selectRow", { number: row.index + 1 })}
           />
         </div>
       ),
@@ -173,7 +177,7 @@ export function DataTable<TData>({
     };
 
     return [selectionColumn, ...columns];
-  }, [columns, enableRowSelection, name]);
+  }, [columns, enableRowSelection, name, t]);
 
   const table = useReactTable({
     data,
@@ -258,9 +262,14 @@ export function DataTable<TData>({
         {table.getRowModel().rows.length === 0 ? (
           <div
             id={`row-empty-${name}`}
+            role="status"
             className="px-4 py-10 text-center text-sm text-muted-foreground"
           >
-            <span id={`text-emptyState-${name}`}>{emptyMessage}</span>
+            {isLoading ? (
+              <span className="inline-flex items-center gap-2"><LoadingMark />{t("common.loading")}</span>
+            ) : (
+              <span id={`text-emptyState-${name}`}>{emptyMessage ?? t("grid.empty")}</span>
+            )}
           </div>
         ) : (
         <div className="mobile-card-table-region overscroll-x-contain">
@@ -274,14 +283,14 @@ export function DataTable<TData>({
               ]),
             ) as React.CSSProperties
           }
-          className="w-full min-w-[540px] border-collapse text-sm"
+          className="w-full min-w-[540px] border-collapse text-sm tabular-nums"
         >
           <thead>
             {table.getHeaderGroups().map((headerGroup) => (
               <tr
                 key={headerGroup.id}
                 id={`row-headerGroup-${headerGroup.id}`}
-                className="border-border/80 border-b bg-muted/40"
+                className="border-b bg-muted/60"
               >
                 {headerGroup.headers.map((header) => (
                   <th
@@ -302,7 +311,7 @@ export function DataTable<TData>({
                       <button
                         id={`button-sort-${name}-${header.id}`}
                         type="button"
-                        className="inline-flex items-center gap-1 hover:text-foreground"
+                        className="inline-flex items-center gap-1.5 rounded-sm hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                         onClick={header.column.getToggleSortingHandler()}
                       >
                         <span id={`text-sortLabel-${name}-${header.id}`}>
@@ -313,13 +322,13 @@ export function DataTable<TData>({
                         </span>
                         <span
                           id={`text-sortDirection-${name}-${header.id}`}
-                          className="text-xs"
+                          aria-hidden="true"
                         >
                           {header.column.getIsSorted() === "asc"
-                            ? "▲"
+                            ? <ArrowUp className="size-3.5" />
                             : header.column.getIsSorted() === "desc"
-                              ? "▼"
-                              : "↕"}
+                              ? <ArrowDown className="size-3.5" />
+                              : <ArrowUpDown className="size-3.5 text-muted-foreground/70" />}
                         </span>
                       </button>
                     ) : (

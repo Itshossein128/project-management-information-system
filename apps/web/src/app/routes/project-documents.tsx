@@ -257,7 +257,12 @@ function DocumentsContent() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t("pages.documents.title")} subtitle={project.project_name} />
+      <PageHeader
+        accent="info"
+        icon={<FolderOpen />}
+        title={t("pages.documents.title")}
+        subtitle={project.project_name}
+      />
 
       <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)} className="w-full" dir={i18n.dir()}>
         <div className="mb-4 flex flex-wrap items-center gap-2">

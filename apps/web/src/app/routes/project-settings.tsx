@@ -342,16 +342,11 @@ function ProjectSettingsContent() {
         ]}
       />
 
-      {/* Editorial Page Header (matches project-overview & department pages) */}
       <header className="velora-surface overflow-hidden">
-        <div
-          className="h-1 w-full bg-gradient-to-l from-brand-600 via-brand-500 to-safety-500"
-          aria-hidden="true"
-        />
         <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div className="flex min-w-0 items-start gap-3.5">
             <span
-              className="grid size-11 shrink-0 place-items-center rounded-2xl border border-brand-200/80 bg-brand-50 text-brand-700 shadow-2xs dark:border-brand-800/60 dark:bg-brand-950/60 dark:text-brand-300"
+              className="workspace-symbol"
               aria-hidden="true"
             >
               <Settings className="size-5" />

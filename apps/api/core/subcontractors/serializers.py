@@ -1,10 +1,20 @@
 from decimal import Decimal
 
 from rest_framework import serializers
+from rest_framework.exceptions import PermissionDenied
 
 from common.serializers import JalaliDateField
-from subcontractors.models import Subcontractor, SubcontractorPerformanceScore, SubcontractorWarning
+from subcontractors.models import (
+    DossierItemStatus,
+    DossierSection,
+    Subcontractor,
+    SubcontractorDossierItem,
+    SubcontractorDossierItemVersion,
+    SubcontractorPerformanceScore,
+    SubcontractorWarning,
+)
 from subcontractors.services.contract_links import contract_state
+from subcontractors.services.dossier_service import effective_item_status
 from subcontractors.services.xlsx_export import request_language
 from subcontractors.services.risk_service import (
     SCORE_REASON,
@@ -34,6 +44,14 @@ COMPANY_NAME_REQUIRED = {
 RESOLVED_DATE_REQUIRED = {
     'fa': 'تاریخ رفع اخطار الزامی است',
     'en': 'Resolution date is required',
+}
+DEFICIENCY_REASON_REQUIRED = {
+    'fa': 'ذکر علت نقص برای ثبت وضعیت «دارای نقص» الزامی است',
+    'en': 'A deficiency reason is required when marking an item deficient',
+}
+DOSSIER_TITLE_REQUIRED = {
+    'fa': 'عنوان قلم پرونده الزامی است',
+    'en': 'Dossier item title is required',
 }
 
 
@@ -239,17 +257,10 @@ class SubcontractorDetailSerializer(SubcontractorSerializer):
         return WarningSerializer(warnings, many=True).data
 
     def get_recent_activities(self, obj):
-        if not obj.company_name:
-            return []
-        from field_reports.models import DailyReportActivity
+        from subcontractors.services.listing import current_report_activities
 
         qs = (
-            DailyReportActivity.objects.filter(
-                report__project_id=obj.project_id,
-                is_deleted=False,
-                subcontractor_name__icontains=obj.company_name,
-            )
-            .select_related('report')
+            current_report_activities(obj)
             .only(
                 'id',
                 'report_id',
@@ -262,8 +273,7 @@ class SubcontractorDetailSerializer(SubcontractorSerializer):
                 'quantity',
                 'unit',
                 'report__report_date',
-            )
-            .order_by('-report__report_date')[:20]
+            )[:20]
         )
         return [
             {
@@ -341,3 +351,105 @@ class WarningSerializer(serializers.ModelSerializer):
                 {'resolved_date': RESOLVED_DATE_REQUIRED[lang]},
             )
         return attrs
+
+
+class DossierItemVersionSerializer(serializers.ModelSerializer):
+    reviewed_by_name = serializers.SerializerMethodField()
+    archived_by_name = serializers.SerializerMethodField()
+
+    class Meta:
+        model = SubcontractorDossierItemVersion
+        fields = [
+            'id', 'version', 'status', 'document_ref', 'evidence_url',
+            'expiry_date', 'deficiency_reason', 'notes',
+            'reviewed_by_name', 'reviewed_at', 'archived_by_name', 'archived_at',
+        ]
+
+    def get_reviewed_by_name(self, obj):
+        if not obj.reviewed_by_id or not obj.reviewed_by:
+            return None
+        return obj.reviewed_by.get_full_name() or obj.reviewed_by.username
+
+    def get_archived_by_name(self, obj):
+        if not obj.archived_by_id or not obj.archived_by:
+            return None
+        return obj.archived_by.get_full_name() or obj.archived_by.username
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        if self.context.get('redact_commercial'):
+            data['document_ref'] = None
+            data['evidence_url'] = None
+            data['notes'] = ''
+        return data
+
+
+class DossierItemSerializer(serializers.ModelSerializer):
+    title = serializers.CharField(max_length=160, allow_blank=True)
+    expiry_date = JalaliDateField(required=False, allow_null=True)
+    effective_status = serializers.SerializerMethodField()
+    reviewed_by_name = serializers.SerializerMethodField()
+    versions = serializers.SerializerMethodField()
+    replace_version = serializers.BooleanField(write_only=True, required=False, default=False)
+
+    class Meta:
+        model = SubcontractorDossierItem
+        fields = [
+            'id', 'section', 'stage', 'item_code', 'title', 'is_required',
+            'owner_unit', 'status', 'effective_status', 'version', 'expiry_date',
+            'document_ref', 'evidence_url', 'deficiency_reason', 'notes',
+            'reviewed_by', 'reviewed_by_name', 'reviewed_at', 'versions',
+            'replace_version',
+        ]
+        read_only_fields = ['id', 'version', 'reviewed_by', 'reviewed_at']
+
+    def validate_title(self, value):
+        if value is None or not str(value).strip():
+            lang = _serializer_language(self)
+            raise serializers.ValidationError(DOSSIER_TITLE_REQUIRED[lang])
+        return str(value).strip()
+
+    def validate(self, attrs):
+        previous_section = getattr(self.instance, 'section', None)
+        section = attrs.get('section', previous_section)
+        # Versions inherit their visibility from the parent, including archived evidence.
+        if previous_section == DossierSection.COMMERCIAL and section != previous_section:
+            raise serializers.ValidationError({'section': 'Commercial history must remain restricted.'})
+        if section == DossierSection.COMMERCIAL and not self.context.get('show_costs'):
+            if {'document_ref', 'evidence_url', 'notes'} & attrs.keys():
+                raise PermissionDenied()
+        status_val = attrs.get('status', getattr(self.instance, 'status', DossierItemStatus.MISSING))
+        reason = attrs.get('deficiency_reason', getattr(self.instance, 'deficiency_reason', ''))
+        if status_val == DossierItemStatus.DEFICIENT and not str(reason or '').strip():
+            lang = _serializer_language(self)
+            raise serializers.ValidationError(
+                {'deficiency_reason': DEFICIENCY_REASON_REQUIRED[lang]},
+            )
+        return attrs
+
+    def get_effective_status(self, obj):
+        return effective_item_status(obj)
+
+    def get_reviewed_by_name(self, obj):
+        if not obj.reviewed_by_id or not obj.reviewed_by:
+            return None
+        return obj.reviewed_by.get_full_name() or obj.reviewed_by.username
+
+    def _should_redact_commercial(self, obj) -> bool:
+        return obj.section == DossierSection.COMMERCIAL and not bool(self.context.get('show_costs'))
+
+    def get_versions(self, obj):
+        redact = self._should_redact_commercial(obj)
+        return DossierItemVersionSerializer(
+            obj.versions.all(),
+            many=True,
+            context={**self.context, 'redact_commercial': redact},
+        ).data
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        if self._should_redact_commercial(instance):
+            data['document_ref'] = None
+            data['evidence_url'] = None
+            data['notes'] = ''
+        return data

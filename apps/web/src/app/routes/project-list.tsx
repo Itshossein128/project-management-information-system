@@ -33,6 +33,7 @@ import {
   projectStatusI18nKey,
 } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { CodeBadge } from "@/components/ui/code-badge";
 import { Input } from "@/components/form/Input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select } from "@/components/form/Select";
@@ -184,9 +185,7 @@ export default function ProjectListPage() {
       key: "project_code",
       label: t("project.code"),
       render: (row: ProjectListItem) => (
-        <bdi className="inline-block whitespace-nowrap rounded-md bg-muted/75 px-2 py-0.5 font-mono text-xs text-muted-foreground">
-          {row.project_code}
-        </bdi>
+        <CodeBadge code={row.project_code} variant="brand" size="xs" />
       ),
     },
     {
@@ -328,6 +327,8 @@ export default function ProjectListPage() {
       <div data-tour="project-list-header">
         <PageHeader
           className="mb-5 items-center gap-3"
+          accent="brand"
+          icon={<FolderKanban />}
           title={t("project.title")}
           subtitle={t("project.subtitle")}
           actions={
@@ -360,36 +361,33 @@ export default function ProjectListPage() {
               key: "project_count",
               label: "project.list.portfolioProjects",
               icon: FolderKanban,
-              accent: "bg-brand-600 dark:bg-brand-400",
-              badge: "bg-brand-100/80 text-brand-700 dark:bg-brand-900/50 dark:text-brand-200",
+              topBar: "bg-brand-600/85 dark:bg-brand-400/75",
+              badge: "border-brand-200/70 bg-brand-50/90 text-brand-700 dark:border-brand-800/60 dark:bg-brand-950/60 dark:text-brand-200",
             },
             {
               key: "total_budget",
               label: "centralData.budget",
               icon: Wallet,
-              accent: "bg-success-600 dark:bg-success-400",
-              badge: "bg-success-100/80 text-success-700 dark:bg-success-950/60 dark:text-success-300",
+              topBar: "bg-success-600/85 dark:bg-success-400/75",
+              badge: "border-success-200/70 bg-success-50/90 text-success-700 dark:border-success-800/60 dark:bg-success-950/60 dark:text-success-300",
             },
             {
               key: "total_actual",
               label: "glossary.actualCost",
               icon: ReceiptText,
-              accent: "bg-safety-500 dark:bg-safety-400",
-              badge: "bg-safety-100/80 text-safety-700 dark:bg-safety-950/60 dark:text-safety-300",
+              topBar: "bg-safety-500/90 dark:bg-safety-400/85",
+              badge: "border-safety-200/70 bg-safety-50/90 text-safety-700 dark:border-safety-800/60 dark:bg-safety-950/60 dark:text-safety-300",
             },
-          ] as const).map(({ key, label, icon: Icon, accent, badge }) => (
-            <div key={key} className="velora-kpi-card flex min-w-0 flex-col justify-between gap-3">
-              <span
-                aria-hidden="true"
-                className={`absolute inset-x-0 top-0 h-[3px] ${accent}`}
-              />
-              <dt className="flex items-center gap-2.5 text-sm font-medium text-muted-foreground">
-                <span className={`grid size-9 shrink-0 place-items-center rounded-xl ${badge}`}>
+          ] as const).map(({ key, label, icon: Icon, topBar, badge }) => (
+            <div key={key} className="velora-kpi-card flex min-w-0 items-center justify-between gap-3 md:flex-col md:items-start">
+              <span aria-hidden="true" className={`absolute inset-x-0 top-0 h-[2.5px] ${topBar}`} />
+              <dt className="flex shrink-0 items-center gap-2.5 text-sm font-medium text-muted-foreground">
+                <span className={`grid size-9 shrink-0 place-items-center rounded-lg border ${badge}`}>
                   <Icon className="size-[18px]" aria-hidden="true" />
                 </span>
                 <span className="truncate">{t(label)}</span>
               </dt>
-              <dd className="min-w-0 space-y-1 text-xl font-bold tracking-tight text-foreground tabular-nums xl:text-2xl">
+              <dd className="min-w-0 max-w-full space-y-1 text-lg font-bold tracking-tight text-foreground tabular-nums sm:text-xl xl:text-2xl">
                 {portfolioPending ? (
                   <Skeleton className="h-7 w-28 max-w-full motion-reduce:animate-none" />
                 ) : portfolioError ? (
@@ -554,6 +552,7 @@ export default function ProjectListPage() {
           <QueryErrorState onRetry={() => void refetch()} />
         ) : !isLoading && count === 0 ? (
           <EmptyState
+            variant={filtersActive ? "default" : "blueprint"}
             icon={filtersActive ? <Search /> : <FolderKanban />}
             title={t(
               filtersActive ? "project.list.noMatches" : "project.empty",
@@ -624,7 +623,7 @@ export default function ProjectListPage() {
                 />
               </div>
               <div className="grid gap-3 sm:grid-cols-2 lg:hidden">
-                {isLoading && [0, 1, 2].map(key => <Skeleton key={key} className="h-56 rounded-2xl motion-reduce:animate-none" />)}
+                {isLoading && [0, 1, 2].map(key => <Skeleton key={key} className="h-56 rounded-xl motion-reduce:animate-none" />)}
                 {displayProjects.map((project) => (
                   <article key={project.project_id} className="velora-surface flex min-w-0 flex-col gap-3 p-4 transition-[border-color,box-shadow] has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:ring-2 has-[[data-state=checked]]:ring-primary/15">
                     <header className="flex items-start gap-3">

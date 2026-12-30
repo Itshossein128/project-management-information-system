@@ -80,14 +80,22 @@ export const ROUTE_DELIVERY_RULES: readonly RouteDeliveryRule[] = [
   { pattern: /^\/projects\/[^/]+\/activities$/, phases: ["A.7"] },
   { pattern: /^\/projects\/[^/]+\/schedule\/gantt$/, phases: ["A.7"] },
   { pattern: /^\/projects\/[^/]+\/schedule\/status$/, phases: ["A.7", "A.8"] },
-  { pattern: /^\/projects\/[^/]+\/progress$/, phases: ["A.8"] },
+  {
+    pattern: /^\/projects\/[^/]+\/progress$/,
+    phases: ["A.8"],
+    taskIds: ["A.8-available-1", "A.8.01"],
+  },
   { pattern: /^\/projects\/[^/]+\/activity-log$/, phases: ["A.8"] },
   { pattern: /^\/projects\/[^/]+\/decision-support$/, phases: [] },
 
   // Project Field & Daily Operations
   { pattern: /^\/projects\/[^/]+\/daily-reports(?:\/.*)?$/, phases: ["A.1"] },
   { pattern: /^\/projects\/[^/]+\/execution-locations$/, phases: ["A.7", "A.1"] },
-  { pattern: /^\/projects\/[^/]+\/sync-conflicts$/, phases: ["A.8"] },
+  {
+    pattern: /^\/projects\/[^/]+\/sync-conflicts$/,
+    phases: ["A.8"],
+    taskIds: ["A.8-available-2", "A.8.02"],
+  },
   { pattern: /^\/projects\/[^/]+\/concrete-operations$/, phases: ["A.1", "A.8"] },
   { pattern: /^\/projects\/[^/]+\/weather$/, phases: ["A.1"] },
   { pattern: /^\/projects\/[^/]+\/barriers$/, phases: ["A.1"] },
@@ -96,8 +104,16 @@ export const ROUTE_DELIVERY_RULES: readonly RouteDeliveryRule[] = [
   { pattern: /^\/projects\/[^/]+\/alerts$/, phases: [] },
 
   // Project Commercial, Documents & Finance
-  { pattern: /^\/projects\/[^/]+\/contracts(?:\/.*)?$/, phases: ["A.2", "A.5"] },
-  { pattern: /^\/projects\/[^/]+\/ipcs(?:\/.*)?$/, phases: ["A.5"] },
+  {
+    pattern: /^\/projects\/[^/]+\/contracts(?:\/.*)?$/,
+    phases: ["A.2", "A.5"],
+    taskIds: ["A.2-available-1", "A.2.04", "A.5-available-2"],
+  },
+  {
+    pattern: /^\/projects\/[^/]+\/ipcs(?:\/.*)?$/,
+    phases: ["A.5"],
+    taskIds: ["A.5-available-2"],
+  },
   { pattern: /^\/projects\/[^/]+\/subcontractors(?:\/.*)?$/, phases: ["A.2"] },
   { pattern: /^\/projects\/[^/]+\/documents$/, phases: ["A.4", "A.9"] },
   { pattern: /^\/projects\/[^/]+\/decisions-workflow$/, phases: ["A.9"] },
@@ -125,7 +141,11 @@ export const ROUTE_DELIVERY_RULES: readonly RouteDeliveryRule[] = [
   // Project Settings, Access & Stakeholders
   { pattern: /^\/projects\/[^/]+\/settings\/(?:members|access-history)$/, phases: ["A.6"] },
   { pattern: /^\/projects\/[^/]+\/settings$/, phases: ["A.7"] },
-  { pattern: /^\/projects\/[^/]+\/stakeholders$/, phases: ["A.3", "A.3.C"] },
+  {
+    pattern: /^\/projects\/[^/]+\/stakeholders$/,
+    phases: ["A.3", "A.3.C"],
+    taskIds: ["A.3-available-1", "A.3.01", "A.3.02", "A.3.C-available-1"],
+  },
 
   // Project Data Tables & Legacy Business Setup/Users
   { pattern: /^\/projects\/[^/]+\/(?:users|job-positions)$/, phases: ["A.6"] },

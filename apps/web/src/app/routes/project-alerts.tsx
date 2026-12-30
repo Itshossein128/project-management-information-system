@@ -33,6 +33,8 @@ import { LoadingSkeleton, PageHeader } from "@/components/layout/page-header";
 import { QueryErrorState } from "@/components/layout/query-error-state";
 import { Badge } from "@/components/ui/badge";
 import { Drawer } from "@/components/ui/drawer";
+import { StatItem, StatStrip } from "@/components/ui/stat-strip";
+import { StatusBeacon } from "@/components/ui/status-beacon";
 import { Button } from "@/components/ui/sprint-button";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -216,10 +218,46 @@ function AlertCenterContent() {
   return (
     <div className="space-y-6">
       <PageHeader
+        accent="safety"
+        icon={<BellRing />}
         title={t("pages.alerts.title")}
         subtitle={project.project_name}
+        badge={
+          <span className="inline-flex items-center rounded-full border border-border/80 bg-card px-2.5 py-1 shadow-2xs">
+            <StatusBeacon
+              status={activeAlerts.length > 0 ? "safety" : "live"}
+              pulse={activeAlerts.length > 0}
+              label={
+                activeAlerts.length > 0
+                  ? `${activeAlerts.length.toLocaleString("fa-IR")} هشدار فعال`
+                  : "وضعیت پایدار"
+              }
+            />
+          </span>
+        }
         actions={<ProductTourButton onClick={startTour} />}
       />
+
+      <StatStrip columns={3} accent>
+        <StatItem
+          icon={<AlertTriangle />}
+          label="هشدارهای خوانده‌نشده"
+          value={activeAlerts.length.toLocaleString("fa-IR")}
+          tone={activeAlerts.length > 0 ? "safety" : "success"}
+        />
+        <StatItem
+          icon={<Bell />}
+          label="دسته‌بندی‌های فعال"
+          value={Object.keys(grouped).length.toLocaleString("fa-IR")}
+          tone="brand"
+        />
+        <StatItem
+          icon={<SlidersHorizontal />}
+          label="قوانین پایش تعریف‌شده"
+          value={canManage ? ruleList.length.toLocaleString("fa-IR") : "—"}
+          tone="info"
+        />
+      </StatStrip>
 
       <Tabs
         value={tab}

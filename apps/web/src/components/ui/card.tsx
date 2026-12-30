@@ -1,18 +1,69 @@
 import * as React from "react";
+import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "src/app/lib/utils";
 
-function Card({ className, ...props }: React.ComponentProps<"div">) {
+const cardVariants = cva(
+  "relative flex flex-col gap-4 rounded-xl border text-card-foreground py-4 sm:gap-6 sm:py-6",
+  {
+    variants: {
+      variant: {
+        default: "border-border/85 bg-card shadow-[var(--shadow-card)]",
+        elevated: "border-border/90 bg-card shadow-[var(--shadow-md)]",
+        muted: "border-border/75 bg-muted/40 shadow-none dark:bg-muted/25",
+        interactive:
+          "card-interactive border-border/85 bg-card shadow-[var(--shadow-card)] cursor-pointer",
+        accent:
+          "overflow-hidden border-border/90 bg-card shadow-[var(--shadow-card)]",
+        blueprint:
+          "overflow-hidden border-brand-200/90 bg-card shadow-[var(--shadow-card)] dark:border-brand-800/70",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+    },
+  },
+);
+
+export type CardAccentTone = "brand" | "safety" | "success" | "warning" | "danger" | "info";
+
+export interface CardProps
+  extends React.ComponentProps<"div">,
+    VariantProps<typeof cardVariants> {
+  /** Signal tone for the 3px architectural top rule when `variant="accent" | "blueprint"`. */
+  accentTone?: CardAccentTone;
+}
+
+function Card({
+  className,
+  variant = "default",
+  accentTone = "brand",
+  children,
+  ...props
+}: CardProps) {
+  const showStructuralRule = variant === "accent" || variant === "blueprint";
   return (
     <div
-      data-slot='card'
-      className={cn(
-        "bg-card text-card-foreground flex flex-col gap-4 rounded-xl border border-border/80 py-4 sm:gap-6 sm:py-6",
-        "shadow-[var(--shadow-card)]",
-        className,
-      )}
+      data-slot="card"
+      data-variant={variant}
+      className={cn(cardVariants({ variant }), className)}
       {...props}
-    />
+    >
+      {showStructuralRule ? (
+        <span
+          aria-hidden="true"
+          data-tone={accentTone === "brand" || accentTone === "safety" ? undefined : accentTone}
+          className="velora-structural-rule absolute inset-x-0 top-0"
+        />
+      ) : null}
+      {variant === "blueprint" ? (
+        <span
+          aria-hidden="true"
+          className="velora-drafting-grid pointer-events-none absolute inset-x-0 top-0 h-24 opacity-50 [mask-image:linear-gradient(to_bottom,black,transparent)]"
+        />
+      ) : null}
+      {children}
+    </div>
   );
 }
 
@@ -84,6 +135,7 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
 
 export {
   Card,
+  cardVariants,
   CardAction,
   CardContent,
   CardDescription,

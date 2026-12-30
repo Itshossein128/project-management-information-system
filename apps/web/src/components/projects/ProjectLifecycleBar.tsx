@@ -97,7 +97,7 @@ export function ProjectLifecycleBar({ project }: Props) {
 
   return (
     <div
-      className="mb-5 flex flex-wrap items-center gap-2.5 rounded-2xl border border-border/85 bg-card/90 px-4 py-3 text-sm shadow-2xs"
+      className="velora-surface mb-5 flex flex-wrap items-center gap-2 px-4 py-2.5 text-sm empty:hidden"
       data-testid="project-lifecycle-bar"
     >
       {activationError ? (
@@ -129,7 +129,7 @@ export function ProjectLifecycleBar({ project }: Props) {
         <div
           role="status"
           data-testid="project-no-approver-warning"
-          className="flex w-full flex-wrap items-center justify-between gap-2 rounded-md border border-amber-500/40 bg-amber-50/80 px-3 py-2 text-xs text-amber-950 dark:bg-amber-950/40 dark:text-amber-100"
+          className="flex w-full flex-wrap items-center justify-between gap-2 rounded-lg border border-warning-300/80 border-s-[3px] border-s-warning-500 bg-warning-50/85 px-3 py-2 text-xs text-warning-900 dark:border-warning-800/80 dark:border-s-warning-400 dark:bg-warning-950/40 dark:text-warning-100"
         >
           <span>{t("project.noApproverWarning")}</span>
           {canManageMembers ? (
@@ -146,6 +146,7 @@ export function ProjectLifecycleBar({ project }: Props) {
         <Button
           type="button"
           size="sm"
+          className="max-sm:min-h-11"
           variant="default"
           disabled={busy}
           data-testid="project-submit-btn"
@@ -166,6 +167,7 @@ export function ProjectLifecycleBar({ project }: Props) {
             <Button
               type="button"
               size="sm"
+              className="max-sm:min-h-11"
               variant="outline"
               disabled={busy}
               data-testid="project-withdraw-btn"
@@ -181,6 +183,7 @@ export function ProjectLifecycleBar({ project }: Props) {
           <Button
             type="button"
             size="sm"
+            className="max-sm:min-h-11"
             variant="success"
             disabled={busy}
             data-testid="project-approve-btn"
@@ -191,6 +194,7 @@ export function ProjectLifecycleBar({ project }: Props) {
           <Button
             type="button"
             size="sm"
+            className="max-sm:min-h-11"
             variant="destructive"
             disabled={busy}
             data-testid="project-reject-btn"
@@ -205,6 +209,7 @@ export function ProjectLifecycleBar({ project }: Props) {
           <Button
             type="button"
             size="sm"
+            className="max-sm:min-h-11"
             variant="outline"
             disabled={busy}
             onClick={() => run.mutate("suspend")}
@@ -214,6 +219,7 @@ export function ProjectLifecycleBar({ project }: Props) {
           <Button
             type="button"
             size="sm"
+            className="max-sm:min-h-11"
             variant="outline"
             disabled={busy}
             onClick={() => run.mutate("complete")}
@@ -226,6 +232,7 @@ export function ProjectLifecycleBar({ project }: Props) {
         <Button
           type="button"
           size="sm"
+          className="max-sm:min-h-11"
           variant="outline"
           disabled={busy}
           onClick={() => run.mutate("archive")}

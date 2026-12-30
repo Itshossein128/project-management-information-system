@@ -1,3 +1,4 @@
+import { LoadingMark } from "@/components/ui/loading";
 import {
   useInfiniteQuery,
   useMutation,
@@ -8,7 +9,6 @@ import {
   Clock,
   GitBranchPlus,
   LayoutGrid,
-  Loader2,
   Network,
   Pencil,
   Scale,
@@ -599,7 +599,7 @@ export function ActivitiesGrid({ projectId }: ActivitiesGridProps) {
           >
             {isFetchingNextPage ? (
               <span className="inline-flex items-center gap-2">
-                <Loader2 className="size-4 animate-spin" aria-hidden />
+                <LoadingMark />
                 {t("common.loading")}
               </span>
             ) : hasNextPage ? (

@@ -61,7 +61,7 @@ export function NotificationBell() {
         align="end"
         sideOffset={8}
         collisionPadding={12}
-        className="w-[min(22rem,calc(100dvw-1.5rem))] overflow-hidden rounded-2xl p-0 sm:w-96"
+        className="w-[min(22rem,calc(100dvw-1.5rem))] overflow-hidden rounded-xl p-0 sm:w-96"
       >
         <NotificationPanel onClose={() => setOpen(false)} />
       </PopoverContent>

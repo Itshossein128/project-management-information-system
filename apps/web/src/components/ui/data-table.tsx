@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { cn } from "src/app/lib/utils";
+import { EmptyState } from "@/components/layout/empty-state";
 import { LoadingSkeleton } from "src/components/layout/page-header";
 
 export interface Column<T> {
@@ -33,11 +34,7 @@ export function DataTable<T>({
   }
 
   if (data.length === 0) {
-    return (
-      <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-border py-16 text-center text-muted-foreground">
-        <p>{resolvedEmptyMessage}</p>
-      </div>
-    );
+    return <EmptyState title={resolvedEmptyMessage} className="velora-surface border-solid bg-card" />;
   }
 
   const cellContent = (col: Column<T>, row: T) =>
@@ -59,13 +56,13 @@ export function DataTable<T>({
               tabIndex={onRowClick ? 0 : undefined}
               onClick={() => onRowClick?.(row)}
               onKeyDown={(e) => {
-                if (onRowClick && (e.key === "Enter" || e.key === " ")) {
+                if (e.target === e.currentTarget && onRowClick && (e.key === "Enter" || e.key === " ")) {
                   e.preventDefault();
                   onRowClick(row);
                 }
               }}
               className={cn(
-                "rounded-xl border border-border/80 bg-card p-4 shadow-[var(--shadow-card)]",
+                "velora-surface p-4 text-sm",
                 onRowClick &&
                   "card-interactive cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
               )}
@@ -76,10 +73,10 @@ export function DataTable<T>({
                     key={col.key}
                     className="flex items-start justify-between gap-3"
                   >
-                    <dt className="shrink-0 text-xs font-medium ltr:uppercase ltr:tracking-wide text-muted-foreground">
+                    <dt className="max-w-[45%] text-xs font-medium text-muted-foreground [overflow-wrap:anywhere]">
                       {col.label}
                     </dt>
-                    <dd className="min-w-0 break-words text-end font-medium">
+                    <dd className="min-w-0 text-end font-medium [overflow-wrap:anywhere]">
                       {cellContent(col, row)}
                     </dd>
                   </div>
@@ -98,14 +95,15 @@ export function DataTable<T>({
       </div>
 
       {/* Desktop (>= sm): table */}
-      <div className="hidden overflow-x-auto rounded-2xl border border-border/85 bg-card shadow-[var(--shadow-card)] sm:block">
-        <table className="w-full min-w-[640px] text-sm">
+      <div className="velora-surface hidden overflow-x-auto sm:block">
+        <table className="w-full min-w-[640px] text-sm tabular-nums">
           <thead>
-            <tr className="border-b border-border/80 bg-muted/45">
+            <tr className="border-b bg-muted/60">
               {columns.map((col) => (
                 <th
                   key={col.key}
-                  className="px-4 py-3 text-start text-xs font-semibold ltr:uppercase ltr:tracking-wide text-muted-foreground"
+                  scope="col"
+                  className="px-4 py-3 text-start text-xs font-semibold text-muted-foreground"
                 >
                   {col.label}
                 </th>
@@ -116,10 +114,17 @@ export function DataTable<T>({
             {data.map((row) => (
               <tr
                 key={rowKey(row)}
+                tabIndex={onRowClick ? 0 : undefined}
+                onKeyDown={(event) => {
+                  if (onRowClick && event.target === event.currentTarget && ["Enter", " "].includes(event.key)) {
+                    event.preventDefault();
+                    onRowClick(row);
+                  }
+                }}
                 className={cn(
                   "border-b border-border/60 transition-colors duration-150 last:border-0 hover:bg-muted/40 dark:hover:bg-muted/25",
                   onRowClick &&
-                    "cursor-pointer hover:bg-brand-50/60 dark:hover:bg-brand-950/30",
+                    "cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
                 )}
                 onClick={() => onRowClick?.(row)}
               >

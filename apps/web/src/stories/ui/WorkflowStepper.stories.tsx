@@ -21,12 +21,13 @@ const STEPS: WorkflowStepperItem[] = [
     key: "block",
     label: "بررسی مدیر بلوک",
     state: "skipped",
-    badgeText: "رد شده (کارگاهی)",
+    badgeText: "کارگاهی",
   },
   {
     key: "review",
     label: "بازبینی ناظر عالی",
     state: "current",
+    badgeText: "مرحله جاری",
   },
   {
     key: "approved",
@@ -41,26 +42,36 @@ const meta = {
   tags: ["autodocs"],
   args: {
     steps: STEPS,
+    orientation: "horizontal",
+    compact: false,
   },
 } satisfies Meta<typeof WorkflowStepper>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const InProgress: Story = {
+export const Horizontal: Story = {
   render: (args) => (
-    <div className="surface-panel p-4">
+    <div className="surface-panel p-5">
       <WorkflowStepper {...args} />
+    </div>
+  ),
+};
+
+export const VerticalTimeline: Story = {
+  render: () => (
+    <div className="surface-panel max-w-md p-5">
+      <WorkflowStepper steps={STEPS} orientation="vertical" />
     </div>
   ),
 };
 
 export const Rejected: Story = {
   render: () => (
-    <div className="surface-panel p-4">
+    <div className="surface-panel p-5">
       <WorkflowStepper
         steps={STEPS.map((s) =>
-          s.key === "review" ? { ...s, state: "rejected" } : s,
+          s.key === "review" ? { ...s, state: "rejected", badgeText: "نیاز به اصلاح" } : s,
         )}
       />
     </div>

@@ -570,14 +570,13 @@ export function DepartmentPage({ slug }: DepartmentPageProps) {
           return (
             <header
               data-tour="department-header"
-              className="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm"
+              className="overflow-hidden velora-surface"
             >
-              <div className={`h-1 w-full bg-gradient-to-l ${meta.topBarClass}`} aria-hidden="true" />
               <div className="space-y-3.5 p-3.5 sm:px-6 sm:py-4">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex min-w-0 flex-1 items-center gap-3">
                     <span
-                      className={`flex size-10 shrink-0 items-center justify-center rounded-xl border shadow-2xs sm:size-11 sm:rounded-2xl ${meta.accentClass}`}
+                      className={`workspace-symbol ${meta.accentClass}`}
                       aria-hidden="true"
                     >
                       <DeptIcon className="size-5" />
@@ -635,7 +634,7 @@ export function DepartmentPage({ slug }: DepartmentPageProps) {
           <div
             role="alert"
             data-testid="department-access-denied"
-            className="rounded-2xl border border-destructive/30 bg-destructive/5 p-6 text-sm text-destructive shadow-xs"
+            className="rounded-xl border border-destructive/30 bg-destructive/5 p-6 text-sm text-destructive shadow-xs"
           >
             <p className="font-semibold">
               {isFa
@@ -695,7 +694,7 @@ export function DepartmentPage({ slug }: DepartmentPageProps) {
         {!reportVersion && <section
           id="container-departmentActivityLog"
           data-tour="department-activity-log"
-          className="space-y-4 rounded-2xl border border-border bg-card p-3.5 shadow-sm sm:p-6"
+          className="space-y-4 rounded-xl border border-border bg-card p-3.5 shadow-sm sm:p-6"
           aria-labelledby="text-departmentActivityLogTitle"
         >
           <div

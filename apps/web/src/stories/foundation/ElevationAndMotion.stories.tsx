@@ -1,20 +1,21 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 const SHADOWS = [
-  { name: "--shadow-xs", cls: "shadow-[var(--shadow-xs)]", desc: "Subtle button & swatch lift" },
-  { name: "--shadow-sm", cls: "shadow-[var(--shadow-sm)]", desc: "Default card elevation (--shadow-card)" },
-  { name: "--shadow-md", cls: "shadow-[var(--shadow-md)]", desc: "Date pickers & active interactive cards" },
-  { name: "--shadow-lg", cls: "shadow-[var(--shadow-lg)]", desc: "Popovers, dropdowns & hovered cards" },
-  { name: "--shadow-xl", cls: "shadow-[var(--shadow-xl)]", desc: "Modals & elevated drawers" },
-  { name: "--shadow-glow-sm", cls: "shadow-[var(--shadow-glow-sm)]", desc: "Primary button hover elevation" },
+  { name: "--shadow-xs", desc: "Subtle button & swatch lift" },
+  { name: "--shadow-card", desc: "Default card elevation (.velora-surface)" },
+  { name: "--shadow-card-hover", desc: "Hovered interactive card & KPI tile" },
+  { name: "--shadow-md", desc: "Elevated panels & date pickers" },
+  { name: "--shadow-lg", desc: "Popovers, dropdowns & menus" },
+  { name: "--shadow-xl", desc: "Modals & elevated drawers" },
+  { name: "--shadow-inset", desc: "Recessed tab tracks, progress rails & sliders" },
 ];
 
 const RADII = [
-  { name: "--radius-sm", val: "calc(var(--radius) - 4px) ≈ 8px" },
-  { name: "--radius-md", val: "calc(var(--radius) - 2px) ≈ 10px" },
-  { name: "--radius-lg", val: "var(--radius) = 12px (0.75rem)" },
-  { name: "--radius-xl", val: "calc(var(--radius) + 4px) ≈ 16px" },
-  { name: "--radius-2xl", val: "calc(var(--radius) + 8px) ≈ 20px" },
+  { name: "--radius-sm", val: "calc(var(--radius) - 4px) ≈ 6px" },
+  { name: "--radius-md", val: "calc(var(--radius) - 2px) ≈ 8px" },
+  { name: "--radius-lg", val: "var(--radius) = 10px (0.625rem)" },
+  { name: "--radius-xl", val: "calc(var(--radius) + 4px) ≈ 14px" },
+  { name: "--radius-2xl", val: "calc(var(--radius) + 8px) ≈ 18px" },
 ];
 
 const SPACING = [
@@ -31,12 +32,49 @@ function ElevationAndMotionView() {
   return (
     <div className="space-y-10" dir="ltr">
       <div>
-        <h2 className="text-page-title">Elevation, Radii, Spacing &amp; Motion</h2>
+        <h2 className="text-page-title">Elevation, Radii, Architectural Motifs &amp; Motion</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           Defined in <code>apps/web/src/design/tokens/effects.css</code>,{" "}
           <code>apps/web/src/app/app.css</code>, and <code>design-system/velora/MASTER.md</code>.
         </p>
       </div>
+
+      <section className="space-y-3">
+        <h3 className="text-section-title">Signature Architectural Motifs</h3>
+        <div className="grid gap-4 md:grid-cols-3">
+          <div className="velora-surface relative overflow-hidden p-5 pt-6">
+            <span aria-hidden="true" className="velora-structural-rule absolute inset-x-0 top-0" />
+            <code className="font-mono text-xs font-semibold">.velora-structural-rule</code>
+            <p className="mt-1 text-xs text-muted-foreground">
+              3px two-tone steel-slate + safety-orange datum rule used on Auth cards, Modals, Drawers, and Blueprint panels.
+            </p>
+          </div>
+          <div className="velora-surface relative overflow-hidden p-5">
+            <span
+              aria-hidden="true"
+              className="velora-drafting-grid pointer-events-none absolute inset-0 opacity-80 [mask-image:radial-gradient(ellipse_75%_75%_at_50%_50%,black_30%,transparent_100%)]"
+            />
+            <div className="relative">
+              <code className="font-mono text-xs font-semibold">.velora-drafting-grid</code>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Engineering drafting-sheet dot matrix for Empty States, Auth elevations, and Blueprint headers.
+              </p>
+            </div>
+          </div>
+          <div className="velora-surface relative overflow-hidden p-5">
+            <span
+              aria-hidden="true"
+              className="velora-blueprint-grid pointer-events-none absolute inset-0 opacity-80"
+            />
+            <div className="relative">
+              <code className="font-mono text-xs font-semibold">.velora-blueprint-grid</code>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Fine 24px orthogonal technical grid for structural diagrams and control-room canvases.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <section className="space-y-3">
         <h3 className="text-section-title">Elevation Shadows</h3>
@@ -51,30 +89,6 @@ function ElevationAndMotionView() {
               <p className="mt-1 text-xs text-muted-foreground">{s.desc}</p>
             </div>
           ))}
-        </div>
-      </section>
-
-      <section className="space-y-3">
-        <h3 className="text-section-title">Surface &amp; Chrome Patterns</h3>
-        <div className="grid gap-4 md:grid-cols-3">
-          <div className="surface-panel p-5">
-            <code className="font-mono text-xs font-semibold">.surface-panel</code>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Standard card surface with <code>rounded-xl</code>, border, and card shadow.
-            </p>
-          </div>
-          <div className="card-interactive rounded-xl border border-border/80 bg-card p-5 shadow-[var(--shadow-card)]">
-            <code className="font-mono text-xs font-semibold">.card-interactive</code>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Hover to preview <code>-3px</code> lift and brand border highlight.
-            </p>
-          </div>
-          <div className="app-aurora overflow-hidden rounded-xl border border-border/80 p-5">
-            <code className="font-mono text-xs font-semibold">.app-aurora</code>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Subtle brand/accent radial ambient wash for auth &amp; overview shells.
-            </p>
-          </div>
         </div>
       </section>
 
@@ -102,7 +116,7 @@ function ElevationAndMotionView() {
               <code className="w-28 shrink-0 font-mono text-xs font-semibold">{sp.token}</code>
               <span className="w-12 shrink-0 font-mono text-xs text-muted-foreground">{sp.value}</span>
               <div
-                className="h-3 rounded-xs bg-brand-500"
+                className="h-3 rounded-xs bg-brand-600 dark:bg-brand-400"
                 style={{ width: `${sp.px * 4}px` }}
               />
             </div>
@@ -111,19 +125,19 @@ function ElevationAndMotionView() {
       </section>
 
       <section className="space-y-3">
-        <h3 className="text-section-title">Motion &amp; Keyframes</h3>
+        <h3 className="text-section-title">Motion &amp; Keyframes (Reduced-Motion Safe)</h3>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-xl border border-border bg-card p-4">
             <div className="animate-fade-in rounded-md bg-brand-100 p-3 text-xs font-medium text-brand-900 dark:bg-brand-900/40 dark:text-brand-100">
               .animate-fade-in
             </div>
-            <p className="mt-2 font-mono text-[11px] text-muted-foreground">--duration-slow</p>
+            <p className="mt-2 font-mono text-[11px] text-muted-foreground">--duration-slow (300ms)</p>
           </div>
           <div className="rounded-xl border border-border bg-card p-4">
             <div className="animate-fade-in-up rounded-md bg-brand-100 p-3 text-xs font-medium text-brand-900 dark:bg-brand-900/40 dark:text-brand-100">
               .animate-fade-in-up
             </div>
-            <p className="mt-2 font-mono text-[11px] text-muted-foreground">.page-enter</p>
+            <p className="mt-2 font-mono text-[11px] text-muted-foreground">--ease-emphasized</p>
           </div>
           <div className="rounded-xl border border-border bg-card p-4">
             <div className="animate-scale-in rounded-md bg-brand-100 p-3 text-xs font-medium text-brand-900 dark:bg-brand-900/40 dark:text-brand-100">
@@ -132,15 +146,8 @@ function ElevationAndMotionView() {
             <p className="mt-2 font-mono text-[11px] text-muted-foreground">--ease-spring</p>
           </div>
           <div className="rounded-xl border border-border bg-card p-4">
-            <div
-              className="animate-shimmer h-9 rounded-md border border-border/50"
-              style={{
-                backgroundImage:
-                  "linear-gradient(90deg, var(--muted) 0%, var(--card) 50%, var(--muted) 100%)",
-                backgroundSize: "200% 100%",
-              }}
-            />
-            <p className="mt-2 font-mono text-[11px] text-muted-foreground">.animate-shimmer</p>
+            <div className="velora-skeleton h-9 rounded-md border border-border/50" />
+            <p className="mt-2 font-mono text-[11px] text-muted-foreground">.velora-skeleton</p>
           </div>
         </div>
       </section>

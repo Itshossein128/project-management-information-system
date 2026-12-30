@@ -1,30 +1,34 @@
+import { LoadingMark } from "@/components/ui/loading";
 import { cva, type VariantProps } from "class-variance-authority";
-import { Loader2 } from "lucide-react";
 import { Slot } from "radix-ui";
 import * as React from "react";
 
 import { cn } from "src/app/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-[transform,box-shadow,background-color,border-color,color] duration-200 ease-[cubic-bezier(0.2,0,0,1)] will-change-transform active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-[background-color,border-color,color,box-shadow,transform] duration-150 active:scale-[0.985] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
   {
     variants: {
       variant: {
         default:
-          "bg-gradient-to-b from-brand-600 to-brand-700 dark:from-brand-100 dark:to-brand-200 text-primary-foreground shadow-sm ring-1 ring-inset ring-white/15 dark:ring-white/30 hover:-translate-y-0.5 hover:shadow-[var(--shadow-glow-sm)] hover:brightness-[1.06] active:translate-y-0 active:brightness-100",
+          "bg-primary text-primary-foreground shadow-[inset_0_1px_0_oklch(1_0_0/0.14),var(--shadow-xs)] hover:bg-brand-700 hover:shadow-[inset_0_1px_0_oklch(1_0_0/0.16),var(--shadow-sm)] active:bg-brand-800 dark:shadow-[inset_0_1px_0_oklch(1_0_0/0.28),var(--shadow-xs)] dark:hover:bg-brand-200 dark:active:bg-brand-100",
         safety:
-          "bg-highlight text-highlight-foreground shadow-sm hover:-translate-y-0.5 hover:brightness-105 active:translate-y-0 focus-visible:ring-highlight/30",
+          "bg-highlight text-highlight-foreground shadow-[inset_0_1px_0_oklch(1_0_0/0.18),var(--shadow-xs)] hover:bg-safety-600 hover:shadow-[inset_0_1px_0_oklch(1_0_0/0.2),var(--shadow-sm)] active:bg-safety-700 focus-visible:ring-highlight/30",
         success:
-          "bg-success-600 text-white shadow-sm hover:bg-success-700 hover:-translate-y-0.5 active:translate-y-0 focus-visible:ring-success-500/30",
+          "bg-success-600 text-white shadow-[inset_0_1px_0_oklch(1_0_0/0.16),var(--shadow-xs)] hover:bg-success-700 hover:shadow-[inset_0_1px_0_oklch(1_0_0/0.18),var(--shadow-sm)] active:bg-success-800 focus-visible:ring-success-500/30",
         destructive:
-          "bg-destructive text-destructive-foreground shadow-sm hover:-translate-y-0.5 hover:brightness-105 active:translate-y-0 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60",
+          "bg-destructive text-destructive-foreground shadow-[inset_0_1px_0_oklch(1_0_0/0.16),var(--shadow-xs)] hover:bg-danger-600 hover:shadow-[inset_0_1px_0_oklch(1_0_0/0.18),var(--shadow-sm)] active:bg-danger-700 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/80 dark:hover:bg-destructive",
         outline:
-          "border border-border/80 bg-background shadow-xs hover:border-brand-300 hover:bg-brand-50/60 hover:text-brand-700 dark:bg-input/30 dark:hover:bg-input/50 dark:hover:text-foreground",
+          "border border-border/90 bg-card text-foreground shadow-2xs hover:border-brand-300 hover:bg-brand-50/55 hover:text-brand-800 hover:shadow-xs dark:bg-card/80 dark:hover:border-brand-700 dark:hover:bg-muted dark:hover:text-foreground",
+        blueprint:
+          "border border-brand-300/85 bg-brand-50/55 text-brand-800 shadow-2xs hover:border-brand-500/80 hover:bg-brand-100/70 hover:text-brand-950 hover:shadow-xs dark:border-brand-700/75 dark:bg-brand-950/55 dark:text-brand-200 dark:hover:border-brand-500 dark:hover:bg-brand-900/65 dark:hover:text-brand-50",
+        "subtle-destructive":
+          "border border-danger-300/80 bg-danger-50/70 text-danger-700 shadow-2xs hover:border-danger-400 hover:bg-danger-100/80 hover:text-danger-800 dark:border-danger-800/80 dark:bg-danger-950/45 dark:text-danger-300 dark:hover:border-danger-700 dark:hover:bg-danger-950/75",
         secondary:
-          "bg-secondary text-secondary-foreground shadow-xs hover:bg-secondary/70 hover:-translate-y-0.5 active:translate-y-0",
+          "border border-border/60 bg-secondary text-secondary-foreground shadow-2xs hover:bg-secondary/80",
         ghost:
           "hover:bg-muted hover:text-foreground dark:hover:bg-muted/60",
-        link: "text-primary underline-offset-4 hover:underline",
+        link: "text-primary underline-offset-4 hover:underline active:scale-100",
       },
       size: {
         default: "h-9 px-4 py-2 has-[>svg]:px-3",
@@ -74,7 +78,7 @@ function Button({
         children
       ) : (
         <>
-          {loading ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
+          {loading ? <LoadingMark /> : null}
           {children}
         </>
       )}

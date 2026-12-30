@@ -301,7 +301,7 @@ export default function HrUsersPage() {
       />
       <ExcelImportModal
         name='hrUsers'
-        title={t("hrUsers.title")}
+        title={t("grid.importExcel")}
         open={importOpen}
         onClose={() => setImportOpen(false)}
         mapping={excelMapping}
@@ -400,7 +400,7 @@ export default function HrUsersPage() {
               size='sm'
               onClick={() => setImportOpen(true)}
             >
-              Import Excel
+              {t("grid.importExcel")}
             </Button>
             <Button
               id='button-newHrUser'
@@ -422,6 +422,7 @@ export default function HrUsersPage() {
           <div data-tour="hr-users-table">
           <DataTable
             name='hrUsers'
+            className='border-0 shadow-none'
             columns={columns}
             data={rows}
             emptyMessage={

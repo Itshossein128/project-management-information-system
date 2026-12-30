@@ -1,3 +1,5 @@
+import { Skeleton } from "@/components/ui/skeleton";
+import { ConstructionLoading, LoadingMark } from "@/components/ui/loading";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
@@ -46,17 +48,17 @@ import {
   WEATHER_META,
   deleteDailyReport,
   downloadDailyReportWorkbook,
+  downloadDailyReportFile,
   ensureDailyReportByDate,
   fetchDailyReportByDate,
   fetchDailyReports,
 } from "@/app/lib/api/daily-reports";
-import { formatDisplayDate, isPersianLanguage, isoToJalali, jalaliToIso } from "@/app/lib/jalali-utils";
+import { formatLocaleDateTime, formatReportWeekday, isPersianLanguage, isoToJalali, jalaliToIso } from "@/app/lib/jalali-utils";
 import { fetchActivityLogFilters } from "@/app/lib/api/reports";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/layout/empty-state";
 import {
   Breadcrumb,
-  LoadingSkeleton,
   PageHeader,
 } from "@/components/layout/page-header";
 import { QueryErrorState } from "@/components/layout/query-error-state";
@@ -74,20 +76,21 @@ function StatCard({
   iconBg,
 }: {
   label: string;
-  value: number;
+  value: number | undefined;
   tone: string;
   icon: typeof FileText;
   iconBg: string;
 }) {
+  const { i18n } = useTranslation();
   return (
-    <div className='flex items-center justify-between gap-2.5 rounded-2xl border border-border bg-card p-3 shadow-sm sm:gap-3 sm:p-4'>
+    <div className='velora-kpi-card flex items-center justify-between gap-2.5 p-3.5 sm:gap-3 sm:p-4'>
       <div className='min-w-0'>
-        <p className='truncate text-xs font-medium text-muted-foreground'>{label}</p>
-        <p className={`mt-1 text-xl font-bold tracking-tight sm:mt-1.5 sm:text-2xl ${tone}`}>
-          {value.toLocaleString("fa-IR")}
-        </p>
+        <p className='text-xs font-medium text-muted-foreground'>{label}</p>
+        <div className={`mt-1 text-xl font-bold tabular-nums sm:text-2xl ${tone}`}>
+          {value == null ? <Skeleton className="h-7 w-10" /> : value.toLocaleString(i18n.language)}
+        </div>
       </div>
-      <span className={`flex size-9 shrink-0 items-center justify-center rounded-xl border sm:size-10 ${iconBg}`} aria-hidden="true">
+      <span className={`grid size-9 shrink-0 place-items-center rounded-lg border sm:size-10 ${iconBg}`} aria-hidden="true">
         <Icon className='size-4 sm:size-5' />
       </span>
     </div>
@@ -312,10 +315,15 @@ export default function DailyReportsListPage() {
     return s;
   }, [rows, total]);
 
+  const pdf = useMutation({
+    mutationFn: (id: string) => downloadDailyReportFile(projectId, id, "pdf"),
+    onError: (error) => toast.error(error.message),
+  });
+
   const removeMutation = useMutation({
     mutationFn: (reportId: string) => deleteDailyReport(projectId, reportId),
     onSuccess: () => {
-      toast.success("گزارش حذف شد");
+      toast.success(t("dailyReports.summary.deleted"));
       void queryClient.invalidateQueries({
         queryKey: ["daily-reports", projectId],
       });
@@ -323,20 +331,35 @@ export default function DailyReportsListPage() {
     onError: (e) => toast.error((e as Error).message),
   });
 
+  const columns = [
+    t("common.date"),
+    t("dailyReports.summary.day"),
+    t("dailyReports.summary.site"),
+    t("dailyReports.summary.weather"),
+    t("dailyReports.summary.activities"),
+    t("dailyReports.summary.workers"),
+    t("dailyReports.summary.author"),
+    t("common.status"),
+    t("common.actions"),
+  ];
   const base = `/${PATHS.PROJECT}/${projectId}/${PATHS.PROJECT_DAILY_REPORTS}`;
 
   return (
-    <main
+    <div
       className='w-full min-w-0 space-y-5 px-4 py-5 sm:px-6'
       data-testid="daily-reports-list"
     >
-      <header className='overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm' data-tour='dr-list-header'>
-        <div className='h-1 w-full bg-gradient-to-l from-safety-500 via-safety-600 to-brand-800' aria-hidden='true' />
-        <div className='space-y-3.5 p-3.5 sm:px-6 sm:py-4'>
+      <header className='velora-surface relative overflow-hidden' data-tour='dr-list-header'>
+        <span aria-hidden='true' className='velora-structural-rule block' />
+        <span
+          aria-hidden='true'
+          className='velora-drafting-grid pointer-events-none absolute inset-x-0 top-0 h-20 opacity-45 [mask-image:linear-gradient(to_bottom,black,transparent)]'
+        />
+        <div className='relative space-y-3.5 p-3.5 sm:px-6 sm:py-4'>
           <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
             <div className='flex min-w-0 flex-1 items-center gap-3'>
               <span
-                className='flex size-10 shrink-0 items-center justify-center rounded-xl border border-safety-500/25 bg-safety-500/12 text-safety-700 shadow-2xs dark:text-safety-300 sm:size-11 sm:rounded-2xl'
+                className='workspace-symbol border-safety-500/25 bg-safety-500/10 text-safety-700 dark:border-safety-500/30 dark:bg-safety-500/15 dark:text-safety-300'
                 aria-hidden='true'
               >
                 <ClipboardCheck className='size-5' />
@@ -349,12 +372,12 @@ export default function DailyReportsListPage() {
                     className='inline-flex items-center gap-1 transition-colors hover:text-foreground'
                   >
                     <ArrowRight className='size-3.5 rtl:rotate-0 ltr:rotate-180' aria-hidden='true' />
-                    <span>پروژه</span>
+                    <span>{t("dailyReports.summary.project")}</span>
                   </button>
                   <span aria-hidden='true'>/</span>
-                  <span className='truncate'>گزارش‌گیری و کنترل کارگاه</span>
+                  <span className='truncate'>{t("dailyReports.summary.workshop")}</span>
                 </div>
-                <h1 className='mt-0.5 truncate text-lg font-bold tracking-tight text-foreground sm:text-xl'>
+                <h1 className='mt-0.5 text-lg font-bold text-foreground sm:text-xl'>
                   {t("pages.dailyReports.title")}
                 </h1>
               </div>
@@ -366,11 +389,12 @@ export default function DailyReportsListPage() {
                   type='button'
                   variant='secondary'
                   size='sm'
-                  disabled={downloadingRange || !isOnline}
+                  loading={downloadingRange}
+                  disabled={!isOnline}
                   onClick={() => void exportRange()}
-                  className='h-9 gap-1.5 rounded-xl border border-border/80 bg-background text-xs font-medium hover:bg-muted'
+                  className='h-9 gap-1.5 rounded-lg border border-border bg-card text-xs font-medium hover:bg-muted'
                 >
-                  <FileSpreadsheet aria-hidden='true' className='size-4 text-success-600 dark:text-success-400' />
+                  {!downloadingRange && <FileSpreadsheet aria-hidden='true' className='size-4 text-success-600 dark:text-success-400' />}
                   {t(`dailyReports.referenceHeader.${downloadingRange ? "downloading" : "rangeWorkbook"}`)}
                 </Button>
               </div>
@@ -395,28 +419,29 @@ export default function DailyReportsListPage() {
         </div>
       </header>
       {pendingCount > 0 ? (
-        <div className='flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-warning-300 bg-warning-50 px-4 py-3 text-sm text-warning-900 dark:bg-warning-950/30 dark:text-warning-200'>
+        <div className='flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warning-300 bg-warning-50 px-4 py-3 text-sm text-warning-900 dark:bg-warning-950/30 dark:text-warning-200'>
           <span className='flex items-center gap-2'>
             <CloudOff className='size-4' />
-            {`${pendingCount} تغییر همگام‌سازی نشده در این دستگاه وجود دارد`}
+            {t("dailyReports.summary.pendingCount", { count: pendingCount })}
           </span>
           <button
             type='button'
             data-testid='daily-reports-sync-now'
+            aria-busy={syncing}
             disabled={!isOnline || syncing}
             onClick={syncNow}
             className='inline-flex items-center gap-1 rounded-lg bg-warning-600 px-3 py-1.5 text-white hover:bg-warning-700 disabled:opacity-50'
           >
-            <RefreshCw className={syncing ? "size-4 animate-spin" : "size-4"} />
-            همگام‌سازی اکنون
+            {syncing ? <LoadingMark /> : <RefreshCw className="size-4" aria-hidden="true" />}
+            {t("dailyReports.summary.syncNow")}
           </button>
         </div>
       ) : null}
 
       {offlineRows.length > 0 ? (
-        <div className='rounded-2xl border border-border bg-card p-4 shadow-sm'>
+        <div className='rounded-xl border border-border bg-card p-4 shadow-sm'>
           <p className='mb-2 text-sm font-medium text-muted-foreground'>
-            گزارش‌های ذخیره‌شده آفلاین
+            {t("dailyReports.summary.offlineRows")}
           </p>
           <ul className='space-y-2'>
             {offlineRows.map((r) => (
@@ -425,12 +450,12 @@ export default function DailyReportsListPage() {
                 className='flex items-center justify-between rounded-xl border border-border px-3 py-2 text-sm'
               >
                 <span className='flex items-center gap-2'>
-                  <Badge variant='warning' label='آفلاین' />
-                  {formatDisplayDate(r.report_date)}
+                  <Badge variant='warning' label={t("common.offline")} />
+                  {formatLocaleDateTime(r.report_date, i18n.language)}
                 </span>
                 <span className='flex items-center gap-1 text-warning-600'>
                   <CloudOff className='size-4' />
-                  در انتظار همگام‌سازی
+                  {t("dailyReports.summary.pendingSync")}
                 </span>
               </li>
             ))}
@@ -438,58 +463,59 @@ export default function DailyReportsListPage() {
         </div>
       ) : null}
 
-      <div className='grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4' data-tour='dr-list-stats'>
+      <div className='grid grid-cols-2 gap-3 lg:grid-cols-4' aria-busy={listQuery.isLoading} data-tour='dr-list-stats'>
         <StatCard
-          label='کل گزارش‌ها'
-          value={stats.total}
+          label={t("dailyReports.summary.total")}
+          value={listQuery.isLoading ? undefined : stats.total}
           tone='text-foreground'
           icon={FileText}
-          iconBg='border-border bg-muted/60 text-foreground'
+          iconBg='border-brand-200/70 bg-brand-50/80 text-brand-700 dark:border-brand-800/60 dark:bg-brand-950/50 dark:text-brand-200'
         />
         <StatCard
-          label='تأیید شده'
-          value={stats.approved}
-          tone='text-emerald-600 dark:text-emerald-400'
+          label={t("dailyReports.summary.approved")}
+          value={listQuery.isLoading ? undefined : stats.approved}
+          tone='text-success-700 dark:text-success-400'
           icon={CheckCircle2}
-          iconBg='border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+          iconBg='border-success-200/70 bg-success-50/80 text-success-700 dark:border-success-800/60 dark:bg-success-950/50 dark:text-success-300'
         />
         <StatCard
-          label='در انتظار'
-          value={stats.pending}
-          tone='text-amber-600 dark:text-amber-400'
+          label={t("dailyReports.summary.pending")}
+          value={listQuery.isLoading ? undefined : stats.pending}
+          tone='text-warning-800 dark:text-warning-400'
           icon={Clock}
-          iconBg='border-amber-500/20 bg-amber-500/10 text-amber-600 dark:text-amber-400'
+          iconBg='border-warning-200/70 bg-warning-50/80 text-warning-800 dark:border-warning-800/60 dark:bg-warning-950/50 dark:text-warning-300'
         />
         <StatCard
-          label='پیش‌نویس'
-          value={stats.draft}
+          label={t("dailyReports.summary.draft")}
+          value={listQuery.isLoading ? undefined : stats.draft}
           tone='text-muted-foreground'
           icon={FileEdit}
-          iconBg='border-border bg-muted/50 text-muted-foreground'
+          iconBg='border-border bg-muted/60 text-muted-foreground'
         />
       </div>
 
+      {total > rows.length && !listQuery.isLoading ? (
+        <p className="text-xs text-muted-foreground">{t("dailyReports.summary.pageStats")}</p>
+      ) : null}
+
       {/* Unified Filter & Open-By-Date Card */}
-      <div className='space-y-3.5 rounded-2xl border border-border bg-card p-3.5 shadow-sm sm:space-y-4 sm:p-5' data-tour='dr-list-filters'>
+      <div className='space-y-3.5 velora-surface p-3.5 sm:space-y-4 sm:p-5' data-tour='dr-list-filters'>
         <div className='flex flex-col gap-3 border-b border-border/70 pb-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between'>
           <div className='flex items-center justify-between gap-2'>
-            <div className='flex items-center gap-2 text-sm font-semibold'>
-              <Filter className='size-4 text-muted-foreground' aria-hidden='true' />
-              <span>فیلترها و باز کردن سریع گزارش روز</span>
-            </div>
+            <h2 className='text-sm font-semibold'>{t("dailyReports.summary.dateTitle")}</h2>
             <Button
               type='button'
               variant='secondary'
               size='sm'
               aria-expanded={mobileFiltersOpen}
               onClick={() => setMobileFiltersOpen((v) => !v)}
-              className='min-h-9 gap-1.5 rounded-xl border border-border px-3 text-xs md:hidden'
+              className='min-h-10 gap-1.5 border px-3 text-xs md:hidden'
             >
               <Filter className='size-3.5' aria-hidden='true' />
-              <span>{mobileFiltersOpen ? "بستن فیلترها" : "فیلترها"}</span>
+              <span>{mobileFiltersOpen ? t("dailyReports.summary.closeFilters") : t("dailyReports.summary.filters")}</span>
               {activeFilterCount > 0 ? (
                 <span className='rounded-full bg-primary/15 px-1.5 py-0.5 text-[11px] font-semibold text-primary tabular-nums'>
-                  {activeFilterCount.toLocaleString("fa-IR")}
+                  {activeFilterCount.toLocaleString(i18n.language)}
                 </span>
               ) : null}
             </Button>
@@ -499,7 +525,7 @@ export default function DailyReportsListPage() {
               <JalaliDatePicker
                 name='open_date'
                 className='h-10 rounded-lg bg-background text-base sm:h-9 sm:text-sm'
-                placeholder={t("dailyReports.summary.openByDate", "نمایش گزارش روز")}
+                placeholder={t("dailyReports.summary.datePlaceholder")}
                 value={openDate}
                 onChange={(iso) => setOpenDate(iso || "")}
               />
@@ -509,7 +535,8 @@ export default function DailyReportsListPage() {
               size='sm'
               className='h-10 shrink-0 gap-1.5 px-4 sm:h-9 sm:px-3'
               data-testid='daily-report-open-by-date'
-              disabled={!openDate || openingDate}
+              loading={openingDate}
+              disabled={!openDate}
               onClick={async () => {
                 if (!openDate || !projectId) return;
                 setOpeningDate(true);
@@ -528,8 +555,8 @@ export default function DailyReportsListPage() {
                 }
               }}
             >
-              <Calendar className='size-3.5' aria-hidden='true' />
-              {openingDate ? "…" : t("dailyReports.summary.open", "نمایش")}
+              {!openingDate && <Calendar className='size-3.5' aria-hidden='true' />}
+              {canEdit ? t("dailyReports.summary.prepare") : t("dailyReports.summary.open")}
             </Button>
           </div>
         </div>
@@ -598,7 +625,7 @@ export default function DailyReportsListPage() {
       </div>
 
       {listQuery.isLoading ? (
-        <LoadingSkeleton rows={6} />
+        <ConstructionLoading />
       ) : listQuery.isError ? (
         <QueryErrorState onRetry={() => void listQuery.refetch()} />
       ) : rows.length === 0 ? (
@@ -612,36 +639,20 @@ export default function DailyReportsListPage() {
         />
       ) : (
         <div className='mobile-card-table-shell' data-tour='dr-list-table'>
-        <div className='mobile-card-table-region rounded-2xl border border-border/80 bg-card shadow-sm'>
+        <div className='mobile-card-table-region velora-surface'>
           <table
-            style={
-              {
-                "--col-label-1": '"تاریخ"',
-                "--col-label-2": '"روز"',
-                "--col-label-3": '"وضعیت کارگاه"',
-                "--col-label-4": '"جوی"',
-                "--col-label-5": '"فعالیت"',
-                "--col-label-6": '"نفرات"',
-                "--col-label-7": '"تهیه‌کننده"',
-                "--col-label-8": '"وضعیت"',
-                "--col-label-9": '"عملیات"',
-              } as React.CSSProperties
-            }
+            style={Object.fromEntries(
+              columns.map((label, index) => [`--col-label-${index + 1}`, JSON.stringify(label)]),
+            ) as React.CSSProperties}
             className='w-full min-w-[760px] text-sm'
           >
             <thead>
               <tr className='bg-muted/50 text-muted-foreground'>
-                <th className='px-3 py-2 text-right font-medium'>تاریخ</th>
-                <th className='px-3 py-2 text-right font-medium'>روز</th>
-                <th className='px-3 py-2 text-right font-medium'>
-                  وضعیت کارگاه
-                </th>
-                <th className='px-3 py-2 text-right font-medium'>جوی</th>
-                <th className='px-3 py-2 text-center font-medium'>فعالیت</th>
-                <th className='px-3 py-2 text-center font-medium'>نفرات</th>
-                <th className='px-3 py-2 text-right font-medium'>تهیه‌کننده</th>
-                <th className='px-3 py-2 text-right font-medium'>وضعیت</th>
-                <th className='px-3 py-2 text-center font-medium'>عملیات</th>
+                {columns.map((label, index) => (
+                  <th key={label} scope="col" className={`px-3 py-2 font-medium ${[4, 5, 8].includes(index) ? "text-center" : "text-start"}`}>
+                    {label}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody>
@@ -659,10 +670,10 @@ export default function DailyReportsListPage() {
                         to={`${base}/${r.report_id}/view`}
                         className='hover:text-primary hover:underline'
                       >
-                        {formatDisplayDate(r.report_date)}
+                        {formatLocaleDateTime(r.report_date, i18n.language)}
                       </Link>
                     </td>
-                    <td className='px-3.5 py-2.5 text-muted-foreground'>{r.day_of_week}</td>
+                    <td className='px-3.5 py-2.5 text-muted-foreground'>{formatReportWeekday(r.report_date, r.day_of_week, i18n.language)}</td>
                     <td className='px-3.5 py-2.5'>
                       <Badge
                         variant={
@@ -692,43 +703,46 @@ export default function DailyReportsListPage() {
                       />
                     </td>
                     <td className='px-3.5 py-2.5'>
-                      <div className='flex items-center justify-center gap-1.5'>
+                      <div className='flex flex-wrap items-center justify-center gap-1.5'>
                         <Link
                           to={`${base}/${r.report_id}/view`}
-                          title='مشاهده'
-                          aria-label='مشاهده'
+                          title={t("common.view")}
+                          aria-label={t("common.view")}
                           className='inline-flex min-h-10 min-w-10 items-center justify-center gap-1 rounded-lg border border-border/70 bg-background px-2.5 text-xs font-medium text-foreground hover:bg-muted md:min-h-8 md:min-w-8 md:border-0 md:bg-transparent md:px-1.5 md:text-muted-foreground'
                         >
                           <Eye className='size-4' />
-                          <span className='md:hidden'>مشاهده</span>
+                          <span className='md:hidden'>{t("common.view")}</span>
                         </Link>
                         {canEdit && canEditRow ? (
                           <Link
                             to={`${base}/${r.report_id}/edit`}
-                            title='ویرایش'
-                            aria-label='ویرایش'
+                            title={t("common.edit")}
+                            aria-label={t("common.edit")}
                             data-testid={`daily-report-edit-${r.report_id}`}
                             className='inline-flex min-h-10 min-w-10 items-center justify-center gap-1 rounded-lg border border-info-500/30 bg-info-500/10 px-2.5 text-xs font-medium text-info-700 hover:bg-info-500/20 dark:text-info-300 md:min-h-8 md:min-w-8 md:border-0 md:bg-transparent md:px-1.5 md:text-info-600'
                           >
                             <Pencil className='size-4' />
-                            <span className='md:hidden'>ویرایش</span>
+                            <span className='md:hidden'>{t("common.edit")}</span>
                           </Link>
                         ) : null}
-                        <Link
-                          to={`${base}/${r.report_id}/view`}
-                          title='خروجی PDF'
-                          aria-label='خروجی PDF'
-                          className='inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg border border-border/70 bg-background p-2 text-muted-foreground hover:bg-muted md:min-h-8 md:min-w-8 md:border-0 md:bg-transparent md:p-1.5'
+                        <button
+                          type="button"
+                          title={t("dailyReports.referenceHeader.dailyPdf")}
+                          aria-label={t("dailyReports.referenceHeader.dailyPdf")}
+                          aria-busy={pdf.isPending && pdf.variables === r.report_id}
+                          disabled={pdf.isPending}
+                          onClick={() => pdf.mutate(r.report_id)}
+                          className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg border bg-background p-2 text-muted-foreground hover:bg-muted disabled:opacity-60 md:min-h-8 md:min-w-8 md:border-0 md:bg-transparent md:p-1.5"
                         >
-                          <FileText className='size-4' />
-                        </Link>
+                          {pdf.isPending && pdf.variables === r.report_id ? <LoadingMark /> : <Download className="size-4" />}
+                        </button>
                         {canEdit && r.status === "draft" ? (
                           <button
                             type='button'
                             title={t("common.delete")}
                             aria-label={t("common.delete")}
                             onClick={() => {
-                              if (confirm("این گزارش حذف شود؟"))
+                              if (confirm(t("dailyReports.summary.confirmDelete")))
                                 removeMutation.mutate(r.report_id);
                             }}
                             className='inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg border border-danger-500/30 bg-danger-500/10 p-2 text-danger-600 hover:bg-danger-500/20 md:min-h-8 md:min-w-8 md:border-0 md:bg-transparent md:p-1.5'
@@ -774,6 +788,6 @@ export default function DailyReportsListPage() {
           </button>
         </div>
       ) : null}
-    </main>
+    </div>
   );
 }

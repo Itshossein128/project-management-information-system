@@ -265,12 +265,17 @@ def _advance_or_complete(instance: WorkflowInstance, user, comment: str = '') ->
     return instance
 
 
-@transaction.atomic
-def approve_instance(instance: WorkflowInstance, user, comment: str = '') -> WorkflowInstance:
+def _lock_for_vote(instance: WorkflowInstance, user):
+    # Serialize votes so simultaneous approvals cannot both leave a stage pending.
+    current = WorkflowInstance.objects.select_for_update().get(pk=instance.pk)
+    if current.current_stage_order != instance.current_stage_order:
+        raise CodedValidationError(detail='Stage has changed.', code='invalid_status')
+    instance = current
     stage = _ensure_can_act(instance, user)
     stage_order = instance.current_stage_order
     assert stage_order is not None
 
+    assignment = None
     if stage.approval_mode == ApprovalMode.ALL:
         assignment = WorkflowStageAssignment.objects.filter(
             instance=instance,
@@ -279,6 +284,16 @@ def approve_instance(instance: WorkflowInstance, user, comment: str = '') -> Wor
         ).first()
         if assignment is None:
             raise CodedValidationError(detail='Not assigned to this stage.', code='not_approver')
+        if assignment.status != StageAssignmentStatus.PENDING:
+            raise CodedValidationError(detail='Already voted on this stage.', code='already_voted')
+    return instance, stage, assignment
+
+
+@transaction.atomic
+def approve_instance(instance: WorkflowInstance, user, comment: str = '') -> WorkflowInstance:
+    instance, _, assignment = _lock_for_vote(instance, user)
+    stage_order = instance.current_stage_order
+    if assignment is not None:
         assignment.status = StageAssignmentStatus.APPROVED
         assignment.save(update_fields=['status', 'updated_at'])
         pending = WorkflowStageAssignment.objects.filter(
@@ -289,6 +304,15 @@ def approve_instance(instance: WorkflowInstance, user, comment: str = '') -> Wor
         if pending:
             instance.updated_by = user
             instance.save(update_fields=['updated_by', 'updated_at'])
+            _append_log(
+                instance,
+                actor=user,
+                action=WorkflowAction.APPROVE,
+                from_status=instance.status,
+                to_status=instance.status,
+                stage_order=stage_order,
+                comment=comment,
+            )
             return instance
 
     return _advance_or_complete(instance, user, comment=comment)
@@ -296,7 +320,7 @@ def approve_instance(instance: WorkflowInstance, user, comment: str = '') -> Wor
 
 @transaction.atomic
 def reject_instance(instance: WorkflowInstance, user, comment: str = '') -> WorkflowInstance:
-    stage = _ensure_can_act(instance, user)
+    instance, stage, _ = _lock_for_vote(instance, user)
     from_status = instance.status
     stage_order = instance.current_stage_order
 

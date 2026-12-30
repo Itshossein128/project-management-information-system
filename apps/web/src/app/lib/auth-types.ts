@@ -1,3 +1,4 @@
+import { storagePrefix } from "./environment";
 /**
  * Auth types shared by storage, API client, and context.
  * Uses phone_number as identifier; display name is first_name + last_name.
@@ -26,7 +27,7 @@ export interface AuthTokens {
 }
 
 export const AUTH_STORAGE_KEYS = {
-  accessToken: "auth_access_token",
-  refreshToken: "auth_refresh_token",
-  user: "auth_user",
+  accessToken: storagePrefix + "auth_access_token",
+  refreshToken: storagePrefix + "auth_refresh_token",
+  user: storagePrefix + "auth_user",
 } as const;

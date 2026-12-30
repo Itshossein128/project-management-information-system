@@ -1,0 +1,43 @@
+name: Deploy develop
+on:
+  push:
+    branches: [develop]
+    paths:
+      - ".github/workflows/develop.yml"
+      - "ops/develop/**"
+      - "apps/web/**"
+      - "apps/api/**"
+permissions:
+  contents: read
+concurrency:
+  group: develop-deployment
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    if: github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify capacity and isolation prerequisites
+        uses: appleboy/ssh-action@v1.2.5
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USERNAME }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          passphrase: ${{ secrets.SSH_PASSPHRASE || '' }}
+          password: ${{ secrets.SSH_PASSWORD || '' }}
+          port: ${{ secrets.SSH_PORT || 22 }}
+          script: |
+            set -eu
+            cd /opt/building-management
+            docker compose version
+            df -Pm /opt /var/lib/docker | awk 'NR > 1 {print "Available disk MiB:", $4}'
+            awk '/^(MemTotal|MemAvailable|SwapFree):/ {print $1, int($2/1024), "MiB"}' /proc/meminfo
+            nproc
+            test ! -e /opt/velora-develop || echo "Develop directory already exists"
+            test ! -e infra/traefik/dynamic/velora-develop.yml || echo "Develop route already exists"
+            docker compose -f docker-compose.customer.yml -f docker-compose.production.yml ps --services --filter status=running
+            docker image ls --format '{{.Repository}}:{{.Tag}}' | grep -E '^(minio/|quay.io/minio/|traefik:|nginx:|redis:|postgres:|rabbitmq:|node:)' | head -20
+            docker network ls --format '{{.Name}}' | grep -E '^(building-management|velora-develop)' || true
+            git rev-parse --short HEAD
+            git ls-remote origin refs/heads/develop
