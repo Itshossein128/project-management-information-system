@@ -39,6 +39,8 @@ export interface CodeBadgeProps
   prefix?: string;
   /** Allow one-click copy to clipboard with inline visual confirmation. */
   copyable?: boolean;
+  /** Optional raw value copied to clipboard (defaults to `code`). */
+  copyValue?: string;
   /** Accessible label for the copy button. */
   copyLabel?: string;
 }
@@ -53,6 +55,7 @@ export function CodeBadge({
   variant = "default",
   size = "sm",
   copyable = false,
+  copyValue,
   copyLabel = "Copy code",
   className,
   ...props
@@ -61,7 +64,7 @@ export function CodeBadge({
 
   const handleCopy = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
-    void navigator.clipboard?.writeText(code);
+    void navigator.clipboard?.writeText(copyValue ?? code);
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1400);
   };
