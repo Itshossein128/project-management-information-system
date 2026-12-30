@@ -1,0 +1,20 @@
+# Used only by the Integration Smoke workflow, together with docker-compose.yml.
+# All paths are relative to the base Compose file at the repository root.
+services:
+  minio:
+    image: velora-minio:integration-smoke
+    pull_policy: never
+  api:
+    environment:
+      AUDIT_LOG_ASYNC: "false"
+      CELERY_TASK_ALWAYS_EAGER: "true"
+    volumes:
+      - ./scripts:/smoke-repo/scripts:ro
+      - ./apps/api/core:/smoke-repo/apps/api/core:ro
+      - ./.env.test-env.example:/smoke-repo/.env.test-env.example:ro
+      - ./.github/integration-smoke:/smoke-repo/ci:ro
+  traefik:
+    # Only the API/gateway is under test; the web image has its own CI build.
+    depends_on: !override
+      api:
+        condition: service_started
