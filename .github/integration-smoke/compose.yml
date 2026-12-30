@@ -18,3 +18,5 @@ services:
     depends_on: !override
       api:
         condition: service_started
+    volumes:
+      - ./.github/integration-smoke/traefik.yml:/etc/traefik/traefik.yml:ro
