@@ -10,7 +10,7 @@ export type DeliveryPhase = { id: string; title: string; start: string; finish: 
 export const deliveryPlan: { baselineStart: string; finish: string; updatedAt: string; phases: DeliveryPhase[] } = {
   "baselineStart": "2026-11-04",
   "finish": "2027-03-10",
-  "updatedAt": "2026-12-17",
+  "updatedAt": "2026-12-30",
   "phases": [
     {
       "id": "R.0",
@@ -330,14 +330,16 @@ export const deliveryPlan: { baselineStart: string; finish: string; updatedAt: s
         {
           "id": "A.3.01",
           "title": "تعیین قواعد تشخیص ذی‌نفع تکراری",
-          "status": "remaining",
+          "status": "implemented",
+          "note": "قواعد تشخیص هویت تکراری در تصمیم D06 تأیید شد. مرجع docs/delivery/A3-01-stakeholder-identity-policy.md است.",
           "start": "2026-12-09",
           "finish": "2026-12-09"
         },
         {
           "id": "A.3.02",
           "title": "کنترل ثبت و ویرایش اطلاعات تکراری",
-          "status": "remaining",
+          "status": "implemented",
+          "note": "ثبت و ویرایش، هشدار شباهت و حفظ اطلاعات پنهان ذی‌نفع در آزمون مرورگر فارسی و انگلیسی a3-02-stakeholder-dedup.spec.ts بررسی شد.",
           "start": "2026-12-09",
           "finish": "2026-12-10"
         },
