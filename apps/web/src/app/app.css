@@ -1112,7 +1112,7 @@ button {
   .unit-activities-table-region tbody tr[data-testid="unit-activity-row"] td {
     position: static !important;
     display: flex;
-    align-items: baseline;
+    align-items: flex-start;
     justify-content: space-between;
     gap: 0.75rem;
     inline-size: 100%;
@@ -1145,6 +1145,27 @@ button {
     max-inline-size: none;
     flex-wrap: wrap;
     justify-content: flex-end;
+  }
+
+  .unit-activities-table-region tbody tr[data-testid="unit-activity-row"] .unit-activity-wbs-cell,
+  .unit-activities-table-region tbody tr[data-testid="unit-activity-row"] .unit-activity-text-cell,
+  .unit-activities-table-region tbody tr[data-testid="unit-activity-row"] .unit-activity-location-cell,
+  .unit-activities-table-region tbody tr[data-testid="unit-activity-row"] .unit-activity-readiness-cell {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  .unit-activities-table-region tbody tr[data-testid="unit-activity-row"] .unit-activity-wbs-cell,
+  .unit-activities-table-region tbody tr[data-testid="unit-activity-row"] .unit-activity-status-cell,
+  .unit-activities-table-region tbody tr[data-testid="unit-activity-row"] .unit-activity-readiness-cell {
+    flex-direction: column;
+    align-items: flex-end;
+    text-align: end;
+  }
+
+  .unit-activities-table-region tbody tr[data-testid="unit-activity-row"] .unit-activity-readiness-pill {
+    white-space: normal;
+    text-align: center;
   }
 
   .unit-activities-table-region tbody tr[data-testid="unit-activity-row"] td::before {
