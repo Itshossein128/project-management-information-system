@@ -29,6 +29,11 @@ export function baseOptions(): BaseLayoutProps {
         active: 'nested-url',
       },
       {
+        text: 'نقشه راه AaaS',
+        url: '/aaas',
+        active: 'nested-url',
+      },
+      {
         text: 'ماتریس شکاف‌ها',
         url: '/codebase-status/gap-matrix',
       },
