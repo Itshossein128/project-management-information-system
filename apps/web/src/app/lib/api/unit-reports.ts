@@ -4,6 +4,7 @@
  * contract under `/projects/{id}/units/{unit}/daily-reports/`.
  */
 import { apiBlob, apiFormData, apiJson, ApiRequestError, downloadApiAttachment } from "@/app/lib/api-client";
+import type { Activity } from "@/app/lib/api/activities";
 import { jalaliToIso } from "@/app/lib/jalali-utils";
 
 export type CanonicalUnit =
@@ -457,6 +458,26 @@ export function extractSectionErrors(err: unknown): ParsedSectionError {
     fieldErrors,
     allErrors,
   };
+}
+
+export type ReportActivityOption = Pick<
+  Activity, "activity_id" | "wbs_id" | "activity_code" | "activity_name" | "status"
+>;
+
+export function fetchReportActivityOptions(projectId: string) {
+  return apiJson<ReportActivityOption[]>(`/v1/projects/${projectId}/activities/report-options/`);
+}
+
+export function createReportActivityOption(
+  projectId: string,
+  unit: CanonicalUnit,
+  reportId: string,
+  payload: { wbs_id: string; activity_name: string },
+) {
+  return apiJson<ReportActivityOption>(`${base(projectId, unit)}/${reportId}/activity-options/`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
 }
 
 export function fetchUnitReportActivities(

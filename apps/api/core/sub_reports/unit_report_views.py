@@ -7,6 +7,8 @@ editable report field.
 from __future__ import annotations
 
 from decimal import Decimal
+from uuid import uuid4
+
 from django.conf import settings
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
@@ -21,7 +23,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from common.reporting_units import SpecialtyUnit, is_canonical_unit
+from common.reporting_units import EXECUTION_REPORT_UNITS, SpecialtyUnit, is_canonical_unit
 from permissions.project import (
     ActiveMemberPermission,
     CanReadReportExport,
@@ -44,7 +46,10 @@ from sub_reports.models import (
     UnitReportAttachment,
     UnitReportStatusEvent,
 )
-from projects.models import Project
+from projects.lifecycle_service import assert_not_archived_mutable
+from projects.models import Activity, ActivityStatus, Project, WBS
+from schedule.serializers import ActivityOptionSerializer
+from schedule.services.activity_service import create_activity
 from sub_reports import unit_report_services as svc
 from sub_reports.services.offline_sync import dispatch_operations
 from sub_reports.serializers import (
@@ -72,6 +77,7 @@ from sub_reports.services.section_validation import (
     validate_material_rows,
 )
 from sub_reports.unit_report_serializers import (
+    UnitActivityOptionCreateSerializer,
     UnitReportCurrentQuerySerializer,
     UnitReportDetailSerializer,
     UnitReportHistorySerializer,
@@ -420,6 +426,38 @@ class UnitReportActivitySectionViewSet(viewsets.GenericViewSet):
         report = self._report()
         rows = report.activities.filter(is_deleted=False).order_by('row_number', 'id')
         return self._rows(rows, report=report)
+
+    @extend_schema(
+        request=UnitActivityOptionCreateSerializer,
+        responses={200: ActivityOptionSerializer, 201: ActivityOptionSerializer},
+    )
+    def create_option(self, request, *args, **kwargs):
+        if self._unit() not in EXECUTION_REPORT_UNITS:
+            raise PermissionDenied()
+        report = self._editable_report()
+        assert_not_archived_mutable(report.project, request.user)
+        serializer = UnitActivityOptionCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        if not WBS.objects.select_for_update().filter(
+            project_id=report.project_id, pk=data['wbs_id'], is_deleted=False,
+        ).exists():
+            raise svc.UnitReportError('گره WBS در این پروژه یافت نشد.', 'invalid_wbs')
+
+        # The editable-report lock serializes retries across units in this project.
+        existing = Activity.objects.filter(
+            project_id=report.project_id, wbs_id=data['wbs_id'],
+            activity_name__iexact=data['activity_name'],
+            status__in=(ActivityStatus.NOT_STARTED, ActivityStatus.IN_PROGRESS),
+        ).order_by('activity_code').first()
+        if existing:
+            return Response(ActivityOptionSerializer(existing).data)
+        activity = create_activity(
+            project_id=report.project_id, user=request.user,
+            activity_code=f'ACT-{uuid4().hex[:16]}', status=ActivityStatus.IN_PROGRESS,
+            **data,
+        )
+        return Response(ActivityOptionSerializer(activity).data, status=status.HTTP_201_CREATED)
 
     @extend_schema(
         request=UnitReportActivitySectionSerializer,

@@ -66,6 +66,7 @@ activity_relation_delete = ActivityViewSet.as_view({'delete': 'delete_relation'}
 
 urlpatterns = [
     path('activities/', activity_list, name='activity-list'),
+    path('activities/report-options/', ActivityViewSet.as_view({'get': 'report_options'}), name='activity-report-options'),
     path('activities/weight-summary/', activity_weight_summary, name='activity-weight-summary'),
     path('activities/network/', activity_network, name='activity-network'),
     path('activities/<uuid:activity_id>/', activity_detail, name='activity-detail'),

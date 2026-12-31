@@ -36,6 +36,16 @@ def validate_sub_discipline_for_unit(value, unit):
     return value
 
 
+class UnitActivityOptionCreateSerializer(serializers.Serializer):
+    wbs_id = serializers.UUIDField()
+    activity_name = serializers.CharField(max_length=200)
+
+    def validate(self, attrs):
+        if set(self.initial_data) - set(self.fields):
+            raise serializers.ValidationError('فقط گره WBS و عنوان فعالیت قابل ثبت هستند.')
+        return attrs
+
+
 class UnitReportOpenSerializer(serializers.Serializer):
     report_date = JalaliDateField(required=True)
     sub_discipline = serializers.CharField(required=False, allow_blank=True, default='')
