@@ -8,8 +8,8 @@
 
 ## Action Taken
 
-- **Trigger**: Choose Restore beside a historical record and confirm.
-- **Inputs**: The deleted row ID from the notice, not the new row ID.
+- **Trigger**: Choose Restore beside a historical record and confirm inside the accessible confirmation dialog (`AlertDialog`).
+- **Inputs**: The deleted row ID from the notice (not the new row ID) and explicit confirmation.
 
 ## Authorization & Permissions
 

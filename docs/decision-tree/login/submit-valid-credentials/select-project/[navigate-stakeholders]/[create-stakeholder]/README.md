@@ -9,11 +9,11 @@
 ## Action Taken
 
 - **Trigger**: Enter a name and choose Add.
-- **Inputs**: Name, organization, entity type, identity number, role, status, influence, interest, email, phone and relationship owner. Both entity type and ID can be left blank.
+- **Inputs**: Name, organization, entity type, identity number, role (10 canonical roles or blank), status, influence (`1..5`), interest (`1..5`), communication need, email, phone, and searchable active-member relationship owner. Contacts, official ID, and entity type are optional.
 
 ## Authorization & Permissions
 
-- **Required Permissions**: Active project membership and `edit_project`. Opening the page also requires `view_project`.
+- **Required Permissions**: Active project membership and `edit_project`. Opening the page also requires `view_project`. Per D06, initial creation with newly supplied contacts is permitted even without `view_sensitive_contacts` (the response is returned masked).
 - **Required Roles / Groups**: No fixed group. Effective project permissions come from roles and member overrides.
 
 ## Desired Result

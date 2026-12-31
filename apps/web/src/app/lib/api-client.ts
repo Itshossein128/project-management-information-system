@@ -185,18 +185,28 @@ export async function apiJson<T>(path: string, options: RequestInit = {}): Promi
   return data as T;
 }
 
-async function fetchBinary(path: string): Promise<Response> {
-  const res = await apiFetch(path, { method: "GET" });
+async function fetchBinary(path: string, signal?: AbortSignal): Promise<Response> {
+  const res = await apiFetch(path, { method: "GET", signal });
   if (!res.ok) {
     const text = await res.text();
     let msg = res.statusText;
+    let code: string | undefined;
+    let details: unknown;
     try {
-      const payload = JSON.parse(text) as {error?: string | {message?: string}};
-      msg = typeof payload.error === "string" ? payload.error : payload.error?.message ?? msg;
+      const payload = JSON.parse(text) as {
+        error?: string | { message?: string; code?: string; details?: unknown };
+      };
+      if (typeof payload.error === "string") {
+        msg = payload.error;
+      } else if (payload.error) {
+        msg = payload.error.message ?? msg;
+        code = payload.error.code;
+        details = payload.error.details;
+      }
     } catch {
       if (text) msg = text;
     }
-    throw new Error(msg);
+    throw new ApiRequestError(msg, res.status, code, details);
   }
   return res;
 }
@@ -205,8 +215,17 @@ export async function apiBlob(path: string): Promise<Blob> {
   return (await fetchBinary(path)).blob();
 }
 
-export async function downloadApiAttachment(path: string, fallbackFilename: string): Promise<void> {
-  const response = await fetchBinary(path);
+export interface DownloadAttachmentResult {
+  filename: string;
+  headers: Headers;
+}
+
+export async function downloadApiAttachmentWithMeta(
+  path: string,
+  fallbackFilename: string,
+  signal?: AbortSignal,
+): Promise<DownloadAttachmentResult> {
+  const response = await fetchBinary(path, signal);
   const disposition = response.headers.get("Content-Disposition") ?? "";
   const filename = disposition.match(/filename="([^"]+)"/i)?.[1] ?? fallbackFilename;
   const url = URL.createObjectURL(await response.blob());
@@ -217,6 +236,11 @@ export async function downloadApiAttachment(path: string, fallbackFilename: stri
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 0);
+  return { filename, headers: response.headers };
+}
+
+export async function downloadApiAttachment(path: string, fallbackFilename: string): Promise<void> {
+  await downloadApiAttachmentWithMeta(path, fallbackFilename);
 }
 
 export async function apiFormData<T>(

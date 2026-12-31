@@ -1,26 +1,30 @@
-"""Project-scoped stakeholder identity and duplicate rules."""
+"""Project-scoped stakeholder identity, contact validation, and duplicate rules (D06)."""
 
 import re
-from django.db.models import Q
+
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.core.validators import EmailValidator
 from django.db import IntegrityError, transaction
+from django.db.models import Q
+from django.utils.translation import gettext_lazy as _
+
 from config.exceptions import CodedValidationError, ConflictError
+from projects.contractor_utils import (
+    normalize_persian_text,
+    normalize_role_key,
+    normalize_stakeholder_role,
+)
 from projects.models import Stakeholder
 
-from projects.contractor_utils import normalize_stakeholder_role
-
-
 _DIGITS = str.maketrans('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩', '01234567890123456789')
-_LETTERS = str.maketrans('يكةأإ', 'یکهاا')
-
-
-def normalize_persian_text(value):
-    text = (value or '').translate(_DIGITS).translate(_LETTERS).casefold()
-    text = re.sub(r'[\u0640\u064b-\u065f\u0670]', '', text)
-    return re.sub(r'[\s\u200c]+', ' ', text).strip()
-
-
-def normalize_role_key(value):
-    return normalize_persian_text(normalize_stakeholder_role(normalize_persian_text(value)))
+_EXT_MARKER_RE = re.compile(r'(?:داخلی|ext\.?|x|#)', re.I)
+_EXT_SUFFIX_RE = re.compile(r'(?:داخلی|ext\.?|x|#)\s*([0-9]{1,8})\s*$', re.I)
+_MULTI_NUMBER_RE = re.compile(r'[,;/\\،]|\sو\s')
+_ALLOWED_BASE_RE = re.compile(r'^[0-9\s().+-]+$')
+_EMAIL_LOCAL_RE = re.compile(r"^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+$")
+_EMAIL_LABEL_RE = re.compile(r'^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$')
+_EMAIL_TLD_RE = re.compile(r'^(?:[A-Za-z]{2,63}|xn--[A-Za-z0-9]{2,59})$')
+_STRICT_EMAIL_VALIDATOR = EmailValidator(allowlist=[])
 
 
 def normalize_phone_key(value):
@@ -42,6 +46,97 @@ def normalize_identity_number(value):
     return re.sub(r'[\s-]', '', (value or '').translate(_DIGITS))
 
 
+def is_valid_phone_number(raw: str | None) -> bool:
+    """Validate optional Iranian or international phone number with optional numeric extension."""
+    trimmed = (raw or '').strip()
+    if not trimmed:
+        return False
+    if len(trimmed) > 40:
+        return False
+    text = trimmed.translate(_DIGITS)
+    if _MULTI_NUMBER_RE.search(text):
+        return False
+
+    ext_marker = _EXT_MARKER_RE.search(text)
+    if ext_marker:
+        ext_match = _EXT_SUFFIX_RE.search(text)
+        if not ext_match or ext_match.start() != ext_marker.start():
+            return False
+        base = text[:ext_match.start()].strip()
+    else:
+        base = text
+
+    if not base or not _ALLOWED_BASE_RE.fullmatch(base):
+        return False
+    if '+' in base[1:] or base.count('+') > 1:
+        return False
+
+    compact = re.sub(r'[\s().-]', '', base)
+    if not compact:
+        return False
+    if compact.startswith('+98'):
+        return bool(re.fullmatch(r'\+98[1-9][0-9]{9}', compact))
+    if compact.startswith('0098'):
+        return bool(re.fullmatch(r'0098[1-9][0-9]{9}', compact))
+    if compact.startswith('+'):
+        return bool(re.fullmatch(r'\+[1-9][0-9]{6,14}', compact))
+    if compact.startswith('00'):
+        return bool(re.fullmatch(r'00[1-9][0-9]{6,14}', compact))
+    if compact.startswith('0'):
+        return bool(re.fullmatch(r'0[1-9][0-9]{9}', compact))
+    if compact.startswith('98'):
+        return bool(re.fullmatch(r'98[1-9][0-9]{9}', compact))
+    return False
+
+
+def validate_phone_number(raw: str | None) -> str:
+    """Validate a newly supplied or edited phone string while preserving its display format."""
+    trimmed = (raw or '').strip()
+    if not trimmed:
+        return ''
+    if not is_valid_phone_number(trimmed):
+        raise CodedValidationError(
+            {'phone': _('Enter a valid Iranian or international phone number (optional extension allowed).')},
+            code='invalid_phone',
+        )
+    return trimmed
+
+
+def is_valid_email_address(raw: str | None) -> bool:
+    """Validate a single non-empty email address (shared rules with frontend stakeholder-roles.ts)."""
+    trimmed = (raw or '').strip()
+    if not trimmed or len(trimmed) > 254:
+        return False
+    if any(ch in trimmed for ch in (' ', '\t', '\n', '\r', ',', ';', '،')):
+        return False
+    if trimmed.count('@') != 1:
+        return False
+    local, domain = trimmed.split('@', 1)
+    if not local or len(local) > 64 or local.startswith('.') or local.endswith('.') or '..' in local:
+        return False
+    if not _EMAIL_LOCAL_RE.fullmatch(local):
+        return False
+    if (
+        not domain
+        or len(domain) > 253
+        or '.' not in domain
+        or domain.startswith('.')
+        or domain.endswith('.')
+        or '..' in domain
+    ):
+        return False
+    labels = domain.split('.')
+    if any(not _EMAIL_LABEL_RE.fullmatch(label) for label in labels):
+        return False
+    if not _EMAIL_TLD_RE.fullmatch(labels[-1]):
+        return False
+    try:
+        _STRICT_EMAIL_VALIDATOR(trimmed)
+    except DjangoValidationError:
+        return False
+    return True
+
+
 def validate_iranian_national_id(value):
     if not re.fullmatch('[0-9]{10}', value) or len(set(value)) == 1:
         return False
@@ -60,6 +155,7 @@ def validate_iranian_organization_national_id(value):
 
 NORMALIZERS = {
     'name': normalize_persian_text,
+    'organization_name': normalize_persian_text,
     'role': normalize_role_key,
     'phone': normalize_phone_key,
     'email': normalize_email_key,
@@ -147,6 +243,7 @@ def check_possible_duplicate(row, can_view_sensitive_contacts):
 
 
 def save_stakeholder_with_dedup(row, *, confirm_duplicate=False, can_view_sensitive_contacts=False):
+    row.clean()
     row.normalize_fields()
     check_active_identity_conflict(row)
     if not confirm_duplicate:

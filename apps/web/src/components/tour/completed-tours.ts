@@ -3,7 +3,7 @@ import type { TourStepConfig } from "./useProductTour";
 
 /**
  * Driver.js product tour definitions for all delivery-plan completed routes
- * (R.0, A.6, A.7, A.1, and A.2). Every key is statically verified against
+ * (R.0, A.6, A.7, A.1, A.2, and A.3). Every key is statically verified against
  * `en.json` and `fa.json` by `apps/web/e2e/tests/tours-wiring.spec.ts`.
  */
 
@@ -869,6 +869,130 @@ export function buildProjectSubcontractorDetailTour(t: TFunction): TourStepConfi
       popover: {
         title: t("tour.projectSubcontractorDetail.panelTitle"),
         description: t("tour.projectSubcontractorDetail.panelDesc"),
+        side: "top",
+        align: "start",
+      },
+    },
+  ];
+}
+
+export interface ProjectStakeholdersTourCallbacks {
+  onSelectAnalyticsTab?: (tab: "role-status" | "coverage" | "completeness" | "matrix") => void;
+}
+
+export function buildProjectStakeholdersTour(
+  t: TFunction,
+  callbacks?: ProjectStakeholdersTourCallbacks,
+): TourStepConfig[] {
+  return [
+    {
+      element: "[data-tour='stakeholders-header']",
+      popover: {
+        title: t("tour.projectStakeholders.headerTitle"),
+        description: t("tour.projectStakeholders.headerDesc"),
+        side: "bottom",
+        align: "start",
+      },
+    },
+    {
+      element: "[data-tour='stakeholders-export']",
+      popover: {
+        title: t("tour.projectStakeholders.exportTitle"),
+        description: t("tour.projectStakeholders.exportDesc"),
+        side: "bottom",
+        align: "end",
+      },
+    },
+    {
+      element: "[data-tour='stakeholders-kpi']",
+      popover: {
+        title: t("tour.projectStakeholders.kpiTitle"),
+        description: t("tour.projectStakeholders.kpiDesc"),
+        side: "bottom",
+        align: "center",
+      },
+    },
+    {
+      element: "[data-tour='stakeholders-tab-role-status']",
+      popover: {
+        title: t("tour.projectStakeholders.roleStatusTitle"),
+        description: t("tour.projectStakeholders.roleStatusDesc"),
+        side: "bottom",
+        align: "start",
+      },
+      onHighlight: () => callbacks?.onSelectAnalyticsTab?.("role-status"),
+    },
+    {
+      element: "[data-tour='stakeholders-tab-coverage']",
+      popover: {
+        title: t("tour.projectStakeholders.coverageTitle"),
+        description: t("tour.projectStakeholders.coverageDesc"),
+        side: "bottom",
+        align: "start",
+      },
+      onHighlight: () => callbacks?.onSelectAnalyticsTab?.("coverage"),
+    },
+    {
+      element: "[data-tour='stakeholders-tab-completeness']",
+      popover: {
+        title: t("tour.projectStakeholders.completenessTitle"),
+        description: t("tour.projectStakeholders.completenessDesc"),
+        side: "bottom",
+        align: "start",
+      },
+      onHighlight: () => callbacks?.onSelectAnalyticsTab?.("completeness"),
+    },
+    {
+      element: "[data-tour='stakeholders-tab-matrix']",
+      popover: {
+        title: t("tour.projectStakeholders.matrixTitle"),
+        description: t("tour.projectStakeholders.matrixDesc"),
+        side: "bottom",
+        align: "start",
+      },
+      onHighlight: () => callbacks?.onSelectAnalyticsTab?.("matrix"),
+    },
+    {
+      element: "[data-tour='stakeholders-filters']",
+      popover: {
+        title: t("tour.projectStakeholders.filtersTitle"),
+        description: t("tour.projectStakeholders.filtersDesc"),
+        side: "bottom",
+        align: "start",
+      },
+    },
+    {
+      element: "[data-tour='stakeholders-table']",
+      popover: {
+        title: t("tour.projectStakeholders.tableTitle"),
+        description: t("tour.projectStakeholders.tableDesc"),
+        side: "top",
+        align: "center",
+      },
+    },
+    {
+      element: "[data-tour='stakeholders-comm-plans']",
+      popover: {
+        title: t("tour.projectStakeholders.commPlansTitle"),
+        description: t("tour.projectStakeholders.commPlansDesc"),
+        side: "top",
+        align: "start",
+      },
+    },
+    {
+      element: "[data-tour='stakeholders-form-identity']",
+      popover: {
+        title: t("tour.projectStakeholders.formIdentityTitle"),
+        description: t("tour.projectStakeholders.formIdentityDesc"),
+        side: "top",
+        align: "start",
+      },
+    },
+    {
+      element: "[data-tour='stakeholders-form-owner']",
+      popover: {
+        title: t("tour.projectStakeholders.formOwnerTitle"),
+        description: t("tour.projectStakeholders.formOwnerDesc"),
         side: "top",
         align: "start",
       },

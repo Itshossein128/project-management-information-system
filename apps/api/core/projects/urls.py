@@ -26,6 +26,8 @@ from projects.core_principle_views import (
 )
 from projects.stakeholder_views import (
     CommunicationPlanViewSet,
+    StakeholderAnalyticsView,
+    StakeholderExportXlsxView,
     StakeholderMatrixView,
     StakeholderViewSet,
 )
@@ -191,7 +193,22 @@ urlpatterns = [
         name='project-member-permissions',
     ),
 
-    # Stakeholders (FR-DATA)
+    # Stakeholders (FR-DATA / A.3)
+    path(
+        '<uuid:project_pk>/stakeholders/export.xlsx',
+        StakeholderExportXlsxView.as_view(),
+        name='project-stakeholder-export-xlsx',
+    ),
+    path(
+        '<uuid:project_pk>/stakeholders/analytics/',
+        StakeholderAnalyticsView.as_view(),
+        name='project-stakeholder-analytics',
+    ),
+    path(
+        '<uuid:project_pk>/stakeholders/matrix/',
+        StakeholderMatrixView.as_view(),
+        name='project-stakeholder-matrix',
+    ),
     path(
         '<uuid:project_pk>/stakeholders/<uuid:pk>/restore/',
         StakeholderViewSet.as_view({'post': 'restore'}),
@@ -202,11 +219,6 @@ urlpatterns = [
         '<uuid:project_pk>/stakeholders/<uuid:pk>/',
         stakeholder_detail,
         name='project-stakeholder-detail',
-    ),
-    path(
-        '<uuid:project_pk>/stakeholders/matrix/',
-        StakeholderMatrixView.as_view(),
-        name='project-stakeholder-matrix',
     ),
     path(
         '<uuid:project_pk>/communication-plans/',

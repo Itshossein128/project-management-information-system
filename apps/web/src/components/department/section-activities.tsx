@@ -2126,7 +2126,7 @@ export function SectionActivities({
                 "--col-label-13": `"${t("common.actions")}"`,
               } as React.CSSProperties
             }
-            className="w-full min-w-[1160px] text-start text-xs sm:text-sm"
+            className="w-full min-w-[1280px] text-start text-xs sm:text-sm"
           >
             <caption className="sr-only">
               {t("businessDepartment.unitReport.sections.activities.title")}
@@ -2241,7 +2241,7 @@ export function SectionActivities({
               {activitiesSectionQuery.isLoading ? (
                 <tr data-state="loading">
                   <td
-                    colSpan={canEdit ? 15 : 14}
+                    colSpan={canEdit ? 13 : 12}
                     className="px-4 py-10 text-center text-sm text-muted-foreground"
                   >
                     {t("common.loading")}
@@ -2251,7 +2251,7 @@ export function SectionActivities({
                 <tr data-state="empty">
                   <td
                     id="text-unitActivitiesEmpty"
-                    colSpan={canEdit ? 15 : 14}
+                    colSpan={canEdit ? 13 : 12}
                     className="px-4 py-10 text-center"
                   >
                     <div className="mx-auto flex max-w-sm flex-col items-center gap-2 text-muted-foreground">
@@ -2298,6 +2298,17 @@ export function SectionActivities({
                           .join(" / ");
                   const locationJoined = [locationPath, row.location_detail].filter(Boolean).join(" — ");
                   const isEditingThisRow = editingRowId === row.id;
+                  const syncStatus =
+                    (row as { sync_status?: string; _offline?: boolean })
+                      .sync_status ??
+                    ((row as { _offline?: boolean })._offline
+                      ? "pending"
+                      : "synced");
+                  const hasMeasurementReadiness = Boolean(
+                    row.measurement_readiness_status &&
+                      row.measurement_readiness_status !== "ready" &&
+                      row.measurement_readiness_status !== "unlinked",
+                  );
 
                   return (
                     <tr
@@ -2325,22 +2336,25 @@ export function SectionActivities({
                       <td className="border-b border-border/70 px-3.5 py-3 font-medium text-foreground">
                         {wbsCode && wbsName ? (
                           <div
-                            className="flex max-w-[260px] items-center gap-1.5"
+                            className="unit-activity-wbs-cell flex min-w-[180px] max-w-[240px] flex-col items-start gap-1"
                             title={wbsLabel}
                           >
                             <span
+                              className="block w-full truncate font-medium text-foreground"
+                              dir="auto"
+                            >
+                              {wbsName}
+                            </span>
+                            <span
                               dir="ltr"
-                              className="shrink-0 rounded border border-border bg-neutral-100 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-foreground/80 dark:bg-muted"
+                              className="inline-block max-w-full truncate rounded border border-border/80 bg-neutral-100 px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted-foreground dark:bg-muted"
                             >
                               {wbsCode}
-                            </span>
-                            <span className="truncate" dir="auto">
-                              {wbsName}
                             </span>
                           </div>
                         ) : (
                           <span
-                            className="block max-w-[240px] truncate"
+                            className="unit-activity-text-cell block min-w-[160px] max-w-[240px] truncate"
                             dir="auto"
                             title={wbsLabel}
                           >
@@ -2353,7 +2367,7 @@ export function SectionActivities({
                         dir="auto"
                       >
                         <span
-                          className="block max-w-[240px] truncate"
+                          className="unit-activity-text-cell block min-w-[160px] max-w-[240px] truncate"
                           title={row.activity_description || undefined}
                         >
                           {row.activity_description || "—"}
@@ -2404,7 +2418,7 @@ export function SectionActivities({
                         dir="auto"
                       >
                         <span
-                          className="block min-w-32 max-w-64 whitespace-normal break-words"
+                          className="unit-activity-location-cell block min-w-[160px] max-w-[240px] whitespace-normal break-words leading-relaxed"
                           title={locationJoined || undefined}
                         >
                           {locationJoined || "—"}
@@ -2421,7 +2435,7 @@ export function SectionActivities({
                         dir="auto"
                       >
                         {row.unit ? (
-                          <span className="inline-flex rounded border border-border/80 bg-neutral-100/70 px-1.5 py-0.5 font-mono text-xs text-foreground/85 dark:bg-muted">
+                          <span className="inline-flex items-center whitespace-nowrap rounded border border-border/80 bg-neutral-100/70 px-2 py-0.5 text-xs font-medium text-foreground/85 dark:bg-muted">
                             {row.unit}
                           </span>
                         ) : (
@@ -2439,30 +2453,34 @@ export function SectionActivities({
                           {row.notes || "—"}
                         </span>
                       </td>
-                      <td className="border-b border-border/70 px-3.5 py-3 whitespace-nowrap">
-                        <div className="flex flex-col items-start gap-1">
-                          <RowSyncStatusBadge
-                            status={
-                              (row as { sync_status?: string; _offline?: boolean })
-                                .sync_status ??
-                              ((row as { _offline?: boolean })._offline
-                                ? "pending"
-                                : "synced")
+                      <td className="border-b border-border/70 px-3.5 py-3">
+                        <div
+                          className={
+                            hasMeasurementReadiness && syncStatus === "synced"
+                              ? "unit-activity-status-cell flex items-start gap-2"
+                              : "unit-activity-status-cell flex flex-col items-start gap-1.5"
+                          }
+                        >
+                          <div
+                            className={
+                              hasMeasurementReadiness && syncStatus === "synced"
+                                ? "shrink-0 pt-0.5"
+                                : "shrink-0"
                             }
-                          />
-                          {row.measurement_readiness_status &&
-                          row.measurement_readiness_status !== "ready" &&
-                          row.measurement_readiness_status !== "unlinked" ? (
+                          >
+                            <RowSyncStatusBadge status={syncStatus} />
+                          </div>
+                          {hasMeasurementReadiness ? (
                             <div
                               data-testid="unit-activity-measurement-readiness"
                               data-readiness-status={row.measurement_readiness_status}
-                              className="max-w-[260px] whitespace-normal space-y-0.5"
+                              className="unit-activity-readiness-cell flex min-w-[240px] max-w-[280px] flex-col items-start gap-1 whitespace-normal"
                             >
                               <span
-                                className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                                className={`unit-activity-readiness-pill inline-flex items-center whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold leading-5 ${
                                   row.measurement_readiness_status === "pending_measurement_approval"
-                                    ? "bg-warning-100 text-warning-900 dark:bg-warning-900/40 dark:text-warning-200"
-                                    : "bg-danger-100 text-danger-800 dark:bg-danger-900/40 dark:text-danger-200"
+                                    ? "border-warning-300/80 bg-warning-100 text-warning-900 dark:border-warning-700/60 dark:bg-warning-900/40 dark:text-warning-200"
+                                    : "border-danger-300/80 bg-danger-100 text-danger-800 dark:border-danger-700/60 dark:bg-danger-900/40 dark:text-danger-200"
                                 }`}
                               >
                                 {row.measurement_readiness_label ||
@@ -2471,7 +2489,7 @@ export function SectionActivities({
                               {row.next_action ? (
                                 <p
                                   data-testid="unit-activity-next-action"
-                                  className="text-[11px] leading-snug text-muted-foreground"
+                                  className="text-[11px] leading-relaxed text-muted-foreground"
                                 >
                                   {row.next_action}
                                 </p>
@@ -2482,7 +2500,7 @@ export function SectionActivities({
                                   to={measurementGuideHref(row.activity_ref)}
                                   state={measurementReturnState}
                                   data-testid="unit-activity-open-measurement"
-                                  className="text-xs font-medium text-primary underline"
+                                  className="inline-flex items-center whitespace-nowrap text-xs font-medium text-primary underline underline-offset-4 hover:text-primary/80"
                                 >
                                   {t("tour.unitReportActivities.openMeasurementGuide")}
                                 </Link>
@@ -2495,7 +2513,7 @@ export function SectionActivities({
                           <p
                             role="alert"
                             data-testid="row-field-error"
-                            className="mt-1 text-xs text-danger-700 dark:text-danger-300"
+                            className="mt-1 whitespace-normal text-xs text-danger-700 dark:text-danger-300"
                           >
                             {t(
                               "offline.fieldError",

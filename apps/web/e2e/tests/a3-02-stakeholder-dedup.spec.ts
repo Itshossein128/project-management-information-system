@@ -108,8 +108,9 @@ for (const language of ["fa", "en"]) {
     await field("edit-submit").click();
     await field("duplicate-confirm").click();
     await expect(field("row-" + second)).toContainText("Kian");
-    page.once("dialog", (dialog) => dialog.accept());
     await field("delete-" + first).click();
+    await expect(field("delete-dialog")).toBeVisible();
+    await field("delete-confirm").click();
     await expect(field("row-" + first)).toHaveCount(0);
     await name.fill("Replacement");
     await field("entity-type").selectOption("person");

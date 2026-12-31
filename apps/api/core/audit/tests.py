@@ -27,6 +27,21 @@ class AuditLogRedactionTests(APITestCase):
         self.assertEqual(redacted['refresh_token'], '***REDACTED***')
         self.assertEqual(redacted['profile']['api_secret'], '***REDACTED***')
 
+    def test_redacts_sensitive_stakeholder_contact_and_identity_fields(self):
+        payload = {
+            'name': 'Kian',
+            'phone': '+12025550101',
+            'email': 'kian@example.com',
+            'identity_number': '1234567891',
+            'national_id': '1234567891',
+        }
+        redacted = AuditLogMiddleware._redact_data(payload)
+        self.assertEqual(redacted['name'], 'Kian')
+        self.assertEqual(redacted['phone'], '***REDACTED***')
+        self.assertEqual(redacted['email'], '***REDACTED***')
+        self.assertEqual(redacted['identity_number'], '***REDACTED***')
+        self.assertEqual(redacted['national_id'], '***REDACTED***')
+
     def test_preserves_non_sensitive_fields(self):
         payload = {
             'access_level': 'admin',

@@ -10,10 +10,10 @@ import {
 const PID = "11111111-1111-4111-8111-111111111111";
 
 test("strict phase completion matches current delivery-plan.ts task statuses", () => {
-  for (const id of ["R.0", "A.6", "A.7", "A.1", "A.2"]) {
+  for (const id of ["R.0", "A.6", "A.7", "A.1", "A.2", "A.3"]) {
     assert.equal(isDeliveryPhaseComplete(id, deliveryPlan.phases), true, `${id} should be complete`);
   }
-  for (const id of ["A.8", "A.3", "A.4", "A.9", "A.3.C", "A.5", "A.10", "A.11", "A.12"]) {
+  for (const id of ["A.8", "A.4", "A.9", "A.3.C", "A.5", "A.10", "A.11", "A.12"]) {
     assert.equal(isDeliveryPhaseComplete(id, deliveryPlan.phases), false, `${id} should be incomplete`);
   }
 });
@@ -40,15 +40,28 @@ test("pages with all required phases or route tasks implemented are enabled", ()
     `/projects/${PID}/wbs`,
     `/projects/${PID}/activities`,
     `/projects/${PID}/schedule/gantt`,
+    `/projects/${PID}/schedule/status`,
+    `/projects/${PID}/activity-log`,
     `/projects/${PID}/daily-reports`,
     `/projects/${PID}/daily-reports/new`,
     `/projects/${PID}/daily-reports/abc/edit?tab=manpower`,
     `/projects/${PID}/daily-reports/abc/view/`,
     `/projects/${PID}/execution-locations`,
+    `/projects/${PID}/concrete-operations`,
     `/projects/${PID}/weather`,
     `/projects/${PID}/barriers`,
     `/projects/${PID}/progress`,
     `/projects/${PID}/sync-conflicts`,
+    `/projects/${PID}/material-balance`,
+    `/projects/${PID}/equipment-utilization`,
+    `/projects/${PID}/equipment-log`,
+    `/projects/${PID}/labor-productivity`,
+    `/projects/${PID}/personnel-summary`,
+    `/projects/${PID}/manpower`,
+    `/projects/${PID}/labor-camp`,
+    `/projects/${PID}/resource-allocations`,
+    `/projects/${PID}/leave-requests`,
+    `/projects/${PID}/overtime-requests`,
     `/projects/${PID}/contracts`,
     `/projects/${PID}/contracts/new`,
     `/projects/${PID}/contracts/c-1`,
@@ -93,23 +106,10 @@ test("pages with outstanding delivery requirements remain incomplete", () => {
     ["/portfolio/liquidity", ["A.5", "A.10"]],
     [`/projects/${PID}/dashboard`, ["A.10"]],
     [`/projects/${PID}/standard-reports`, ["A.10"]],
-    [`/projects/${PID}/schedule/status`, ["A.8"]],
-    [`/projects/${PID}/activity-log`, ["A.8"]],
-    [`/projects/${PID}/concrete-operations`, ["A.8"]],
     [`/projects/${PID}/documents`, ["A.4", "A.9"]],
     [`/projects/${PID}/decisions-workflow`, ["A.9"]],
     [`/projects/${PID}/cash-flow`, ["A.5"]],
     [`/projects/${PID}/costs`, ["A.5"]],
-    [`/projects/${PID}/material-balance`, ["A.8"]],
-    [`/projects/${PID}/equipment-utilization`, ["A.8"]],
-    [`/projects/${PID}/equipment-log`, ["A.8"]],
-    [`/projects/${PID}/labor-productivity`, ["A.8"]],
-    [`/projects/${PID}/personnel-summary`, ["A.8"]],
-    [`/projects/${PID}/manpower`, ["A.8"]],
-    [`/projects/${PID}/labor-camp`, ["A.8"]],
-    [`/projects/${PID}/resource-allocations`, ["A.8"]],
-    [`/projects/${PID}/leave-requests`, ["A.8"]],
-    [`/projects/${PID}/overtime-requests`, ["A.8"]],
   ];
 
   for (const [path, expectedIncompletePhases] of incompleteCases) {
@@ -141,11 +141,21 @@ test("unmapped secondary modules and unknown routes default to incomplete", () =
 test("completed pages still depend on their own tasks in partially delivered phases", () => {
   const cases = [
     ["progress", "A.8.01"],
+    ["schedule/status", "A.8.01"],
+    ["activity-log", "A.8.03"],
+    ["concrete-operations", "A.8.03"],
+    ["material-balance", "A.8.03"],
+    ["equipment-utilization", "A.8.03"],
+    ["labor-productivity", "A.8.03"],
+    ["manpower", "A.8.03"],
     ["sync-conflicts", "A.8.02"],
     ["contracts", "A.2.04"],
     ["contracts/new", "A.5-available-2"],
     ["ipcs/i-1", "A.5-available-2"],
     ["stakeholders", "A.3.02"],
+    ["stakeholders", "A.3.03"],
+    ["stakeholders", "A.3.04"],
+    ["stakeholders", "A.3.05"],
     ["stakeholders", "A.3.C-available-1"],
   ];
   for (const [route, taskId] of cases) {
@@ -163,7 +173,7 @@ test("completed pages still depend on their own tasks in partially delivered pha
 
 test("completing a phase in deliveryPlan dynamically enables its mapped pages", () => {
   const updatedPhases = deliveryPlan.phases.map((phase) =>
-    phase.id === "A.8"
+    phase.id === "A.5"
       ? {
           ...phase,
           tasks: phase.tasks.map((task) => ({ ...task, status: "implemented" as const })),
@@ -172,19 +182,19 @@ test("completing a phase in deliveryPlan dynamically enables its mapped pages", 
   );
 
   assert.equal(
-    evaluateRouteDeliveryStatus(`/projects/${PID}/progress`, updatedPhases).incomplete,
-    false,
-  );
-  assert.equal(
-    evaluateRouteDeliveryStatus(`/projects/${PID}/concrete-operations`, updatedPhases).incomplete,
-    false,
-  );
-  assert.equal(
     evaluateRouteDeliveryStatus(`/projects/${PID}/costs`, updatedPhases).incomplete,
+    false,
+  );
+  assert.equal(
+    evaluateRouteDeliveryStatus(`/projects/${PID}/cash-flow`, updatedPhases).incomplete,
+    false,
+  );
+  assert.equal(
+    evaluateRouteDeliveryStatus(`/projects/${PID}/documents`, updatedPhases).incomplete,
     true,
   );
 
-  // Reverting an A.8 specialty unit task dynamically disables department routes again
+  // Reverting an A.8 specialty unit / resource task dynamically disables mapped routes again
   const revertedUnitPhases = deliveryPlan.phases.map((phase) =>
     phase.id === "A.8"
       ? {
@@ -197,6 +207,10 @@ test("completing a phase in deliveryPlan dynamically enables its mapped pages", 
   );
   assert.equal(
     evaluateRouteDeliveryStatus(`/projects/${PID}/buildings`, revertedUnitPhases).incomplete,
+    true,
+  );
+  assert.equal(
+    evaluateRouteDeliveryStatus(`/projects/${PID}/equipment-utilization`, revertedUnitPhases).incomplete,
     true,
   );
 });

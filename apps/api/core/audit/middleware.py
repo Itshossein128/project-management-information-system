@@ -24,8 +24,12 @@ SENSITIVE_KEYS = frozenset({
     'api_secret',
     'client_secret',
     'authorization',
+    'phone',
     'phone_number',
     'mobile',
+    'email',
+    'identity_number',
+    'national_id',
     'otp',
     'verification_code',
 })

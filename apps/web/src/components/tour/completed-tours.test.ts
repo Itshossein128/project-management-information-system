@@ -111,7 +111,7 @@ test("every step anchor matches a declared data-tour attribute in JSX", () => {
   assert.deepEqual(dangling, []);
 });
 
-test("every completed delivery-plan route (R.0, A.6, A.7, A.1, A.2) wires useProductTour and ProductTourButton", () => {
+test("every completed delivery-plan route (R.0, A.6, A.7, A.1, A.2, A.3) wires useProductTour and ProductTourButton", () => {
   const completedRouteFiles = [
     "app/routes/delivery-plan.tsx",
     "app/routes/hr/home.tsx",
@@ -143,6 +143,7 @@ test("every completed delivery-plan route (R.0, A.6, A.7, A.1, A.2) wires usePro
     "app/routes/project-barriers.tsx",
     "app/routes/project-subcontractors.tsx",
     "app/routes/project-subcontractor-detail.tsx",
+    "app/routes/project-stakeholders.tsx",
   ];
 
   for (const rel of completedRouteFiles) {

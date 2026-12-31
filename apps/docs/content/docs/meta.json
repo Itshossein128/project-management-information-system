@@ -3,6 +3,7 @@
   "pages": [
     "index",
     "contractors",
+    "stakeholders",
     "---راهنمای کاربری---",
     "user-guide",
     "---۱. داکیومنت‌های داخل پروژه---",
@@ -14,6 +15,8 @@
     "---۴. ساختار دیتابیس---",
     "database-schema",
     "---۵. مجوزها و کنترل دسترسی (RBAC)---",
-    "permissions"
+    "permissions",
+    "---۶. تحول به AaaS و نقشه راه---",
+    "aaas"
   ]
 }

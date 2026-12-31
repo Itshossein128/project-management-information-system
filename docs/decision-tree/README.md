@@ -1,6 +1,6 @@
 # Application Decision Tree & State Machine
 
-On 2026-12-24 the [stakeholder branch](login/submit-valid-credentials/select-project/%5Bnavigate-stakeholders%5D/README.md) was reviewed against the current UI and API. The inventory lists **531 decisions** and **81 routes**. These counts describe the inventory only.
+On 2026-12-31 the [stakeholder branch](login/submit-valid-credentials/select-project/%5Bnavigate-stakeholders%5D/README.md) (including A.3.03 confidential Excel export, A.3.04 10-role classification, sensitive-field edit protection, and integrated R02–R05 analytics) was updated and verified against the current UI, API, and live Playwright E2E. The inventory lists **532 decisions** and **81 routes**. These counts describe the inventory only.
 
 Start at [Login](login/README.md), then [authenticated project list](login/submit-valid-credentials/README.md) or [project overview](login/submit-valid-credentials/select-project/README.md).
 
@@ -215,6 +215,7 @@ docs/decision-tree/
     │   │   │   ├── [create-stakeholder]/
     │   │   │   ├── [edit-stakeholder]/
     │   │   │   ├── [delete-stakeholder]/
+    │   │   │   ├── [export-stakeholders]/
     │   │   │   ├── [restore-deleted-stakeholder]/
     │   │   │   ├── duplicate-warning/
     │   │   │   │   ├── [confirm-duplicate]/

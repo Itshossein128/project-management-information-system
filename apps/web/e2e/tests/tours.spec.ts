@@ -3,8 +3,8 @@
  * and the procurement/alerts steps that explain fast-track requisitions.
  */
 import { expect, test, type Page } from "@playwright/test";
-import { E2E_USERS, loginAs } from "../helpers/auth";
-import { createProjectViaApi } from "../helpers/project";
+import { E2E_USERS, getE2ECredentials, loginAs } from "../helpers/auth";
+import { createProjectViaApi, reportApproverHeaders } from "../helpers/project";
 import {
   goToNextStep,
   goToPreviousStep,
@@ -43,6 +43,7 @@ const TOURS = [
   { id: "project-barriers", path: "barriers" },
   { id: "project-subcontractors", path: "subcontractors" },
   { id: "project-subcontractor-detail", path: "subcontractors/mock-sub-id" },
+  { id: "project-stakeholders", path: "stakeholders" },
   { id: "project-data-hub", path: "" },
   { id: "business-users", path: "users" },
   { id: "business-job-positions", path: "job-positions" },
@@ -318,5 +319,102 @@ test.describe("Product tours", () => {
 
     await expect.poll(() => readSeenFlag(page, "procurement-blocks")).toBe("true");
     expect(await readSeenFlag(page, "procurement-transfers")).toBeNull();
+  });
+
+  test("project-stakeholders tour walks all 12 steps interactively with tab switching and respects confidentiality", async ({
+    page,
+    browser,
+  }) => {
+    const apiBase = "http://127.0.0.1:8000/api/v1";
+    const projectId = projectBase.split("/").pop()!;
+    const adminCreds = await getE2ECredentials(page, E2E_USERS.admin);
+    const adminHeaders = { Authorization: `Bearer ${adminCreds.access}` };
+
+    // Grant export_stakeholders to admin so all 12 anchors mount.
+    const grantRes = await page.request.post(
+      `${apiBase}/projects/${projectId}/members/${adminCreds.user.id}/permissions/`,
+      {
+        headers: adminHeaders,
+        data: { permission_codename: "export_stakeholders", is_granted: true },
+      },
+    );
+    expect(grantRes.ok(), await grantRes.text()).toBeTruthy();
+
+    await markToursSeen(page, "project-stakeholders");
+    await page.goto(`${projectBase}/stakeholders`);
+    await expect(page.getByTestId("stakeholders-page")).toBeVisible();
+    await expect(page.getByTestId("export-stakeholders-xlsx")).toBeVisible();
+
+    await startTourFromButton(page);
+    const fullSteps = await walkTourToEnd(page);
+    const fullTargets = fullSteps.map((s) => s.target);
+
+    expect(fullTargets).toEqual([
+      "stakeholders-header",
+      "stakeholders-export",
+      "stakeholders-kpi",
+      "stakeholders-tab-role-status",
+      "stakeholders-tab-coverage",
+      "stakeholders-tab-completeness",
+      "stakeholders-tab-matrix",
+      "stakeholders-filters",
+      "stakeholders-table",
+      "stakeholders-comm-plans",
+      "stakeholders-form-identity",
+      "stakeholders-form-owner",
+    ]);
+    // Step 7 switched the analytics panel to the Influence-Interest Matrix tab.
+    await expect(page.getByTestId("panel-r05-matrix")).toBeVisible();
+
+    // Restricted member without export_stakeholders or view_sensitive_contacts
+    // must never see the confidential export or contact-coverage tour steps.
+    await reportApproverHeaders(page, projectId);
+    const approverCreds = await getE2ECredentials(page, E2E_USERS.approver);
+    for (const permission_codename of ["view_sensitive_contacts", "export_stakeholders"]) {
+      const denyRes = await page.request.post(
+        `${apiBase}/projects/${projectId}/members/${approverCreds.user.id}/permissions/`,
+        {
+          headers: adminHeaders,
+          data: { permission_codename, is_granted: false },
+        },
+      );
+      expect(denyRes.ok(), await denyRes.text()).toBeTruthy();
+    }
+
+    // Use a fresh page so the beforeEach admin addInitScript does not override auth.
+    const restrictedPage = await browser.newPage();
+    try {
+      await loginAs(restrictedPage, E2E_USERS.approver);
+      await restrictedPage.addInitScript(() => localStorage.setItem("app-language", "en"));
+      await markToursSeen(restrictedPage, "project-stakeholders");
+      await restrictedPage.goto(`${projectBase}/stakeholders`);
+      await expect(restrictedPage.getByTestId("stakeholders-page")).toBeVisible();
+
+      await startTourFromButton(restrictedPage);
+      const restrictedSteps = await walkTourToEnd(restrictedPage);
+      const restrictedTargets = restrictedSteps.map((s) => s.target);
+
+      expect(restrictedTargets).not.toContain("stakeholders-export");
+      expect(restrictedTargets).not.toContain("stakeholders-tab-coverage");
+      expect(restrictedTargets).toEqual([
+        "stakeholders-header",
+        "stakeholders-kpi",
+        "stakeholders-tab-role-status",
+        "stakeholders-tab-completeness",
+        "stakeholders-tab-matrix",
+        "stakeholders-filters",
+        "stakeholders-table",
+        "stakeholders-comm-plans",
+        "stakeholders-form-identity",
+        "stakeholders-form-owner",
+      ]);
+      for (const step of restrictedSteps) {
+        expect(step.title).not.toMatch(RAW_I18N_KEY);
+        expect(step.description).not.toMatch(RAW_I18N_KEY);
+      }
+      await expect(restrictedPage.getByTestId("panel-r05-matrix")).toBeVisible();
+    } finally {
+      await restrictedPage.close();
+    }
   });
 });
