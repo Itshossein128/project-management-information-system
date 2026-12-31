@@ -21,6 +21,7 @@ from schedule.serializers import (
     ActivityCreateUpdateSerializer,
     ActivityDetailSerializer,
     ActivityListSerializer,
+    ActivityOptionSerializer,
     ActivityRelationCreateSerializer,
     WeightSummarySerializer,
 )
@@ -53,13 +54,13 @@ class ActivityViewSet(viewsets.ModelViewSet):
             delete_permission = ActiveMemberPermission()
             delete_permission.codename = 'delete_activities'
             return [IsAuthenticated(), delete_permission]
-        if self.action in ('list', 'retrieve', 'weight_summary', 'network'):
+        if self.action in ('list', 'report_options', 'retrieve', 'weight_summary', 'network'):
             return [IsAuthenticated(), IsProjectMember(), HasProjectPermission()]
         return [IsAuthenticated(), HasProjectPermission()]
 
     @property
     def required_permission(self):
-        if self.action == 'list':
+        if self.action in ('list', 'report_options'):
             project_id = self.kwargs.get('project_pk')
             if active_member_has_any_unit_permission(self.request.user, project_id, mode='view'):
                 return 'view_project'
@@ -86,6 +87,14 @@ class ActivityViewSet(viewsets.ModelViewSet):
         ctx = super().get_serializer_context()
         ctx['project_id'] = self.kwargs['project_pk']
         return ctx
+
+    @extend_schema(responses=ActivityOptionSerializer(many=True))
+    def report_options(self, request, project_pk=None):
+        # A newly added activity may sort past the first page of the planning grid.
+        options = Activity.objects.filter(
+            project_id=project_pk, wbs__project_id=project_pk, wbs__is_deleted=False,
+        ).only('id', 'wbs_id', 'activity_code', 'activity_name', 'status').order_by('activity_code')
+        return Response(ActivityOptionSerializer(options, many=True).data)
 
     def create(self, request, *args, **kwargs):
         from projects.lifecycle_service import assert_not_archived_mutable

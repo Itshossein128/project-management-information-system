@@ -38,7 +38,7 @@ test("new electrical WBS: failed activity creation does not select text; retry s
   const { base, api, headers, wbsId, contractorId } = await setup(page);
   await openDraft(page, base, wbsId);
   await searchNewActivity(page);
-  await page.route(api + "/activities/", async (route) => {
+  await page.route(api + "/units/electrical/daily-reports/*/activity-options/", async (route) => {
     if (route.request().method() !== "POST") return route.continue();
     await route.fulfill({ status: 503, json: { error: { code: "temporarily_unavailable", message: "Temporary failure" } } });
   }, { times: 1 });
@@ -47,7 +47,7 @@ test("new electrical WBS: failed activity creation does not select text; retry s
   await expect(page.locator("#popover-unitActivityRef").getByRole("alert")).toBeVisible();
   await expect(page.locator("#input-unitActivityRefSearch")).toHaveValue(title);
   await expect(page.locator("#select-unitActivityRef")).not.toContainText(title);
-  const createdResponse = page.waitForResponse(r => r.url() === api + "/activities/" && r.request().method() === "POST");
+  const createdResponse = page.waitForResponse(r => r.url().startsWith(api + "/units/electrical/daily-reports/") && r.url().endsWith("/activity-options/") && r.request().method() === "POST");
   await page.locator("#button-unitActivityRefAddCustom").click();
   const created = await createdResponse;
   expect(created.status(), await created.text()).toBe(201);
@@ -69,7 +69,7 @@ test("new electrical WBS: failed activity creation does not select text; retry s
   expect(catalog.ok()).toBeTruthy();
 });
 
-test("electrical reporter without catalog permission cannot create a fake activity reference", async ({ page }) => {
+test("electrical reporter creates a real option within a draft without gaining planning access", async ({ page }) => {
   const { base, api, headers, wbsId, contractorId } = await setup(page);
   const reporter = await getE2ECredentials(page, E2E_USERS.visitor);
   const rolesResponse = await page.request.get("http://127.0.0.1:8000/api/v1/roles/", { headers });
@@ -81,14 +81,20 @@ test("electrical reporter without catalog permission cannot create a fake activi
   await loginAs(page, E2E_USERS.visitor);
   await openDraft(page, base, wbsId);
   await searchNewActivity(page);
-  await expect(page.locator("#button-unitActivityRefAddCustom")).toBeDisabled();
+  const direct = await page.request.post(api + "/activities/", {
+    headers: { Authorization: `Bearer ${reporter.access}` },
+    data: { wbs_id: wbsId, activity_code: "ELEC-TEST", activity_name: title, status: "in_progress" },
+  });
+  expect(direct.status()).toBe(403);
+  const createdResponse = page.waitForResponse(r =>
+    r.url().startsWith(api + "/units/electrical/daily-reports/") &&
+    r.url().endsWith("/activity-options/") && r.request().method() === "POST",
+  );
   await page.keyboard.press("Enter");
-  await expect(page.locator("#select-unitActivityRef")).not.toContainText(title);
-  await page.keyboard.press("Escape");
-  // A catalog editor registers a real activity; the reporter can then record it.
-  const created = await page.request.post(api + "/activities/", { headers, data: { wbs_id: wbsId, activity_code: "ELEC-TEST", activity_name: title, status: "in_progress" } });
-  expect(created.ok(), await created.text()).toBeTruthy();
+  const created = await createdResponse;
+  expect(created.status(), await created.text()).toBe(201);
   const activityId = (await created.json()).activity_id;
+  await expect(page.locator("#select-unitActivityRef")).toContainText(title);
   await page.reload();
   await page.locator("#select-unitActivityWbs").click();
   await page.locator(`#option-unitActivityWbs-${wbsId}`).click();

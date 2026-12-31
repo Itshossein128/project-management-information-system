@@ -36,16 +36,14 @@ import { useMeasurementUnits } from "@/app/hooks/useMeasurementUnits";
 import { useOnlineStatus } from "@/app/hooks/useOnlineStatus";
 import { UnsetQuantityBadge } from "@/components/daily_reports/UnsetQuantityBadge";
 import {
-  createActivity,
-  fetchActivities,
-  type Activity,
-} from "@/app/lib/api/activities";
-import {
   asList,
   createStakeholder,
   fetchProjectContractors,
 } from "@/app/lib/api/central-data";
 import {
+  createReportActivityOption,
+  fetchReportActivityOptions,
+  type ReportActivityOption,
   extractSectionErrors,
   isExecutionReportUnit,
   type CanonicalUnit,
@@ -441,9 +439,10 @@ export function SectionActivities({
     enabled: Boolean(businessId),
   });
 
+  const optionsKey = ["activities", businessId, "report-options"] as const;
   const projectActivitiesQuery = useQuery({
-    queryKey: ["activities-lite", businessId],
-    queryFn: () => fetchActivities(businessId, { per_page: 500 }),
+    queryKey: optionsKey,
+    queryFn: () => fetchReportActivityOptions(businessId),
     enabled: Boolean(businessId),
   });
 
@@ -463,8 +462,8 @@ export function SectionActivities({
   }, [projectWbsQuery.data]);
 
   const activityById = useMemo(() => {
-    const map = new Map<string, Activity>();
-    for (const a of projectActivitiesQuery.data?.results ?? []) {
+    const map = new Map<string, ReportActivityOption>();
+    for (const a of projectActivitiesQuery.data ?? []) {
       map.set(String(a.activity_id), a);
     }
     return map;
@@ -524,7 +523,7 @@ export function SectionActivities({
 
   const activityOptionsUnderWbs = useMemo<SelectOption[]>(() => {
     if (!form.wbs_id) return [];
-    const list: Activity[] = projectActivitiesQuery.data?.results ?? [];
+    const list = projectActivitiesQuery.data ?? [];
     return list
       .filter((a) => {
         if (!subtreeWbsIds.has(String(a.wbs_id))) return false;
@@ -711,12 +710,16 @@ export function SectionActivities({
 
   const handleSelectActivity = (nextActivityId: string) => {
     interactedFieldsRef.current.add("activity_ref");
-    const found = activityById.get(nextActivityId);
-    setForm((prev) => ({
-      ...prev,
-      activity_ref: nextActivityId,
-      activity_description: found?.activity_name ?? prev.activity_description,
-    }));
+    // Creation updates the query cache before React renders the new options.
+    const found = activityById.get(nextActivityId) ??
+      queryClient.getQueryData<ReportActivityOption[]>(optionsKey)
+        ?.find((item) => item.activity_id === nextActivityId);
+    if (!found) return;
+    setForm((prev) =>
+      prev.wbs_id === form.wbs_id
+        ? { ...prev, activity_ref: nextActivityId, activity_description: found.activity_name }
+        : prev,
+    );
     clearFieldError("activity_ref");
     setBannerError((current) =>
       current && !current.isValidationSummary ? null : current,
@@ -726,29 +729,20 @@ export function SectionActivities({
   const handleCreateActivityUnderWbs = async (
     rawQuery: string,
   ): Promise<SelectOption> => {
-    const trimmed = rawQuery.trim();
-    if (!form.wbs_id) {
-      throw new Error("wbs_required");
-    }
-    const wbsId = form.wbs_id;
-    const code = `ACT-${crypto.randomUUID().replace(/-/g, "").slice(0, 24)}`;
-    const created = await createActivity(businessId, {
-      wbs_id: wbsId,
-      activity_code: code,
-      activity_name: trimmed,
-      status: "in_progress",
+    const created = await createReportActivityOption(businessId, unit, report.id, {
+      wbs_id: form.wbs_id,
+      activity_name: rawQuery.trim(),
     });
-    if (!UUID_REGEX.test(String(created.activity_id)) || String(created.wbs_id) !== wbsId) {
+    if (!UUID_REGEX.test(created.activity_id) || created.wbs_id !== form.wbs_id) {
       throw new Error("Invalid created activity reference");
     }
-    await queryClient.invalidateQueries({
-      queryKey: ["activities-lite", businessId],
-    });
-    setForm((prev) => prev.wbs_id === wbsId ? {
-      ...prev,
-      activity_ref: String(created.activity_id),
-      activity_description: created.activity_name,
-    } : prev);
+    await queryClient.cancelQueries({ queryKey: optionsKey });
+    queryClient.setQueryData<ReportActivityOption[]>(optionsKey, (items = []) => [
+      ...items.filter((item) => item.activity_id !== created.activity_id),
+      created,
+    ]);
+    void queryClient.invalidateQueries({ queryKey: ["activities", businessId] });
+    void queryClient.invalidateQueries({ queryKey: ["activities-lite", businessId] });
     return {
       value: String(created.activity_id),
       label: `${created.activity_code} — ${created.activity_name}`,
@@ -1407,11 +1401,8 @@ export function SectionActivities({
                     onChange={handleSelectActivity}
                     onBlur={() => handleFieldBlur("activity_ref")}
                     options={activityOptionsUnderWbs}
-                    allowCustom={has("edit_activities")}
-                    helpText={form.wbs_id && !has("edit_activities") && activityOptionsUnderWbs.length === 0
-                      ? t("businessDepartment.unitReport.sections.activities.fields.activityCreationPermissionHint")
-                      : undefined}
-                    onCreateOption={has("edit_activities") ? handleCreateActivityUnderWbs : undefined}
+                    allowCustom={isOnline && !report._offline}
+                    onCreateOption={handleCreateActivityUnderWbs}
                     placeholder={t(
                       "businessDepartment.unitReport.sections.activities.fields.activityDescriptionPlaceholder",
                     )}
