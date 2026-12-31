@@ -36,16 +36,14 @@ import { useMeasurementUnits } from "@/app/hooks/useMeasurementUnits";
 import { useOnlineStatus } from "@/app/hooks/useOnlineStatus";
 import { UnsetQuantityBadge } from "@/components/daily_reports/UnsetQuantityBadge";
 import {
-  createActivity,
-  fetchActivities,
-  type Activity,
-} from "@/app/lib/api/activities";
-import {
   asList,
   createStakeholder,
   fetchProjectContractors,
 } from "@/app/lib/api/central-data";
 import {
+  createReportActivityOption,
+  fetchReportActivityOptions,
+  type ReportActivityOption,
   extractSectionErrors,
   isExecutionReportUnit,
   type CanonicalUnit,
@@ -208,7 +206,7 @@ function validateActivityField(
 ): SectionFieldError | null {
   switch (field) {
     case "wbs_id": {
-      if (!state.wbs_id.trim()) {
+      if (!UUID_REGEX.test(state.wbs_id.trim())) {
         return {
           field: "wbs_id",
           code: "wbs_required",
@@ -218,11 +216,21 @@ function validateActivityField(
       return null;
     }
     case "activity_ref": {
-      if (!state.activity_ref.trim()) {
+      if (!UUID_REGEX.test(state.activity_ref.trim())) {
         return {
           field: "activity_ref",
           code: "activity_ref_required",
           message: "انتخاب فعالیت اجرا شده الزامی است.",
+        };
+      }
+      return null;
+    }
+    case "contractor_ref": {
+      if (state.contractor_ref.trim() && !UUID_REGEX.test(state.contractor_ref.trim())) {
+        return {
+          field: "contractor_ref",
+          code: "contractor_selection_invalid",
+          message: "پیمانکار معتبر را از فهرست انتخاب کنید.",
         };
       }
       return null;
@@ -431,9 +439,10 @@ export function SectionActivities({
     enabled: Boolean(businessId),
   });
 
+  const optionsKey = ["activities", businessId, "report-options"] as const;
   const projectActivitiesQuery = useQuery({
-    queryKey: ["activities-lite", businessId],
-    queryFn: () => fetchActivities(businessId, { per_page: 500 }),
+    queryKey: optionsKey,
+    queryFn: () => fetchReportActivityOptions(businessId),
     enabled: Boolean(businessId),
   });
 
@@ -453,8 +462,8 @@ export function SectionActivities({
   }, [projectWbsQuery.data]);
 
   const activityById = useMemo(() => {
-    const map = new Map<string, Activity>();
-    for (const a of projectActivitiesQuery.data?.results ?? []) {
+    const map = new Map<string, ReportActivityOption>();
+    for (const a of projectActivitiesQuery.data ?? []) {
       map.set(String(a.activity_id), a);
     }
     return map;
@@ -514,7 +523,7 @@ export function SectionActivities({
 
   const activityOptionsUnderWbs = useMemo<SelectOption[]>(() => {
     if (!form.wbs_id) return [];
-    const list: Activity[] = projectActivitiesQuery.data?.results ?? [];
+    const list = projectActivitiesQuery.data ?? [];
     return list
       .filter((a) => {
         if (!subtreeWbsIds.has(String(a.wbs_id))) return false;
@@ -701,12 +710,16 @@ export function SectionActivities({
 
   const handleSelectActivity = (nextActivityId: string) => {
     interactedFieldsRef.current.add("activity_ref");
-    const found = activityById.get(nextActivityId);
-    setForm((prev) => ({
-      ...prev,
-      activity_ref: nextActivityId,
-      activity_description: found?.activity_name ?? prev.activity_description,
-    }));
+    // Creation updates the query cache before React renders the new options.
+    const found = activityById.get(nextActivityId) ??
+      queryClient.getQueryData<ReportActivityOption[]>(optionsKey)
+        ?.find((item) => item.activity_id === nextActivityId);
+    if (!found) return;
+    setForm((prev) =>
+      prev.wbs_id === form.wbs_id
+        ? { ...prev, activity_ref: nextActivityId, activity_description: found.activity_name }
+        : prev,
+    );
     clearFieldError("activity_ref");
     setBannerError((current) =>
       current && !current.isValidationSummary ? null : current,
@@ -716,28 +729,20 @@ export function SectionActivities({
   const handleCreateActivityUnderWbs = async (
     rawQuery: string,
   ): Promise<SelectOption> => {
-    const trimmed = rawQuery.trim();
-    if (!form.wbs_id) {
-      throw new Error("wbs_required");
-    }
-    if (UUID_REGEX.test(trimmed)) {
-      return { value: trimmed, label: trimmed };
-    }
-    const code = `ACT-${Date.now().toString().slice(-5)}`;
-    const created = await createActivity(businessId, {
+    const created = await createReportActivityOption(businessId, unit, report.id, {
       wbs_id: form.wbs_id,
-      activity_code: code,
-      activity_name: trimmed,
-      status: "in_progress",
+      activity_name: rawQuery.trim(),
     });
-    await queryClient.invalidateQueries({
-      queryKey: ["activities-lite", businessId],
-    });
-    setForm((prev) => ({
-      ...prev,
-      activity_ref: String(created.activity_id),
-      activity_description: created.activity_name,
-    }));
+    if (!UUID_REGEX.test(created.activity_id) || created.wbs_id !== form.wbs_id) {
+      throw new Error("Invalid created activity reference");
+    }
+    await queryClient.cancelQueries({ queryKey: optionsKey });
+    queryClient.setQueryData<ReportActivityOption[]>(optionsKey, (items = []) => [
+      ...items.filter((item) => item.activity_id !== created.activity_id),
+      created,
+    ]);
+    void queryClient.invalidateQueries({ queryKey: ["activities", businessId] });
+    void queryClient.invalidateQueries({ queryKey: ["activities-lite", businessId] });
     return {
       value: String(created.activity_id),
       label: `${created.activity_code} — ${created.activity_name}`,
@@ -748,14 +753,14 @@ export function SectionActivities({
     rawQuery: string,
   ): Promise<SelectOption> => {
     const trimmed = rawQuery.trim();
-    if (UUID_REGEX.test(trimmed)) {
-      return { value: trimmed, label: trimmed };
-    }
     const created = await createStakeholder(businessId, {
       name: trimmed,
       role: "contractor",
       status: "active",
     });
+    if (!UUID_REGEX.test(String(created.id))) {
+      throw new Error("Invalid created contractor reference");
+    }
     await queryClient.invalidateQueries({
       queryKey: ["project-contractors", businessId],
     });
@@ -1366,6 +1371,7 @@ export function SectionActivities({
                     onChange={handleSelectWbs}
                     onBlur={() => handleFieldBlur("wbs_id")}
                     options={wbsNodeOptions}
+                    allowCustom={false}
                     placeholder={t(
                       "businessDepartment.unitReport.sections.activities.fields.activityRefPlaceholder",
                     )}
@@ -1385,6 +1391,7 @@ export function SectionActivities({
                   className="md:col-span-6"
                 >
                   <CreatableSelect
+                    key={form.wbs_id}
                     id="select-unitActivityRef"
                     name="unitActivityRef"
                     label={t(
@@ -1394,7 +1401,8 @@ export function SectionActivities({
                     onChange={handleSelectActivity}
                     onBlur={() => handleFieldBlur("activity_ref")}
                     options={activityOptionsUnderWbs}
-                    onCreateOption={has("edit_activities") ? handleCreateActivityUnderWbs : undefined}
+                    allowCustom={isOnline && !report._offline}
+                    onCreateOption={handleCreateActivityUnderWbs}
                     placeholder={t(
                       "businessDepartment.unitReport.sections.activities.fields.activityDescriptionPlaceholder",
                     )}
@@ -1426,6 +1434,7 @@ export function SectionActivities({
                     onChange={(next) => setFieldValue("shift", next)}
                     onBlur={() => handleFieldBlur("shift")}
                     options={shiftOptions}
+                    allowCustom={false}
                     placeholder={t(
                       "businessDepartment.unitReport.sections.activities.fields.shiftPlaceholder",
                     )}
@@ -1451,6 +1460,7 @@ export function SectionActivities({
                     onChange={(next) => setFieldValue("contractor_ref", next)}
                     onBlur={() => handleFieldBlur("contractor_ref")}
                     options={contractorOptions}
+                    allowCustom={has("edit_project")}
                     onCreateOption={has("edit_project") ? handleCreateContractorOption : undefined}
                     placeholder={t(
                       "businessDepartment.unitReport.sections.activities.fields.contractorPlaceholder",

@@ -350,3 +350,119 @@ def test_unit_reporter_is_blocked_from_planning_commercial_and_settings_but_read
     assert client.get(f'/api/v1/projects/{project.id}/activities/').status_code == status.HTTP_200_OK
     assert client.get(f'/api/v1/projects/{project.id}/execution-locations/?active_only=true').status_code == status.HTTP_200_OK
     assert client.get(f'/api/v1/projects/{project.id}/reporting-configuration/?date=2026-06-15').status_code == status.HTTP_200_OK
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize('unit_slug', ['buildings', 'electrical', 'mechanical'])
+def test_reporter_creates_project_activity_only_through_editable_unit_report(project, wbs, unit_slug):
+    from projects.models import Activity
+
+    reporter, _ = _make_unit_member(
+        project, 'unit-option', '+989171014590', f'{unit_slug}_reporter',
+    )
+    client = _client(reporter)
+    base = f'/api/v1/projects/{project.pk}'
+    reports = f'{base}/units/{unit_slug}/daily-reports/'
+    draft = client.post(f'{reports}open/', {'report_date': '2026-06-15'}, format='json')
+    detail = f"{reports}{draft.data['id']}/"
+    url = f'{detail}activity-options/'
+    payload = {'activity_name': '  نصب ستون  ', 'wbs_id': str(wbs.pk)}
+    created = client.post(url, payload, format='json')
+    assert created.status_code == 201, created.data
+    option = created.data
+    activity = Activity.objects.get(pk=option['activity_id'])
+    assert activity.project == project and activity.wbs == wbs
+    assert activity.created_by == reporter and activity.updated_by == reporter
+    assert activity.activity_name == 'نصب ستون' and activity.status == 'in_progress'
+    assert activity.weight is None and activity.planned_start is None
+    assert client.get(f'{detail}activities/').data == []
+    retry = client.post(url, payload, format='json')
+    assert retry.status_code == 200 and retry.data == option
+    assert Activity.objects.filter(project=project).count() == 1
+    assert option in client.get(f'{base}/activities/report-options/').data
+
+    row = client.post(f'{detail}activities/', {
+        'activity_ref': option['activity_id'], 'activity_description': option['activity_name'],
+        'shift': 'shift_1', 'quantity': '2', 'unit': 'm',
+    }, format='json')
+    assert row.status_code == 201, row.data
+    assert str(row.data[0]['activity_ref']) == option['activity_id']
+    assert row.data[0]['measurement_readiness_status'] == 'pending_measurement_approval'
+    assert client.post(f'{detail}submit/', {}, format='json').status_code == 200
+    assert client.post(url, {**payload, 'activity_name': 'late'}, format='json').status_code == 400
+    assert client.post(f'{base}/activities/', payload, format='json').status_code == 403
+    activity_url = f'{base}/activities/{activity.pk}/'
+    assert client.patch(activity_url, payload, format='json').status_code == 403
+    assert client.delete(activity_url).status_code == 403
+
+
+@pytest.mark.django_db
+def test_activity_option_rejects_out_of_scope_and_planning_inputs(project, wbs):
+    from projects.models import Activity, Project, WBS
+    from sub_reports.models import DisciplineSubReport
+
+    reporter, member = _make_unit_member(project, 'option-owner', '+989171014591', 'buildings_reporter')
+    other, _ = _make_unit_member(project, 'other-unit', '+989171014592', 'mechanical_reporter')
+    client = _client(reporter)
+    base = f'/api/v1/projects/{project.pk}/units/buildings/daily-reports/'
+    draft = client.post(f'{base}open/', {'report_date': '2026-06-15'}, format='json')
+    url = f"{base}{draft.data['id']}/activity-options/"
+    data = {'activity_name': 'کار جدید', 'wbs_id': str(wbs.pk)}
+    foreign = Project.objects.create(project_code='OTHER', project_name='Other', employer='Other')
+    foreign_wbs = WBS.add_root(project=foreign, wbs_code='1', wbs_name='Other')
+    deleted = WBS.add_root(project=project, wbs_code='2', wbs_name='Deleted', is_deleted=True)
+    for invalid in (
+        {'wbs_id': str(foreign_wbs.pk)}, {'wbs_id': str(deleted.pk)},
+        {'activity_name': '   '}, {'activity_name': 'x' * 201},
+        {'weight': '1'}, {'activity_code': 'OVERRIDE'}, {'status': 'completed'},
+    ):
+        assert client.post(url, {**data, **invalid}, format='json').status_code == 400
+    assert _client(other).post(url, data, format='json').status_code == 403
+    assert _client(other).post(url.replace('/buildings/', '/mechanical/'), data, format='json').status_code == 404
+    assert not Activity.objects.filter(project=project).exists()
+
+    DisciplineSubReport.objects.filter(pk=draft.data['id']).update(status='rejected')
+    assert client.post(url, data, format='json').status_code == 201
+    ProjectMemberPermissionOverride.objects.create(
+        member=member, permission_codename='edit_unit_buildings', is_granted=False,
+    )
+    assert client.post(url, data, format='json').status_code == 403
+
+
+@pytest.mark.django_db
+def test_activity_options_cover_large_projects_but_exclude_deleted_rows(project, wbs, user):
+    from projects.models import Activity
+
+    reporter, _ = _make_unit_member(project, 'option-list', '+989171014593', 'electrical_reporter')
+    Activity.objects.bulk_create([
+        Activity(project=project, wbs=wbs, activity_code=f'ACT-{i:03d}',
+                 activity_name=f'Item {i}', created_by=user, is_deleted=i == 0)
+        for i in range(102)
+    ])
+    url = f'/api/v1/projects/{project.pk}/activities/report-options/'
+    response = _client(reporter).get(url)
+    assert response.status_code == 200
+    assert len(response.data) == 101
+    assert response.data[0]['activity_code'] == 'ACT-001'
+    assert response.data[-1]['activity_code'] == 'ACT-101'
+
+
+@pytest.mark.django_db
+def test_activity_option_denied_for_non_execution_unit_and_archived_project(project, wbs, user):
+    from projects.lifecycle_service import archive
+    from projects.models import Activity
+
+    payload = {'activity_name': 'New work', 'wbs_id': str(wbs.pk)}
+    for index, slug in enumerate(('warehouse', 'buildings')):
+        reporter, _ = _make_unit_member(
+            project, f'option-{slug}', f'+98917101460{index}', f'{slug}_reporter',
+        )
+        client = _client(reporter)
+        base = f'/api/v1/projects/{project.pk}/units/{slug}/daily-reports/'
+        draft = client.post(f'{base}open/', {'report_date': '2026-06-15'}, format='json')
+        url = f"{base}{draft.data['id']}/activity-options/"
+        if slug == 'buildings':
+            archive(project, user)
+        response = client.post(url, payload, format='json')
+        assert response.status_code in (400, 403), response.data
+    assert not Activity.objects.filter(project=project).exists()

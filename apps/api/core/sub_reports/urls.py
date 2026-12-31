@@ -91,6 +91,11 @@ urlpatterns = [
     path('units/<str:unit>/daily-reports/<uuid:pk>/excel/', unit_excel_view, name='unit-report-excel'),
     path('units/<str:unit>/daily-reports/<uuid:pk>/pdf/', unit_pdf_view, name='unit-report-pdf'),
     path(
+        'units/<str:unit>/daily-reports/<uuid:pk>/activity-options/',
+        UnitReportActivitySectionViewSet.as_view({'post': 'create_option'}),
+        name='unit-report-create-activity-option',
+    ),
+    path(
         'units/<str:unit>/daily-reports/<uuid:pk>/activities/',
         activity_section_list,
         name='unit-report-activities',

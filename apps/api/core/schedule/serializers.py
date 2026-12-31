@@ -35,6 +35,15 @@ class SuccessorLinkSerializer(serializers.ModelSerializer):
         fields = ['activity_id', 'activity_code', 'activity_name', 'relation_type', 'lag_days']
 
 
+class ActivityOptionSerializer(serializers.ModelSerializer):
+    activity_id = serializers.UUIDField(source='id', read_only=True)
+    wbs_id = serializers.UUIDField(read_only=True)
+
+    class Meta:
+        model = Activity
+        fields = ['activity_id', 'wbs_id', 'activity_code', 'activity_name', 'status']
+
+
 class ActivityListSerializer(serializers.ModelSerializer):
     activity_id = serializers.UUIDField(source='id', read_only=True)
     project_id = serializers.UUIDField(read_only=True)

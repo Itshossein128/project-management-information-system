@@ -132,7 +132,8 @@
       "add": "افزودن",
       "addPlaceholder": "مقدار سفارشی",
       "searchPlaceholder": "جستجو یا تایپ برای افزودن…",
-      "noResults": "موردی یافت نشد"
+      "noResults": "موردی یافت نشد",
+      "creationFailed": "افزودن انجام نشد. ارتباط یا مجوز خود را بررسی کنید و دوباره تلاش کنید."
     }
   },
   "grid": {
@@ -446,6 +447,7 @@
             "activityDescriptionPlaceholder": "انتخاب فعالیت زیر WBS انتخاب‌شده...",
             "activityDescriptionSearch": "جستجوی کد یا عنوان فعالیت...",
             "activityDescriptionAdd": "+ افزودن فعالیت جدید زیر این WBS",
+            "activityCreationPermissionHint": "در این گره فعالیت قابل انتخابی وجود ندارد. از مسئول دارای مجوز تعریف فعالیت بخواهید فعالیت را ثبت کند.",
             "shift": "شیفت کاری",
             "shiftPlaceholder": "انتخاب شیفت",
             "contractor": "پیمانکار",
@@ -499,6 +501,7 @@
             "invalid_shift": "شیفت انتخاب‌شده معتبر نیست (فقط شیفت ۱ تا ۳ مجاز است).",
             "activity_not_in_project_scope": "فعالیت انتخاب‌شده متعلق به ساختار شکست کار (WBS) این پروژه نیست.",
             "contractor_not_in_project_scope": "پیمانکار انتخاب‌شده متعلق به این پروژه نیست.",
+            "contractor_selection_invalid": "پیمانکار معتبر را از فهرست انتخاب کنید.",
             "contractor_required": "انتخاب پیمانکار یا وارد کردن نام پیمانکار الزامی است.",
             "submission_blocked_by_section_contract": "ارسال گزارش به دلیل خطاهای اعتبارسنجی در ردیف‌های بخش متوقف شد.",
             "headcount_must_be_non_negative": "تعداد نفرات باید عددی صحیح و غیرمنفی باشد.",

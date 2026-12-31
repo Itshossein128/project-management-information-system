@@ -132,7 +132,8 @@
       "add": "Add",
       "addPlaceholder": "Custom value",
       "searchPlaceholder": "Search or type to add…",
-      "noResults": "No matches"
+      "noResults": "No matches",
+      "creationFailed": "Could not add this option. Check your connection or permissions and try again."
     }
   },
   "grid": {
@@ -446,6 +447,7 @@
             "activityDescriptionPlaceholder": "Select an activity under the chosen WBS...",
             "activityDescriptionSearch": "Search activity code or name...",
             "activityDescriptionAdd": "+ Add new activity under this WBS",
+            "activityCreationPermissionHint": "No activity is available under this WBS. Ask someone with activity creation permission to register it.",
             "shift": "Work shift",
             "shiftPlaceholder": "Select shift",
             "contractor": "Contractor",
@@ -499,6 +501,7 @@
             "invalid_shift": "Selected shift is invalid (only shifts 1 to 3 are allowed).",
             "activity_not_in_project_scope": "Selected activity does not belong to this project's WBS scope.",
             "contractor_not_in_project_scope": "Selected contractor does not belong to this project's scope.",
+            "contractor_selection_invalid": "Select a valid contractor from the list.",
             "contractor_required": "Selecting a contractor or entering a contractor name is required.",
             "submission_blocked_by_section_contract": "Report submission is blocked due to section row validation errors.",
             "headcount_must_be_non_negative": "Headcount must be a non-negative integer.",
