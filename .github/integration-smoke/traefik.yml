@@ -1,0 +1,20 @@
+# CI-only listener configuration. The default insecure dashboard uses port
+# 8080, which conflicts with the HTTP entrypoint. Keep the actual dynamic
+# API routing/middlewares mounted from the base Compose definition.
+api:
+  dashboard: false
+  insecure: false
+
+entryPoints:
+  web:
+    address: ":8080"
+  websecure:
+    address: ":8443"
+
+providers:
+  file:
+    directory: /etc/traefik/dynamic
+    watch: true
+
+log:
+  level: INFO
