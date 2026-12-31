@@ -59,6 +59,7 @@ PERMISSIONS: dict[str, str] = {
     'edit_decision_support': 'Edit decision support',
     'view_subcontractor_evaluations': 'View subcontractor evaluations',
     'export_subcontractors': 'Export subcontractors',
+    'export_stakeholders': 'Export stakeholders',
 }
 
 ALL_PERMISSION_CODENAMES = frozenset(PERMISSIONS.keys())
@@ -67,6 +68,7 @@ _DEFAULT_PM_EXCLUDED = frozenset({
     'view_person_contacts',
     'view_subcontractor_evaluations',
     'export_subcontractors',
+    'export_stakeholders',
 })
 
 DEFAULT_ROLE_PERMISSIONS: dict[str, list[str]] = {

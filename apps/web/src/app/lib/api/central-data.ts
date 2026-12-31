@@ -1,4 +1,8 @@
-import { apiJson } from "@/app/lib/api-client";
+import {
+  apiJson,
+  downloadApiAttachmentWithMeta,
+  type DownloadAttachmentResult,
+} from "@/app/lib/api-client";
 import { PATHS } from "@/app/routeVars";
 
 const projectBase = (projectId: string) => `/${PATHS.API_PROJECTS}/${projectId}`;
@@ -245,6 +249,22 @@ export function createCommitmentFromRequisition(
 
 export type StakeholderEntityType = "" | "person" | "organization";
 
+export type StakeholderIssueCode =
+  | "missing_role"
+  | "missing_owner"
+  | "missing_scores"
+  | "missing_need"
+  | "no_contact"
+  | "invalid_contact";
+
+export type StakeholderOrdering =
+  | "name"
+  | "-name"
+  | "role"
+  | "-role"
+  | "status"
+  | "-status";
+
 export interface DeletedStakeholderHistoryNotice {
   has_deleted_history: true;
   count: number;
@@ -265,14 +285,80 @@ export interface StakeholderRow {
   interest: number | null;
   communication_need: string;
   relationship_owner: string | null;
+  relationship_owner_name?: string | null;
+  relationship_owner_active?: boolean | null;
   status: string;
   contacts_redacted?: boolean;
+  quality_issues?: StakeholderIssueCode[];
+  created_at?: string;
+}
+
+export interface StakeholderListParams {
+  q?: string;
+  role?: string;
+  status?: string;
+  entity_type?: string;
+  relationship_owner?: string;
+  issue?: StakeholderIssueCode | "";
+  ordering?: StakeholderOrdering;
+  page?: number;
+  page_size?: number;
+}
+
+export interface StakeholderListResponse {
+  results: StakeholderRow[];
+  count: number;
+  page?: number;
+  page_size?: number;
 }
 
 export interface StakeholderMatrixCell {
   influence: number;
   interest: number;
   stakeholders: Array<{ id: string; name: string }>;
+}
+
+export interface StakeholderMatrixResponse {
+  cells: StakeholderMatrixCell[];
+  total_count: number;
+  complete_count: number;
+  incomplete_count: number;
+}
+
+export interface StakeholderRoleStatusBucket {
+  role: string;
+  normalized_role: string;
+  active: number;
+  inactive: number;
+  total: number;
+}
+
+export interface StakeholderContactCoverage {
+  active_total: number;
+  with_valid_contact: number;
+  coverage_pct: number | null;
+  phone_only: number;
+  email_only: number;
+  both: number;
+  neither: number;
+  invalid_contact_count: number;
+}
+
+export interface StakeholderAnalyticsResponse {
+  total_count: number;
+  active_count: number;
+  inactive_count: number;
+  role_status_distribution: StakeholderRoleStatusBucket[];
+  ownership_and_assessment: {
+    active_total: number;
+    missing_owner_count: number;
+    missing_need_count: number;
+    missing_role_count: number;
+    missing_scores_count: number;
+    public_deficient_count: number;
+    deficient_count: number;
+  };
+  contact_coverage?: StakeholderContactCoverage;
 }
 
 export interface CommunicationPlanRow {
@@ -283,32 +369,105 @@ export interface CommunicationPlanRow {
   frequency: string;
   owner: string | null;
   stakeholder: string | null;
+  stakeholder_name?: string | null;
   status: string;
   created_at: string;
 }
 
+function buildStakeholderQueryString(
+  params?: StakeholderListParams,
+  { includePagination = true }: { includePagination?: boolean } = {},
+): string {
+  const sp = new URLSearchParams();
+  if (!params) return "";
+  if (params.q && params.q.trim()) sp.set("q", params.q.trim());
+  if (params.role) sp.set("role", params.role);
+  if (params.status) sp.set("status", params.status);
+  if (params.entity_type) sp.set("entity_type", params.entity_type);
+  if (params.relationship_owner) sp.set("relationship_owner", params.relationship_owner);
+  if (params.issue) sp.set("issue", params.issue);
+  if (params.ordering) sp.set("ordering", params.ordering);
+  if (includePagination) {
+    if (params.page != null && params.page >= 1) sp.set("page", String(params.page));
+    if (params.page_size != null && params.page_size >= 1) sp.set("page_size", String(params.page_size));
+  }
+  return sp.toString();
+}
+
 export function fetchStakeholders(
   projectId: string,
-  params?: { role?: string; status?: string },
+  params?: StakeholderListParams,
+  signal?: AbortSignal,
 ) {
-  const sp = new URLSearchParams();
-  if (params?.role) sp.set("role", params.role);
-  if (params?.status) sp.set("status", params.status);
-  const qs = sp.toString();
-  return apiJson<StakeholderRow[] | { results: StakeholderRow[] }>(
+  const qs = buildStakeholderQueryString(params, { includePagination: true });
+  return apiJson<StakeholderListResponse>(
     `${projectBase(projectId)}/stakeholders/${qs ? `?${qs}` : ""}`,
+    { signal },
   );
 }
 
-/** Active contractors registered on ذینفعان for پیمانکار pickers. */
+/** Active contractors registered on ذینفعان for پیمانکار pickers (unpaginated). */
 export function fetchProjectContractors(projectId: string) {
   return fetchStakeholders(projectId, { role: "contractor", status: "active" });
 }
 
-export function fetchStakeholderMatrix(projectId: string) {
-  return apiJson<{ cells: StakeholderMatrixCell[] }>(
-    `${projectBase(projectId)}/stakeholders/matrix/`,
+export function fetchStakeholderMatrix(
+  projectId: string,
+  params?: StakeholderListParams,
+  signal?: AbortSignal,
+) {
+  const qs = buildStakeholderQueryString(params, { includePagination: false });
+  return apiJson<StakeholderMatrixResponse>(
+    `${projectBase(projectId)}/stakeholders/matrix/${qs ? `?${qs}` : ""}`,
+    { signal },
   );
+}
+
+export function fetchStakeholderAnalytics(
+  projectId: string,
+  params?: StakeholderListParams,
+  signal?: AbortSignal,
+) {
+  const qs = buildStakeholderQueryString(params, { includePagination: false });
+  return apiJson<StakeholderAnalyticsResponse>(
+    `${projectBase(projectId)}/stakeholders/analytics/${qs ? `?${qs}` : ""}`,
+    { signal },
+  );
+}
+
+export interface StakeholderExportResult extends DownloadAttachmentResult {
+  exportId: string | null;
+  exportedCount: number | null;
+  confidentiality: "public" | "with_contacts" | null;
+  extractedAt: string | null;
+}
+
+export async function exportStakeholdersXlsx(
+  projectId: string,
+  params?: StakeholderListParams,
+  language?: string,
+  signal?: AbortSignal,
+): Promise<StakeholderExportResult> {
+  const sp = new URLSearchParams(buildStakeholderQueryString(params, { includePagination: false }));
+  if (language) sp.set("lang", language.startsWith("en") ? "en" : "fa");
+  const qs = sp.toString();
+  const res = await downloadApiAttachmentWithMeta(
+    `${projectBase(projectId)}/stakeholders/export.xlsx${qs ? `?${qs}` : ""}`,
+    "stakeholders.xlsx",
+    signal,
+  );
+  const countHeader = res.headers.get("X-Stakeholder-Export-Count");
+  const parsedCount = countHeader != null && /^\d+$/.test(countHeader) ? Number(countHeader) : null;
+  const confHeader = res.headers.get("X-Stakeholder-Export-Confidentiality");
+  const confidentiality =
+    confHeader === "public" || confHeader === "with_contacts" ? confHeader : null;
+  return {
+    ...res,
+    exportId: res.headers.get("X-Stakeholder-Export-Id"),
+    exportedCount: parsedCount,
+    confidentiality,
+    extractedAt: res.headers.get("X-Stakeholder-Export-Timestamp"),
+  };
 }
 
 export function deleteStakeholder(projectId: string, id: string) {
@@ -345,9 +504,10 @@ export function updateStakeholder(
   );
 }
 
-export function fetchCommunicationPlans(projectId: string) {
+export function fetchCommunicationPlans(projectId: string, signal?: AbortSignal) {
   return apiJson<{ results: CommunicationPlanRow[] }>(
     `${projectBase(projectId)}/communication-plans/`,
+    { signal },
   );
 }
 
@@ -376,12 +536,14 @@ export function updateCommunicationPlan(
   projectId: string,
   planId: string,
   body: Partial<CommunicationPlanRow>,
+  signal?: AbortSignal,
 ) {
   return apiJson<CommunicationPlanRow>(
     `${projectBase(projectId)}/communication-plans/${planId}/`,
     {
       method: "PATCH",
       body: JSON.stringify(body),
+      signal,
     },
   );
 }

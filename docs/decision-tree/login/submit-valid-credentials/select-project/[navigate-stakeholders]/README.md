@@ -18,20 +18,21 @@
 
 ## Desired Result
 
-- **API Call**: GET `/api/v1/projects/:projectId/stakeholders/`, its `matrix/` endpoint and the project’s `communication-plans/` endpoint.
-- **State Change**: Load the current project’s non-deleted rows, matrix and communication plans.
+- **API Call**: GET `/api/v1/projects/:projectId/stakeholders/` (with optional search `q`, filters `role`, `status`, `entity_type`, `relationship_owner`, `issue`, `ordering`, `page`, `page_size`), `stakeholders/matrix/`, `stakeholders/analytics/` (`R02`–`R05`), `members/`, and `communication-plans/`.
+- **State Change**: Load the current project’s non-deleted paginated rows, quality indicators, filtered matrix, integrated analytical views (`R02`–`R05`), active project members, and communication plans. Switching projects or permissions cancels in-flight queries and resets local filter/dialog state.
 - **Navigation**: Stay on `/projects/:projectId/stakeholders`.
-- **UI Feedback**: The list shows each stakeholder or an empty state. Without `view_sensitive_contacts`, the identity number, phone and email are hidden.
+- **UI Feedback**: The responsive list renders a semantic table on desktop and cards on mobile (or loading/error/empty states). Without `view_sensitive_contacts`, identity number, phone, email, `R03` contact coverage, and contact-based quality filters are hidden.
 
 ## Outcomes & Guards
 
-Only editors see the write controls. The history notice is available only after a matching create response and requires `view_deleted_stakeholders`. Observation alone grants neither sensitive contacts nor deleted history.
+Only active members with `edit_project` see write controls. Only active members with both `view_project` and `export_stakeholders` see the Excel export action. The history notice is available only after a matching create response and requires `view_deleted_stakeholders`. Observation alone grants neither sensitive contacts, deleted history, writes, nor Excel export.
 
 ## Subsequent Decisions
 
 - [Create a stakeholder](%5Bcreate-stakeholder%5D/README.md)
 - [Edit a row or change its role or status](%5Bedit-stakeholder%5D/README.md)
 - [Delete a stakeholder](%5Bdelete-stakeholder%5D/README.md)
+- [Export filtered stakeholders to Excel (XLSX)](%5Bexport-stakeholders%5D/README.md)
 - [Restore a record listed in the deleted-history notice](%5Brestore-deleted-stakeholder%5D/README.md)
 - [Review a possible duplicate](duplicate-warning/README.md)
 - [Resolve a blocked identity](duplicate-identity/README.md)
@@ -44,4 +45,6 @@ Only editors see the write controls. The history notice is available only after 
 - [apps/web/src/app/lib/api/central-data.ts](../../../../../../apps/web/src/app/lib/api/central-data.ts)
 - [apps/api/core/projects/stakeholder_views.py](../../../../../../apps/api/core/projects/stakeholder_views.py)
 - [apps/api/core/projects/services/stakeholder_identity.py](../../../../../../apps/api/core/projects/services/stakeholder_identity.py)
+- [apps/api/core/projects/services/stakeholder_query.py](../../../../../../apps/api/core/projects/services/stakeholder_query.py)
+- [apps/api/core/projects/services/stakeholder_export.py](../../../../../../apps/api/core/projects/services/stakeholder_export.py)
 - [apps/api/core/common/viewsets.py](../../../../../../apps/api/core/common/viewsets.py)
