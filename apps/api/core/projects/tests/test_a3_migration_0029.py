@@ -9,7 +9,9 @@ from django.db import connection
 from django.db.migrations.executor import MigrationExecutor
 
 
-@pytest.mark.django_db(transaction=True)
+# Match the following concurrency tests so flush does not recreate content types
+# before Django restores the serialized migration data.
+@pytest.mark.django_db(transaction=True, serialized_rollback=True)
 def test_t052_audit_stakeholder_roles_pre_0029_and_0029_migration_rollback(user):
     """Run audit_stakeholder_roles against 0028 schema, verify 0029 preservation, and test rollback."""
     executor = MigrationExecutor(connection)
