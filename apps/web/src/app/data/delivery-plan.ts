@@ -6,11 +6,14 @@ export type DeliveryPhase = { id: string; title: string; start: string; finish: 
 // R.0/A.6 review evidence: docs/delivery/delivery-plan-status-review-2026-11-11.md.
 // A.7 review evidence: docs/delivery/A7-delivery-plan-status-review-2026-11-18.md.
 // A.1 B04 review evidence: specs/060-a1-b04-filters-totals/implementation-evidence.md.
+// A.8.01–A.8.03 review evidence: specs/064-a8-unit-report-reconciliation/evidence/acceptance.md,
+//   specs/065-a8-offline-reconnect/evidence/acceptance-environment.md, specs/067-a8-resource-discrepancies/evidence/acceptance.md.
 // A.2 review evidence: specs/066-a2-contractor-management/evidence/acceptance.md.
+// A.3 review evidence: specs/070-a3-stakeholder-register/traceability-matrix.md & apps/docs/content/docs/stakeholders/acceptance.mdx.
 export const deliveryPlan: { baselineStart: string; finish: string; updatedAt: string; phases: DeliveryPhase[] } = {
   "baselineStart": "2026-11-04",
   "finish": "2027-03-10",
-  "updatedAt": "2026-12-30",
+  "updatedAt": "2026-12-31",
   "phases": [
     {
       "id": "R.0",
@@ -216,6 +219,7 @@ export const deliveryPlan: { baselineStart: string; finish: string; updatedAt: s
       "start": "2026-11-27",
       "finish": "2026-12-03",
       "acceptance": "2026-12-05",
+      "note": "پنج کار فنی این مرحله (گزارش واحدها، حالت آفلاین و A.8.01 تا A.8.03) با آزمون‌های بک‌اند و مرورگر تأیید فنی شده‌اند و زیرصفحه‌های پیاده‌سازی‌شده در منو فعال‌اند؛ بررسی نهایی عملیات با مسئول کارگاه (A.8.04) و پذیرش رسمی کارفرما همچنان باز است.",
       "tasks": [
         {
           "id": "A.8-available-1",
@@ -321,6 +325,7 @@ export const deliveryPlan: { baselineStart: string; finish: string; updatedAt: s
       "start": "2026-12-09",
       "finish": "2026-12-12",
       "acceptance": "2026-12-14",
+      "note": "هر پنج کار تکمیلی این مرحله (A.3.01 تا A.3.05) با ۱۵۸ آزمون بک‌اند، ۱۳ آزمون زندهٔ مرورگر (فارسی و انگلیسی، دسکتاپ و موبایل) و بررسی برنامه‌ای خروجی اکسل تأیید فنی شده‌اند؛ تأیید رسمی پذیرش کارفرما (UAT) هنوز ثبت نشده است. مرجع: specs/070-a3-stakeholder-register/traceability-matrix.md.",
       "tasks": [
         {
           "id": "A.3-available-1",
@@ -346,21 +351,24 @@ export const deliveryPlan: { baselineStart: string; finish: string; updatedAt: s
         {
           "id": "A.3.03",
           "title": "خروجی فهرست با حفظ محرمانگی تماس‌ها",
-          "status": "remaining",
+          "status": "implemented",
+          "note": "مسیر export.xlsx با قالب A3-1 (۱۱ ستون عمومی و ۱۳ ستون با مجوز view_sensitive_contacts، بدون کد/شناسه ملی)، مجوز اختصاصی export_stakeholders، ایمنی فرمول و ممیزی بدون PII پیاده‌سازی و با test_a3_stakeholder_export.py و a3-stakeholder-register.spec.ts (بررسی openpyxl و ZIP/XML) تأیید فنی شد.",
           "start": "2026-12-10",
           "finish": "2026-12-11"
         },
         {
           "id": "A.3.04",
           "title": "تکمیل دسته‌بندی ذی‌نفعان",
-          "status": "remaining",
+          "status": "implemented",
+          "note": "ده نقش تأییدشده با برچسب فارسی و انگلیسی، همسان‌سازی کلید نقش در فیلتر و خروجی، حفظ بدون تخریب نقش‌های قدیمی و فرمان audit_stakeholder_roles پیاده‌سازی و تأیید فنی شد.",
           "start": "2026-12-11",
           "finish": "2026-12-11"
         },
         {
           "id": "A.3.05",
           "title": "بررسی نهایی فهرست و اطلاعات تماس",
-          "status": "remaining",
+          "status": "implemented",
+          "note": "رفع شکاف‌های G01 تا G10، نماهای تحلیلی R02–R05، ماتریس کامل ۵×۵ فیلترشده، بازآزمایی مهاجرت 0029 و راستی‌آزمایی فنی T01 تا T25 (۱۵۸ آزمون pytest، ۱۳ آزمون زندهٔ Playwright و ۷ آزمون واحد مسیر) تکمیل شد؛ صورت‌جلسهٔ پذیرش رسمی کارفرما (UAT) در انتظار امضای مدیر پروژه است.",
           "start": "2026-12-11",
           "finish": "2026-12-12"
         }
