@@ -242,7 +242,14 @@ CORS_ALLOW_HEADERS = [
     'idempotency-key',
     'x-operation-id',
 ]
-CORS_EXPOSE_HEADERS = ['Content-Disposition', 'X-Idempotent-Replay']
+CORS_EXPOSE_HEADERS = [
+    'Content-Disposition',
+    'X-Idempotent-Replay',
+    'X-Stakeholder-Export-Id',
+    'X-Stakeholder-Export-Count',
+    'X-Stakeholder-Export-Confidentiality',
+    'X-Stakeholder-Export-Timestamp',
+]
 
 EMAIL_BACKEND = os.environ.get('EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend')
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'noreply@velora.local')

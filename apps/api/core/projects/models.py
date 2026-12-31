@@ -609,6 +609,7 @@ class Stakeholder(AuditSoftDeleteModel):
     entity_type = models.CharField(max_length=20, choices=StakeholderEntityType.choices, blank=True, default='')
     identity_number = models.CharField(max_length=20, blank=True, default='')
     normalized_name = models.CharField(max_length=220, blank=True, default='', editable=False)
+    normalized_organization_name = models.CharField(max_length=220, blank=True, default='', editable=False)
     normalized_role = models.CharField(max_length=120, blank=True, default='', editable=False)
     normalized_phone = models.CharField(max_length=40, blank=True, default='', editable=False)
     normalized_email = models.CharField(max_length=254, blank=True, default='', editable=False)
@@ -651,25 +652,39 @@ class Stakeholder(AuditSoftDeleteModel):
                          name='idx_stakeholder_proj_role_name'),
             models.Index(fields=['project', 'is_deleted', 'entity_type', 'normalized_identity_number', 'normalized_role'],
                          name='idx_stakeholder_proj_del_ident'),
+            models.Index(fields=['project', 'is_deleted', 'normalized_organization_name'],
+                         name='idx_stakeholder_proj_del_org'),
         ]
         ordering = ['name']
 
-    def clean(self):
-        from django.core.exceptions import ValidationError
-
-        for field in ('influence', 'interest'):
-            value = getattr(self, field)
-            if value is not None and not (1 <= int(value) <= 5):
-                raise ValidationError({field: 'Must be between 1 and 5'})
-
-    def clean(self):
+    def _validate_scores_and_identity(self, fields=None):
         from django.core.exceptions import ValidationError
         from projects.services.stakeholder_identity import identity_error
 
+        errors = {}
+        for field in ('influence', 'interest'):
+            if fields is not None and field not in fields:
+                continue
+            value = getattr(self, field)
+            if value is not None:
+                if isinstance(value, bool) or not isinstance(value, int) or not (1 <= value <= 5):
+                    errors[field] = ValidationError('Must be between 1 and 5', code='invalid_score')
+
+        if fields is None or 'entity_type' in fields or 'identity_number' in fields:
+            valid_entity_types = {'', StakeholderEntityType.PERSON, StakeholderEntityType.ORGANIZATION}
+            if self.entity_type not in valid_entity_types:
+                errors['entity_type'] = ValidationError('Invalid entity type', code='invalid_entity_type')
+            else:
+                error = identity_error(self.entity_type, self.identity_number)
+                if error:
+                    errors['identity_number'] = ValidationError(error, code=error)
+
+        if errors:
+            raise ValidationError(errors)
+
+    def clean(self):
         super().clean()
-        error = identity_error(self.entity_type, self.identity_number)
-        if error:
-            raise ValidationError({'identity_number': ValidationError(error, code=error)})
+        self._validate_scores_and_identity()
 
     def normalize_fields(self, fields=None):
         from projects.services.stakeholder_identity import NORMALIZERS
@@ -686,6 +701,7 @@ class Stakeholder(AuditSoftDeleteModel):
         fields = kwargs.get('update_fields')
         if fields is not None:
             kwargs['update_fields'] = fields = set(fields)
+        self._validate_scores_and_identity(fields)
         self.normalize_fields(fields)
         return super().save(*args, **kwargs)
 

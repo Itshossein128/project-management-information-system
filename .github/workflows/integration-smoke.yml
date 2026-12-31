@@ -8,30 +8,82 @@ on:
       - "infra/traefik/**"
       - "docker-compose.yml"
       - "scripts/smoke-stack.sh"
+      - "scripts/run_smoke_test.py"
+      - "scripts/verify_test_env.py"
+      - ".env.test-env.example"
+      - ".github/integration-smoke/**"
+      - ".github/workflows/integration-smoke.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/integration-smoke/**"
       - ".github/workflows/integration-smoke.yml"
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   smoke:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      COMPOSE_FILE: docker-compose.yml:.github/integration-smoke/compose.yml
+      COMPOSE_PROJECT_NAME: velora_integration_smoke
+      POSTGRES_DB: ipcas_smoke_test
+      AWS_STORAGE_BUCKET_NAME: ipcas-smoke-files
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24.2"
+          cache: false
+
+      - name: Build pinned MinIO image
+        run: |
+          # Match API CI's upstream release; no minio/minio or minio/mc image pull.
+          export GOBIN="$RUNNER_TEMP/minio-bin"
+          CGO_ENABLED=0 go install github.com/minio/minio@RELEASE.2025-09-07T16-13-09Z
+          docker build --file .github/integration-smoke/Dockerfile \
+            --tag velora-minio:integration-smoke "$GOBIN"
 
       - name: Start stack
-        run: docker compose up -d --build --wait postgres rabbitmq minio api traefik
+        run: |
+          docker compose config --quiet
+          docker compose up -d --build --wait --wait-timeout 180 postgres rabbitmq redis minio api traefik
 
-      - name: Migrate and seed
+      - name: Wait for API via Traefik
+        run: |
+          for attempt in $(seq 1 90); do
+            if curl --fail --silent --max-time 3 http://localhost:8080/api/health/ | jq -e '.status == "ok"' >/dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "API did not become healthy through Traefik" >&2
+          exit 1
+
+      - name: Migrate and seed isolated smoke roles
         run: |
           docker compose exec -T api python manage.py migrate --noinput
           docker compose exec -T api python manage.py setup_event_topology
-          docker compose exec -T api python manage.py seed_rbac_dev || true
+          docker compose exec -T api python manage.py seed_test_roles --skip-demo
 
-      - name: Run smoke tests
-        env:
-          SMOKE_BASE_URL: http://localhost:8080
-          RABBITMQ_URL: amqp://ipcas:ipcas@localhost:5672/
-        run: bash scripts/smoke-stack.sh
+      - name: Check MinIO object round-trip
+        run: docker compose exec -T api python /smoke-repo/ci/storage_roundtrip.py
+
+      - name: Run strict smoke tests
+        run: |
+          docker compose exec -T api python /smoke-repo/scripts/run_smoke_test.py \
+            --env-file /smoke-repo/.env.test-env.example --api-base http://traefik:8080
+
+      - name: Collect failure diagnostics
+        if: failure()
+        run: docker compose logs --no-color --tail 100
 
       - name: Tear down
         if: always()
-        run: docker compose down -v
+        run: docker compose down -v --remove-orphans

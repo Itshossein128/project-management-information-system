@@ -65,19 +65,34 @@ function formatAccessValue(key: string, value: unknown, t: TFunction): string {
   return formatLeaf(key, String(value), t);
 }
 
-export function formatAccessPayload(
+export interface FormattedAccessEntry {
+  key: string;
+  label: string;
+  value: string;
+}
+
+export function formatAccessPayloadEntries(
   value: Record<string, unknown> | null | undefined,
   t: TFunction,
-): string {
-  if (!value || Object.keys(value).length === 0) return "—";
+): FormattedAccessEntry[] {
+  if (!value || Object.keys(value).length === 0) return [];
   return Object.entries(value)
     .filter(([key]) => {
       const namedKey = HIDDEN_WHEN_NAMED[key];
       return !(namedKey && Object.prototype.hasOwnProperty.call(value, namedKey));
     })
-    .map(([key, item]) => {
-      const label = t(`projectMembers.historyFields.${key}`, { defaultValue: key });
-      return `${label}: ${formatAccessValue(key, item, t)}`;
-    })
-    .join("؛ ");
+    .map(([key, item]) => ({
+      key,
+      label: t(`projectMembers.historyFields.${key}`, { defaultValue: key }),
+      value: formatAccessValue(key, item, t),
+    }));
+}
+
+export function formatAccessPayload(
+  value: Record<string, unknown> | null | undefined,
+  t: TFunction,
+): string {
+  const entries = formatAccessPayloadEntries(value, t);
+  if (entries.length === 0) return "—";
+  return entries.map((entry) => `${entry.label}: ${entry.value}`).join("؛ ");
 }

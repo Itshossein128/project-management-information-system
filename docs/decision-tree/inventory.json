@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "verified_on": "2026-12-24",
-  "verification": "A.3.02 stakeholder subtree checked against the route, UI and API. Other branches retain their earlier coverage. Repository-wide route and inventory discrepancies remain.",
+  "verified_on": "2026-12-31",
+  "verification": "A.3 stakeholder register subtree (including [export-stakeholders], sensitive-field edit guards, 10 roles, and R02-R05 analytics) checked against the route, UI, API, and live Playwright E2E. Other branches retain their earlier coverage. Repository-wide route and inventory discrepancies remain.",
   "routes": [
     {
       "key": "INDEX",
@@ -2920,6 +2920,11 @@
       "path": "login/submit-valid-credentials/select-project/[navigate-stakeholders]/[delete-stakeholder]",
       "protected": true,
       "kind": "mutation"
+    },
+    {
+      "path": "login/submit-valid-credentials/select-project/[navigate-stakeholders]/[export-stakeholders]",
+      "protected": true,
+      "kind": "export"
     },
     {
       "path": "login/submit-valid-credentials/select-project/[navigate-stakeholders]/[restore-deleted-stakeholder]",

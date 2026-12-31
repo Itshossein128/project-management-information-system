@@ -8,8 +8,8 @@
 
 ## Action Taken
 
-- **Trigger**: Choose Delete, then accept the confirmation.
-- **Inputs**: Selected row ID and confirmation.
+- **Trigger**: Choose Delete, then confirm inside the accessible confirmation dialog (`AlertDialog`).
+- **Inputs**: Selected row ID and explicit confirmation (Escape or Cancel sends no request).
 
 ## Authorization & Permissions
 

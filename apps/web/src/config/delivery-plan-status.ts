@@ -79,13 +79,21 @@ export const ROUTE_DELIVERY_RULES: readonly RouteDeliveryRule[] = [
   { pattern: /^\/projects\/[^/]+\/wbs$/, phases: ["A.7"] },
   { pattern: /^\/projects\/[^/]+\/activities$/, phases: ["A.7"] },
   { pattern: /^\/projects\/[^/]+\/schedule\/gantt$/, phases: ["A.7"] },
-  { pattern: /^\/projects\/[^/]+\/schedule\/status$/, phases: ["A.7", "A.8"] },
+  {
+    pattern: /^\/projects\/[^/]+\/schedule\/status$/,
+    phases: ["A.7", "A.8"],
+    taskIds: ["A.7-available-1", "A.7-available-2", "A.7.04", "A.8-available-1", "A.8.01"],
+  },
   {
     pattern: /^\/projects\/[^/]+\/progress$/,
     phases: ["A.8"],
     taskIds: ["A.8-available-1", "A.8.01"],
   },
-  { pattern: /^\/projects\/[^/]+\/activity-log$/, phases: ["A.8"] },
+  {
+    pattern: /^\/projects\/[^/]+\/activity-log$/,
+    phases: ["A.8"],
+    taskIds: ["A.8-available-1", "A.8.01", "A.8.03"],
+  },
   { pattern: /^\/projects\/[^/]+\/decision-support$/, phases: [] },
 
   // Project Field & Daily Operations
@@ -96,7 +104,11 @@ export const ROUTE_DELIVERY_RULES: readonly RouteDeliveryRule[] = [
     phases: ["A.8"],
     taskIds: ["A.8-available-2", "A.8.02"],
   },
-  { pattern: /^\/projects\/[^/]+\/concrete-operations$/, phases: ["A.1", "A.8"] },
+  {
+    pattern: /^\/projects\/[^/]+\/concrete-operations$/,
+    phases: ["A.1", "A.8"],
+    taskIds: ["A.1.01", "A.1.02", "A.1.03", "A.1.04", "A.8-available-1", "A.8.01", "A.8.03"],
+  },
   { pattern: /^\/projects\/[^/]+\/weather$/, phases: ["A.1"] },
   { pattern: /^\/projects\/[^/]+\/barriers$/, phases: ["A.1"] },
   { pattern: /^\/projects\/[^/]+\/risk-register$/, phases: [] },
@@ -119,15 +131,20 @@ export const ROUTE_DELIVERY_RULES: readonly RouteDeliveryRule[] = [
   { pattern: /^\/projects\/[^/]+\/decisions-workflow$/, phases: ["A.9"] },
   { pattern: /^\/projects\/[^/]+\/cash-flow$/, phases: ["A.5"] },
   { pattern: /^\/projects\/[^/]+\/costs$/, phases: ["A.5"] },
-  { pattern: /^\/projects\/[^/]+\/material-balance$/, phases: ["A.8"] },
+  {
+    pattern: /^\/projects\/[^/]+\/material-balance$/,
+    phases: ["A.8"],
+    taskIds: ["A.8-available-1", "A.8.03"],
+  },
   { pattern: /^\/projects\/[^/]+\/procurement(?:\/.*)?$/, phases: [], complete: true },
   { pattern: /^\/projects\/[^/]+\/economic$/, phases: [] },
 
-  // Project Resources (A.8)
+  // Project Resources (A.8 implemented reconciliation & operations pages)
   {
     pattern:
       /^\/projects\/[^/]+\/(?:equipment-utilization|equipment-log|labor-productivity|personnel-summary|manpower|labor-camp|resource-allocations|leave-requests|overtime-requests)$/,
     phases: ["A.8"],
+    taskIds: ["A.8-available-1", "A.8.01", "A.8.03"],
   },
 
   // Project Specialty Departments / Unit Sub-reports (A.8 unit reporting tasks implemented)
@@ -144,7 +161,15 @@ export const ROUTE_DELIVERY_RULES: readonly RouteDeliveryRule[] = [
   {
     pattern: /^\/projects\/[^/]+\/stakeholders$/,
     phases: ["A.3", "A.3.C"],
-    taskIds: ["A.3-available-1", "A.3.01", "A.3.02", "A.3.C-available-1"],
+    taskIds: [
+      "A.3-available-1",
+      "A.3.01",
+      "A.3.02",
+      "A.3.03",
+      "A.3.04",
+      "A.3.05",
+      "A.3.C-available-1",
+    ],
   },
 
   // Project Data Tables & Legacy Business Setup/Users
