@@ -1,5 +1,6 @@
 """Activity CRUD and relation API views."""
 
+from django.db import transaction
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import status, viewsets
@@ -26,6 +27,7 @@ from schedule.serializers import (
     WeightSummarySerializer,
 )
 from schedule.services.activity_service import (
+    assert_activity_name_available,
     assert_can_delete_activity,
     base_activity_queryset,
     compute_weight_summary,
@@ -123,8 +125,12 @@ class ActivityViewSet(viewsets.ModelViewSet):
         )
         return Response(output.data)
 
+    @transaction.atomic
     def destroy(self, request, *args, **kwargs):
-        instance = self.get_object()
+        instance = get_object_or_404(
+            Activity.objects.select_for_update(), pk=kwargs['activity_id'], project_id=kwargs['project_pk'],
+        )
+        self.check_object_permissions(request, instance)
         assert_can_delete_activity(instance)
 
         instance.soft_delete(user=request.user)
@@ -132,9 +138,10 @@ class ActivityViewSet(viewsets.ModelViewSet):
 
     @extend_schema(summary='Restore soft-deleted activity', tags=['Activities'])
     @action(detail=True, methods=['post'], url_path='restore')
+    @transaction.atomic
     def restore(self, request, project_pk=None, activity_id=None):
         instance = get_object_or_404(
-            Activity.all_objects,
+            Activity.all_objects.select_for_update(),
             pk=activity_id,
             project_id=project_pk,
         )
@@ -150,6 +157,7 @@ class ActivityViewSet(viewsets.ModelViewSet):
         ):
             raise ConflictError('کد فعالیت تکراری است و بازگردانی ممکن نیست')
 
+        assert_activity_name_available(project_pk, instance.wbs_id, instance.activity_name)
         instance.is_deleted = False
         instance.deleted_at = None
         instance.updated_by = request.user

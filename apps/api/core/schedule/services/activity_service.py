@@ -5,7 +5,9 @@ from uuid import UUID
 
 from django.db import transaction
 from django.db.models import Count, Q, QuerySet
+from django.db.models.functions import Trim
 from django.utils import timezone
+from rest_framework.exceptions import NotFound
 
 from config.exceptions import ConflictError
 from projects.models import Activity, ActivityStatus, WBS
@@ -119,10 +121,38 @@ def compute_weight_summary(project_id) -> dict:
 def assert_can_delete_activity(activity: Activity) -> None:
     if ActivityProgress.objects.filter(activity=activity).exists():
         raise ConflictError('این فعالیت دارای رکورد پیشرفت است و قابل حذف نیست')
+    if activity.sub_report_activities.filter(is_deleted=False, sub_report__is_deleted=False).exists():
+        raise ConflictError('این فعالیت در گزارش واحد استفاده شده است و قابل حذف نیست.')
+    for rows in (
+        activity.daily_report_activities, activity.daily_report_equipment,
+        activity.daily_report_materials, activity.daily_report_concrete_logs,
+    ):
+        if rows.filter(is_deleted=False, report__is_deleted=False).exists():
+            raise ConflictError('این فعالیت در گزارش روزانه استفاده شده است و قابل حذف نیست.')
+
+
+def matching_activities(project_id, wbs_id, name):
+    return Activity.objects.filter(project_id=project_id, wbs_id=wbs_id).alias(
+        trimmed_name=Trim('activity_name'),
+    ).filter(trimmed_name__iexact=name.strip())
+
+
+def assert_activity_name_available(project_id, wbs_id, name, *, exclude_id=None):
+    # Serialize planning and report creation even when there is no activity to lock yet.
+    if not WBS.objects.select_for_update().filter(
+        project_id=project_id, pk=wbs_id, is_deleted=False,
+    ).exists():
+        raise NotFound('گره WBS در این پروژه یافت نشد.')
+    matches = matching_activities(project_id, wbs_id, name)
+    if exclude_id:
+        matches = matches.exclude(pk=exclude_id)
+    if matches.exists():
+        raise ConflictError('فعالیتی با همین نام در این بخش از ساختار شکست کار وجود دارد.')
 
 
 @transaction.atomic
 def create_activity(*, project_id, user, **fields) -> Activity:
+    assert_activity_name_available(project_id, fields['wbs_id'], fields['activity_name'])
     return Activity.objects.create(
         project_id=project_id,
         created_by=user,
@@ -133,6 +163,14 @@ def create_activity(*, project_id, user, **fields) -> Activity:
 
 @transaction.atomic
 def update_activity(activity: Activity, user, **fields) -> Activity:
+    try:
+        activity = Activity.objects.select_for_update().get(pk=activity.pk, project_id=activity.project_id)
+    except Activity.DoesNotExist:
+        raise NotFound('فعالیت یافت نشد.')
+    wbs_id = fields.get('wbs_id', activity.wbs_id)
+    name = fields.get('activity_name', activity.activity_name)
+    if wbs_id != activity.wbs_id or name.strip().casefold() != activity.activity_name.strip().casefold():
+        assert_activity_name_available(activity.project_id, wbs_id, name, exclude_id=activity.pk)
     for key, value in fields.items():
         setattr(activity, key, value)
     activity.updated_by = user
