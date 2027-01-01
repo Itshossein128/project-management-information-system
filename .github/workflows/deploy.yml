@@ -44,7 +44,7 @@ jobs:
 
       - name: Setup Python
         if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.skip_ci_gate == true) }}
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
