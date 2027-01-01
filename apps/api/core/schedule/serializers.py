@@ -12,6 +12,7 @@ from schedule.models import (
     ScheduleChangeRequest,
     WorkingCalendar,
 )
+from schedule.services.activity_service import create_activity, update_activity
 from schedule.services.activity_validation import validate_activity_payload
 
 
@@ -184,35 +185,12 @@ class ActivityCreateUpdateSerializer(serializers.ModelSerializer):
         return attrs
 
     def create(self, validated_data):
-        wbs_id = validated_data.pop('wbs_id')
-        unit_id = validated_data.pop('unit_id', None)
-        responsible_id = validated_data.pop('responsible_id', None)
-        working_calendar_id = validated_data.pop('working_calendar_id', None)
-        return Activity.objects.create(
-            project_id=self.context['project_id'],
-            wbs_id=wbs_id,
-            unit_id=unit_id,
-            responsible_id=responsible_id,
-            working_calendar_id=working_calendar_id,
-            created_by=self.context['request'].user,
-            updated_by=self.context['request'].user,
-            **validated_data,
+        return create_activity(
+            project_id=self.context['project_id'], user=self.context['request'].user, **validated_data,
         )
 
     def update(self, instance, validated_data):
-        if 'wbs_id' in validated_data:
-            instance.wbs_id = validated_data.pop('wbs_id')
-        if 'unit_id' in validated_data:
-            instance.unit_id = validated_data.pop('unit_id')
-        if 'responsible_id' in validated_data:
-            instance.responsible_id = validated_data.pop('responsible_id')
-        if 'working_calendar_id' in validated_data:
-            instance.working_calendar_id = validated_data.pop('working_calendar_id')
-        for key, value in validated_data.items():
-            setattr(instance, key, value)
-        instance.updated_by = self.context['request'].user
-        instance.save()
-        return instance
+        return update_activity(instance, self.context['request'].user, **validated_data)
 
 
 class ActivityRelationCreateSerializer(serializers.Serializer):

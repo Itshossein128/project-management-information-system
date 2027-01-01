@@ -21,11 +21,17 @@ Progress KPI endpoints use `view_dashboard` (see `progress_views.py`).
 | `activities/` | POST | Create activity linked to WBS node. Additive fields: `duration_days`, `is_milestone`, `forecast_start`/`forecast_finish`, `working_calendar_id`. |
 | `activities/{activity_id}/` | GET | Activity detail with relations. |
 | `activities/{activity_id}/` | PATCH | Partial update. Forecast-only PATCH does not clear planned/actual. |
-| `activities/{activity_id}/` | DELETE | Soft-delete (validates no blocking dependencies). |
+| `activities/{activity_id}/` | DELETE | Soft-delete with HTTP 409 for existing progress or active unit/daily report references. |
 | `activities/weight-summary/` | GET | Weight distribution summary for progress calculation. |
 | `activities/network/` | GET | Activity relation graph for network view. |
 | `activities/{activity_id}/relations/` | POST | Create predecessor/successor relation. Validates cycle detection. |
 | `activities/{activity_id}/relations/{relation_id}/` | DELETE | Soft-delete relation. |
+
+Creating, renaming, moving or restoring an activity returns HTTP 409 if another non-deleted
+activity in the same project and WBS node has the same name (case-insensitive, trimmed).
+Existing duplicates can still be edited without changing their name or WBS. Unit report
+activity creation reuses a single eligible match. With multiple eligible matches it returns
+HTTP 409 so the reporter can select the intended activity by code.
 
 ### Activity validation error codes
 

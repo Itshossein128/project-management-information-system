@@ -24,6 +24,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from common.reporting_units import EXECUTION_REPORT_UNITS, SpecialtyUnit, is_canonical_unit
+from config.exceptions import ConflictError
 from permissions.project import (
     ActiveMemberPermission,
     CanReadReportExport,
@@ -47,9 +48,9 @@ from sub_reports.models import (
     UnitReportStatusEvent,
 )
 from projects.lifecycle_service import assert_not_archived_mutable
-from projects.models import Activity, ActivityStatus, Project, WBS
+from projects.models import ActivityStatus, Project, WBS
 from schedule.serializers import ActivityOptionSerializer
-from schedule.services.activity_service import create_activity
+from schedule.services.activity_service import create_activity, matching_activities
 from sub_reports import unit_report_services as svc
 from sub_reports.services.offline_sync import dispatch_operations
 from sub_reports.serializers import (
@@ -444,14 +445,13 @@ class UnitReportActivitySectionViewSet(viewsets.GenericViewSet):
         ).exists():
             raise svc.UnitReportError('گره WBS در این پروژه یافت نشد.', 'invalid_wbs')
 
-        # The editable-report lock serializes retries across units in this project.
-        existing = Activity.objects.filter(
-            project_id=report.project_id, wbs_id=data['wbs_id'],
-            activity_name__iexact=data['activity_name'],
-            status__in=(ActivityStatus.NOT_STARTED, ActivityStatus.IN_PROGRESS),
-        ).order_by('activity_code').first()
-        if existing:
-            return Response(ActivityOptionSerializer(existing).data)
+        # A retry may reuse a unique option, but must never choose between legacy duplicates.
+        matches = matching_activities(report.project_id, data['wbs_id'], data['activity_name'])
+        options = list(matches.filter(status__in=(ActivityStatus.NOT_STARTED, ActivityStatus.IN_PROGRESS))[:2])
+        if len(options) > 1:
+            raise ConflictError('چند فعالیت هم‌نام وجود دارد. فعالیت موردنظر را با کد آن از فهرست انتخاب کنید.')
+        if options:
+            return Response(ActivityOptionSerializer(options[0]).data)
         activity = create_activity(
             project_id=report.project_id, user=request.user,
             activity_code=f'ACT-{uuid4().hex[:16]}', status=ActivityStatus.IN_PROGRESS,
